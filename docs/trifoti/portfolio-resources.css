@@ -18,3 +18,5 @@
 #light-work-index{scroll-margin-block-start:1rem}
 .light-back{display:inline-flex;min-height:44px;align-items:center}
 @media print{.light-back-row{display:none}}
+
+.catalog-pdf{display:inline-flex;align-items:center;gap:.3em;min-height:44px;padding:.5rem 1rem;border:1px solid currentColor;background:#fff;font-weight:700;margin-inline-end:.35rem}.catalog-pdf span{font-size:.82em;font-weight:400;white-space:nowrap}

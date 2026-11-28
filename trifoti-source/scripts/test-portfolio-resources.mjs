@@ -543,6 +543,7 @@ test('Downloadable catalog PDF matches the current case text, style, covers and 
  const manifest=JSON.parse(readFileSync(new URL('./catalog-pdf-manifest.json',import.meta.url),'utf8'));
  assert.deepEqual(catalogPdfManifest(root),manifest,'Regenerate the compact catalogue PDF and its input manifest');
  assert.deepEqual(catalogPdfManifest(new URL('../../trifoti/',import.meta.url)),manifest);
+ assert.deepEqual(catalogPdfManifest(new URL('../../docs/trifoti/',import.meta.url)),manifest);
  assert.match(outputs.get('catalog.html'),/<a class="catalog-pdf" href="trifoti-catalog\.pdf" download>Скачать каталог PDF/);
  const pdf=readFileSync(new URL('trifoti-catalog.pdf',root));
  assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
