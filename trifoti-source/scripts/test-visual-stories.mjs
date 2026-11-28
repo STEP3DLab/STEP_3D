@@ -67,3 +67,16 @@ test('Stories try the original once after a derived preview fails, without losin
  assert.equal(retries,1);assert.equal(photo.src,original);assert.equal(photo.alt,caption);assert.equal(model.srcset,'');
  next.listeners.click();assert.match(photo.srcset,/result-480/);
 });
+
+test('Atlas retries the exact photo or still poster, never the video file',()=>{
+ const f=fixture();f.expand(4);
+ const cases=['vmeste-prize','mascot'];
+ for(const key of cases){
+  const item=projects[key].media.find(x=>key!=='mascot'||x.type==='video'), preview=atlasPreview(key,item);
+  const img=f.all.find(n=>n.tag==='img'&&n.src===preview);
+  assert(img);const alt=img.alt;
+  img.listeners.error();
+  assert.equal(img.src,item.poster||item.src);assert.equal(img.alt,alt);
+  assert.doesNotMatch(img.src,/\.mp4$/);
+ }
+});

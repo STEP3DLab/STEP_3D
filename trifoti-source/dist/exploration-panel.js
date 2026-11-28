@@ -25,7 +25,7 @@ export function comparisonSrcset(src){
  const stem=src.replace('/projects/','/responsive/').replace(/\.[^.]+$/,'');
  return widths.map((w,i)=>`${i===widths.length-1?src:stem+'-'+w+'.webp'} ${w}w`).join(', ');
 }
-export function mountExploration({host,document,location,history,onOpen,clipboard,onBrief,loadStories=()=>import('./visual-stories.js?v=20261026-directions&sizes=20261128-fallback&atlas=20261128-frame')}){
+export function mountExploration({host,document,location,history,onOpen,clipboard,onBrief,loadStories=()=>import('./visual-stories.js?v=20261026-directions&sizes=20261128-fallback&atlas=20261128-fallback')}){
  let selected=[],revision=0,pendingSelection=false;const subscribers=new Set();const el=(tag,text,cls)=>element(document,tag,text,cls);
  const panel=el('details',null,'exploration-panel');panel.id='explore';const summary=el('summary','Исследовать работы · подборка, сравнение, маршруты');panel.append(summary);host.append(panel);
  panel.addEventListener('toggle',()=>{if(!panel.open)revision++});
