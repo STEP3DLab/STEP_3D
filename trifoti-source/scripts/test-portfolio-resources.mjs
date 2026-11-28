@@ -537,3 +537,14 @@ test('The three single-photo case pages offer mobile WebP without replacing thei
  }
  assert.doesNotMatch(outputs.get(casePath('mascot')),/<source media="screen and \(max-width: 700px\)"/);
 });
+
+test('Downloadable catalog PDF matches the current case text, style, covers and published bytes',async()=>{
+ const {catalogPdfManifest}=await import('./catalog-pdf-inputs.mjs');
+ const manifest=JSON.parse(readFileSync(new URL('./catalog-pdf-manifest.json',import.meta.url),'utf8'));
+ assert.deepEqual(catalogPdfManifest(root),manifest,'Regenerate the compact catalogue PDF and its input manifest');
+ assert.deepEqual(catalogPdfManifest(new URL('../../trifoti/',import.meta.url)),manifest);
+ assert.match(outputs.get('catalog.html'),/<a class="catalog-pdf" href="trifoti-catalog\.pdf" download>Скачать каталог PDF/);
+ const pdf=readFileSync(new URL('trifoti-catalog.pdf',root));
+ assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
+ assert(pdf.length<2_000_000);
+});

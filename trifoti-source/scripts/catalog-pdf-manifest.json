@@ -1,0 +1,18 @@
+{
+  "inputs": {
+    "assets/brand/trifoti-logo-transparent-256.webp": "154b9d16f52b1c9c85aa27df674d2886dbe010017b90694d6209dd371299e02f",
+    "assets/projects/bear/white-front.webp": "42556c795dcbc433ebc882fe01ca2fdd1d94158066162cd85a7edb5d82d797df",
+    "assets/projects/character/pink-front.webp": "1b27e33eb70eb0f0c386be1016d80ec9375cb46ea787626de7085f109ea9f226",
+    "assets/projects/feather-award/feather-front.jpg": "ba18d4970aff36caf22c3c854b3cece640c75fb2806e5b8351842bc557865cef",
+    "assets/projects/gesture/gesture-poster.webp": "7f7dacfb80498a3eb069719945af4d7bf0661286fca4ef09f2cb2715b746046a",
+    "assets/projects/restoration/initial.webp": "d59d3b51efb01a2e8d1aa8dea2afaabcb1056cb5cc015fe5a9f0fb8cbbc28e18",
+    "assets/projects/rto-traveling-cup/trophy.webp": "b02995e79c0e8c7715949feb6355e607af2b69d5db6982ab8feb7db7fea70159",
+    "assets/projects/std-awards/award-series.webp": "5047ba58731c90e80e9155a2ff61cd191500d6904ea3f4f80895a0cd0bb2bbc2",
+    "assets/projects/two-figure-composition/two-figure-composition.jpg": "d11683b2bf120911a3c9e40d6fb3edc585df43f05c4427e2c68bfb086cca6bb1",
+    "assets/projects/vmeste-prize/vmeste-prize.jpg": "b07bbe459027934410e5e9f60833704feda0a98a41027d90df4b287d3b45cea4",
+    "catalog.html": "5f38107c4a6cb29972170e8e89c2ff25d084f1e19ae87cf5152eb3cd8b549d4c",
+    "catalog.js": "5eabad8278a3381ba0fb24283ac6005dae9e0a7b47ea3868f7f3141160b24dd7",
+    "portfolio-resources.css": "f5fcbb99da2fafd6d961aaf8c525a088622942afff2f5fc2e59226a4383fe515"
+  },
+  "pdf": "87d9b18ae4a846a6f051ebaa7b61c79eacb7975745cf8627ef22d9c03ad73639"
+}
