@@ -46,3 +46,7 @@ test('The public homepage has all four team members and reuses the two previousl
   }
  }
 });
+
+test('Keyboard focus extends beyond the selected filter outline in forced colors',()=>{
+ assert.match(css,/@media\(forced-colors:active\)\{[^}]*\}[^}]*\}[^}]*outline:2px solid Highlight;outline-offset:2px;[^}]*\}\s*\.filters button\[aria-pressed="true"\]:focus-visible\{outline:3px solid Highlight;outline-offset:5px\}/);
+});
