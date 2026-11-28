@@ -54,3 +54,16 @@ test('Only the wide and tall atlas cards preserve the whole composition without 
  assert.match(css,/\.visual-atlas-grid img\.atlas-full-frame\{object-fit:contain;/);
  assert.match(css,/\.visual-atlas-grid img\{[^}]+object-fit:cover/);
 });
+
+test('Stories try the original once after a derived preview fails, without losing the frame or caption',()=>{
+ const f=fixture();f.expand(1);
+ const [photo,model]=f.all.filter(n=>n.tag==='img');
+ const next=f.all.find(n=>n['aria-label']==='Следующий кадр: Объект на месте');
+ next.listeners.click();
+ const caption=photo.alt, original=photo.src;let retries=0;
+ photo.removeAttribute=name=>{assert.equal(name,'srcset');photo.srcset='';retries++};
+ photo.currentSrc=original;photo.listeners.error();assert.equal(retries,0);
+ photo.currentSrc='assets/responsive/restoration/loss-detail-480.webp';photo.listeners.error();photo.listeners.error();
+ assert.equal(retries,1);assert.equal(photo.src,original);assert.equal(photo.alt,caption);assert.equal(model.srcset,'');
+ next.listeners.click();assert.match(photo.srcset,/result-480/);
+});
