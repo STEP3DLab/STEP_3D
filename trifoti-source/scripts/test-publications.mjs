@@ -193,3 +193,11 @@ test('Successful delayed citation copy never moves newer focus',async()=>{
  let resolve;const f=richFixture({writeText:()=>new Promise(r=>resolve=r)});const pending=f.copy(0);f.get('search').focus();resolve();await pending;
  assert.equal(f.document.activeElement,f.get('search'));assert.equal(f.get('copy-status').textContent,'Описание и ссылка скопированы.');
 });
+
+test('Team bios in all served variants credit both sculptors for the Khanzhonkov monument',()=>{
+ const paths=['../dist/index.html','../../trifoti/index.html','../../trifoti/warm/index.html','../../docs/trifoti/index.html','../../docs/trifoti/warm/index.html'];
+ for(const path of paths) {
+  const page=readFileSync(new URL(path,import.meta.url),'utf8');
+  assert(page.includes('Вместе с Геннадием Паршиным создал памятник Александру Ханжонкову в Ялте'),path);
+ }
+});
