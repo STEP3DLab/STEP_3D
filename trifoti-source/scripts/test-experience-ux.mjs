@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {briefCompletion,ideaPrompts,appendIdeaPrompt,initializeBriefExperience,initializeBackToTop} from '../dist/experience-ux.js';
 
 test('Readiness only counts nonblank required fields, not optional choices',()=>{
@@ -143,4 +144,14 @@ test('Back to top avoids covering brief/footer and never removes the focused con
  assert.equal(observed.length,3);notify([{target:hero,isIntersecting:false}]);assert(!link.hidden);
  notify([{target:contact,isIntersecting:true}]);assert(link.hidden);notify([{target:contact,isIntersecting:false}]);assert(!link.hidden);
  document.activeElement=link;notify([{target:footer,isIntersecting:true}]);assert(!link.hidden);document.activeElement=null;link.blur();assert(link.hidden);
+});
+
+test('The brief is excluded on screen by CSS, not hidden from the tagged print tree',()=>{
+ for(const root of ['../dist','../../trifoti','../../docs/trifoti','../../trifoti/warm','../../docs/trifoti/warm']){
+  const page=readFileSync(new URL(root+'/index.html',import.meta.url),'utf8');
+  assert.match(page,/<section class="brief-printout" id="brief-printout"><h1>/);
+  const css=readFileSync(new URL(root+'/style.css',import.meta.url),'utf8');
+  assert.match(css,/\.brief-printout\s*\{\s*display:\s*none/);
+  assert.match(css,/body\.brief-printing>\.brief-printout\s*\{\s*display:\s*block\s*!important/);
+ }
 });
