@@ -7,10 +7,17 @@ const html=readFileSync(new URL('index.html',output),'utf8');
 test('warm runtime has independent authoritative sources',()=>{
  for(const file of readdirSync(source).filter(f=>/\.(js|css)$/.test(f))) assert.equal(readFileSync(new URL(file,source),'utf8'),readFileSync(new URL(file,output),'utf8'),file);
 });
-test('warm bear controls match its runtime contract',()=>{
- assert.match(html,/<div[^>]*id="bear-stage"[^>]*aria-describedby="bear-keyboard-help"/);
- assert.doesNotMatch(html.match(/<video[^>]*id="bear-video"[^>]*>/)[0],/\bcontrols\b/);
- for(const id of ['bear-keyboard-help','rotate-toggle','bear-reset']) assert.doesNotMatch(html.match(new RegExp('<[^>]*id="'+id+'"[^>]*>'))[0],/\bhidden\b/);
+test('warm bear has native playback without any eager video request',()=>{
+ const video=html.match(/<video[^>]*id="bear-video"[^>]*>/)[0];
+ assert.match(video,/\bcontrols\b/);assert.match(video,/preload="none"/);
+ assert.match(html,/<div[^>]*id="bear-stage"[^>]*role="group"/);
+ assert.doesNotMatch(html.match(/<div[^>]*id="bear-stage"[^>]*>/)[0],/aria-describedby/);
+ for(const id of ['bear-keyboard-help','rotate-toggle','bear-reset']) assert.match(html.match(new RegExp('<[^>]*id="'+id+'"[^>]*>'))[0],/\bhidden\b/);
+ const bear=readFileSync(new URL('bear-video.js',output),'utf8');
+ assert.match(bear,/disclosures\.every\(node=>node\.open\)/);
+ assert.match(bear,/video\.controls=false/);assert.match(bear,/video\.played/);
+ assert.match(bear,/if\(restoreNativeFocus\)stage\.focus/);
+ assert.match(html,/bear-recovery=20261130-native/);
 });
 test('warm meeting generator keeps the recovery and selection markup contracts',()=>{
  const meeting=readFileSync(new URL('meeting.html',output),'utf8');

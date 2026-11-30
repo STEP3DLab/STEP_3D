@@ -41,12 +41,11 @@ def apply(target):
     h=h.replace('<div class="catalog-filters-row" id="portfolio-filters" hidden>','<div class="catalog-filters-row">')
     # Base and warm controllers must never attach concurrently.
     h=re.sub(r'<!-- header-navigation:inline:start -->.*?<!-- header-navigation:inline:end -->\n?', '',h,flags=re.S)
-    # Warm's manual video controller owns the controls, unlike the base runtime.
-    h=h.replace('id="bear-stage" role="group"', 'id="bear-stage" role="group" aria-describedby="bear-keyboard-help"')
-    h=h.replace('<video id="bear-video" controls', '<video id="bear-video"')
-    for ident in ('bear-keyboard-help','rotate-toggle','bear-reset'):
-        h=re.sub(r'(<[^>]*id="'+ident+r'"[^>]*?) hidden(?=[ >])', r'\1', h)
-    h=h.replace('class="drag-hint" hidden', 'class="drag-hint"')
+    # Native playback stays available if the independent module fails.
+    h=h.replace('<video id="bear-video" controls loop muted playsinline preload="metadata"', '<video id="bear-video" controls loop muted playsinline preload="none"')
+    h=re.sub(r'(src="app\.js\?)([^"]+)"', lambda m: m[1]+re.sub(r'&amp;bear-recovery=[^&"]+', '', m[2])+'&amp;bear-recovery=20261130-native"', h, count=1)
+    if '&amp;bear=20261130-native' not in h:
+        h=re.sub(r'(href="warm-theme\.css\?[^"]+)"', r'\1&amp;bear=20261130-native"', h, count=1)
     h=h.replace('\n\n  <script type="importmap">', '\n    <script type="importmap">')
     h=h.replace('\n\n<details class="premium-categories">', '\n<details class="premium-categories">')
     if '&amp;font=20261130-common' not in h:
