@@ -50,7 +50,14 @@ export function mountCategoryStories({document,window,onFullCase=()=>{},beforeOp
  get('direction').addEventListener('click',event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();const service=document.getElementById(storyCategory(current.category).service);navigation.visit('#'+service.id);service.open=true;service.scrollIntoView({block:'start'});service.querySelector('summary').focus({preventScroll:true})});
  keepDialogFocus(dialog);
  dialog.addEventListener('keydown',event=>{const delta=galleryArrow(event);if(delta){event.preventDefault();step(delta)}});
- dialog.addEventListener('close',()=>{if(dialog.open)return;slot.clear();const mode=navigation.closed();if(mode==='route')return;const tile=tiles.find(tile=>tile.dataset.storyCategory===current?.category);(visiblePortfolioTarget(opener)?opener:tile)?.focus({preventScroll:mode!=='fallback'})});
+ dialog.addEventListener('close',()=>{
+  if(dialog.open)return;slot.clear();const mode=navigation.closed();if(mode==='route')return;
+  const tile=tiles.find(tile=>tile.dataset.storyCategory===current?.category);
+  // From a shared link, the collection is still collapsed and its tiles cannot be focused.
+  const summary=tile?.closest('.premium-categories')?.querySelector(':scope > summary');
+  const target=visiblePortfolioTarget(opener)?opener:visiblePortfolioTarget(tile)?tile:summary;
+  target?.focus({preventScroll:mode!=='fallback'&&target!==summary});
+ });
  document.addEventListener('visibilitychange',()=>{if(document.hidden)slot.pause()});
  mountPhotoSwipe({viewer:get('media'),onStep:step,isEnabled:()=>dialog.open&&!!current?.key&&(!window.visualViewport||window.visualViewport.scale===1)});
  window.addEventListener('popstate',navigation.sync);window.addEventListener('hashchange',navigation.sync);navigation.sync();
