@@ -210,7 +210,7 @@ function keyboardAndCopy({clipboardFails = true} = {}) {
   const copyStatus = {textContent: ''};
   const steps = [];
   const copied = [];
-  const context = {viewer, document:doc, controls, addressField, copyStatus, location,
+  const context = {viewer, document:doc, controls, addressField, copyStatus, location, copyAttempt:0,
     copyButton: {addEventListener(type, handler) {handlers.copy = handler;}},
     navigator: {clipboard: {async writeText(value) {
       if (clipboardFails) throw new Error('Clipboard unavailable');
@@ -218,6 +218,7 @@ function keyboardAndCopy({clipboardFails = true} = {}) {
     }}},
     move(delta) {steps.push(delta); addressField.hidden = true;}
   };
+  doc.activeElement = context.copyButton;
   const start = script.indexOf("viewer.addEventListener('keydown'");
   const end = script.indexOf("import('./gallery-interactions.js", start);
   vm.runInNewContext(script.slice(start, end), context);
@@ -244,6 +245,32 @@ test('clipboard fallback keeps its address and focus when either arrow is presse
     assert.equal(s.doc.activeElement, s.addressField);
   }
   assert.deepEqual(s.steps, []);
+});
+
+test('late clipboard fallback exposes the address without stealing focus', async () => {
+  const s = keyboardAndCopy();
+  const copying = s.handlers.copy();
+  s.doc.activeElement = s.control;
+  await copying;
+  assert.equal(s.addressField.hidden, false);
+  assert.equal(s.addressField.value, s.location.href);
+  assert.equal(s.addressField.selected, false);
+  assert.equal(s.doc.activeElement, s.control);
+  assert.equal(s.copyStatus.textContent, 'Адрес доступен в поле для копирования');
+});
+
+test('a newer clipboard attempt wins over an older rejection on the same frame', async () => {
+  const s = keyboardAndCopy();
+  const pending = [];
+  s.navigator.clipboard.writeText = () => new Promise((resolve,reject) => pending.push({resolve,reject}));
+  const first = s.handlers.copy();
+  const second = s.handlers.copy();
+  pending[1].resolve();
+  await second;
+  pending[0].reject(new Error('Old failure'));
+  await first;
+  assert.equal(s.addressField.hidden, true);
+  assert.equal(s.copyStatus.textContent, 'Ссылка скопирована');
 });
 
 test('ordinary left and right arrows on gallery controls still navigate once', () => {

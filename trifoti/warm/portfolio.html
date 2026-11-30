@@ -96,12 +96,15 @@ let pendingHistoryFocus = null;
 const copyButton = viewer.querySelector('[data-copy]');
 const addressField = viewer.querySelector('[data-address]');
 const copyStatus = viewer.querySelector('[data-copy-status]');
+let copyAttempt = 0;
 
 function frameHash(work, frame) {
   return '#' + work + (frame === 0 ? '' : '/' + (frame + 1));
 }
 
 function refreshFrameLinks() {
+  // Returning to the same URL is a new view, not the old pending copy.
+  copyAttempt += 1;
   const { work, frame } = sequence[position];
   const entry = catalog[work];
   const hash = frameHash(work, frame);
@@ -331,16 +334,22 @@ viewer.addEventListener('keydown', event => {
 });
 copyButton.addEventListener('click', async () => {
   const href = location.href;
+  const attempt = ++copyAttempt;
+  const isCurrent = () => viewer.open && copyAttempt === attempt && location.href === href;
   try {
     await navigator.clipboard.writeText(href);
-    if (viewer.open && location.href === href) copyStatus.textContent = 'Ссылка скопирована';
+    if (isCurrent()) copyStatus.textContent = 'Ссылка скопирована';
   } catch {
-    if (!viewer.open || location.href !== href) return;
+    if (!isCurrent()) return;
     addressField.hidden = false;
     addressField.value = href;
-    addressField.focus();
-    addressField.select();
-    copyStatus.textContent = 'Скопируйте выделенный адрес';
+    if (document.activeElement === copyButton) {
+      addressField.focus();
+      addressField.select();
+      copyStatus.textContent = 'Скопируйте выделенный адрес';
+    } else {
+      copyStatus.textContent = 'Адрес доступен в поле для копирования';
+    }
   }
 });
 import('./gallery-interactions.js?v=20261104-red7').then(({mountPhotoSwipe}) => {
