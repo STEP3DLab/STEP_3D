@@ -21,6 +21,8 @@ def apply(target):
     h=h.replace('class="drag-hint" hidden', 'class="drag-hint"')
     h=h.replace('\n\n  <script type="importmap">', '\n    <script type="importmap">')
     h=h.replace('\n\n<details class="premium-categories">', '\n<details class="premium-categories">')
+    if '&amp;font=20261130-common' not in h:
+        h=re.sub(r'(href="style\.css\?[^"]+)"', r'\1&amp;font=20261130-common"', h, count=1)
     h=h.rstrip()+'\n\n'
     p.write_text(h)
 

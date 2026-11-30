@@ -18,11 +18,11 @@ for(const font of report.fonts){
   assert.equal(web.readUInt32BE(8),web.length);assert.equal(web.readUInt16BE(12),source.readUInt16BE(4));
   assert.equal(web.readUInt16BE(14),0);assert(web.length<font.gzip_ttf_bytes);
  });
- test(`${font.family}: same variable family and weights use one local WOFF2 with swap`,()=>{
+ test(`${font.family}: complete variable face retains its local WOFF2 and swap`,()=>{
   const name=font.family[0].toUpperCase()+font.family.slice(1),face=faces.find(f=>f.startsWith('font-family:'+name+';'));
   assert(face);assert(face.includes(`src:url('assets/fonts/${font.family}.woff2') format('woff2');`));
   assert(face.includes(`font-weight:${font.axes[0][1]} ${font.axes[0][3]};`));assert(face.includes('font-display:swap'));
-  assert(!face.includes('unicode-range'));assert(!face.includes('local('));assert(!face.includes('http'));
+  assert.equal(face.includes('unicode-range'),font.family==='unbounded');assert(!face.includes('local('));assert(!face.includes('http'));
  });
  test(`${font.family}: original OFL attribution remains beside both font containers`,()=>{
   const name=font.family[0].toUpperCase()+font.family.slice(1),license=read(name+'-OFL.txt').toString('utf8');
@@ -31,7 +31,7 @@ for(const font of report.fonts){
  });
 }
 test('All three original fonts remain complete beside the critical heading subset',()=>{
- assert.equal(faces.length,4);assert.equal(report.fonts.reduce((n,f)=>n+f.glyphs,0),3044);
+ assert.equal(faces.length,5);assert.equal(report.fonts.reduce((n,f)=>n+f.glyphs,0),3044);
  assert.equal(report.fonts.reduce((n,f)=>n+read(f.family+'.ttf').length,0),1115060);
  assert.equal(report.fonts.reduce((n,f)=>n+read(f.family+'.woff2').length,0),386100);
  assert(!faces.some(face=>/\.ttf|format\('truetype'\)/.test(face)));
