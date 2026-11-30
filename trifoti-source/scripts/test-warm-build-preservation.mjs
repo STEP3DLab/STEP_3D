@@ -18,3 +18,28 @@ test('warm meeting empty state remains visible without base-only initialization'
  assert.match(meeting,/<section id="meeting-empty"><h1>Какие работы показать\?/);
  assert.match(meeting,/<noscript>.*cases\/red7-panels\.html/s);
 });
+
+test('RED7 covers use responsive derivatives only on the warm homepage',()=>{
+ const m=readFileSync(new URL('../../docs/trifoti/warm/index.html',import.meta.url),'utf8');assert.equal(html,m);
+ const origins=new Map([['ring-installed',1152],['copper-detail',1152],['finishing',1536]]);
+ const pattern=/<img\b[^>]*\bsrc="photos\/red7\/(ring-installed|copper-detail|finishing)\.webp"[^>]*>/g;
+ const matches=[...html.matchAll(pattern)];assert.equal(matches.length,6);
+ for(const [tag,n] of matches){
+  assert(tag.includes('sizes="auto, '));assert(tag.includes('loading="lazy"'));
+  for(const w of [480,800,origins.get(n)]){
+   const file=n+(w===origins.get(n)?'':'-'+w)+'.webp';
+   assert(tag.includes('photos/red7/'+file+' '+w+'w'));
+   if(w!==origins.get(n)){
+    const a=readFileSync(new URL('photos/red7/'+file,output));
+    const b=readFileSync(new URL('../../docs/trifoti/warm/photos/red7/'+file,import.meta.url));
+    assert.deepEqual(a,b);assert(a.length<.83*readFileSync(new URL('photos/red7/'+n+'.webp',output)).length);
+   }
+  }
+ }
+ const caseHtml=readFileSync(new URL('cases/red7-panels.html',output),'utf8');
+ const caseData=readFileSync(new URL('project-data.js',output),'utf8');
+ for(const n of origins.keys()){
+  assert(caseHtml.includes(n+'.webp'));assert(caseData.includes(n+'.webp'));
+  assert(!caseHtml.includes(n+'-480.webp'));assert(!caseData.includes(n+'-480.webp'));
+ }
+});

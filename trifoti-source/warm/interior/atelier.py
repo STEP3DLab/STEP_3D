@@ -33,7 +33,7 @@ def apply(target):
   </div>''', page, count=1, flags=re.S)
     process_intro = '''<div class="atelier-process-intro">
     <h2>От эскиза <em>до объекта</em></h2>
-    <figure><img src="photos/red7/finishing.webp" width="1536" height="1152" alt="Мастер обрабатывает поверхность рельефного панно RED7" loading="lazy" decoding="async"><figcaption><a href="cases/red7-panels.html">Панно RED7 в мастерской <span aria-hidden="true">↗</span></a></figcaption></figure>
+    <figure><img src="photos/red7/finishing.webp" srcset="photos/red7/finishing-480.webp 480w, photos/red7/finishing-800.webp 800w, photos/red7/finishing.webp 1536w" sizes="auto, (max-width: 650px) 92vw, (max-width: 1000px) 47vw, 580px" width="1536" height="1152" alt="Мастер обрабатывает поверхность рельефного панно RED7" loading="lazy" decoding="async"><figcaption><a href="cases/red7-panels.html">Панно RED7 в мастерской <span aria-hidden="true">↗</span></a></figcaption></figure>
   </div>'''
     page = page.replace('<h2>От замысла<br><span>к готовому объекту.</span></h2>', process_intro, 1)
     page = re.sub(r'<div class="studio-layout">.*?</div></div>(?=\s*<div class="team-block")', '''<div class="studio-layout"><h2 id="team">Команда <em>ТРИФОТИ</em></h2>
