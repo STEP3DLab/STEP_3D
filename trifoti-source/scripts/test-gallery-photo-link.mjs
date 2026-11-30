@@ -50,3 +50,30 @@ test('Native action warns visibly about the new tab and has safe target semantic
  assert.match(file('index.html'),/style\.css\?v=20261026-legacy-links/);
  assert.match(file('index.html'),/app\.js\?v=20261026-legacy-links/);
 });
+
+test('Blue gallery links every real photo to its original, including shared assets and RED7',async()=>{
+ const root=new URL('../../',import.meta.url);
+ const {projects:blue}=await import(new URL('trifoti/warm/project-data.js',root));
+ const module=await import(new URL('trifoti/warm/gallery-photo-link.js',root));
+ const f=fixture();let count=0;
+ const read=path=>readFileSync(new URL(path,root),'utf8');
+ for(const p of Object.values(blue))for(const item of p.media){
+  module.updateGalleryPhotoLink({...f,item});
+  if(item.type==='video'){assert(f.link.hidden);continue;}
+  count++;
+  assert.equal(f.link.hidden,false,item.src);
+  assert.equal(f.attrs.get('href'),item.src);
+  assert(existsSync(new URL(item.src.replace(/^\/STEP_3D\//,''),root)),item.src);
+ }
+ assert(count>=25);
+ for(const uri of ['/STEP_3D/trifoti/other/photo.jpg','/STEP_3D/trifoti/warm/photos/other/x.jpg','/STEP_3D/trifoti/warm/photos/red7/%2e%2e/x.jpg','//example.com/STEP_3D/trifoti/assets/projects/x.jpg','/STEP_3D/trifoti/assets/projects/x.png?external=1']){
+  module.updateGalleryPhotoLink({...f,item:{src:uri,caption:'Invalid'}});
+  assert(f.link.hidden,uri);
+  assert(!f.attrs.has('href'));
+ }
+ for(const p of ['trifoti/','docs/trifoti/','trifoti/warm/','docs/trifoti/warm/']){
+  assert.equal(read(p+'gallery-photo-link.js'),file('gallery-photo-link.js'));
+  assert.match(read(p+'app.js'),/gallery-photo-link[.]js\?[^']+&original=20261130/);
+  assert.match(read(p+'index.html'),/app[.]js\?[^"]+&amp;original-photo=20261130/);
+ }
+});
