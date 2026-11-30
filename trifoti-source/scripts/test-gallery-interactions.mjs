@@ -58,3 +58,29 @@ test('Real slide renderer remembers photo/video, sets one thumbnail Tab stop, ca
  context.showSlide(0);assert.equal(paused,1);assert.equal(cleanups,3);assert.equal(thumbs[0].tabIndex,0);
  assert.equal(outgoing.src,undefined);assert.equal(outgoing.loads,1);
 });
+
+test('Both photo galleries preserve the inspected image point on another zoom step and load fresh modules',()=>{
+ const root=new URL('../../',import.meta.url);
+ const source=path=>readFileSync(new URL(path,root),'utf8');
+ for(const [master,paths] of [
+  ['trifoti-source/dist/',['trifoti/','docs/trifoti/']],
+  ['trifoti-source/warm/runtime/',['trifoti/warm/','docs/trifoti/warm/']]
+ ]){
+  const code=source(master+'gallery-photo-detail.js');
+  let restore; const viewer={scrollLeft:50,scrollTop:72};
+  vm.runInNewContext(code.slice(code.indexOf(' function restorePoint'),code.indexOf(' function setZoom'))+'\ntest(restorePoint)',{
+   viewer,
+   framePoint:()=>({photo:{width:500,height:400},dx:100,dy:120}),
+   test(fn){restore=fn}
+  });
+  restore({photo:{width:250,height:200},dx:150,dy:50});
+  assert.deepEqual(viewer,{scrollLeft:250,scrollTop:52});
+  assert.match(code,/before=image&&previous>1&&next>1\?framePoint\(\):null/);
+  assert.match(code,/else if\(before\)restorePoint\(before\)/);
+  for(const path of paths){
+   assert.equal(source(path+'gallery-photo-detail.js'),code);
+   assert.match(source(path+'app.js'),/gallery-photo-detail[.]js\?[^']+&anchor=20261130/);
+   assert.match(source(path+'index.html'),/app[.]js\?[^"]+&amp;zoom-anchor=20261130/);
+  }
+ }
+});

@@ -19,7 +19,23 @@ export function mountPhotoDetail({viewer,host,document}){
  const window=document.defaultView,Observer=window?.ResizeObserver,observer=Observer?new Observer(resize):null;
  if(observer)observer.observe(viewer,{box:'border-box'});else window?.addEventListener('resize',resize);
  function focusWillDisappear(){const active=document.activeElement;return active===minus||active===fit||pan.contains(active)}
- function setZoom(value){const previous=zoom;zoom=Math.max(1,Math.min(4,value));if(zoom===1&&focusWillDisappear())plus.focus({preventScroll:true});apply();if(zoom>1&&previous===1){viewer.scrollLeft=Math.max(0,(viewer.scrollWidth-viewer.clientWidth)/2);viewer.scrollTop=Math.max(0,(viewer.scrollHeight-viewer.clientHeight)/2)}}
+ // Convert the centre of the visible frame into image-relative coordinates.
+ // Match the same point after changing size, allowing natural edge clamping.
+ function framePoint(){
+  const box=viewer.getBoundingClientRect?.(),photo=image.getBoundingClientRect?.();
+  if(!box||!photo?.width||!photo.height)return null;
+  const dx=box.left+viewer.clientLeft+viewer.clientWidth/2-photo.left;
+  const dy=box.top+viewer.clientTop+viewer.clientHeight/2-photo.top;
+  return {photo,dx,dy};
+ }
+ function restorePoint(before){
+  const after=framePoint();
+  if(!after)return;
+  const fraction=n=>Math.max(0,Math.min(n,1));
+  viewer.scrollLeft+=fraction(before.dx/before.photo.width)*after.photo.width-after.dx;
+  viewer.scrollTop+=fraction(before.dy/before.photo.height)*after.photo.height-after.dy;
+ }
+ function setZoom(value){const previous=zoom;const next=Math.max(1,Math.min(4,value));if(next===previous)return;const before=image&&previous>1&&next>1?framePoint():null;zoom=next;if(zoom===1&&focusWillDisappear())plus.focus({preventScroll:true});apply();if(zoom>1&&previous===1){viewer.scrollLeft=Math.max(0,(viewer.scrollWidth-viewer.clientWidth)/2);viewer.scrollTop=Math.max(0,(viewer.scrollHeight-viewer.clientHeight)/2)}else if(before)restorePoint(before)}
  function move(x,y){viewer.scrollBy?.({left:x*80,top:y*80,behavior:'instant'})}
  for(const [text,label,x,y] of [['←','Сдвинуть просмотр влево',-1,0],['↑','Сдвинуть просмотр вверх',0,-1],['↓','Сдвинуть просмотр вниз',0,1],['→','Сдвинуть просмотр вправо',1,0]]){const button=el('button',text);button.type='button';button.setAttribute('aria-label',label);button.addEventListener('click',()=>move(x,y));pan.append(button)}
  plus.addEventListener('click',()=>setZoom(zoom+0.5));minus.addEventListener('click',()=>setZoom(zoom-0.5));fit.addEventListener('click',()=>{setZoom(1);plus.focus({preventScroll:true})});
