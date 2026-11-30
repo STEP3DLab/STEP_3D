@@ -1,6 +1,34 @@
 """Preserve independent warm runtime sources before inline header rendering."""
 from pathlib import Path
 import shutil
+# The homepage uses existing, uncropped case previews; case figures and
+# downloaded originals are not rewritten. The img remains the full fallback.
+PROJECT_COVERS = {
+    'std-awards/award-series.webp': (1536, (480, 800)),
+    'restoration/result.webp': (960, (480, 800)),
+    'rto-traveling-cup/trophy.webp': (1152, (480,)),
+    'feather-award/feather-front.jpg': (1280, (480, 800)),
+    'vmeste-prize/vmeste-prize.jpg': (720, (480,)),
+    'two-figure-composition/two-figure-composition.jpg': (1280, (480, 800)),
+}
+
+def responsive_project_covers(html):
+    import re
+    assets = '/STEP_3D/trifoti/assets/'
+    def cover(match):
+        tag, path = match[0], match[1]
+        if path not in PROJECT_COVERS or ' srcset=' in tag or ' loading="lazy"' not in tag:
+            return tag
+        width, previews = PROJECT_COVERS[path]
+        stem = path.rsplit('.', 1)[0]
+        candidates = [f'{assets}responsive/{stem}-{w}.webp {w}w' for w in previews]
+        candidates.append(f'{assets}projects/{path} {width}w')
+        source = ', '.join(candidates)
+        addition = f' srcset="{source}" sizes="auto, (max-width: 650px) 92vw, 760px"'
+        original = f'src="{assets}projects/{path}"'
+        return tag.replace(original, original + addition, 1)
+    return re.sub(r'<img\b[^>]*\bsrc="/STEP_3D/trifoti/assets/projects/([^"]+)"[^>]*>', cover, html)
+
 def apply(target):
     for source in Path(__file__).parent.iterdir():
         if source.suffix not in ('.js','.css'): continue
@@ -23,6 +51,7 @@ def apply(target):
     h=h.replace('\n\n<details class="premium-categories">', '\n<details class="premium-categories">')
     if '&amp;font=20261130-common' not in h:
         h=re.sub(r'(href="style\.css\?[^"]+)"', r'\1&amp;font=20261130-common"', h, count=1)
+    h=responsive_project_covers(h)
     h=h.rstrip()+'\n\n'
     p.write_text(h)
 
