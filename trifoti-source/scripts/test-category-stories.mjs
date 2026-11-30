@@ -11,6 +11,7 @@ import {storyCategories,storyFrames,categoryCount,parseStoryRoute,firstStoryRout
 import {createStoryNavigation} from '../dist/category-stories-navigation.js';
 import {createProjectNavigation} from '../dist/project-navigation.js';
 import {mountCategoryStories} from '../dist/category-stories.js';
+import {storyImageOptions} from '../dist/story-image-options.js';
 import {visiblePortfolioTarget,initializePortfolioDisclosure} from '../dist/portfolio-disclosure.js';
 const read=file=>readFileSync(new URL('../dist/'+file,import.meta.url),'utf8');
 
@@ -254,7 +255,7 @@ test('480px story covers transfer about 63% fewer file bytes without new assets 
  const rows=covers.map(cover=>manifest.find(image=>image.src===(cover.poster||cover.src)));
  const originals=rows.reduce((sum,row)=>sum+row.bytes,0),small=rows.reduce((sum,row)=>sum+row.variants.find(item=>item.width===480).bytes,0);
  assert.equal(originals,231310);assert.equal(small,85588);assert(small/originals<.371);
- assert.match(read('category-stories.js'),/slot\.show\(frame\.item,\{video:frame\.item\.type==='video'\}\)/);
+ assert.match(read('category-stories.js'),/slot\.show\(frame\.item,\{video,/);
 });
 
 
@@ -311,7 +312,7 @@ test('A disabled previous button receives visible focus recovery even after nati
 test('Retrying an unavailable frame does not leave focus on body when its retry control disappears',()=>{
  const f=mounted();f.open('awards');f.nodes['story-media'].children[0].emit('error');assert(!f.nodes['story-retry'].hidden);
  blurOnChange(f.nodes['story-retry'],'hidden',f.document);f.nodes['story-retry'].focus();f.click('retry');
- assert(f.nodes['story-retry'].hidden);assert.equal(f.document.activeElement,f.nodes['story-close']);
+ assert(f.nodes['story-retry'].hidden);assert.equal(f.document.activeElement,f.nodes['story-media']);
 });
 test('Story focus repair never pulls a target from outside the dialog',()=>{
  const f=mounted();f.open('awards');const outside=new Node('button',f.document);outside.disabled=true;outside.focus();f.click('next');assert.equal(f.document.activeElement,outside);
@@ -364,4 +365,26 @@ test('Three photo cards load sized WebP files without replacing the original cas
  }
  assert(smallBytes<originalBytes*0.20);
  assert(fullBytes<originalBytes*0.60);
+});
+
+test('Story photographs use only existing smaller files and keep the original action and retry',()=>{
+ let adaptable=0;
+ for(const category of storyCategories)for(const {item} of storyFrames(category.id)){
+  const {srcset,sizes}=storyImageOptions(item.src);
+  if(item.type==='video')assert.equal(srcset,undefined);
+  if(!srcset)continue;
+  adaptable++;assert.match(sizes,/500px.*30px/);
+  const choices=srcset.split(', ').map(choice=>choice.split(' '));
+  assert.equal(choices.at(-1)[0],item.src);
+  for(const [path,width] of choices.slice(0,-1)){
+   const file=new URL('../dist/'+path.replace(/^\/STEP_3D\/trifoti\//,''),import.meta.url);
+   const original=new URL('../dist/'+item.src.replace(/^\/STEP_3D\/trifoti\//,''),import.meta.url);
+   assert(readFileSync(file).length<readFileSync(original).length);
+   assert(path.endsWith('-'+parseInt(width)+'.webp'));
+  }
+ }
+ assert(adaptable>=10);
+ assert.deepEqual(storyImageOptions('concepts/atlas.webp'),{});
+ assert.match(read('category-stories.js'),/get\('original'\)\.href=frame\.item\.src/);
+ assert.match(read('category-stories.js'),/render\(current,\{original:true\}\)/);
 });

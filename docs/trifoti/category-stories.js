@@ -1,7 +1,8 @@
 import {projects} from './project-data.js?v=20261026-directions';
 import {storyCategory,storyFrames,parseStoryRoute} from './category-stories-data.js?v=20261026-legacy-links';
 import {createStoryNavigation} from './category-stories-navigation.js?v=20261026-legacy-links';
-import {createMediaSlot} from './portfolio-media.js';
+import {createMediaSlot} from './portfolio-media.js?v=20261130-story-responsive';
+import {storyImageOptions} from './story-image-options.js?v=20261130-story-responsive';
 import {keepDialogFocus,galleryArrow} from './dialog-controls.js?v=20261022-gallery';
 import {mountPhotoSwipe} from './gallery-interactions.js?v=20261024-gallery-browse';
 import {visiblePortfolioTarget} from './portfolio-disclosure.js?v=20261026-directions';
@@ -14,7 +15,7 @@ export function mountCategoryStories({document,window,onFullCase=()=>{},beforeOp
  let current=null,opener=null,cancelReturn=()=>{};
  const slot=createMediaSlot({document,host:get('media'),status:get('status'),onError:()=>get('retry').hidden=false,onReady:()=>{if(document.activeElement===get('retry'))get('media').focus({preventScroll:true});get('retry').hidden=true}});
  const navigation=createStoryNavigation({location:window.location,history:window.history,onOpen:render,onClose:()=>{if(dialog.open)dialog.close();slot.clear()}});
- function render(route){
+ function render(route,{original=false}={}){
   cancelReturn();current=route;beforeOpen();const category=storyCategory(route.category),frames=storyFrames(category.id),frame=frames[route.index],project=frame&&projects[frame.key];
   // Removing focused media or hiding a control can move native focus to <body>.
   // Remember it before the update; leave surviving controls and initial opening alone.
@@ -28,8 +29,9 @@ export function mountCategoryStories({document,window,onFullCase=()=>{},beforeOp
   get('direction').hidden=!!frame;get('direction').href='#'+category.service;
   get('progress').replaceChildren();for(let i=0;i<(project?.media.length||1);i++){const segment=document.createElement('span');segment.className=i<=(frame?.index||0)?'is-seen':'';segment.setAttribute('aria-hidden','true');get('progress').append(segment)}
   const last=!frame||route.index===frames.length-1;get('prev').disabled=route.index===0;get('next').hidden=last;get('restart').hidden=!frame||!last;get('end').hidden=!last;get('end').textContent=frame?'Последний кадр этого направления. Можно начать сначала или открыть полный кейс.':'Это знакомство с направлением, а не пример выполненного проекта.';
+  if(previousFocus===get('retry'))get('media').focus({preventScroll:true});
   get('retry').hidden=true;get('original').hidden=!frame;
-  if(frame){get('original').href=frame.item.src;get('original').textContent=frame.item.type==='video'?'Открыть исходное видео ↗':'Открыть исходное фото ↗';slot.show(frame.item,{video:frame.item.type==='video'});get('media').classList.remove('story-intro-art')}
+  if(frame){get('original').href=frame.item.src;get('original').textContent=frame.item.type==='video'?'Открыть исходное видео ↗':'Открыть исходное фото ↗';const video=frame.item.type==='video';slot.show(frame.item,{video,...(video||original?{}:storyImageOptions(frame.item.src))});get('media').classList.remove('story-intro-art')}
   else{slot.clear();get('media').classList.add('story-intro-art');get('media').dataset.direction=category.id}
   // A new frame starts at its image, even after using the lower controls on a short screen.
   if(dialog.open&&dialog.scrollTop>0&&[get('prev'),get('next'),get('restart')].includes(previousFocus))get('media').focus({preventScroll:true});
@@ -43,7 +45,7 @@ export function mountCategoryStories({document,window,onFullCase=()=>{},beforeOp
  for(const tile of tiles){tile.setAttribute('aria-haspopup','dialog');tile.setAttribute('aria-controls',dialog.id);tile.addEventListener('click',event=>{if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();opener=tile;navigation.open(tile.dataset.storyCategory)})}
  get('close').addEventListener('click',()=>dialog.close());get('prev').addEventListener('click',()=>step(-1));get('next').addEventListener('click',()=>step(1));
  get('restart').addEventListener('click',()=>{const first=storyFrames(current.category)[0];navigation.frame(current.category,first.key,first.id)});
- get('retry').addEventListener('click',()=>{if(current)render(current)});
+ get('retry').addEventListener('click',()=>{if(current)render(current,{original:true})});
  get('full-case').addEventListener('click',event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();const tile=tiles.find(tile=>tile.dataset.storyCategory===current.category),route=navigation.fullCase();if(route)onFullCase(route.key,route.id,tile)});
  get('direction').addEventListener('click',event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();const service=document.getElementById(storyCategory(current.category).service);navigation.visit('#'+service.id);service.open=true;service.scrollIntoView({block:'start'});service.querySelector('summary').focus({preventScroll:true})});
  keepDialogFocus(dialog);
