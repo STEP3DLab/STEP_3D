@@ -128,7 +128,7 @@ test('Fedor mask preserves existing crop and keeps unsupported browsers on origi
  assert(css.includes('.team-portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 32%}'));
  assert(css.includes('.team-card:first-child .team-portrait img{object-position:center 14%}'));
  assert(css.includes('@supports (mask-mode:luminance){'));
- assert(css.includes('.team-card[aria-labelledby="team-fedor"] .team-portrait img{mask-image:'));
+ assert(css.includes('.team-card[aria-labelledby="team-fedor"] .team-portrait.portrait-mask-ready img{mask-image:'));
  assert(css.includes('mask-mode:luminance;mask-size:cover;mask-position:center 14%;mask-repeat:no-repeat'));
  assert(!css.includes('[aria-labelledby="team-khristina"]'));
 });
@@ -153,4 +153,22 @@ test('The served portrait mask keeps the original SVG geometry with a smaller PN
  assert(css.includes('assets/team/fedor-background-mask-lossless-20261111.svg'));
  assert(!css.includes('assets/team/fedor-background-mask-20261026.svg'));
  assert(html.includes('portrait=20261111-lossless-mask'));
+});
+
+test('Portrait background waits for proximity and decode; failure leaves the original visible',async()=>{
+ const {mountPortraitMask}=await import('../dist/portrait-mask.js');
+ for(const success of [true,false]){
+  let signal,adds=0,disconnects=0,observed=0,images=0,finish;
+  const portrait={classList:{add(name){assert.equal(name,'portrait-mask-ready');adds++}}};
+  class Observer{constructor(callback,options){signal=callback;assert.equal(options.rootMargin,'650px 0px')}observe(p){assert.equal(p,portrait);observed++}disconnect(){disconnects++}}
+  class Image{constructor(){images++}decode(){assert.equal(this.crossOrigin,'anonymous');assert.match(this.src,/\/assets\/team\/fedor-background-mask-lossless-20261111\.svg$/);return new Promise((resolve,reject)=>{finish=success?resolve:reject})}}
+  const document={querySelector:()=>portrait},window={IntersectionObserver:Observer,Image,CSS:{supports:()=>true}};
+  mountPortraitMask({document,window});
+  assert.equal(observed,1);signal([{isIntersecting:false}]);assert.equal(images,0);assert.equal(adds,0);
+  signal([{isIntersecting:true}]);assert.equal(images,1);assert.equal(disconnects,1);assert.equal(adds,0);
+  finish();await Promise.resolve();assert.equal(adds,Number(success));
+  mountPortraitMask({document,window:{...window,IntersectionObserver:undefined}});assert.equal(observed,1);
+ }
+ assert.match(html,/src="portrait-mask\.js\?v=20261130"/);
+ assert.match(html,/portrait-defer=20261130/);
 });
