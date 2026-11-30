@@ -2,7 +2,7 @@ import {keepFocusedReturnVisible} from './gallery-return-focus.js?v=20261130-cas
 import {fillCaseDirection} from './case-enquiry.js?v=20261111-brief-links';
 import {initializePortfolioDisclosure,visiblePortfolioTarget} from './portfolio-disclosure.js?v=20261104-red7';
 import {appendSelectionReference,mountReferenceManager} from './reference-manager.js?v=20261119-context';
-import {mountPhotoDetail} from './gallery-photo-detail.js?v=20261104-red7&anchor=20261130&viewport=20261130';
+import {mountPhotoDetail} from './gallery-photo-detail.js?v=20261104-red7&anchor=20261130&viewport=20261130&center=20261201';
 import {modeLinks} from './view-context.js?v=20261104-red7';
 import {optionalModule,optionalFallback} from './optional-module.js?v=20261104-red7';
 import {initializeBriefExperience,initializeBackToTop} from './experience-ux.js?v=20261111-print-intent';

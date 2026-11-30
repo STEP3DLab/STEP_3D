@@ -59,6 +59,8 @@ def apply(target):
         h=re.sub(r'(href="warm-theme\.css\?[^"]+)"', r'\1&amp;bear=20261130-native"', h, count=1)
     if '&amp;photo-viewport=20261130' not in h:
         h=re.sub(r'(src="app\.js\?[^"]+)"', r'\1&amp;photo-viewport=20261130"', h, count=1)
+    if '&amp;photo-center=20261201' not in h:
+        h=re.sub(r'(src="app\.js\?[^"]+)"', r'\1&amp;photo-center=20261201"', h, count=1)
     if '&amp;video-lifecycle=20261130' not in h:
         h=re.sub(r'(src="app\.js\?[^"]+)"', r'\1&amp;video-lifecycle=20261130"', h, count=1)
     h=h.replace('\n\n  <script type="importmap">', '\n    <script type="importmap">')
@@ -72,7 +74,7 @@ def apply(target):
     # Match the module version after the RED7 resource renderer rewrites URLs.
     light = Path(target) / 'light.html'
     html = light.read_text()
-    html = re.sub(r'(src="light-view\.js\?v=20261104-red7)(?:&amp;preview=20261124)?(?:&amp;original=20261124)?(?:&amp;one-video=20261130)?(")', r'\1&amp;preview=20261124&amp;original=20261124&amp;one-video=20261130\2', html)
+    html = re.sub(r'(src="light-view\.js\?v=20261104-red7)(?:&amp;preview=20261124)?(?:&amp;original=20261124)?(?:&amp;one-video=20261130)?(?:&amp;player-focus=20261130)?(")', r'\1&amp;preview=20261124&amp;original=20261124&amp;one-video=20261130&amp;player-focus=20261130\2', html)
     light.write_text(html)
 
     # Pair the blue recovery markup with its matching independent runtime.
