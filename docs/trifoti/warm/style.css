@@ -403,6 +403,7 @@ form .brief-counter[data-near-limit="true"]{color:#075e9d;font-weight:700}
  button,.button,select,input,textarea{border:1px solid ButtonText}
  :is(a,button,input,textarea,select,summary):focus-visible{outline:3px solid Highlight;outline-offset:3px}
  :is(button,[role="button"])[aria-pressed="true"],.gallery-thumb.active{outline:2px solid Highlight;outline-offset:2px;border-color:Highlight}
+ .gallery-thumb.active:focus-visible{outline:3px solid Highlight;outline-offset:-4px}
  .header nav a[aria-current="location"]{color:LinkText;text-decoration:underline;text-decoration-thickness:3px}
  form [aria-invalid="true"]{border:2px dashed CanvasText}
  form .brief-field-error{color:CanvasText}

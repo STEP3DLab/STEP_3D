@@ -84,3 +84,13 @@ test('Both photo galleries preserve the inspected image point on another zoom st
   }
  }
 });
+
+test('System palettes retain a distinct inner keyboard ring on the selected gallery thumbnail',()=>{
+ const root=new URL('../../',import.meta.url);
+ const read=path=>readFileSync(new URL(path,root),'utf8');
+ for(const p of ['trifoti/','docs/trifoti/','trifoti/warm/','docs/trifoti/warm/','trifoti-source/dist/','trifoti-source/warm/runtime/']){
+  const rules=read(p+'style.css').match(/@media\(forced-colors:active\)\{([\s\S]*?)\n\}/g)||[];
+  assert(rules.some(rule=>rule.includes('.gallery-thumb.active{outline:2px solid Highlight;outline-offset:2px')&&rule.includes('.gallery-thumb.active:focus-visible{outline:3px solid Highlight;outline-offset:-4px}')));
+  if(!p.includes('/runtime/'))assert.match(read(p+'index.html'),/style[.]css\?[^"]+&amp;thumb-focus=20261130/);
+ }
+});
