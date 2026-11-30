@@ -29,6 +29,19 @@ def responsive_project_covers(html):
         return tag.replace(original, original + addition, 1)
     return re.sub(r'<img\b[^>]*\bsrc="/STEP_3D/trifoti/assets/projects/([^"]+)"[^>]*>', cover, html)
 
+
+def responsive_concept_covers(html):
+    import re
+    widths = {'atlas': 1024, 'wolves': 1774}
+    def cover(match):
+        tag, name = match[0], match[1]
+        if ' srcset=' in tag or ' loading="lazy"' not in tag:
+            return tag
+        candidates = ', '.join(f'concepts/{name}-{width}.webp {width}w' for width in (480, 800))
+        source = f'src="concepts/{name}.webp"'
+        return tag.replace(source, source + f' srcset="{candidates}, concepts/{name}.webp {widths[name]}w" sizes="auto, (max-width: 800px) 92vw, 600px"', 1)
+    return re.sub(r'<img\b[^>]*\bsrc="concepts/(atlas|wolves)\.webp"[^>]*>', cover, html)
+
 def apply(target):
     for source in Path(__file__).parent.iterdir():
         if source.suffix not in ('.js','.css'): continue
@@ -50,7 +63,7 @@ def apply(target):
     h=h.replace('\n\n<details class="premium-categories">', '\n<details class="premium-categories">')
     if '&amp;font=20261130-common' not in h:
         h=re.sub(r'(href="style\.css\?[^"]+)"', r'\1&amp;font=20261130-common"', h, count=1)
-    h=responsive_project_covers(h)
+    h=responsive_concept_covers(responsive_project_covers(h))
     h=h.rstrip()+'\n\n'
     p.write_text(h)
 
