@@ -30,6 +30,8 @@ export function initializeLightView({document,window}){
   frame.addEventListener('keydown',event=>{const direction=galleryArrow(event);if(direction&&project.media.length>1){event.preventDefault();step(direction)}});
   load.addEventListener('click',()=>{if(originalRequested)return;hideRetry();previewing=false;const item=project.media[index],video=item.type==='video';originalAction(video?'Управление видео открыто':'Загружается оригинал…',true);const player=slot.show(item,{video});
    // Keep controls available without allowing two case videos to play together.
+   // The video precedes the trigger in Tab order. Bring its native controls to the visitor.
+   if(video&&document.activeElement===load)player.focus();
    if(video)player.addEventListener('play',()=>{
      if(!host.contains(player)||player.paused)return;
      for(const other of slots)if(other!==slot)other.pause();

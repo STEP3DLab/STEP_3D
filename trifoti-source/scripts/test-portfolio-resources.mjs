@@ -322,15 +322,15 @@ for(const [id,type] of [['white-front','IMG'],['clay-turntable','VIDEO']]){
  });
 }
 for(const [id,event,ready] of [['white-front','load','Оригинал загружен'],['clay-turntable','loadeddata','Управление видео открыто']]){
- test(`Light original cannot re-request ${id} until an explicit failure; focus stays put`,()=>{
+ test(`Light original cannot re-request ${id} until an explicit failure; focused action exposes native player`,()=>{
   const f=lightFixture('#project/mascot/media/'+id),frame=f.frame('mascot'),host=frame.children[1],load=frame.children[4];
   load.focus();load.emit('click');const original=host.children[0];
   assert.equal(load.attrs['aria-disabled'],'true');
   load.emit('click');assert.equal(host.children[0],original);
   original.emit(event);assert.equal(load.textContent,ready);
-  load.emit('click');assert.equal(host.children[0],original);assert.equal(f.document.activeElement,load);
+  load.emit('click');assert.equal(host.children[0],original);assert.equal(f.document.activeElement,original.tagName==='VIDEO'?original:load);
   original.emit('error');assert.equal(load.textContent,'Повторить загрузку');assert.equal(load.attrs['aria-disabled'],'false');
-  load.emit('click');assert.notEqual(host.children[0],original);assert.equal(f.document.activeElement,load);
+  load.focus();load.emit('click');assert.notEqual(host.children[0],original);assert.equal(f.document.activeElement,original.tagName==='VIDEO'?host.children[0]:load);
   frame.children[0].children[2].emit('click');assert.equal(load.attrs['aria-disabled'],'false');
  });
 }
@@ -389,7 +389,7 @@ for(const [key,id] of [['mascot','white-front'],['gesture','gesture-turntable'],
  third.emit('load');assert.equal(retry.hidden,true);assert.equal(f.document.activeElement,frame);assert.deepEqual(frame.focusOptions,{preventScroll:true});
  assert.equal(load.textContent,item.type==='video'?'Показать управление видео':'Загрузить оригинал фото');
  load.focus();load.emit('click');const original=host.children[0];assert.equal(original.src,item.src);assert.equal(original.tagName,item.type==='video'?'VIDEO':'IMG');
- assert.equal(f.document.activeElement,load);if(item.type==='video'){assert.equal(original.preload,'none');assert.equal(original.autoplay,undefined)}
+ assert.equal(f.document.activeElement,item.type==='video'?original:load);if(item.type==='video'){assert.equal(original.preload,'none');assert.equal(original.autoplay,undefined)}
  original.emit('error');assert.equal(load.textContent,'Повторить загрузку');assert.equal(retry.hidden,true);
  load.emit('click');assert.equal(host.children[0].src,item.src);
 });
