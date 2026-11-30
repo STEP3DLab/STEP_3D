@@ -29,3 +29,9 @@ def apply(target):
     html = light.read_text()
     html = re.sub(r'(src="light-view\.js\?v=20261104-red7)(?:&amp;preview=20261124)?(?:&amp;original=20261124)?(")', r'\1&amp;preview=20261124&amp;original=20261124\2', html)
     light.write_text(html)
+
+    # Pair the blue recovery markup with its matching independent runtime.
+    meeting = Path(target) / 'meeting.html'
+    html = meeting.read_text()
+    html = re.sub(r'(src="meeting\.js\?v=)[^"]+', r'\g<1>20261130-blue-recovery', html)
+    meeting.write_text(html)

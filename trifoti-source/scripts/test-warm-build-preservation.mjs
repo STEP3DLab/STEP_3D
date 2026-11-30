@@ -12,11 +12,13 @@ test('warm bear controls match its runtime contract',()=>{
  assert.doesNotMatch(html.match(/<video[^>]*id="bear-video"[^>]*>/)[0],/\bcontrols\b/);
  for(const id of ['bear-keyboard-help','rotate-toggle','bear-reset']) assert.doesNotMatch(html.match(new RegExp('<[^>]*id="'+id+'"[^>]*>'))[0],/\bhidden\b/);
 });
-test('warm meeting empty state remains visible without base-only initialization',()=>{
+test('warm meeting generator keeps the recovery and selection markup contracts',()=>{
  const meeting=readFileSync(new URL('meeting.html',output),'utf8');
- assert.doesNotMatch(meeting,/id="meeting-(loading|selection)"/);
- assert.match(meeting,/<section id="meeting-empty"><h1>Какие работы показать\?/);
- assert.match(meeting,/<noscript>.*cases\/red7-panels\.html/s);
+ assert.match(meeting,/<section id="meeting-empty"><div id="meeting-loading"><h1>Открываем выбранные работы/);
+ assert.match(meeting,/<div id="meeting-selection" hidden><h1>Какие работы показать\?/);
+ const transforms=readFileSync(new URL('apply.py',source),'utf8');
+ assert.match(transforms,/20261130-blue-recovery/);
+ assert.match(meeting,/<script type="module" src="meeting\.js\?v=20261130-blue-recovery">/);
 });
 
 test('RED7 covers use responsive derivatives only on the warm homepage',()=>{
