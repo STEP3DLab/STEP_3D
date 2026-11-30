@@ -82,6 +82,5 @@ runpy.run_path(str(root/'trifoti-source/warm/premium/apply.py'))['apply'](target
 runpy.run_path(str(root/'trifoti-source/warm/case-media-index/apply.py'))['apply'](target)
 # Publish identical files for either GitHub Pages source layout.
 mirror=root/'docs/trifoti/warm'
-(mirror/'gallery-return-focus.js').unlink(missing_ok=True)
 shutil.copytree(target,mirror,dirs_exist_ok=True)
 print('Built warm edition and docs mirror')

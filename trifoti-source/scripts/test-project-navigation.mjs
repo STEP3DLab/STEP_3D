@@ -85,7 +85,7 @@ test('Footer case links preserve modified navigation and remember their visible 
  assert(app.includes("enhanceProjectCards($$('a[data-case-link]')"));
  assert(app.includes('rememberProjectOpener(link);caseNavigation.open(link.dataset.caseLink)'));
  assert(app.includes('projectOpener?.dataset.caseLink===galleryProject'));
- assert(app.includes('visiblePortfolioTarget(projectOpener)&&openerMatches?projectOpener:'));
+ assert(app.includes("visiblePortfolioTarget(projectOpener)&&(mode==='back'||openerMatches)?projectOpener:"));
 });
 
 test('Adjacent cases keep one gallery entry and original return route',()=>{const b=browser('https://example.test/#directions');b.nav.open('mascot');b.nav.switchCase('pink');b.nav.switchCase('stdAwards');assert.equal(b.history.length,2);assert.equal(b.rendered,'stdAwards');assert.equal(b.close(),'back');b.flush();assert.equal(b.location.hash,'#directions');b.history.forward();b.flush();assert.equal(b.rendered,'stdAwards')});
@@ -137,4 +137,13 @@ for(const stale of ['closed','replaced','frame'])test(`Gallery clipboard denial 
  if(stale==='replaced')f.shareButton.isConnected=false;
  if(stale==='frame')f.shareURL.value='https://step3dlab.github.io/STEP_3D/trifoti/#project/stdAwards/media/award-ceremony';
  f.failure();await pending;assert.equal(f.shareStatus.textContent,'');assert.equal(f.shareFallback.hidden,true);assert.equal(f.document.activeElement,newer);assert.equal(f.shareURL.selected,false);
+});
+
+test('both homepages keep a visible launcher when the case changes inside an owned history entry',()=>{
+ for(const path of ['../dist/app.js','../../trifoti/warm/app.js']){
+  const source=readFileSync(new URL(path,import.meta.url),'utf8');
+  assert(source.includes("visiblePortfolioTarget(projectOpener)&&(mode==='back'||openerMatches)?projectOpener:"));
+  assert.match(source,/const reveal=target!==projectOpener;projectOpener=null;projectOpenerFallback=null/);
+  assert.match(source,/keepFocusedReturnVisible\(\{target,document,window,isOpen:\(\)=>projectDialog\.open,mode,reveal\}\)/);
+ }
 });

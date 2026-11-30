@@ -46,8 +46,6 @@ def apply(target):
     for source in Path(__file__).parent.iterdir():
         if source.suffix not in ('.js','.css'): continue
         shutil.copyfile(source,Path(target)/source.name)
-    # Base-only module; independent warm app has no dependency on it.
-    (Path(target)/'gallery-return-focus.js').unlink(missing_ok=True)
 
     import re
     p=Path(target)/'index.html';h=p.read_text()

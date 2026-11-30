@@ -92,10 +92,12 @@ function rememberProjectOpener(opener){
 function restoreProjectFocus(mode){
  cancelProjectReturn();
  const card=$(`[data-project="${galleryProject}"]`),openerMatches=projectOpener?.closest('.exploration-panel')||projectOpener?.dataset.project===galleryProject||projectOpener?.dataset.caseLink===galleryProject||projectOpener?.getAttribute('href')==='#project/'+galleryProject||projectOpener?.dataset.storyCategory;
- const target=visiblePortfolioTarget(projectOpener)&&openerMatches?projectOpener:visiblePortfolioTarget(projectOpenerFallback)?projectOpenerFallback:visiblePortfolioTarget(card)?card:$('#all-projects-summary');
- target?.focus({preventScroll:mode!=='fallback'});
+ const target=visiblePortfolioTarget(projectOpener)&&(mode==='back'||openerMatches)?projectOpener:visiblePortfolioTarget(projectOpenerFallback)?projectOpenerFallback:visiblePortfolioTarget(card)?card:$('#all-projects-summary');
+ // The owned history entry stays the same when the visitor changes case.
+ const reveal=target!==projectOpener;projectOpener=null;projectOpenerFallback=null;
  if(!target)return;
- cancelProjectReturn=keepFocusedReturnVisible({target,document,window,isOpen:()=>projectDialog.open,mode,reveal:target!==projectOpener});
+ target.focus({preventScroll:mode!=='fallback'});
+ cancelProjectReturn=keepFocusedReturnVisible({target,document,window,isOpen:()=>projectDialog.open,mode,reveal});
 }
 function showSlide(index,retrying=false,updateRoute=true){
  const project=projects[galleryProject];if(!project?.media.length)return;
@@ -169,7 +171,7 @@ enhanceProjectCards($$('a[data-case-link]'),{dialog:projectDialog,onOpen:link=>{
 addEventListener('popstate',caseNavigation.sync);addEventListener('hashchange',caseNavigation.sync);
 projectDialog.addEventListener('cancel',event=>{if(photoDetail?.reset())event.preventDefault()});
 projectDialog.addEventListener('keydown',e=>{if(photoDetail?.key(e))return;if(!projectDialog.open||projects[galleryProject]?.media.length<2)return;const step=galleryArrow(e);if(step){e.preventDefault();showSlide(galleryIndex+step)}});
-projectDialog.addEventListener('close',()=>{if(projectDialog.open)return;photoDetail?.reset();slideRevision++;clearMediaWait();$$('video',projectDialog).forEach(releaseGalleryVideo);const mode=caseNavigation.closed();if(mode!=='route')restoreProjectFocus(mode)});
+projectDialog.addEventListener('close',()=>{if(projectDialog.open)return;photoDetail?.reset();slideRevision++;clearMediaWait();$$('video',projectDialog).forEach(releaseGalleryVideo);const mode=caseNavigation.closed();if(mode!=='route')restoreProjectFocus(mode);else{projectOpener=null;projectOpenerFallback=null}});
 caseNavigation.sync();
 optionalModule({load:()=>import('./category-stories.js?v=20261026-legacy-links&stories=20261026-story-polish&focus=20261105&return=20261106-story-return&deps=20261125'),mount:({mountCategoryStories})=>{categoryStories=mountCategoryStories({document,window,beforeOpen:()=>caseNavigation.sync(),onFullCase:(key,id,tile)=>{rememberProjectOpener(tile);caseNavigation.sync()}})},onError:()=>{const help=$('.category-story-help');help.textContent='Истории не загрузились. Карточки открывают страницы проектов или описания направлений.'}})();
 import('./bear-video.js?v=20261024-ux25&fallback=20261106-native-bear&recovery=20261106-gif-error&wrap=20261127').catch(()=>{const status=$('#bear-keyboard-help');if(status)status.textContent='Дополнительное управление не загрузилось. Используйте встроенные кнопки видео.';$$('#rotate-toggle, #bear-reset').forEach(button=>button.disabled=true)});
