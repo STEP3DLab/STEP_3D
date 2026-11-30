@@ -59,6 +59,8 @@ def apply(target):
         h=re.sub(r'(href="warm-theme\.css\?[^"]+)"', r'\1&amp;bear=20261130-native"', h, count=1)
     if '&amp;photo-viewport=20261130' not in h:
         h=re.sub(r'(src="app\.js\?[^"]+)"', r'\1&amp;photo-viewport=20261130"', h, count=1)
+    if '&amp;video-lifecycle=20261130' not in h:
+        h=re.sub(r'(src="app\.js\?[^"]+)"', r'\1&amp;video-lifecycle=20261130"', h, count=1)
     h=h.replace('\n\n  <script type="importmap">', '\n    <script type="importmap">')
     h=h.replace('\n\n<details class="premium-categories">', '\n<details class="premium-categories">')
     if '&amp;font=20261130-common' not in h:
