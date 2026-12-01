@@ -14,6 +14,14 @@ export function selectionReturnTarget(document,key){
 export function mountSelectionSummary({host,document,controller}){
  const el=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n};
  const region=el('section');region.className='selection-summary';region.setAttribute('aria-label','Ваша подборка');const title=el('h3'),list=el('ul'),actions=el('div'),compare=el('button','Сравнить выбранное'),meeting=el('a','Показать на встрече'),status=el('p');status.className='form-note';status.setAttribute('role','status');compare.type='button';compare.addEventListener('click',()=>controller.showSelection());actions.className='exploration-actions';actions.append(compare,meeting);region.append(title,list,actions,status);host.append(region);
- controller.subscribe(ids=>{region.hidden=!ids.length;title.textContent=`Ваша подборка · ${ids.length} из 3`;compare.textContent=ids.length<2?'Открыть подборку':'Сравнить выбранное';meeting.href='meeting.html#show/'+ids.join(',')+'/0';list.replaceChildren();for(const key of ids){const item=el('li'),name=el('span',projects[key].title),remove=el('button','Убрать');remove.type='button';remove.setAttribute('aria-label','Убрать из подборки: '+projects[key].title);remove.addEventListener('click',()=>{controller.toggle(key,false);if(!region.hidden)(list.querySelector('button')||compare).focus({preventScroll:true});else selectionReturnTarget(document,key)?.focus()});item.append(name,remove);list.append(item)}});
+ let removeButtons=[];
+ controller.subscribe(ids=>{region.hidden=!ids.length;title.textContent=`Ваша подборка · ${ids.length} из 3`;compare.textContent=ids.length<2?'Открыть подборку':'Сравнить выбранное';meeting.href='meeting.html#show/'+ids.join(',')+'/0';list.replaceChildren();removeButtons=[];for(const [index,key] of ids.entries()){const item=el('li'),name=el('span',projects[key].title),remove=el('button','Убрать');remove.type='button';remove.setAttribute('aria-label','Убрать из подборки: '+projects[key].title);remove.addEventListener('click',()=>{
+  const hadFocus=document.activeElement===remove;
+  controller.toggle(key,false);
+  if(!hadFocus)return;
+  // Keep keyboard focus near the removed row; let the browser reveal the new target.
+  const target=region.hidden?selectionReturnTarget(document,key):removeButtons[index]||removeButtons[index-1]||compare;
+  target?.focus();
+ });removeButtons.push(remove);item.append(name,remove);list.append(item)}});
  return {region,status};
 }

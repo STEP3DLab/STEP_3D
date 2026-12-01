@@ -90,7 +90,7 @@ test('Card and case buttons share max-three state without moving focus or naviga
  f.location.hash='#explore/mascot,pink,gesture';f.controller.sync();assert.equal(f.location.hash,'#explore/pink,gesture');assert.deepEqual(f.controller.getSelected(),['pink','gesture']);
 });
 test('Compact summary is absent when empty, removes one item and opens comparison deliberately',()=>{
- const f=exploration(),host=f.el('div');f.host.append(host);const {region}=mountSelectionSummary({host,document:f.document,controller:f.controller});assert.equal(region.hidden,true);f.controller.toggle('mascot');f.controller.toggle('pink');assert.equal(region.hidden,false);assert.equal(region.querySelectorAll('li').length,2);region.querySelector('button').emit('click');assert.deepEqual(f.controller.getSelected(),['pink']);assert(region.contains(f.document.activeElement));region.querySelectorAll('button').at(-1).emit('click');assert.equal(f.document.getElementById('explore-selection').hidden,false);
+ const f=exploration(),host=f.el('div');f.host.append(host);const {region}=mountSelectionSummary({host,document:f.document,controller:f.controller});assert.equal(region.hidden,true);f.controller.toggle('mascot');f.controller.toggle('pink');assert.equal(region.hidden,false);assert.equal(region.querySelectorAll('li').length,2);const remove=region.querySelector('button');remove.focus();remove.emit('click');assert.deepEqual(f.controller.getSelected(),['pink']);assert(region.contains(f.document.activeElement));region.querySelectorAll('button').at(-1).emit('click');assert.equal(f.document.getElementById('explore-selection').hidden,false);
 });
 function zoom({observe=false}={}){const f=fixture(),viewer=f.el('div'),host=f.el('div'),image=f.el('img');let observer;
  if(observe)f.window.ResizeObserver=class{constructor(callback){observer=this;this.callback=callback}observe(target,options){this.target=target;this.options=options}disconnect(){this.disconnected=true}};
@@ -175,7 +175,7 @@ test('Story-first selection stays visible outside closed catalog and explicitly 
  f.location.hash='#project/stdAwards/media/award-series';const button=f.el('button');f.host.append(button);bindSelectionButton({button,key:'stdAwards',controller,status:f.el('p')});button.focus();button.emit('click');assert.equal(f.document.activeElement,button);assert.match(f.location.hash,/^#project\//);assert.equal(f.history.entries.length,0);
  f.location.hash='#projects';controller.sync();assert(!catalog.open);assert(!region.hidden);assert(!catalog.contains(region));assert.equal(region.querySelectorAll('li').length,1);assert.deepEqual(controller.getSelected(),['stdAwards']);
  const compare=region.querySelectorAll('button').at(-1);assert.equal(compare.textContent,'Открыть подборку');compare.emit('click');assert(catalog.open);assert(f.document.getElementById('explore').open);assert.equal(f.document.activeElement.attrs['aria-controls'],'explore-selection');assert.equal(f.history.entries.length,0);
- catalog.open=false;region.querySelector('button').emit('click');assert(region.hidden);assert.equal(f.document.activeElement,summary);
+ catalog.open=false;const remove=region.querySelector('button');remove.focus();remove.emit('click');assert(region.hidden);assert.equal(f.document.activeElement,summary);
  assert.match(read('app.js'),/\$\('#all-projects'\)\.before\(summaryHost\)/);assert.doesNotMatch(read('app.js'),/portfolio-toolbar'\)\.after\(summaryHost\)/);
 });
 test('Selection removal never focuses a hidden, detached or closed-disclosure control',()=>{
@@ -202,11 +202,20 @@ for(const destination of ['card','filter','closed-catalog','detached-card'])test
  assert.equal(target.focusOptions,undefined,'Returning focus must not suppress the browser scroll into view');
  assert.equal(f.location.hash,'#projects');
 });
-test('Removing one of several summary items keeps focus local without forcing a scroll',()=>{
+for(const [index,expected] of [[0,'pink'],[1,'gesture'],[2,'pink']])test(`Summary removal at row ${index+1} focuses its surviving neighbour`,()=>{
  const f=exploration(),host=f.el('div');f.host.append(host);const {region}=mountSelectionSummary({host,document:f.document,controller:f.controller});
- f.controller.toggle('mascot');f.controller.toggle('pink');region.querySelector('button').emit('click');
- assert(!region.hidden);assert(region.contains(f.document.activeElement));assert.deepEqual(f.document.activeElement.focusOptions,{preventScroll:true});
- assert.deepEqual(f.controller.getSelected(),['pink']);
- assert.match(read('app.js'),/selection-controls\.js\?[^']*&return=20261106-summary/);
- assert.match(read('index.html'),/app\.js\?[^"]*&amp;selection=20261106-summary-return/);
+ const keys=['mascot','pink','gesture'];keys.forEach(key=>f.controller.toggle(key));
+ const remove=region.querySelectorAll('li')[index].querySelector('button');
+ remove.focus();remove.emit('click');
+ const remaining=keys.filter((_,i)=>i!==index),target=region.querySelectorAll('li')[remaining.indexOf(expected)].querySelector('button');
+ assert(!region.hidden);assert.equal(f.document.activeElement,target);assert.equal(target.focusOptions,undefined);
+ assert.deepEqual(f.controller.getSelected(),remaining);
+ assert.match(read('app.js'),/selection-controls\.js\?[^']*&return=20261106-summary&removeFocus=20261201/);
+ assert.match(read('index.html'),/app\.js\?[^"]*&amp;removeFocus=20261201/);
+});
+test('An unfocused summary removal does not steal focus from a different control',()=>{
+ const f=exploration(),host=f.el('div'),external=f.el('button');f.host.append(host,external);
+ const {region}=mountSelectionSummary({host,document:f.document,controller:f.controller});
+ f.controller.toggle('mascot');f.controller.toggle('pink');external.focus();region.querySelector('button').emit('click');
+ assert.equal(f.document.activeElement,external);assert.deepEqual(f.controller.getSelected(),['pink']);
 });
