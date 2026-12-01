@@ -6,7 +6,7 @@ import {mountPhotoDetail} from './gallery-photo-detail.js?v=20261104-red7&anchor
 import {modeLinks} from './view-context.js?v=20261104-red7';
 import {optionalModule,optionalFallback} from './optional-module.js?v=20261104-red7';
 import {initializeBriefExperience,initializeBackToTop} from './experience-ux.js?v=20261111-print-intent';
-import {initializePortfolioFilters} from './portfolio-filters.js?v=20261104-red7';
+import {initializePortfolioFilters} from './portfolio-filters.js?v=20261104-red7&history=20261201';
 import {mediaId,mediaIndex} from './exploration-data.js?v=20261104-red7';
 import {mountRelated} from './related-works.js?v=20261104-red7';
 import {enhanceProjectCards} from './project-card-links.js';

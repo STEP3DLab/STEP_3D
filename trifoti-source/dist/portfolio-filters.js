@@ -60,8 +60,16 @@ export function initializePortfolioFilters({document,window}){
  }
  reset?.addEventListener('click',()=>{buttons[0].focus();select('all')});
  for(const link of document.querySelectorAll('a[data-show-projects]'))link.addEventListener('click',event=>{
-  // Only choose the collection; the native anchor owns scrolling and history.
-  if(ordinaryClick(event))select(link.dataset.showProjects);
+  if(!ordinaryClick(event))return;
+  const key=link.dataset.showProjects,hash=link.getAttribute('href');
+  if(!window||!hash?.startsWith('#')){select(key);return}
+  const source=new URL(window.location.href),destination=new URL(hash,source);
+  if(destination.href===source.href){select(key);return}
+  // Wait for the native anchor's own entry. Replacing the query before the
+  // default click action would overwrite the entry the Back button restores.
+  window.addEventListener('hashchange',change=>{
+   if(!event.defaultPrevented&&change.oldURL===source.href&&change.newURL===destination.href&&window.location.href===destination.href)select(key);
+  },{once:true});
  });
  const controller={select};
  const initial=buttons.find(button=>button.getAttribute('aria-pressed')==='true')?.dataset.filter||'all';

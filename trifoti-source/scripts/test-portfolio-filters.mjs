@@ -17,7 +17,7 @@ function fixture(categories=['sculpture','sculpture','sculpture','sculpture','aw
   button.setAttribute('aria-pressed',String(key==='all'));return button;
  });
  const cards=categories.map((category,index)=>node({category,project:`project-${index}`}));
- const links=['sculpture','awards','all'].map(showProjects=>node({showProjects}));
+ const links=['sculpture','awards','all'].map(showProjects=>{const link=node({showProjects});link.setAttribute('href','#projects');return link});
  const status=node(),empty=node(),emptyBrief=node(),controls=node();controls.hidden=true;
  const root={querySelectorAll:selector=>selector==='button[data-filter]'?buttons:selector==='.project-card[data-category][data-project]'?cards:[]};
  const nodes={projects:root,'portfolio-filters':controls,'filter-status':status,'project-empty':empty,'empty-category-brief':emptyBrief};
@@ -170,4 +170,37 @@ test('History filtering preserves visible focus and rescues a newly hidden card'
  f.document.activeElement=f.cards[0].selection;href='https://example.test/?filter=awards';events.popstate();
  assert.equal(f.document.activeElement,f.buttons[2]);
  f.document.activeElement=f.cards[4];href='https://example.test/';events.popstate();assert.equal(f.document.activeElement,f.cards[4]);
+});
+
+test('Category links write the filter only on the new native anchor entry',()=>{
+ const f=fixture(),handlers={},writes=[];
+ let href='https://example.test/trifoti/?review=1&filter=awards#directions';
+ const oldURL=href;
+ const win={location:{get href(){return href}},history:{replaceState(_state,_title,value){href=value;writes.push(value)}},addEventListener(name,fn,options){handlers[name]=fn;if(name==='hashchange')assert.deepEqual(options,{once:true})}};
+ initializePortfolioFilters({...f,window:win});
+ f.links[0].click();
+ assert.equal(href,oldURL);assert.equal(writes.length,0);assert.deepEqual(f.active(),['awards']);
+ href=new URL('#projects',oldURL).href;
+ handlers.popstate();handlers.hashchange({oldURL,newURL:href});
+ assert.equal(new URL(href).searchParams.get('filter'),'sculpture');
+ assert.equal(new URL(href).searchParams.get('review'),'1');
+ assert.equal(new URL(href).hash,'#projects');assert.deepEqual(f.active(),['sculpture']);
+ const forward=href;
+ href=oldURL;handlers.popstate();assert.deepEqual(f.active(),['awards']);
+ href=forward;handlers.popstate();assert.deepEqual(f.active(),['sculpture']);
+ f.links[2].click();assert.equal(new URL(href).searchParams.get('filter'),null);
+ assert.equal(writes.length,2);
+});
+
+test('A different or prevented anchor navigation cannot apply the pending category',()=>{
+ for(const prevented of [false,true]){
+  const f=fixture(),handlers={};
+  let href='https://example.test/trifoti/?filter=awards#directions';
+  const oldURL=href,event={button:0,defaultPrevented:false};
+  initializePortfolioFilters({...f,window:{location:{get href(){return href}},history:{replaceState(){throw Error('Unrelated navigation was rewritten')}},addEventListener(name,fn){handlers[name]=fn}}});
+  f.links[0].click(event);event.defaultPrevented=prevented;
+  href=new URL(prevented?'#projects':'#process',oldURL).href;
+  handlers.hashchange({oldURL,newURL:href});
+  assert.deepEqual(f.active(),['awards']);
+ }
 });
