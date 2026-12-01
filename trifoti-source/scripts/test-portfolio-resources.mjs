@@ -458,11 +458,13 @@ test('Meeting keeps opened video controls and only retries a failed resource',()
  const f=fixture('#show/gesture/0');initializeMeeting(f);
  const load=f.nodes['meeting-load'],host=f.nodes['meeting-media'];load.focus();load.emit('click');
  const video=host.children[0];assert.equal(video.tagName,'VIDEO');assert.equal(load.attrs['aria-disabled'],'true');
- assert.equal(load.textContent,'Управление видео открыто');assert.equal(f.document.activeElement,load);
+ assert.equal(load.textContent,'Управление видео открыто');assert.equal(f.document.activeElement,video);
  load.emit('click');f.emit('keydown',{key:'ArrowRight'});assert.equal(host.children[0],video);assert.equal(video.paused,undefined);assert.equal(f.changes.length,0);
- video.emit('error');assert.equal(load.attrs['aria-disabled'],undefined);assert.equal(load.textContent,'Повторить загрузку');
+ video.emit('error');assert.equal(load.attrs['aria-disabled'],undefined);assert.equal(load.textContent,'Повторить загрузку');assert.equal(f.document.activeElement,load);
  load.emit('click');const retry=host.children[0];assert.notEqual(retry,video);assert.equal(retry.tagName,'VIDEO');assert.equal(video.paused,1);
- assert.equal(load.attrs['aria-disabled'],'true');video.emit('error');assert.equal(load.attrs['aria-disabled'],'true');
+ assert.equal(load.attrs['aria-disabled'],'true');assert.equal(f.document.activeElement,retry);
+ video.emit('error');assert.equal(load.attrs['aria-disabled'],'true');
+ f.nodes['meeting-next'].focus();retry.emit('error');assert.equal(f.document.activeElement,f.nodes['meeting-next']);
 });
 test('Meeting retries a failed photo without replacing a healthy retry',()=>{
  const f=fixture('#show/pink/0');initializeMeeting(f);

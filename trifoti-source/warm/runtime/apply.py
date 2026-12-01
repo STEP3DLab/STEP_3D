@@ -80,5 +80,5 @@ def apply(target):
     # Pair the blue recovery markup with its matching independent runtime.
     meeting = Path(target) / 'meeting.html'
     html = meeting.read_text()
-    html = re.sub(r'(src="meeting\.js\?v=)[^"]+', r'\g<1>20261130-blue-recovery', html)
+    html = re.sub(r'(src="meeting\.js\?v=)[^"]+', r'\g<1>20261130-blue-recovery&amp;player=20261201', html)
     meeting.write_text(html)

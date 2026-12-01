@@ -20,7 +20,11 @@ export function initializeMeeting({document,window}){
  }
  const slot=createMediaSlot({document,host,status,
   onReady:()=>{if(loadState==='loading')loadAction('image','Изображение загружено')},
-  onError:()=>loadAction('retry','Повторить загрузку')
+  onError:()=>{
+   const active=document.activeElement,failedPlayer=active?.tagName==='VIDEO'&&host.contains(active);
+   loadAction('retry','Повторить загрузку');
+   if(failedPlayer)load.focus();
+  }
  });
  function render(){
   const frame=frames[index];if(!frame)return;const p=projects[frame.key],item=frame.item;
@@ -63,7 +67,9 @@ export function initializeMeeting({document,window}){
   if(!item||(loadState!=='retry'&&!(loadState==='idle'&&video)))return;
   loadAction(video?'video':'loading',video?'Управление видео открыто':'Загрузка изображения…');
   get('meeting-caption').textContent=(video?'Видео. ':'')+item.caption;
-  slot.show(item,{video});
+  const node=slot.show(item,{video});
+  // The media comes before its trigger in Tab order. Enter the new native controls.
+  if(video&&document.activeElement===load)node.focus();
  });
  document.addEventListener('keydown',event=>{
   if(event.defaultPrevented||event.isComposing||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;

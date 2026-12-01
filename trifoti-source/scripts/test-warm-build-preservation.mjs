@@ -25,7 +25,7 @@ test('warm meeting generator keeps the recovery and selection markup contracts',
  assert.match(meeting,/<div id="meeting-selection" hidden><h1>Какие работы показать\?/);
  const transforms=readFileSync(new URL('apply.py',source),'utf8');
  assert.match(transforms,/20261130-blue-recovery/);
- assert.match(meeting,/<script type="module" src="meeting\.js\?v=20261130-blue-recovery">/);
+ assert.match(meeting,/<script type="module" src="meeting\.js\?v=20261130-blue-recovery&amp;player=20261201">/);
 });
 
 test('RED7 covers use responsive derivatives only on the warm homepage',()=>{
