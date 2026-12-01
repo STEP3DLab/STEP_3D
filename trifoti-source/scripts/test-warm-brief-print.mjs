@@ -67,3 +67,15 @@ test('Published warm modules match their mirror and use fresh entry versions',()
  assert.match(readFileSync(new URL('../../trifoti/warm/app.js',import.meta.url),'utf8'),/experience-ux\.js\?v=20261111-print-intent/);
  assert.match(readFileSync(new URL('../../trifoti/warm/index.html',import.meta.url),'utf8'),/app\.js\?v=20261111-print-intent/);
 });
+
+test('Both editions use separately named margins only for the explicitly printed brief',()=>{
+ for(const dir of ['../../trifoti/','../../trifoti/warm/']){
+  const read=(root,file)=>readFileSync(new URL(root+file,import.meta.url),'utf8');
+  const css=read(dir,'style.css');
+  assert.equal(css,read(dir.replace('../../','../../docs/'),'style.css'));
+  assert.match(css,/@media print\s*\{\s*@page trifoti-brief\s*\{margin:12mm\}/);
+  assert.match(css,/body\.brief-printing>\.brief-printout\{page:trifoti-brief;padding:0\}/);
+  assert.equal((css.match(/page:trifoti-brief;padding/g)||[]).length,1);
+  assert.match(read(dir,'index.html'),/href="style\.css[^"]*brief-print=20261201/);
+ }
+});

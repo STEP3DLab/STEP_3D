@@ -620,3 +620,13 @@ form .brief-counter[data-near-limit="true"]{color:#a91c24;font-weight:700}
 /* Native video remains usable before scripting or if its module is unavailable. */
 .bear-stage:not([data-controls-ready="true"]){cursor:default}
 .bear-stage video[controls]{mix-blend-mode:normal}
+
+
+/* Page-box margins repeat on every sheet of the explicit brief only. */
+@media print{
+ @page trifoti-brief{margin:12mm}
+ .brief-printout h1{font:700 22pt/1.4 Arial,sans-serif}
+ @supports (page:trifoti-brief){
+  body.brief-printing>.brief-printout{page:trifoti-brief;padding:0}
+ }
+}

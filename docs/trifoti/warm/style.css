@@ -608,3 +608,13 @@ form .brief-counter[data-near-limit="true"]{color:#075e9d;font-weight:700}
 .legacy-direction-choice a{display:flex;align-items:center;min-height:44px;max-width:100%;font-size:14px;line-height:1.5;text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere}
 .legacy-direction-choice a:hover{color:var(--red-text)}
 @media(max-width:600px){.legacy-direction-choice{padding:18px}.legacy-direction-choice nav{flex-direction:column;align-items:flex-start}}
+
+
+/* Page-box margins repeat on every sheet of the explicit brief only. */
+@media print{
+ @page trifoti-brief{margin:12mm}
+ .brief-printout h1{font:700 22pt/1.4 Arial,sans-serif}
+ @supports (page:trifoti-brief){
+  body.brief-printing>.brief-printout{page:trifoti-brief;padding:0}
+ }
+}
