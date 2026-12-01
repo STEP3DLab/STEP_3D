@@ -25,7 +25,9 @@ export function watchGalleryMedia({media,type,viewer,status,retry,announcement,d
  media.addEventListener(type==='video'?'loadedmetadata':'load',()=>{
   if(!isCurrent()||state!=='loading')return;
   cancel(timer);state='ready';viewer.setAttribute('aria-busy','false');status.textContent='';
-  moveFocus();retry.hidden=true;retry.setAttribute('aria-disabled','false');
+  if(type==='video'&&document.activeElement===retry&&isCurrent())media.focus();
+  else moveFocus();
+  retry.hidden=true;retry.setAttribute('aria-disabled','false');
   if(retrying)announcement.textContent=`${type==='video'?'Данные видео получены.':'Изображение загружено.'} ${caption}`;
  },{once:true});
  media.addEventListener('error',()=>{
@@ -33,6 +35,9 @@ export function watchGalleryMedia({media,type,viewer,status,retry,announcement,d
   cancel(timer);state='failed';viewer.setAttribute('aria-busy','false');
   status.textContent='Не удалось загрузить файл. Можно повторить загрузку.';
   retry.hidden=false;retry.setAttribute('aria-disabled','false');
+  // A failed native player no longer responds to playback keys. Only redirect
+  // a visitor who was using that very player; other controls retain focus.
+  if(type==='video'&&document.activeElement===media)retry.focus();
  },{once:true});
  return ()=>{cancel(timer);state='disposed'};
 }

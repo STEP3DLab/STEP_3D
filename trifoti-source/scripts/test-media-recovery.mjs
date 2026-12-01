@@ -7,11 +7,11 @@ import vm from 'node:vm';
 function fixture(type='image'){
  const document={activeElement:null},attrs=new Map(),retryAttrs=new Map();
  const viewer={setAttribute:(k,v)=>attrs.set(k,v),focus(){document.activeElement=viewer;viewer.focuses++},focuses:0};
- const retry={hidden:true,setAttribute:(k,v)=>retryAttrs.set(k,v),onclick:null};
+ const retry={hidden:true,setAttribute:(k,v)=>retryAttrs.set(k,v),onclick:null,focus(){document.activeElement=retry}};
  const status={textContent:''},announcement={textContent:''};
  let open=true,connected=true,revision=0,attempts=0;
  function start(retrying=false){
-  const ownRevision=++revision,media=new EventTarget();attempts++;
+  const ownRevision=++revision,media=new EventTarget();media.focus=()=>{document.activeElement=media};attempts++;
   watchGalleryMedia({media,type,viewer,status,retry,announcement,document,isCurrent:()=>open&&connected&&ownRevision===revision,onRetry:()=>start(true),retrying,caption:'Реальный проект'});
   f.media=media;return media;
  }
@@ -27,7 +27,7 @@ for(const type of ['image','video']){
   const f=fixture(type);f.fire('error');assert.equal(f.attempts,1);assert.equal(f.retry.hidden,false);assert.equal(f.retryAttrs.get('aria-disabled'),'false');assert.match(f.status.textContent,/Не удалось/);assert.equal(f.attrs.get('aria-busy'),'false');
  });
  test(`${type}: one explicit retry, no duplicate while pending, then success`,()=>{
-  const f=fixture(type);f.fire('error');f.document.activeElement=f.retry;f.click();assert.equal(f.attempts,2);assert.equal(f.retry.hidden,false);assert.equal(f.retryAttrs.get('aria-disabled'),'true');assert.equal(f.document.activeElement,f.retry);assert.match(f.status.textContent,/Повторная загрузка/);f.click();f.click();assert.equal(f.attempts,2);f.fire(ready);assert.equal(f.retry.hidden,true);assert.equal(f.status.textContent,'');assert.equal(f.document.activeElement,f.viewer);assert.match(f.announcement.textContent,/Изображение загружено|Данные видео получены/);
+  const f=fixture(type);f.fire('error');f.document.activeElement=f.retry;f.click();assert.equal(f.attempts,2);assert.equal(f.retry.hidden,false);assert.equal(f.retryAttrs.get('aria-disabled'),'true');assert.equal(f.document.activeElement,f.retry);assert.match(f.status.textContent,/Повторная загрузка/);f.click();f.click();assert.equal(f.attempts,2);f.fire(ready);assert.equal(f.retry.hidden,true);assert.equal(f.status.textContent,'');assert.equal(f.document.activeElement,type==='video'?f.media:f.viewer);assert.match(f.announcement.textContent,/Изображение загружено|Данные видео получены/);
  });
  test(`${type}: retry failure stays recoverable and does not retry automatically`,()=>{
   const f=fixture(type);f.fire('error');f.click();f.fire('error');assert.equal(f.attempts,2);assert.equal(f.retry.hidden,false);assert.equal(f.retryAttrs.get('aria-disabled'),'false');f.click();assert.equal(f.attempts,3);f.fire(ready);assert.equal(f.retry.hidden,true);
@@ -122,7 +122,7 @@ test('A delayed close event cannot release a gallery that was already reopened',
 });
 test('Entry point and changed media module both receive fresh cache keys',()=>{
  const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8'),html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
- assert.match(app,/import \{watchGalleryMedia,releaseGalleryVideo\} from '\.\/media-recovery.js\?v=20261106-release-video'/);
+ assert.match(app,/import \{watchGalleryMedia,releaseGalleryVideo\} from '\.\/media-recovery.js\?v=20261106-release-video&retryFocus=20261201'/);
  assert.match(html,/app\.js\?[^\"]*&amp;media=20261106-release-video/);
  assert.match(html,/app\.js\?[^\"]*&amp;playback=20261106-background-pause/);
 });
@@ -161,4 +161,21 @@ test('An explicitly floating picture-in-picture video remains playing on tab cha
 });
 test('A different picture-in-picture video does not exempt the current gallery',()=>{
  const f=backgroundFixture();f.document.pictureInPictureElement=f.video();f.document.hidden=true;f.emit('document','visibilitychange');assert.equal(f.first.paused,true);
+});
+
+test('Only focus inside the failed native player moves to the explicit retry',()=>{
+ for(const which of ['player','elsewhere']){
+  const f=fixture('video'),elsewhere={};
+  f.fire('loadedmetadata');
+  f.document.activeElement=which==='player'?f.media:elsewhere;
+  f.fire('error');
+  assert.equal(f.document.activeElement,which==='player'?f.retry:elsewhere);
+  assert.equal(f.attempts,1);
+ }
+});
+test('Successful retry does not steal focus from another gallery control',()=>{
+ const f=fixture('video'),elsewhere={};
+ f.fire('error');f.document.activeElement=f.retry;f.click();
+ f.document.activeElement=elsewhere;f.fire('loadedmetadata');
+ assert.equal(f.document.activeElement,elsewhere);assert.equal(f.retry.hidden,true);
 });

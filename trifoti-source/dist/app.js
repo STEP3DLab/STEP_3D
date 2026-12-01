@@ -16,7 +16,7 @@ import {updateGalleryPhotoLink} from './gallery-photo-link.js?v=20261024-photo-d
 import {updateBriefGuidance} from './brief-guidance.js?v=20261026-directions';
 import {mountCaseSections} from './case-sections.js?v=20261024-case-story';
 import {mountGalleryChapters} from './gallery-chapters.js?v=20261023-bear-chapters';
-import {watchGalleryMedia,releaseGalleryVideo} from './media-recovery.js?v=20261106-release-video';
+import {watchGalleryMedia,releaseGalleryVideo} from './media-recovery.js?v=20261106-release-video&retryFocus=20261201';
 import {createProjectNavigation,projectLink,copyProjectLink} from './project-navigation.js?v=20261026-directions';
 import {thumbnailSource} from './media-utils.js?v=20261026-directions';
 import {BRIEF_KEY,legacyDirections,createBriefDraftSession,formatBrief,requestBriefDownload} from './brief-utils.js?v=20261026-directions';
