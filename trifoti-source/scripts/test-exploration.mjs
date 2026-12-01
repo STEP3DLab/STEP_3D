@@ -94,3 +94,16 @@ test('A failed comparison thumbnail retries its original once and leaves the nex
  f.all.find(n=>n['aria-label']==='Следующий ракурс: '+projects.restoration.title).listeners.click();
  assert(a.srcset);assert.notEqual(a.alt,alt);
 });
+
+test('Comparison announces only the changed card, preserves focus and identifies video posters',()=>{
+ const f=fixture('#explore/mascot,pink'),cards=f.all.filter(n=>n.tag==='article'&&n.className==='comparison-card');
+ const live=cards.map(card=>card.children.find(n=>n.role==='status'));
+ assert.equal(live.length,2);assert(live.every(node=>node['aria-atomic']==='true'&&node.className==='sr-only'&&!node.textContent));
+ const next=f.all.find(n=>n['aria-label']==='Следующий ракурс: '+projects.mascot.title);
+ const previous=f.all.find(n=>n['aria-label']==='Предыдущий ракурс: '+projects.mascot.title);
+ next.focus();next.listeners.click();assert.equal(f.document.activeElement,next);
+ assert.equal(live[0].textContent,projects.mascot.title+'. Ракурс 2 из '+projects.mascot.media.length+'. '+projects.mascot.media[1].caption);
+ assert.equal(live[1].textContent,'');
+ previous.listeners.click();previous.listeners.click();
+ assert.match(live[0].textContent,/Постер видео/);assert.equal(live[1].textContent,'');
+});
