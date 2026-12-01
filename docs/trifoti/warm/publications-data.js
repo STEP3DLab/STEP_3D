@@ -9,6 +9,18 @@ export const publicationCategories = {
 export const featuredPublicationIds = ["P01","P02","video-01","video-02","P06","P09"];
 export const publications = [
   {
+    "id": "P22",
+    "title": "Двое на ратном поле",
+    "publisher": "Историк",
+    "url": "https://xn--h1aagokeh.xn--p1ai/index.php/news/1853",
+    "date": "2026-11-03",
+    "category": "articles",
+    "kind": "Статья",
+    "summary": "Александр Орлов рассказывает о композиции Фёдора Паршина, открытой на Куликовом поле в 2014 году.",
+    "note": "3 ноября 2026 года — дата статьи, не открытия памятника.",
+    "format": "page"
+  },
+  {
     "id": "P12",
     "title": "Новый этап проекта памятника Лазареву",
     "publisher": "Севастопольская газета",
@@ -234,6 +246,18 @@ export const publications = [
     "kind": "Интервью",
     "summary": "Разговор с Фёдором Паршиным о портретной скульптуре, ялтинских памятниках и работе в интерьерах.",
     "note": "",
+    "format": "page"
+  },
+  {
+    "id": "P21",
+    "title": "Фёдор Паршин и Дарья Новикова на выставке «50/50»",
+    "publisher": "ЦСИ Винзавод / FINEART GALLERY",
+    "url": "https://www.winzavod.ru/eng/calendar/exhibitions/50-50/",
+    "date": null,
+    "category": "articles",
+    "kind": "Архив выставки",
+    "summary": "Фёдор Паршин и Дарья Новикова указаны в списке участников групповой выставки «50/50». Она проходила с 28 января по 10 марта 2025 года. Куратор: Мария Москвичева.",
+    "note": "Даты относятся к выставке; дата публикации не указана.",
     "format": "page"
   },
   {

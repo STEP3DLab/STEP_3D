@@ -1,4 +1,4 @@
-import {publications, publicationCategories} from './publications-data.js?v=20261128-dobrotorium';
+import {publications, publicationCategories} from './publications-data.js?v=20261201-exhibition-and-article';
 
 export function publicationMatches(category, filter) {
   return filter === 'all' || category === filter;

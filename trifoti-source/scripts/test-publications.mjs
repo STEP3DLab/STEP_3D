@@ -8,15 +8,15 @@ import {renderPublications,publicationDate,escapeHtml} from './render-publicatio
 const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
 const app=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
 const section=renderPublications();
-const counts={all:22,interviews:5,articles:9,catalogs:4,video:4};
+const counts={all:24,interviews:5,articles:11,catalogs:4,video:4};
 const byId=id=>publications.find(entry=>entry.id===id);
 
-test('Curated catalogue contains 22 unique verified pages and six distinct highlights',()=>{
- assert.equal(publications.length,22);assert.equal(new Set(publications.map(x=>x.id)).size,22);
- assert.equal(new Set(publications.map(x=>x.url)).size,22);
+test('Curated catalogue contains 24 unique verified pages and six distinct highlights',()=>{
+ assert.equal(publications.length,24);assert.equal(new Set(publications.map(x=>x.id)).size,24);
+ assert.equal(new Set(publications.map(x=>x.url)).size,24);
  assert.equal(featuredPublicationIds.length,6);assert.equal(new Set(featuredPublicationIds).size,6);
  for(const id of featuredPublicationIds)assert(byId(id));
- for(const id of ['P13','P18','P21','P22','P23','P24','P25','P26','P27','video-05'])assert(!byId(id),id);
+ for(const id of ['P13','P18','P23','P24','P25','P26','P27','video-05'])assert(!byId(id),id);
 });
 test('All sources use HTTPS and only the declared publication categories',()=>{
  for(const entry of publications){
@@ -29,6 +29,10 @@ test('All sources use HTTPS and only the declared publication categories',()=>{
 test('Date display preserves year/month precision and does not invent dates',()=>{
  assert.equal(publicationDate('2025'),'2025');assert.equal(publicationDate('2019-10'),'октябрь 2019');
  assert.equal(publicationDate('2020-06-04'),'4 июня 2020');assert.equal(publicationDate(null),'Дата не указана');
+ assert.equal(byId('P21').date,null);assert.equal(byId('P22').date,'2026-11-03');
+ assert.match(byId('P21').summary,/28 января по 10 марта 2025/);
+ assert.match(byId('P22').note,/дата статьи/);
+ assert.match(section,/24 источника/);
  assert.equal(byId('P08').date,null);assert.equal(byId('P20').date,null);
  assert(section.includes('<span>2025</span>'));assert(!section.includes('datetime="2025-01-01"'));
 });
@@ -46,11 +50,11 @@ test('Annotations retain the important attribution and project-status qualificat
 });
 test('Static HTML exactly matches the portable source data',()=>{
  assert(html.includes(section));assert.equal((section.match(/data-publication-highlight=/g)||[]).length,6);
- assert.equal((section.match(/data-publication-id=/g)||[]).length,22);
+ assert.equal((section.match(/data-publication-id=/g)||[]).length,24);
  assert(html.includes('href="#publications">Публикации и интервью'));
 });
 test('Publication links are safe, explicit and present without JavaScript',()=>{
- const anchors=[...section.matchAll(/<a\b([^>]*)>/g)];assert.equal(anchors.length,28);
+ const anchors=[...section.matchAll(/<a\b([^>]*)>/g)];assert.equal(anchors.length,30);
  for(const [,attrs] of anchors){assert(attrs.includes('href="https://'));assert(attrs.includes('target="_blank"'));assert(attrs.includes('rel="noopener noreferrer"'));}
  assert(section.includes('<details class="publication-catalog"'));assert(section.includes('id="publication-filters" role="group" aria-label="Тип публикации" hidden'));
  assert(!/<li[^>]*\bhidden/.test(section));assert(section.includes('а не полный список всех публикаций'));
@@ -79,7 +83,7 @@ function fixture(){
 }
 for(const [key,count] of Object.entries(counts))test(`Catalogue ${key} filter shows ${count} sources without changing link data`,()=>{
  const f=fixture();assert(initializePublicationFilters(f));f.buttons.find(b=>b.dataset.publicationFilter===key).click();
- assert.equal(f.entries.filter(e=>!e.hidden).length,count);assert.equal(f.status.textContent,`Показано: ${count} из 22.`);
+ assert.equal(f.entries.filter(e=>!e.hidden).length,count);assert.equal(f.status.textContent,`Показано: ${count} из 24.`);
  assert.equal(f.buttons.filter(b=>b.attributes['aria-pressed']==='true').length,1);
  assert.equal(f.buttons.find(b=>b.attributes['aria-pressed']==='true').dataset.publicationFilter,key);
  assert.equal(f.controls.hidden,false);
@@ -87,7 +91,7 @@ for(const [key,count] of Object.entries(counts))test(`Catalogue ${key} filter sh
 });
 test('Catalogue initialization is idempotent and preserves an active filter',()=>{
  const f=fixture();initializePublicationFilters(f);f.buttons.find(b=>b.dataset.publicationFilter==='video').click();
- initializePublicationFilters(f);assert(f.buttons.every(b=>b.listeners.length===1));assert.equal(f.status.textContent,'Показано: 4 из 22.');
+ initializePublicationFilters(f);assert(f.buttons.every(b=>b.listeners.length===1));assert.equal(f.status.textContent,'Показано: 4 из 24.');
 });
 for(const missing of ['#publication-catalog','#publication-filters','#publication-count'])test(`Missing optional ${missing} leaves static sources available`,()=>{
  const f=fixture();delete f.nodes[missing];assert.equal(initializePublicationFilters(f),false);assert(f.entries.every(e=>!e.hidden));assert(f.controls.hidden);
