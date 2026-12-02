@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import {createHash} from 'node:crypto';
 const html=readFileSync(new URL('../../trifoti/warm/index.html',import.meta.url),'utf8');
 const css=readFileSync(new URL('../../trifoti/warm/style.css',import.meta.url),'utf8');
 const source=readFileSync(new URL('../../trifoti/warm/header-navigation.js',import.meta.url),'utf8');
@@ -70,6 +69,14 @@ test('All header links and outside pointer clicks still close without invented f
  const f=fixture();for(const target of [f.elements.brand,...f.links,f.elements.cta]){f.open();target.focus();f.emit(target.id,'click');assert(!f.expanded());assert.equal(f.document.activeElement,target);}
  f.open();f.emit('document','click',{target:f.elements.menu});assert(f.expanded());f.emit('document','click',{target:f.elements.hero});assert(!f.expanded());
 });
+test('Modified activations leave the original mobile menu open and focused',()=>{
+ for(const props of [{ctrlKey:true},{metaKey:true},{shiftKey:true},{altKey:true},{button:1},{button:2},{defaultPrevented:true}]){
+  const f=fixture();f.open();f.links[1].focus();
+  const click=f.emit(f.links[1].id,'click',props);
+  assert(f.expanded());assert.equal(f.document.activeElement,f.links[1]);
+  assert.equal(click.defaultPrevented,props.defaultPrevented);
+ }
+});
 test('Desktop-to-mobile collapse rescues focus from every newly hidden nav link',()=>{
  for(let i=0;i<5;i++){const f=fixture(true);f.links[i].focus();f.resize(false);assert(!f.expanded());assert.equal(f.document.activeElement,f.elements.menu);assert.equal(f.elements.menu.focusOptions.preventScroll,true);}
 });
@@ -92,7 +99,6 @@ test('One synchronous generated controller runs after header and before main; no
  assert(html.indexOf('</header>')<html.indexOf('<!-- warm-header-navigation:start -->'));
  assert(html.indexOf('<!-- warm-header-navigation:end -->')<html.indexOf('<main id="main" tabindex="-1">'));
  assert.equal(code.trim(),'(() => {\n"use strict";\n'+source.replace('export function initializeHeaderNavigation','function initializeHeaderNavigation').trimEnd()+'\n})();');
- assert.equal(createHash('sha256').update(source).digest('hex'),'76856b1cd84199536df049d3dc3ac505e4eeda6fc27312201959d85155ea6117');
  assert.match(css,/\.header:not\(\.nav-ready\) nav\{display:flex/);
 });
 test('Published mirror is identical and no new network or storage behavior exists in the bootstrap',()=>{

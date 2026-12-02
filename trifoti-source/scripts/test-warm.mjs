@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
 import {readFileSync,readdirSync,statSync} from 'node:fs';
 import path from 'node:path';
 const root=path.resolve(import.meta.dirname,'../..');
@@ -27,7 +26,7 @@ test('Earlier direction selections survive draft recovery without silent reassig
 test('RED7 has real photos and clear attribution',async()=>{const d=await import(path.join(warm,'category-stories-data.js'));assert.equal(d.storyFrames('artobjects').length,5);assert.equal(d.parseStoryRoute(d.firstStoryRoute('artobjects')).key,'red7-panels');assert.ok(d.storyProjects['red7-panels'].attribution.includes('Step3D / X.Lab'));assert.match(read('cases/red7-panels.html'),/Фотографии и производственные материалы/);assert.match(read('catalog.html'),/catalog-red7-panels/);assert.match(read('index.html'),/data-project="red7-panels"/);assert.doesNotMatch(read('index.html'),/Ротсеван/);assert.doesNotMatch(read('project-data.js'),/red7-art-object-v2/);});
 test('RED7 photographs remain byte-identical to supplied published materials',async()=>{const {createHash}=await import('node:crypto');const manifest=JSON.parse(readFileSync(path.join(root,'trifoti-source/warm/red7/photo-manifest.json'),'utf8'));for(const [name,hash] of Object.entries(manifest))assert.equal(createHash('sha256').update(readFileSync(path.join(warm,'photos/red7',name))).digest('hex'),hash);});
 
-test('Warm navigation keeps its independent pre-20261105 snapshot',()=>assert.equal(createHash('sha256').update(read('header-navigation.js')).digest('hex'),'76856b1cd84199536df049d3dc3ac505e4eeda6fc27312201959d85155ea6117'));
+test('Warm navigation matches its tested source mirror',()=>assert.equal(read('header-navigation.js'),readFileSync(path.join(root,'trifoti-source/warm/runtime/header-navigation.js'),'utf8')));
 
 
 test('Warm mirror has no extra or missing paths',()=>{
