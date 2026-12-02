@@ -34,7 +34,16 @@ export function mountExploration({host,document,location,history,onOpen,clipboar
  for(const route of thematicRoutes){const details=el('details'),heading=el('summary',`${route.title} · ${route.frames.length} ${countedNoun(route.frames.length,'кадр','кадра','кадров')} / ${new Set(route.frames.map(frame=>frame[0])).size} ${countedNoun(new Set(route.frames.map(frame=>frame[0])).size,'работа','работы','работ')}`);details.append(heading,el('p',route.description));const list=el('ol');for(const [key,id] of route.frames){const item=projects[key].media.find(media=>mediaId(media)===id),row=el('li'),link=el('a',projects[key].title+' · '+item.caption+(item.type==='video'?' Видео.':''));link.href=exactLink(key,id);link.addEventListener('click',event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();onOpen(key,id,link)});row.append(link);list.append(row)}details.append(list);routes.append(details)}
 
  const close=el('button','Свернуть исследование');close.type='button';close.addEventListener('click',()=>{revision++;panel.open=false;summary.focus()});shell.append(close);
- function sync(){const ids=selectionFromHash(location.hash);if(ids===null){revision++;if(!location.hash.startsWith('#project/')&&!location.hash.startsWith('#stories/'))pendingSelection=false;return}if(pendingSelection){pendingSelection=false;history.replaceState(history.state,'',selected.length?selectionRoute(selected):'#projects');return}panel.open=true;if(ids.join(',')!==selected.join(',')){selected=ids;renderSelection();showTask('selection')}}
+ function restoreSelection(ids){
+  const active=document.activeElement,replaced=comparison.contains(active),copyField=active===url;
+  const losingAction=(ids.length<2&&active===share)||(!ids.length&&[brief,reset,meeting].includes(active));
+  selected=ids;renderSelection();showTask('selection');
+  if(!replaced&&!copyField&&!losingAction)return;
+  const target=copyField&&!share.disabled?share:taskButtons.get('selection'),hash=location.hash;
+  target.focus();
+  document.defaultView?.requestAnimationFrame?.(()=>{if(document.activeElement===target&&location.hash===hash&&panel.open&&task==='selection')target.scrollIntoView({block:'nearest',behavior:'instant'})});
+ }
+ function sync(){const ids=selectionFromHash(location.hash);if(ids===null){revision++;if(!location.hash.startsWith('#project/')&&!location.hash.startsWith('#stories/'))pendingSelection=false;return}if(pendingSelection){pendingSelection=false;history.replaceState(history.state,'',selected.length?selectionRoute(selected):'#projects');return}panel.open=true;if(ids.join(',')!==selected.join(',')){restoreSelection(ids)}}
  function toggle(key,checked=!selected.includes(key)){if(!caseKeys.includes(key))return {ok:false,message:'Неизвестная работа.'};const next=checked?[...new Set([...selected,key])]:selected.filter(id=>id!==key);if(next.length>3){checks.get(key).checked=false;status.textContent='Можно выбрать не больше трёх работ. Уберите одну, чтобы добавить другую.';return {ok:false,message:status.textContent}}selected=next;writeRoute();renderSelection();return {ok:true,message:checked?'Работа добавлена в подборку.':'Работа убрана из подборки.'}}
 
  renderSelection();sync();if(location.hash.startsWith('#explore/'))panel.scrollIntoView?.({block:'start'});

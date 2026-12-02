@@ -62,7 +62,16 @@ export function mountExploration({host,document,location,history,onOpen,clipboar
 
  const close=el('button','Свернуть исследование');close.type='button';close.addEventListener('click',()=>{revision++;panel.open=false;summary.focus()});shell.append(close);
  // History replaces comparison controls; reveal only their replacement focus after native scroll restoration.
- function sync(){const ids=selectionFromHash(location.hash);if(ids===null){revision++;if(!location.hash.startsWith('#project/')&&!location.hash.startsWith('#stories/'))pendingSelection=false;return}if(pendingSelection){pendingSelection=false;history.replaceState(history.state,'',selected.length?selectionRoute(selected):'#projects');return}panel.open=true;if(ids.join(',')!==selected.join(',')){const restoreFocus=comparison.contains(document.activeElement);selected=ids;renderSelection();showTask('selection');if(restoreFocus){const target=comparisonTitle||taskButtons.get('selection'),hash=location.hash;target.focus();document.defaultView?.requestAnimationFrame?.(()=>{if(document.activeElement===target&&location.hash===hash&&panel.open&&task==='selection')target.scrollIntoView({block:'nearest',behavior:'instant'})})}}}
+ function restoreSelection(ids){
+  const active=document.activeElement,replaced=comparison.contains(active),copyField=active===url;
+  const losingAction=(ids.length<2&&active===share)||(!ids.length&&[brief,reset,meeting].includes(active));
+  selected=ids;renderSelection();showTask('selection');
+  if(!replaced&&!copyField&&!losingAction)return;
+  const target=copyField&&!share.disabled?share:(replaced&&comparisonTitle)||taskButtons.get('selection'),hash=location.hash;
+  target.focus();
+  document.defaultView?.requestAnimationFrame?.(()=>{if(document.activeElement===target&&location.hash===hash&&panel.open&&task==='selection')target.scrollIntoView({block:'nearest',behavior:'instant'})});
+ }
+ function sync(){const ids=selectionFromHash(location.hash);if(ids===null){revision++;if(!location.hash.startsWith('#project/')&&!location.hash.startsWith('#stories/'))pendingSelection=false;return}if(pendingSelection){pendingSelection=false;history.replaceState(history.state,'',selected.length?selectionRoute(selected):'#projects');return}panel.open=true;if(ids.join(',')!==selected.join(',')){restoreSelection(ids)}}
  function toggle(key,checked=!selected.includes(key)){if(!caseKeys.includes(key))return {ok:false,message:'Неизвестная работа.'};const next=checked?[...new Set([...selected,key])]:selected.filter(id=>id!==key);if(next.length>3){checks.get(key).checked=false;status.textContent='Можно выбрать не больше трёх работ. Уберите одну, чтобы добавить другую.';return {ok:false,message:status.textContent}}selected=next;writeRoute();renderSelection();return {ok:true,message:checked?'Работа добавлена в подборку.':'Работа убрана из подборки.'}}
 
  renderSelection();sync();if(location.hash.startsWith('#explore/'))panel.scrollIntoView?.({block:'start'});
