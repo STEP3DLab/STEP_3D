@@ -32,3 +32,13 @@
 - [Материалы для партнёров](https://step3dlab.github.io/STEP_3D/trifoti-studio/agents.html) — подборки и презентации для работы с клиентами.
 
 Все файлы относятся только к разделу сайта https://step3dlab.github.io/STEP_3D/trifoti-studio/
+
+Только статус «Реализовано» подтверждает реализацию. Статусы и авторство указаны в portfolio.md и projects.json.
+
+## Страницы проектов
+
+- [Вестибюль на Знаменке](https://step3dlab.github.io/STEP_3D/trifoti-studio/znamenka.html)
+- [Панно для RED7](https://step3dlab.github.io/STEP_3D/trifoti-studio/red7.html)
+- [«Дама с собачкой»](https://step3dlab.github.io/STEP_3D/trifoti-studio/yalta.html)
+- [Премия СТД России](https://step3dlab.github.io/STEP_3D/trifoti-studio/std.html)
+- [Дуб и олива](https://step3dlab.github.io/STEP_3D/trifoti-studio/dub-oliva.html)

@@ -10,6 +10,7 @@
     {
       "id": "std",
       "name": "Премия СТД России",
+      "status": "Реализовано",
       "category": "Награды",
       "category_id": "awards",
       "kind": "Серия скульптурных наград",
@@ -20,24 +21,25 @@
         "Для бизнеса",
         "Для театра и сцены"
       ],
-      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/std",
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/std.html",
       "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-std",
       "images": [
         {
           "caption": "Серия статуэток",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-329.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/std"
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/std.html"
         },
         {
           "caption": "Вручение премии в Москве",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-332.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/std/2"
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/std.html#photo-2"
         }
       ]
     },
     {
       "id": "rto",
       "name": "Кубок Спартакиады РТО",
+      "status": "Реализовано",
       "category": "Награды",
       "category_id": "awards",
       "kind": "Переходящий кубок",
@@ -71,6 +73,7 @@
     {
       "id": "feather",
       "name": "«Перо»",
+      "status": "Статус не подтверждён",
       "category": "Награды",
       "category_id": "awards",
       "kind": "Авторская статуэтка",
@@ -99,6 +102,7 @@
     {
       "id": "vmeste",
       "name": "Приз «Вместе»",
+      "status": "Статус не подтверждён",
       "category": "Награды",
       "category_id": "awards",
       "kind": "Награда в футляре",
@@ -126,6 +130,7 @@
     {
       "id": "medallion",
       "name": "Портретный медальон",
+      "status": "Статус не подтверждён",
       "category": "Награды",
       "category_id": "awards",
       "kind": "Памятный рельеф",
@@ -148,6 +153,7 @@
     {
       "id": "wolves",
       "name": "Медаль «Волки»",
+      "status": "Концепция",
       "category": "Награды",
       "category_id": "awards",
       "kind": "Эскиз медали",
@@ -171,6 +177,7 @@
     {
       "id": "cup",
       "name": "Ажурный кубок",
+      "status": "Статус не подтверждён",
       "category": "Награды",
       "category_id": "awards",
       "kind": "Награда",
@@ -193,6 +200,7 @@
     {
       "id": "helmet",
       "name": "Награда с фигурой",
+      "status": "Статус не подтверждён",
       "category": "Награды",
       "category_id": "awards",
       "kind": "Награда",
@@ -215,6 +223,7 @@
     {
       "id": "trophies",
       "name": "Две скульптурные награды",
+      "status": "Статус не подтверждён",
       "category": "Награды",
       "category_id": "awards",
       "kind": "Награда",
@@ -237,6 +246,7 @@
     {
       "id": "yalta-prize",
       "name": "Приз «Дама с собачкой»",
+      "status": "Статус не подтверждён",
       "category": "Награды",
       "category_id": "awards",
       "kind": "Награда",

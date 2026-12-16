@@ -10,6 +10,7 @@
     {
       "id": "ilove",
       "name": "ЖК iLove",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Дизайн квартиры",
@@ -147,44 +148,46 @@
     {
       "id": "znamenka",
       "name": "Вестибюль на Знаменке",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Общественный интерьер",
-      "credit": "Фотографии интерьера",
+      "credit": "Дизайн интерьера · Оксана Ветрова",
       "description": "В проходном вестибюле устроили место для коротких встреч. Полукруглые кресла собрали вокруг небольших столиков, а над ними подвесили кольца света. На стеклянных перегородках виден рисунок городского фасада.",
       "work": "Планировка зоны ожидания, подбор мебели и светильников, оформление перегородок.",
       "audiences": [
         "Для архитекторов",
         "Для бизнеса"
       ],
-      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka",
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/znamenka.html",
       "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-znamenka",
       "images": [
         {
           "caption": "Зона ожидания под кольцевым светильником",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-191.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka"
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/znamenka.html"
         },
         {
           "caption": "Вид от входа",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-190.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka/2"
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/znamenka.html#photo-2"
         },
         {
           "caption": "Кресла и столики у окна",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-194.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka/3"
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/znamenka.html#photo-3"
         },
         {
           "caption": "Стеклянные перегородки",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-189.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka/4"
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/znamenka.html#photo-4"
         }
       ]
     },
     {
       "id": "alisa",
       "name": "ЖК «Алиса»",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Квартира для семьи",
@@ -262,6 +265,7 @@
     {
       "id": "saturday",
       "name": "ЖК «Суббота»",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Квартира в Москве",
@@ -359,6 +363,7 @@
     {
       "id": "garden",
       "name": "Зимний сад",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Загородный дом",
@@ -392,6 +397,7 @@
     {
       "id": "krasnogorsk",
       "name": "Квартира в Красногорске",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Дизайн интерьера",
@@ -457,6 +463,7 @@
     {
       "id": "tarasovka",
       "name": "Зимний сад в Тарасовке",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Загородный дом",
@@ -517,6 +524,7 @@
     {
       "id": "1147",
       "name": "ЖК «1147»",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Дизайн квартиры",
@@ -582,6 +590,7 @@
     {
       "id": "dining",
       "name": "Столовая на Знаменке",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Общественный интерьер",
@@ -642,6 +651,7 @@
     {
       "id": "guest",
       "name": "Гостевой дом",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Загородный интерьер",
@@ -700,6 +710,7 @@
     {
       "id": "lounge",
       "name": "Гостиная с каменной отделкой",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Частная квартира",
@@ -753,6 +764,7 @@
     {
       "id": "office",
       "name": "Кабинет с деревянными панелями",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Частный кабинет",
@@ -786,6 +798,7 @@
     {
       "id": "nursery",
       "name": "Детская с цветущей ветвью",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Жилой интерьер",
@@ -821,6 +834,7 @@
     {
       "id": "molodezhnaya",
       "name": "Квартира у Молодёжной",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Классический интерьер",
@@ -856,6 +870,7 @@
     {
       "id": "palace",
       "name": "Классическая квартира",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Дизайн интерьера",
@@ -908,6 +923,7 @@
     {
       "id": "fili",
       "name": "Квартира в Филях",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Жилой интерьер",
@@ -973,6 +989,7 @@
     {
       "id": "boutique",
       "name": "Винный бутик",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Торговый интерьер",
@@ -996,6 +1013,7 @@
     {
       "id": "kitchen",
       "name": "Кухня с островом",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Дизайн интерьера",
@@ -1018,6 +1036,7 @@
     {
       "id": "shelves",
       "name": "Кухня с открытыми полками",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Дизайн интерьера",
@@ -1042,6 +1061,7 @@
     {
       "id": "pool",
       "name": "Бассейн с зелёной стеной",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Частная резиденция",
@@ -1085,6 +1105,7 @@
     {
       "id": "razdory",
       "name": "Дом в Раздорах",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Спортивный зал",
@@ -1121,6 +1142,7 @@
     {
       "id": "cloak",
       "name": "Гардеробная на Знаменке",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Общественный интерьер",
@@ -1145,6 +1167,7 @@
     {
       "id": "kitchen-office",
       "name": "Кухня на Знаменке",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Общественный интерьер",
@@ -1169,6 +1192,7 @@
     {
       "id": "tulskaya",
       "name": "Квартира на Тульской",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Жилой интерьер",
@@ -1216,6 +1240,7 @@
     {
       "id": "volyn",
       "name": "Квартира на Староволынской",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Жилой интерьер",
@@ -1246,6 +1271,7 @@
     {
       "id": "shore",
       "name": "Белый берег",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Загородный дом",
@@ -1293,6 +1319,7 @@
     {
       "id": "verbitskaya",
       "name": "Квартира на Вербицкой",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Дизайн интерьера",
@@ -1320,6 +1347,7 @@
     {
       "id": "carved",
       "name": "Спальня с резной мебелью",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Дизайн интерьера",

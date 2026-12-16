@@ -10,6 +10,7 @@
     {
       "id": "ilove",
       "name": "ЖК iLove",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Дизайн квартиры",
@@ -147,6 +148,7 @@
     {
       "id": "red7",
       "name": "Панно для RED7",
+      "status": "Реализовано",
       "category": "Арт-объекты",
       "category_id": "art",
       "kind": "Интерьерный рельеф",
@@ -157,89 +159,92 @@
         "Для архитекторов",
         "Для бизнеса"
       ],
-      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7",
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/red7.html",
       "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-red7",
       "images": [
         {
           "caption": "Круглое панно в холле RED7",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-002.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7"
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/red7.html"
         },
         {
           "caption": "Второе панно в интерьере",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-325.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7/2"
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/red7.html#photo-2"
         },
         {
           "caption": "Фактура медного рельефа",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-326.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7/3"
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/red7.html#photo-3"
         }
       ]
     },
     {
       "id": "znamenka",
       "name": "Вестибюль на Знаменке",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Общественный интерьер",
-      "credit": "Фотографии интерьера",
+      "credit": "Дизайн интерьера · Оксана Ветрова",
       "description": "В проходном вестибюле устроили место для коротких встреч. Полукруглые кресла собрали вокруг небольших столиков, а над ними подвесили кольца света. На стеклянных перегородках виден рисунок городского фасада.",
       "work": "Планировка зоны ожидания, подбор мебели и светильников, оформление перегородок.",
       "audiences": [
         "Для архитекторов",
         "Для бизнеса"
       ],
-      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka",
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/znamenka.html",
       "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-znamenka",
       "images": [
         {
           "caption": "Зона ожидания под кольцевым светильником",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-191.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka"
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/znamenka.html"
         },
         {
           "caption": "Вид от входа",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-190.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka/2"
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/znamenka.html#photo-2"
         },
         {
           "caption": "Кресла и столики у окна",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-194.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka/3"
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/znamenka.html#photo-3"
         },
         {
           "caption": "Стеклянные перегородки",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-189.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka/4"
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/znamenka.html#photo-4"
         }
       ]
     },
     {
       "id": "yalta",
       "name": "«Дама с собачкой»",
+      "status": "Реализовано",
       "category": "Скульптура",
       "category_id": "sculpture",
       "kind": "Городская скульптура",
-      "credit": "Ялта · Фёдор и Геннадий Паршины",
+      "credit": "Скульпторы Фёдор и Геннадий Паршины · Архитектор Ю. А. Иванченко",
       "description": "Героиня рассказа с собачкой и Антон Чехов стоят на одном уровне с прохожими. В просвет между фигурами можно войти и оказаться частью композиции.",
       "work": "Образ персонажей, скульптурная композиция и её размещение в городской среде.",
       "audiences": [
         "Для города и музеев"
       ],
-      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/yalta",
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/yalta.html",
       "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-yalta",
       "images": [
         {
           "caption": "Скульптурная композиция на набережной Ялты",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-008.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/yalta"
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/yalta.html"
         }
       ]
     },
     {
       "id": "alisa",
       "name": "ЖК «Алиса»",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Квартира для семьи",
@@ -317,6 +322,7 @@
     {
       "id": "std",
       "name": "Премия СТД России",
+      "status": "Реализовано",
       "category": "Награды",
       "category_id": "awards",
       "kind": "Серия скульптурных наград",
@@ -327,24 +333,25 @@
         "Для бизнеса",
         "Для театра и сцены"
       ],
-      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/std",
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/std.html",
       "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-std",
       "images": [
         {
           "caption": "Серия статуэток",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-329.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/std"
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/std.html"
         },
         {
           "caption": "Вручение премии в Москве",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-332.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/std/2"
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/std.html#photo-2"
         }
       ]
     },
     {
       "id": "saturday",
       "name": "ЖК «Суббота»",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Квартира в Москве",
@@ -442,6 +449,7 @@
     {
       "id": "garden",
       "name": "Зимний сад",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Загородный дом",
@@ -475,6 +483,7 @@
     {
       "id": "rto",
       "name": "Кубок Спартакиады РТО",
+      "status": "Реализовано",
       "category": "Награды",
       "category_id": "awards",
       "kind": "Переходящий кубок",
@@ -508,6 +517,7 @@
     {
       "id": "krasnogorsk",
       "name": "Квартира в Красногорске",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Дизайн интерьера",
@@ -573,6 +583,7 @@
     {
       "id": "tarasovka",
       "name": "Зимний сад в Тарасовке",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Загородный дом",
@@ -633,6 +644,7 @@
     {
       "id": "feather",
       "name": "«Перо»",
+      "status": "Статус не подтверждён",
       "category": "Награды",
       "category_id": "awards",
       "kind": "Авторская статуэтка",
@@ -661,6 +673,7 @@
     {
       "id": "1147",
       "name": "ЖК «1147»",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Дизайн квартиры",
@@ -726,6 +739,7 @@
     {
       "id": "bear",
       "name": "Медведь",
+      "status": "Статус не подтверждён",
       "category": "Арт-объекты",
       "category_id": "art",
       "kind": "Арт-объект",
@@ -774,6 +788,7 @@
     {
       "id": "dining",
       "name": "Столовая на Знаменке",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Общественный интерьер",
@@ -834,6 +849,7 @@
     {
       "id": "stela",
       "name": "Фигура у стелы",
+      "status": "Статус не подтверждён",
       "category": "Скульптура",
       "category_id": "sculpture",
       "kind": "Парковая скульптура",
@@ -856,6 +872,7 @@
     {
       "id": "guest",
       "name": "Гостевой дом",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Загородный интерьер",
@@ -914,6 +931,7 @@
     {
       "id": "vmeste",
       "name": "Приз «Вместе»",
+      "status": "Статус не подтверждён",
       "category": "Награды",
       "category_id": "awards",
       "kind": "Награда в футляре",
@@ -941,6 +959,7 @@
     {
       "id": "lounge",
       "name": "Гостиная с каменной отделкой",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Частная квартира",
@@ -994,6 +1013,7 @@
     {
       "id": "office",
       "name": "Кабинет с деревянными панелями",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Частный кабинет",
@@ -1027,6 +1047,7 @@
     {
       "id": "nursery",
       "name": "Детская с цветущей ветвью",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Жилой интерьер",
@@ -1062,6 +1083,7 @@
     {
       "id": "molodezhnaya",
       "name": "Квартира у Молодёжной",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Классический интерьер",
@@ -1097,6 +1119,7 @@
     {
       "id": "palace",
       "name": "Классическая квартира",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Дизайн интерьера",
@@ -1149,6 +1172,7 @@
     {
       "id": "fili",
       "name": "Квартира в Филях",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Жилой интерьер",
@@ -1214,6 +1238,7 @@
     {
       "id": "boutique",
       "name": "Винный бутик",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Торговый интерьер",
@@ -1237,6 +1262,7 @@
     {
       "id": "kitchen",
       "name": "Кухня с островом",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Дизайн интерьера",
@@ -1259,6 +1285,7 @@
     {
       "id": "shelves",
       "name": "Кухня с открытыми полками",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Дизайн интерьера",
@@ -1283,6 +1310,7 @@
     {
       "id": "duet",
       "name": "Двухфигурная композиция",
+      "status": "Статус не подтверждён",
       "category": "Скульптура",
       "category_id": "sculpture",
       "kind": "Скульптура",
@@ -1305,6 +1333,7 @@
     {
       "id": "portrait",
       "name": "Портретный бюст",
+      "status": "Статус не подтверждён",
       "category": "Скульптура",
       "category_id": "sculpture",
       "kind": "Портретная скульптура",
@@ -1327,6 +1356,7 @@
     {
       "id": "frame",
       "name": "Две фигуры в раме",
+      "status": "Статус не подтверждён",
       "category": "Скульптура",
       "category_id": "sculpture",
       "kind": "Скульптура",
@@ -1349,6 +1379,7 @@
     {
       "id": "memorial",
       "name": "Мемориальная стена",
+      "status": "Статус не подтверждён",
       "category": "Скульптура",
       "category_id": "sculpture",
       "kind": "Монументальная скульптура",
@@ -1371,6 +1402,7 @@
     {
       "id": "medallion",
       "name": "Портретный медальон",
+      "status": "Статус не подтверждён",
       "category": "Награды",
       "category_id": "awards",
       "kind": "Памятный рельеф",
@@ -1393,6 +1425,7 @@
     {
       "id": "pool",
       "name": "Бассейн с зелёной стеной",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Частная резиденция",
@@ -1436,6 +1469,7 @@
     {
       "id": "lamp",
       "name": "Абажур",
+      "status": "Реализовано",
       "category": "Арт-объекты",
       "category_id": "art",
       "kind": "Свет для сцены",
@@ -1458,6 +1492,7 @@
     {
       "id": "model",
       "name": "Дом с башней",
+      "status": "Макет",
       "category": "Макеты",
       "category_id": "models",
       "kind": "Архитектурный макет",
@@ -1489,6 +1524,7 @@
     {
       "id": "relief",
       "name": "Рельеф «Три грации»",
+      "status": "Статус не подтверждён",
       "category": "Арт-объекты",
       "category_id": "art",
       "kind": "Настенная композиция",
@@ -1513,6 +1549,7 @@
     {
       "id": "harmony",
       "name": "«Гармония»",
+      "status": "Статус не подтверждён",
       "category": "Арт-объекты",
       "category_id": "art",
       "kind": "Рельефное панно",
@@ -1537,6 +1574,7 @@
     {
       "id": "chess",
       "name": "Морские шахматы",
+      "status": "Реализовано",
       "category": "Предметы",
       "category_id": "objects",
       "kind": "Корпоративный подарок",
@@ -1570,6 +1608,7 @@
     {
       "id": "grilles",
       "name": "Интерьерные решётки",
+      "status": "Статус не подтверждён",
       "category": "Предметы",
       "category_id": "objects",
       "kind": "Декор на заказ",
@@ -1604,6 +1643,7 @@
     {
       "id": "restoration",
       "name": "Мемориальная композиция",
+      "status": "Статус не подтверждён",
       "category": "Скульптура",
       "category_id": "sculpture",
       "kind": "Восстановление скульптуры",
@@ -1627,6 +1667,7 @@
     {
       "id": "gesture",
       "name": "Пластика жеста",
+      "status": "Статус не подтверждён",
       "category": "Арт-объекты",
       "category_id": "art",
       "kind": "Арт-объект",
@@ -1650,6 +1691,7 @@
     {
       "id": "razdory",
       "name": "Дом в Раздорах",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Спортивный зал",
@@ -1686,6 +1728,7 @@
     {
       "id": "three",
       "name": "Три фигуры",
+      "status": "Статус не подтверждён",
       "category": "Скульптура",
       "category_id": "sculpture",
       "kind": "Скульптурная композиция",
@@ -1709,6 +1752,7 @@
     {
       "id": "bench",
       "name": "Портрет в парке",
+      "status": "Статус не подтверждён",
       "category": "Скульптура",
       "category_id": "sculpture",
       "kind": "Городская скульптура",
@@ -1731,6 +1775,7 @@
     {
       "id": "cloak",
       "name": "Гардеробная на Знаменке",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Общественный интерьер",
@@ -1755,6 +1800,7 @@
     {
       "id": "kitchen-office",
       "name": "Кухня на Знаменке",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Общественный интерьер",
@@ -1779,6 +1825,7 @@
     {
       "id": "tulskaya",
       "name": "Квартира на Тульской",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Жилой интерьер",
@@ -1826,6 +1873,7 @@
     {
       "id": "volyn",
       "name": "Квартира на Староволынской",
+      "status": "Концепция",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Жилой интерьер",
@@ -1856,6 +1904,7 @@
     {
       "id": "shore",
       "name": "Белый берег",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Загородный дом",
@@ -1903,6 +1952,7 @@
     {
       "id": "verbitskaya",
       "name": "Квартира на Вербицкой",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Дизайн интерьера",
@@ -1930,6 +1980,7 @@
     {
       "id": "carved",
       "name": "Спальня с резной мебелью",
+      "status": "Реализовано",
       "category": "Интерьеры",
       "category_id": "interiors",
       "kind": "Дизайн интерьера",
@@ -1952,6 +2003,7 @@
     {
       "id": "turquoise",
       "name": "Бирюзовое панно",
+      "status": "Статус не подтверждён",
       "category": "Арт-объекты",
       "category_id": "art",
       "kind": "Рельефное панно",
@@ -1974,6 +2026,7 @@
     {
       "id": "heart",
       "name": "Сердце",
+      "status": "Статус не подтверждён",
       "category": "Арт-объекты",
       "category_id": "art",
       "kind": "Арт-объект",
@@ -1997,6 +2050,7 @@
     {
       "id": "deer",
       "name": "Фигура оленя",
+      "status": "Статус не подтверждён",
       "category": "Арт-объекты",
       "category_id": "art",
       "kind": "Арт-объект",
@@ -2017,6 +2071,7 @@
     {
       "id": "pink",
       "name": "Розовый персонаж",
+      "status": "Статус не подтверждён",
       "category": "Арт-объекты",
       "category_id": "art",
       "kind": "Арт-объект",
@@ -2037,6 +2092,7 @@
     {
       "id": "temple",
       "name": "Памятник у храма",
+      "status": "Статус не подтверждён",
       "category": "Скульптура",
       "category_id": "sculpture",
       "kind": "Скульптура",
@@ -2059,6 +2115,7 @@
     {
       "id": "warrior",
       "name": "Памятник воину",
+      "status": "Статус не подтверждён",
       "category": "Скульптура",
       "category_id": "sculpture",
       "kind": "Скульптура",
@@ -2081,6 +2138,7 @@
     {
       "id": "stone",
       "name": "Фигура на камне",
+      "status": "Статус не подтверждён",
       "category": "Скульптура",
       "category_id": "sculpture",
       "kind": "Скульптура",
@@ -2103,6 +2161,7 @@
     {
       "id": "uniform",
       "name": "Бюст в мундире",
+      "status": "Статус не подтверждён",
       "category": "Скульптура",
       "category_id": "sculpture",
       "kind": "Портретная скульптура",
@@ -2125,6 +2184,7 @@
     {
       "id": "stag",
       "name": "Парковая скульптура оленя",
+      "status": "Статус не подтверждён",
       "category": "Скульптура",
       "category_id": "sculpture",
       "kind": "Парковая скульптура",
@@ -2147,6 +2207,7 @@
     {
       "id": "kupala",
       "name": "Иван Купала",
+      "status": "Статус не подтверждён",
       "category": "Скульптура",
       "category_id": "sculpture",
       "kind": "Скульптура",
@@ -2169,6 +2230,7 @@
     {
       "id": "wolves",
       "name": "Медаль «Волки»",
+      "status": "Концепция",
       "category": "Награды",
       "category_id": "awards",
       "kind": "Эскиз медали",
@@ -2192,6 +2254,7 @@
     {
       "id": "cup",
       "name": "Ажурный кубок",
+      "status": "Статус не подтверждён",
       "category": "Награды",
       "category_id": "awards",
       "kind": "Награда",
@@ -2214,6 +2277,7 @@
     {
       "id": "helmet",
       "name": "Награда с фигурой",
+      "status": "Статус не подтверждён",
       "category": "Награды",
       "category_id": "awards",
       "kind": "Награда",
@@ -2236,6 +2300,7 @@
     {
       "id": "trophies",
       "name": "Две скульптурные награды",
+      "status": "Статус не подтверждён",
       "category": "Награды",
       "category_id": "awards",
       "kind": "Награда",
@@ -2258,6 +2323,7 @@
     {
       "id": "yalta-prize",
       "name": "Приз «Дама с собачкой»",
+      "status": "Статус не подтверждён",
       "category": "Награды",
       "category_id": "awards",
       "kind": "Награда",
@@ -2281,6 +2347,7 @@
     {
       "id": "light",
       "name": "Мозаичный светильник",
+      "status": "Статус не подтверждён",
       "category": "Предметы",
       "category_id": "objects",
       "kind": "Предметный дизайн",
@@ -2304,6 +2371,7 @@
     {
       "id": "dome",
       "name": "Миниатюра с куполом",
+      "status": "Макет",
       "category": "Макеты",
       "category_id": "models",
       "kind": "Архитектурный макет",

@@ -10,6 +10,7 @@
     {
       "id": "model",
       "name": "Дом с башней",
+      "status": "Макет",
       "category": "Макеты",
       "category_id": "models",
       "kind": "Архитектурный макет",
@@ -41,6 +42,7 @@
     {
       "id": "dome",
       "name": "Миниатюра с куполом",
+      "status": "Макет",
       "category": "Макеты",
       "category_id": "models",
       "kind": "Архитектурный макет",

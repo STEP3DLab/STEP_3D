@@ -89,22 +89,22 @@
       {
         "id": "red7",
         "name": "Панно для RED7",
-        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7"
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/red7.html"
       },
       {
         "id": "znamenka",
         "name": "Вестибюль на Знаменке",
-        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka"
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/znamenka.html"
       },
       {
         "id": "std",
         "name": "Премия СТД России",
-        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/std"
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/std.html"
       },
       {
         "id": "yalta",
         "name": "«Дама с собачкой»",
-        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/yalta"
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/yalta.html"
       },
       {
         "id": "alisa",
@@ -129,7 +129,7 @@
       "example": {
         "id": "znamenka",
         "name": "Вестибюль на Знаменке",
-        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka"
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/znamenka.html"
       }
     },
     {
@@ -140,7 +140,7 @@
       "example": {
         "id": "red7",
         "name": "Панно для RED7",
-        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7"
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/red7.html"
       }
     },
     {
@@ -181,7 +181,7 @@
         {
           "id": "red7",
           "name": "Панно для RED7",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7"
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/red7.html"
         },
         {
           "id": "grilles",
@@ -210,7 +210,7 @@
         {
           "id": "znamenka",
           "name": "Вестибюль на Знаменке",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka"
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/znamenka.html"
         },
         {
           "id": "pool",
@@ -220,7 +220,7 @@
         {
           "id": "red7",
           "name": "Панно для RED7",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7"
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/red7.html"
         }
       ],
       "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#for/hotels"
@@ -268,12 +268,12 @@
         {
           "id": "red7",
           "name": "Панно для RED7",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7"
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/red7.html"
         },
         {
           "id": "znamenka",
           "name": "Вестибюль на Знаменке",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka"
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/znamenka.html"
         },
         {
           "id": "model",
@@ -336,7 +336,7 @@
         {
           "id": "std",
           "name": "Премия СТД России",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/std"
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/std.html"
         },
         {
           "id": "rto",
@@ -391,7 +391,7 @@
         {
           "id": "znamenka",
           "name": "Вестибюль на Знаменке",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka"
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/znamenka.html"
         },
         {
           "id": "garden",
@@ -414,7 +414,7 @@
         {
           "id": "yalta",
           "name": "«Дама с собачкой»",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/yalta"
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/yalta.html"
         },
         {
           "id": "bench",
@@ -442,7 +442,7 @@
         {
           "id": "red7",
           "name": "Панно для RED7",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7"
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/red7.html"
         },
         {
           "id": "chess",
@@ -460,7 +460,7 @@
         {
           "id": "std",
           "name": "Премия СТД России",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/std"
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/std.html"
         },
         {
           "id": "lamp",
@@ -555,6 +555,13 @@
   "resources": {
     "tour_360_vr": "https://step3dlab.github.io/Technopark_project/dub-oliva-interior-3d/#panorama/living",
     "studio_film": "https://step3dlab.github.io/STEP_3D/trifoti-studio/selection-film.mp4",
-    "partner_materials": "https://step3dlab.github.io/STEP_3D/trifoti-studio/agents.html"
+    "partner_materials": "https://step3dlab.github.io/STEP_3D/trifoti-studio/agents.html",
+    "bear_3d": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#lab/object",
+    "tour_case": {
+      "name": "Дуб и олива",
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/dub-oliva.html",
+      "status": "Концепция",
+      "credit": "Виртуальный тур · Публикация STEP3DLab"
+    }
   }
 }

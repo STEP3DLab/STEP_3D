@@ -10,6 +10,7 @@
     {
       "id": "red7",
       "name": "Панно для RED7",
+      "status": "Реализовано",
       "category": "Арт-объекты",
       "category_id": "art",
       "kind": "Интерьерный рельеф",
@@ -20,29 +21,30 @@
         "Для архитекторов",
         "Для бизнеса"
       ],
-      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7",
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/red7.html",
       "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-red7",
       "images": [
         {
           "caption": "Круглое панно в холле RED7",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-002.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7"
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/red7.html"
         },
         {
           "caption": "Второе панно в интерьере",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-325.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7/2"
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/red7.html#photo-2"
         },
         {
           "caption": "Фактура медного рельефа",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-326.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7/3"
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/red7.html#photo-3"
         }
       ]
     },
     {
       "id": "bear",
       "name": "Медведь",
+      "status": "Статус не подтверждён",
       "category": "Арт-объекты",
       "category_id": "art",
       "kind": "Арт-объект",
@@ -91,6 +93,7 @@
     {
       "id": "lamp",
       "name": "Абажур",
+      "status": "Реализовано",
       "category": "Арт-объекты",
       "category_id": "art",
       "kind": "Свет для сцены",
@@ -113,6 +116,7 @@
     {
       "id": "relief",
       "name": "Рельеф «Три грации»",
+      "status": "Статус не подтверждён",
       "category": "Арт-объекты",
       "category_id": "art",
       "kind": "Настенная композиция",
@@ -137,6 +141,7 @@
     {
       "id": "harmony",
       "name": "«Гармония»",
+      "status": "Статус не подтверждён",
       "category": "Арт-объекты",
       "category_id": "art",
       "kind": "Рельефное панно",
@@ -161,6 +166,7 @@
     {
       "id": "gesture",
       "name": "Пластика жеста",
+      "status": "Статус не подтверждён",
       "category": "Арт-объекты",
       "category_id": "art",
       "kind": "Арт-объект",
@@ -184,6 +190,7 @@
     {
       "id": "turquoise",
       "name": "Бирюзовое панно",
+      "status": "Статус не подтверждён",
       "category": "Арт-объекты",
       "category_id": "art",
       "kind": "Рельефное панно",
@@ -206,6 +213,7 @@
     {
       "id": "heart",
       "name": "Сердце",
+      "status": "Статус не подтверждён",
       "category": "Арт-объекты",
       "category_id": "art",
       "kind": "Арт-объект",
@@ -229,6 +237,7 @@
     {
       "id": "deer",
       "name": "Фигура оленя",
+      "status": "Статус не подтверждён",
       "category": "Арт-объекты",
       "category_id": "art",
       "kind": "Арт-объект",
@@ -249,6 +258,7 @@
     {
       "id": "pink",
       "name": "Розовый персонаж",
+      "status": "Статус не подтверждён",
       "category": "Арт-объекты",
       "category_id": "art",
       "kind": "Арт-объект",
