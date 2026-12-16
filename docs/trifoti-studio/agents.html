@@ -881,6 +881,30 @@ h2{font-size:clamp(40px,4vw,87px)}button,a{letter-spacing:inherit}
 @media(max-width:354px){.rail .monogram{font-size:13px}.rail .talk{font-size:10px;padding:0 9px}.rail .menu-btn,.rail #saved{width:31px}.estimate{padding-left:15px;font-size:10.5px}.estimate button{padding-inline:12px}.controls .watch{max-width:100px;font-size:11px;text-align:left}.projectNav>div .link{width:34px}#similar{padding-inline:11px}#agents .agentHead .brand{font-size:13px}.dsmall a{font-size:13px}}
 @media(max-height:570px) and (orientation:landscape){#home{min-height:310px}#title{margin:-9svh 0 0;font-size:5.6vw}#title span{display:inline}.estimate{top:67%;padding:6px 6px 6px 18px}.estimate button{min-height:37px;height:37px}.controls{bottom:4px}.controls #openHero{display:none}}
 
+
+#title a{color:inherit;display:inline;transition:color .35s;text-underline-offset:.13em;text-decoration-thickness:1px}
+#title a:focus-visible{outline-color:white}
+@media(hover:hover){#title a:hover{color:#fff;text-decoration-line:underline}}
+#grid.solo{grid-template-columns:1fr}
+#grid.solo .workItem{width:min(100%,1030px);margin-inline:auto}
+#grid.solo .heartButton{top:calc(min(56.25vw,579.4px) + clamp(10px,1.2vw,26px))}
+#grid .workItem:last-child:not(:first-child):nth-child(odd){grid-column:1/-1;width:50%;margin-inline:auto}
+@media(max-width:740px){
+.filterText{display:none}
+.credits button:not(#openHero){width:37px}
+#grid .workItem:last-child:not(:first-child):nth-child(odd){width:100%}
+#grid.solo .heartButton{top:calc(62.9vw + 8px)}
+#grid.solo .workInfo{padding-bottom:5px}
+}
+@media(max-width:360px){.indexBar .port-actions,.filterBar{gap:6px}.indexBar button,.indexBar #openSaved{font-size:11px}.credits button:not(#openHero){width:33px}}
+
+html{scroll-behavior:auto}
+:target{scroll-margin-top:0}
+#gallery #readCase{scroll-margin-top:var(--bar)}
+#people .person img{border-radius:0}
+#agents .portal h1{overflow-wrap:normal}
+#contact .channels a:hover{color:#a6c3ff}
+@media(pointer:coarse){.rail .menu-btn,.rail #saved{height:44px}.controls .credits button:not(#openHero){min-height:44px}.dsmall a{min-height:44px}}
 </style>
 </head>
 <body class="partners">
@@ -933,7 +957,7 @@ h2{font-size:clamp(40px,4vw,87px)}button,a{letter-spacing:inherit}
 <section id="home" aria-labelledby="title">
 <div class="screen" aria-hidden="true">
 <img id="still" src="dub-still.webp" loading="lazy" alt=""><video muted loop playsinline preload="none" id="coverFilm" tabindex="-1"></video></div>
-<h1 id="title">интерьеры <i>/</i> <span>арт-объекты</span></h1>
+<h1 id="title"><a href="#works/interiors">интерьеры</a> <i>/</i> <span><a href="#works/art">арт-объекты</a></span></h1>
 <div class="estimate"><span>Узнайте стоимость и&nbsp;сроки<br>вашего проекта</span><button data-brief>Оставить заявку</button></div>
 <div class="controls">
 <button data-xp="film" class="watch" aria-label="Фильм о студии"><svg><use href="#play"/></svg>Фильм о студии <small>00:28</small></button>
@@ -946,7 +970,7 @@ h2{font-size:clamp(40px,4vw,87px)}button,a{letter-spacing:inherit}
 <div class="browse"><div id="filters" role="group" aria-label="Направления"></div></div>
 <div class="indexBar">
 <div class="filterBar">
-<button id="searchToggle" aria-expanded="false" aria-controls="searchLine"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Поиск<span id="filterHint"></span></button>
+<button id="searchToggle" aria-expanded="false" aria-controls="searchLine"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Поиск<span class="filterText"> и фильтры</span></span><span id="filterHint"></span></button>
 <button id="noFilters" hidden>Сбросить <svg><use href="#cross"/></svg></button>
 </div>
 <div class="port-actions">
@@ -1042,10 +1066,10 @@ h2{font-size:clamp(40px,4vw,87px)}button,a{letter-spacing:inherit}
 <button data-panel="media4" aria-expanded="false">Фото и видео <span>+</span></button>
 </div>
 <div id="share4" class="toolBody" hidden>
-<div><h3>Ваша ссылка</h3><p>Создайте код и передайте его студии. Сверять код можно по тексту заявки. Он сохранится в этом браузере и попадёт в ссылки, PDF и текст заявки. Для другого устройства скопируйте код.</p>
+<div><h3>Ваша ссылка</h3><p>Создайте код и передайте его студии. Код сохраняется в этом браузере и попадает в ссылки и PDF. Для другого устройства скопируйте код.</p>
 <button id="createRef" class="btn ink">Создать код</button><div class="codeEdit"><input id="refSet" maxlength="9" placeholder="Код агента" aria-label="Код агента" autocapitalize="characters"><button class="link" id="applyRef">Применить</button><button class="link" id="forgetRef" hidden>Отключить</button></div><p id="refHelp" role="status"></p><div id="businessCard"><canvas id="qrContact" width="1600" height="900" role="img" aria-label="Визитка ТРИФОТИ с QR-кодом для перехода по выбранной ссылке"></canvas><button class="link" id="qrSave">Скачать визитку PNG <svg><use href="#pdf"/></svg></button></div>
 </div><div><label for="destination">Куда привести клиента</label><div class="select"><select id="destination"><option value="">Главная страница</option><option value="@">Моя подборка</option><option value="#tour">Панорама квартиры</option><option value="#try">Примерка панно</option></select></div>
-<output id="linkBox"></output><button class="btn outline" id="getLink">Скопировать ссылку</button><button class="link" id="copySig">Скопировать подпись для письма</button><p>При смене раздела QR-код на визитке обновляется. В статистике видны переходы и нажатия на кнопку письма. Факт получения заявки может подтвердить менеджер.</p></div>
+<output id="linkBox"></output><button class="btn outline" id="getLink">Скопировать ссылку</button><button class="link" id="copySig">Скопировать подпись для письма</button><p>При смене раздела QR-код на визитке обновляется. Код появится в тексте письма клиента. Получение заявки подтвердит менеджер. Статистика в кабинете демонстрационная.</p></div>
 </div>
 <div id="doc4" hidden class="toolBody"><div><h3>Документ для клиента</h3><p>Выберите готовый набор или отметьте нужные проекты сердцем. Снимите галочки с работ, которые хотите исключить.</p>
 <label for="documentType">Документ</label><div class="select"><select id="documentType"><option value="offer">Коммерческое предложение</option><option value="deck">Именная презентация</option></select></div>
@@ -1389,7 +1413,7 @@ function updateName(index,poster=false){
  const [id,n]=slides[hero],p=byId(id);
  titleBtn.dataset.project=id;titleBtn.dataset.n=n;
  const name=p.name+(rendered(p)?' · Визуализация':'');
- titleBtn.querySelector('span').textContent=name;titleBtn.setAttribute('aria-label','Открыть проект '+name);
+ titleBtn.querySelector('span').textContent=name;titleBtn.setAttribute('aria-label','На обложке — '+name+'. Смотреть проект');
  if(poster){bg.classList.remove('live');still.src=src(p.photos[n].src)}
 }
 function manageCover(){
@@ -1460,7 +1484,7 @@ function gotoList(i=0,n=1,all=false,push=true,scroll=true){
  clearShared();category=i;workPage=n;limit=all?collection.length:6;
  resetSearch();expandSearch(false);
  render();if(push)rememberList(true);
- if(scroll)el('#projects').scrollIntoView({behavior:reduce.matches?'instant':'smooth'})
+ if(scroll)el('#projects').scrollIntoView({behavior:'instant'})
 }
 function useListRoute(h){
  const m=h.match(/^#works\/(all|interiors|art|sculpture|awards|objects)(?:\/(all|\d{1,2}))?$/);
@@ -1494,7 +1518,7 @@ el('#discussSet').onclick=()=>{for(const id of sharedIds)save(id,true);openBrief
 el('#sharedAll').onclick=()=>gotoList();
 function itemTile(p,i){
  const pos={yalta:'52% 52%',red7:'48% 53%',pool:'50% 56%',lamp:'50% 40%',bench:'50% 33%',harmony:'50% 34%',std:'55% 50%',chess:'52% 59%',tarasovka:'50% 65%',znamenka:'50% 30%',restoration:'48% 39%',rto:'50% 43%',fili:'50% 45%',ilove:'50% 59%',dub:'50% 60%'}[p.id]||'50% 50%';
- const twin={costume:5,rto:1,restoration:1,pestel:2,grilles:1,lamp:3}[p.id];
+ const twin={costume:5,rto:1,restoration:1,pestel:2,grilles:1,lamp:6}[p.id];
  const fit=['vmeste','harmony','three','feather','bench','gesture'].includes(p.id);
  const pic=p.id==='red7'?src('red7-hall'):p.id==='pool'?src('photo-260'):cover(p);
  const info=[p.kind,rendered(p)?'Визуализация':workshopMovies[p.id]?'Видео':''].filter(Boolean).join(' · ');
@@ -1518,6 +1542,8 @@ function render(){
  const pages=Math.max(1,Math.ceil(visible.length/6));
  workPage=Math.min(pages,Math.max(workPage,1));
  const start=limit>6?0:(workPage-1)*6;
+ grid.classList.toggle('solo',visible.length===1);
+ 
  grid.innerHTML=visible.slice(start,start+limit).map(itemTile).join('');
  let nums='';
  if(!selected&&pages>1)for(let i=1;i<=pages;i++)nums+='<button data-page="'+i+'" aria-label="Страница '+i+'" '+(limit===6&&workPage===i?'aria-current="page"':'')+'>'+i+'</button>';
