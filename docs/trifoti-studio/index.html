@@ -1217,6 +1217,80 @@ html{scroll-behavior:auto}
  #brief #request [data-page-step="2"] .leadGrid label{font-size:12px}
 }
 
+
+#home{height:clamp(450px,61svh,810px);min-height:0}
+#title{font-size:clamp(34px,4.15vw,88px);margin:-7svh 0 0;line-height:1.09;letter-spacing:-.05em;font-weight:560}
+.screen:after{background:linear-gradient(#0002,#0006 43%,#0004 65%,#0009)}
+.estimate{top:69%}
+#showcase{background:#090909;color:#fff;padding:clamp(30px,3vw,55px) var(--pad) 0}
+.sHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:21px}
+.sHead h2{font-size:clamp(28px,2.65vw,52px)}
+.sHead a{font-size:14px;min-height:40px}
+.sGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.1vw}
+.sGrid button{display:block;text-align:left}
+.sGrid span{display:block;position:relative;overflow:hidden;background:#222;aspect-ratio:1.12}
+.sGrid img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.sGrid button:nth-child(2) img{object-position:50% 47%}
+.sGrid svg{position:absolute;right:10px;top:10px;border-radius:50%;background:#0007;width:32px;height:32px;padding:7px}
+.sGrid button:hover svg{background:var(--blue)}
+.sGrid button:hover img{transform:scale(1.045)}
+.sGrid small,.sGrid strong{display:block}
+.sGrid small{font-size:12px;color:#bcbcbc;margin:13px 0 4px}
+.sGrid strong{font-size:clamp(15px,1.32vw,27px);line-height:1.2;letter-spacing:-.035em;font-weight:540}
+#directChat span{font-size:14px}
+#brief #callback{margin:4px 0 7px}
+#brief .cbField button{font-size:13px;padding:0 14px}
+#optionalBrief{margin-top:14px;border-color:#fff4}
+#optionalBrief summary{font-size:14px;font-weight:560;gap:8px;padding:12px 0;letter-spacing:-.02em}
+#optionalBrief summary small{font-weight:430;color:#ccc;margin-right:auto}
+#brief #optionalBrief summary:after,#brief #summary summary:after{content:"+";display:block;background:none;transform:none;width:auto;height:auto;font:normal 22px/1 Arial}
+#brief #optionalBrief[open] summary:after,#brief #summary details[open] summary:after{content:"−"}
+#brief #draft{min-height:100px;height:115px}
+#brief #request [data-page-step="2"] input::placeholder{font-size:14px}
+#brief .leadNavigate{margin-top:11px}
+#brief #replyChoice{margin:10px 0}
+.tourCase{display:grid;grid-template-columns:1fr 1fr;gap:26px 6vw;margin-top:35px}
+.tourCase p{margin-top:9px;max-width:54ch}
+.episode-grid.singleResult{display:block;max-width:680px}
+#caseStory .tech b{color:white;font-weight:570}
+#caseStory .tech a{white-space:normal;text-align:left}
+#gallery:has(#caseStory:not([hidden])) #dupSimilar{display:none}
+#gallery .workTail{justify-content:flex-end}
+@media(max-width:940px){
+.sGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 12px}
+.sGrid button{grid-column:span 2;align-self:start}
+.sGrid button:nth-child(n+4){grid-column:span 3}
+.sGrid button:nth-child(n+4) span{aspect-ratio:1.6}
+}
+@media(max-width:650px){
+#home{height:clamp(381px,54svh,530px)}
+#title{font-size:clamp(26px,7.42vw,44px);max-width:93%;margin:-60px 0 0;text-wrap:balance}
+#title br{display:none}
+.estimate{top:69%}
+#showcase{padding:21px 16px 0}
+.sHead{margin-bottom:14px}
+.sHead h2{font-size:25px}
+.sHead a{font-size:12px;gap:4px}
+.sHead svg{width:16px}
+.sGrid{grid-template-columns:1fr 1fr;gap:22px 10px}
+.sGrid button,.sGrid button:nth-child(4){grid-column:span 1}
+.sGrid button:nth-child(5){grid-column:span 2}
+.sGrid button:nth-child(-n+4) span{aspect-ratio:1.05}
+.sGrid small{margin:9px 0 3px;font-size:11px}
+.sGrid strong{font-size:15px}
+.sGrid svg{width:28px;height:28px;top:7px;right:7px}
+.tourCase{grid-template-columns:1fr}
+#brief .directPair{grid-template-columns: .93fr 1.07fr}
+#directChat span{font-size:13px;line-height:1.16}
+#brief #directChat{padding:6px}
+#directChat svg{display:none}
+#brief .cbField button svg{display:none}
+#brief #request [data-page-step="2"] .leadGrid{grid-template-columns:1fr}
+#brief #optionalBrief summary{font-size:13px}
+#caseStory #caseCTA{white-space:normal}
+}
+@media(max-width:365px){#brief #optionalBrief summary small{display:none}#brief .cbField button{font-size:12px;padding:0 9px}.sHead h2{font-size:22px}.sHead a{font-size:11px}.sGrid small{font-size:10px}.leadLinks a,.leadLinks button{font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -1263,7 +1337,7 @@ html{scroll-behavior:auto}
 <div class="drawerHead"><a class="monogram" href="#home"><img src="mark.webp" width="32" height="32" alt="">ТРИФОТИ</a><button data-close aria-label="Закрыть меню" autofocus><svg><use href="#cross"/></svg></button></div>
 <div class="drawerBody">
 <button class="dSearch" data-finder><svg><use href="#magnify"/></svg>Поиск по сайту</button><div class="dlist">
-<a href="#projects">Выбор студии</a><a href="#works/interiors">Интерьеры</a><a href="#works/art">Арт-объекты</a><a href="#works/sculpture">Скульптура</a><a href="#works/awards">Награды</a><a href="#works/objects">Предметы</a><a href="#works/models">Макеты</a>
+<a href="#projects">Каталог проектов</a><a href="#works/interiors">Интерьеры</a><a href="#works/art">Арт-объекты</a><a href="#works/sculpture">Скульптура</a><a href="#works/awards">Награды</a><a href="#works/objects">Предметы</a><a href="#works/models">Макеты</a>
 </div>
 <div class="dsmall">
 <button id="drawerPicks" type="button">Моя подборка</button><a href="ai.html">Для ИИ-агентов</a>
@@ -1275,13 +1349,13 @@ html{scroll-behavior:auto}
 <section id="home" aria-labelledby="title">
 <div class="screen" aria-hidden="true">
 <img id="still" src="pick-001.webp" fetchpriority="high" alt=""><video muted loop playsinline preload="none" id="coverFilm" tabindex="-1"></video></div>
-<h1 id="title"><a href="#works/interiors">интерьеры</a> <i>/</i> <span><a href="#works/art">арт-объекты</a></span></h1>
-<div class="estimate"><span>Узнайте стоимость и&nbsp;сроки<br>вашего проекта</span><button data-brief>Оставить заявку</button></div>
+<h1 id="title">Проектируем <a href="#works/interiors">интерьеры</a> <br>и создаём <a href="#works/art">арт-объекты</a> на&nbsp;заказ</h1><div class="estimate"><span>Узнайте стоимость и&nbsp;сроки<br>вашего проекта</span><button data-brief>Оставить заявку</button></div>
 <div class="controls">
 <button data-xp="film" class="watch" aria-label="Фильм о студии"><svg><use href="#play"/></svg>Фильм о студии <small>00:40</small></button>
-<a href="#projects" class="discover" aria-label="Смотреть проекты"><svg><use href="#next"/></svg></a>
+<a href="#showcase" class="discover" aria-label="Смотреть проекты"><svg><use href="#next"/></svg></a>
 <div class="credits"><button id="openHero" data-project="ilove" data-n="0"><span>ЖК iLove</span><svg><use href="#arrow"/></svg></button><button id="prevHero" aria-label="Предыдущий проект"><svg><use href="#prev"/></svg></button><button id="pauseHero" aria-label="Остановить видео"><svg><use href="#pause"/></svg></button><button id="nextHero" aria-label="Следующий проект"><svg><use href="#next"/></svg></button></div>
 </div></section>
+<section id="showcase"><div class="sHead"><h2>Выбор студии</h2><a href="#works/all/all">Все проекты <svg><use href="#arrow"/></svg></a></div><div class="sGrid"><button data-project="znamenka"><span><img src="pick-191.webp" fetchpriority="low" alt=""><svg><use href="#arrow"/></svg></span><small>Интерьер · Москва</small><strong>Вестибюль на Знаменке</strong></button><button data-project="red7"><span><img src="pick-002.webp" fetchpriority="low" alt=""><svg><use href="#arrow"/></svg></span><small>Рельеф · Москва</small><strong>Панно для RED7</strong></button><button data-project="yalta"><span><img src="pick-008.webp" fetchpriority="low" alt=""><svg><use href="#arrow"/></svg></span><small>Скульптура · Ялта</small><strong>Дама с собачкой</strong></button><button data-project="std"><span><img src="pick-329.webp" fetchpriority="low" alt=""><svg><use href="#arrow"/></svg></span><small>Награды · Москва</small><strong>Премия СТД России</strong></button><button data-xp="tour"><span><img src="olive-cover.webp" fetchpriority="low" alt=""><svg><use href="#arrow"/></svg></span><small>360° / VR</small><strong>Дуб и олива</strong></button></div></section>
 <section id="projects">
 <div class="indexHead">
 <h2><span id="portfolioTitle">Проекты</span><sup id="workCount" aria-label="51 кадр">51</sup></h2>
@@ -1310,7 +1384,7 @@ html{scroll-behavior:auto}
 </section>
 
 <section id="featured" class="wrap">
-<div class="demo-tiles"><button data-xp="tour"><img loading="lazy" src="https://step3dlab.github.io/Technopark_project/dub-oliva-interior-3d/media/photo-living.webp" alt="Гостиная проекта «Дуб и олива»"><span><small>Дуб и олива · 360° / VR</small>Тур по квартире</span><b class="circle"><svg><use href="#arrow"/></svg></b></button><button data-xp="try"><img loading="lazy" src="pick-002.webp" alt="Панно для RED7"><span><small>На фотографии вашей комнаты</small>Примерить панно</span><b class="circle"><svg><use href="#arrow"/></svg></b></button></div>
+<div class="demo-tiles"><button data-xp="tour"><img loading="lazy" src="olive-cover.webp" alt="Гостиная проекта «Дуб и олива»"><span><small>Дуб и олива · 360° / VR</small>Тур по квартире</span><b class="circle"><svg><use href="#arrow"/></svg></b></button><button data-xp="try"><img loading="lazy" src="pick-002.webp" alt="Панно для RED7"><span><small>На фотографии вашей комнаты</small>Примерить панно</span><b class="circle"><svg><use href="#arrow"/></svg></b></button></div>
 </section>
 <section id="case" aria-label="Мастерская"><div class="wrap lab-title"><h2>Мастерская</h2>
 <div id="labMenu" role="group" aria-label="В мастерской">
@@ -1408,7 +1482,7 @@ html{scroll-behavior:auto}
 <button data-pdf="default"><svg><use href="#pdf"/></svg>Портфолио PDF</button>
 <button data-brief>Обсудить проект <svg><use href="#arrow"/></svg></button>
 </div></div>
-<div class="dirColumns" role="navigation" aria-label="Все разделы"><div class="dirCol"><h3>Портфолио</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup0">Портфолио<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup0"><a href="#projects" data-words="работы примеры каталог поиск выбор библиотека кейсы">Выбор студии</a><a href="#works/interiors" data-words="интерьер квартира спальня дом">Интерьеры</a><a href="#works/art" data-words="панно изготовление на заказ барельеф рельеф">Арт-объекты</a><a href="#works/sculpture" data-words="скульптурные композиции статуи бюсты">Скульптура</a><a href="#works/awards" data-words="кубки призы премии статуэтки">Награды</a><a href="#works/objects" data-words="декор предметный дизайн">Предметы</a><a href="#works/models" data-words="макетирование архитектура прототипы">Макеты</a></div></div>
+<div class="dirColumns" role="navigation" aria-label="Все разделы"><div class="dirCol"><h3>Портфолио</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup0">Портфолио<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup0"><a href="#projects" data-words="работы примеры каталог поиск выбор библиотека кейсы">Каталог проектов</a><a href="#works/interiors" data-words="интерьер квартира спальня дом">Интерьеры</a><a href="#works/art" data-words="панно изготовление на заказ барельеф рельеф">Арт-объекты</a><a href="#works/sculpture" data-words="скульптурные композиции статуи бюсты">Скульптура</a><a href="#works/awards" data-words="кубки призы премии статуэтки">Награды</a><a href="#works/objects" data-words="декор предметный дизайн">Предметы</a><a href="#works/models" data-words="макетирование архитектура прототипы">Макеты</a></div></div>
 <div class="dirCol"><h3>Услуги</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup1">Услуги<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup1"><a href="#service/interiors" data-words="план расстановка мебели проектирование пространства">Дизайн интерьеров</a><a href="#service/art" data-words="рельеф изготовление монтаж лепнина">Скульптура и панно</a><a href="#service/awards" data-words="серия тираж мерч сувениры">Награды и подарки</a><a href="#service/objects" data-words="3d-печать сканирование моделирование">Макеты и прототипы</a><a href="#process" data-words="процесс производство сроки изготовление">Этапы работы</a><a href="#faq" data-words="цены цена сколько стоит стоимость сроки чертеж договор оплата">Вопросы о заказе</a></div></div>
 <div class="dirCol"><h3>Для клиентов</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup2">Для клиентов<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup2"><a href="#for/designers" data-words="дизайнерам бюро" data-xp="for/designers">Архитекторам</a><a href="#for/developers" data-words="застройщик жилой комплекс" data-xp="for/developers">Девелоперам</a><a href="#for/hotels" data-words="гостиницы спа холл лобби" data-xp="for/hotels">Отелям</a><a href="#for/food" data-words="бар кафе" data-xp="for/food">Ресторанам</a><a href="#for/museums" data-words="выставки оцифровка тактильные экспонаты" data-xp="for/museums">Музеям</a><a href="#for/stage" data-words="реквизит сцена" data-xp="for/stage">Театрам</a><a href="#for/private" data-words="дом квартира физические лица" data-xp="for/private">Частным клиентам</a></div></div>
 <div class="dirCol"><h3>Мастерская</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup3">Мастерская<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup3"><a href="https://step3dlab.github.io/Technopark_project/dub-oliva-interior-3d/#panorama/living" data-words="виртуальный тур по комнатам 360 VR дуб и олива" data-xp="tour">Тур по квартире</a><a href="#try" data-words="фото стена загрузить примерка эскиз" data-xp="try">Примерить панно</a><a href="#lab/object" data-words="3d просмотр 3d модели в объеме">Вращать в 3D</a><a href="#lab/films" data-words="видео проекты студии">Фильм о студии</a><a href="#lab/compare" data-words="сравнить материалы отделка столовая">Два ракурса</a><a href="#project/lamp" data-words="последняя сказка театр свет" data-dir-project="lamp">Абажур для мюзикла</a></div></div>
@@ -1446,7 +1520,8 @@ html{scroll-behavior:auto}
 <template id="tourTpl"><div class="tourIntro"><div><h3>Дуб и олива</h3><p>Интерьер квартиры в Москве · Панорамы 360° и 3D</p></div><a class="btn outline" href="https://step3dlab.github.io/Technopark_project/dub-oliva-interior-3d/#panorama/living" target="_blank" rel="noopener">Открыть отдельно / в VR <svg><use href="#arrow"/></svg></a></div>
 <p class="tourNote">Потяните панораму, чтобы осмотреться, или выберите комнату. В браузере совместимого шлема откройте тур отдельно и нажмите «VR-тур».</p>
 <iframe class="tourEmbed" title="Дуб и олива: интерактивный тур по квартире 360°" src="https://step3dlab.github.io/Technopark_project/dub-oliva-interior-3d/#panorama/living" allow="fullscreen; xr-spatial-tracking" allowfullscreen></iframe>
-<div class="tourFoot"><button class="btn ink" data-brief="1">Обсудить интерьер <svg><use href="#arrow"/></svg></button></div></template>
+<section class="tourCase"><div><h3>Задача</h3><p>Показать связь комнат и сочетание дуба, оливковых и терракотовых оттенков в интерьере квартиры.</p></div><div><h3>Вклад команды</h3><p>Собрали объёмную модель квартиры и связали панорамы комнат в единый маршрут. В гостиной можно осмотреть расстановку мебели и перейти к следующей точке.</p></div><div><h3>Технология</h3><p>3D-визуализации, сферические панорамы и просмотр в совместимом VR-шлеме.</p></div><div><h3>Результат</h3><p>По квартире можно пройти в браузере и сравнить виды из разных комнат. Все кадры тура — визуализации.</p><a class="link" target="_blank" rel="noopener" href="https://step3dlab.github.io/Technopark_project/dub-oliva-interior-3d/">Исходный проект STEP3DLab <svg><use href="#arrow"/></svg></a></div></section>
+<div class="tourFoot"><button class="btn ink" data-brief="1">Обсудить похожий проект <svg><use href="#arrow"/></svg></button></div></template>
 <dialog id="profile" aria-labelledby="profileTitle"><button class="circle close" aria-label="Закрыть профиль" data-close><svg><use href="#cross"/></svg></button><div id="profileBody"></div></dialog>
 <dialog id="gallery" aria-labelledby="projectTitle">
 <div class="projectNav">
@@ -1456,7 +1531,7 @@ html{scroll-behavior:auto}
 <button class="talk" id="similar">Обсудить проект</button></div></div>
 <div class="workPage">
 <div class="workName"><div><div id="category" class="kicker"></div><h2 id="projectTitle"></h2></div>
-<div class="workQuick"><button id="caseExtra" class="link" hidden></button><button id="readCase" class="link" hidden>История проекта <svg><use href="#down"/></svg></button></div></div>
+<div class="workQuick"><button id="caseExtra" class="link" hidden></button><button id="readCase" class="link" hidden>О проекте <svg><use href="#down"/></svg></button></div></div>
 <div class="photoStage">
 <div id="view"><button id="expand" aria-label="Увеличить фото"><img id="large" alt=""><span class="circle"><svg><use href="#ic-expand"/></svg></span></button>
 <button class="circle side prev" aria-label="Предыдущее фото" data-step="-1"><svg><use href="#prev"/></svg></button>
@@ -1466,7 +1541,7 @@ html{scroll-behavior:auto}
 <div class="workText"><div><p id="story"></p><div id="filmDetail"></div></div><div><h3>Работа над проектом</h3><p id="scope"></p><div id="credit"></div><a class="link" id="viewer" target="_blank" rel="noopener" hidden>3D-презентация РГСУ <svg><use href="#arrow"/></svg></a></div></div>
 <div id="ribbon"></div></div>
 <section id="caseStory" hidden></section>
-<div class="workTail"><button class="talk" id="dupSimilar">Хочу похожий проект</button><button class="link next-project" id="nextCase"></button></div>
+<div class="workTail"><button class="talk" id="dupSimilar">Обсудить похожий проект</button><button class="link next-project" id="nextCase"></button></div>
 
 </dialog>
 <dialog id="zoom" aria-label="Просмотр фотографий"><button data-close class="circle close" aria-label="Закрыть полноэкранный просмотр"><svg><use href="#cross"/></svg></button>
@@ -1493,39 +1568,34 @@ html{scroll-behavior:auto}
 <div id="personContact" role="tabpanel" aria-labelledby="humanMode">
 <div class="directPair">
 <a id="callNow" class="leadAction" href="tel:+79959009141"><span><svg><use href="#phoneLine"/></svg>Позвонить</span><small>+7 995 900-91-41</small></a>
-<a id="writeNow" href="mailto:info@step3d.tech"><span><svg><use href="#mail"/></svg>Написать</span><small>info@step3d.tech</small></a>
-</div>
+<a id="directChat" href="https://t.me/step_3d_mngr" target="_blank" rel="noopener noreferrer"><span><svg><use href="#ic-telegram"/></svg>Написать в Telegram</span><small>@step_3d_mngr</small></a></div><div class="leadLinks lowLinks"><a id="writeNow" href="mailto:info@step3d.tech"><svg><use href="#mail"/></svg>info@step3d.tech</a><button type="button" id="copyPhone"><svg><use href="#ic-copy"/></svg>Скопировать номер</button></div>
 <div id="noMail" role="status" hidden>Если письмо не открылось, <button id="copyEmail">скопируйте адрес студии</button>.</div>
 <form id="callback" novalidate>
-<div class="cbLine"><label for="callbackTel">Перезвоните мне</label>
+<div class="cbLine"><label for="callbackTel">Обратный звонок</label>
 <div class="select"><select id="whenCall" title="Время звонка по Москве" aria-label="Когда вам позвонить по Москве">
 <option value="">В любое время</option><option>Утром, 9–12 мск</option><option>Днём, 12–16 мск</option><option>Вечером, 16–20 мск</option><option>Своё время</option>
 </select></div></div>
 <input hidden id="exactCall" aria-label="Удобные день и время звонка" placeholder="Например, в пятницу после 15 по Москве" maxlength="90">
 <div class="cbField"><input type="tel" autocomplete="tel" inputmode="tel" id="callbackTel" aria-describedby="cbNote cbError" aria-required="true" placeholder="+7 (___) ___-__-__" maxlength="27">
-<button type="submit">К письму <svg><use href="#arrow"/></svg></button></div>
+<button type="submit">Открыть почту <svg><use href="#arrow"/></svg></button></div>
 <p id="cbError" class="leadError" role="alert" hidden></p>
-<p id="cbNote">Откроется письмо с вашим номером. Отправьте его, чтобы команда могла перезвонить.</p>
+<p id="cbNote">Откроется черновик на info@step3d.tech. Чтобы заказать звонок, отправьте письмо из своей почты.</p>
 <div id="cbFallback" hidden><p>Если почта не открылась, скопируйте запрос и отправьте его на <b>info@step3d.tech</b>.</p><div class="leadLinks"><button type="button" id="copyCall">Скопировать запрос</button><button type="button" id="saveCall">Скачать .eml</button></div></div>
 </form>
-<div class="leadLinks lowLinks"><a id="directChat" href="https://t.me/step_3d_mngr" target="_blank" rel="noopener noreferrer"><svg><use href="#ic-telegram"/></svg>Telegram</a><button type="button" id="copyPhone"><svg><use href="#ic-copy"/></svg>Скопировать номер</button></div>
 </div>
 <div id="botContact" role="tabpanel" aria-labelledby="botMode" hidden>
 <form id="request" novalidate>
-<div class="stepRow"><div class="progressLines" aria-hidden="true"><span></span><span></span><span></span></div><strong id="robotProgress" aria-live="polite"></strong></div>
+<div class="stepRow"><div class="progressLines" aria-hidden="true"><span></span><span></span></div><strong id="robotProgress" aria-live="polite"></strong></div>
 <div data-page-step="1">
 <h3 id="leadQuestion1" tabindex="-1">Что вы задумали?</h3>
-<p class="leadDescription">Робот поможет составить заявку за три шага. На письмо ответит команда студии.</p>
+<p class="leadDescription">Опишите задачу своими словами. На следующем шаге выберите, как вам ответить.</p>
 <label for="type">Направление</label>
 <div class="select"><select id="type"><option>Нужна консультация</option><option>Дизайн интерьера</option><option>Скульптура или панно</option><option>Награды и подарки</option><option>Макет или прототип</option><option>Сценический костюм или реквизит</option></select></div>
 <div id="contextPill" hidden><span></span><button class="icon-btn" id="clearContext" type="button" aria-label="Убрать уточнение"><svg><use href="#cross"/></svg></button></div>
 <div id="taskChips" role="group" aria-label="Что вам нужно" class="chipBar"></div>
 <label for="task">Задача <small>по желанию</small></label>
 <textarea id="task" rows="3" maxlength="500"></textarea>
-</div>
-<div data-page-step="2" hidden>
-<h3 id="leadQuestion2" tabindex="-1">Уточним детали</h3>
-<p class="leadDescription" id="detailHint"></p>
+<details id="optionalBrief"><summary>Размеры, сроки и бюджет <small>по желанию</small></summary><p class="leadDescription" id="detailHint"></p>
 <div class="leadGrid">
 <div><label for="spec" id="specTitle">Размеры или тираж</label><input id="spec" maxlength="70"></div>
 <div><label for="material" id="surfaceTitle">Материалы</label><input id="material" maxlength="80"></div>
@@ -1533,9 +1603,9 @@ html{scroll-behavior:auto}
 <div><label for="budgetIdea">Бюджет, ₽</label><input id="budgetIdea" maxlength="70" placeholder="По желанию"></div>
 </div>
 <div class="moreLabel">Что ещё понадобится?</div><div id="extras" role="group" aria-label="Дополнительные услуги" class="chipBar"></div>
-</div>
-<div data-page-step="3" hidden>
-<h3 id="leadQuestion3" tabindex="-1">Как вам ответить?</h3>
+</details></div>
+<div data-page-step="2" hidden>
+<h3 id="leadQuestion2" tabindex="-1">Как вам ответить?</h3>
 <div class="chipBar" id="replyChoice" role="group" aria-label="Предпочтительный способ ответа">
 <button type="button" aria-pressed="true" data-way="mail">По почте</button><button type="button" aria-pressed="false" data-way="phone">Позвонить</button><button type="button" aria-pressed="false" data-way="tg">Telegram</button>
 </div>
@@ -1544,13 +1614,13 @@ html{scroll-behavior:auto}
 <div><label for="replyTo" id="replyLabel">Почта для ответа</label><input id="replyTo" maxlength="110" autocomplete="email" type="email" aria-describedby="replyError" placeholder="Из письма"></div>
 </div>
 <p id="replyError" class="leadError" role="alert" hidden></p>
-<div id="summary"><details><summary>Проверить текст заявки</summary><textarea readonly id="draft" aria-label="Готовый текст заявки" rows="7"></textarea></details></div>
-<p class="privacy">Письмо на <b>info@step3d.tech</b> откроется в вашей почте. Прикрепите файлы, если нужно, и нажмите «Отправить».</p>
+<div id="summary"><details open><summary>Текст заявки</summary><textarea readonly id="draft" aria-label="Готовый текст заявки" rows="7"></textarea></details></div>
+<p class="privacy">Проверьте письмо для <b>info@step3d.tech</b> и нажмите «Отправить» в своей почте. Можно передать текст в Telegram студии <b>@step_3d_mngr</b>.</p>
 </div>
 <div class="leadNavigate"><button type="button" id="leadBack" hidden><svg><use href="#prev"/></svg>Назад</button><button type="button" class="leadAction" id="leadNext">Далее <svg><use href="#right"/></svg></button>
 <a id="email" class="leadAction" href="mailto:info@step3d.tech" hidden>Открыть письмо <svg><use href="#arrow"/></svg></a></div>
 <div id="finishLinks" hidden>
-<div class="leadLinks"><button type="button" id="copy"><svg><use href="#ic-copy"/></svg>Скопировать заявку</button><a id="telegram" target="_blank" rel="noopener noreferrer" href="https://t.me/step_3d_mngr"><svg><use href="#ic-telegram"/></svg>В Telegram</a></div>
+<div class="leadLinks"><button type="button" id="copy"><svg><use href="#ic-copy"/></svg>Скопировать заявку</button><a id="telegram" target="_blank" rel="noopener noreferrer" href="https://t.me/step_3d_mngr"><svg><use href="#ic-telegram"/></svg>В Telegram студии</a></div>
 <div id="mailAssist" hidden><p>Если почта не открылась или часть письма пропала, скопируйте заявку или скачайте черновик.</p><button id="saveMail" class="link" type="button">Скачать черновик .eml</button></div></div>
 </form></div>
 </dialog>
@@ -1558,7 +1628,7 @@ html{scroll-behavior:auto}
 <div id="notification" role="status" aria-live="polite"></div>
 <script>
 const categories=[
- "Выбор студии",
+ "Все",
  "Интерьеры",
  "Арт-объекты",
  "Скульптура",
@@ -3495,6 +3565,7 @@ const services=[
  ]
 ];
 const reading={
+ yalta:['Ялта · Набережная','Как перенести на набережную сцену из рассказа Чехова и оставить в ней место для прохожего?','Фёдор и Геннадий Паршины расположили фигуры писателя и героини на уровне пешеходов. Между ними оставили просвет, через который видна набережная.','К композиции можно подойти с любой стороны. Если встать рядом с дамой и шпицем, оказываешься внутри литературной сцены.','Бронза · Скульпторы Фёдор и Геннадий Паршины · Архитектор Ю. А. Иванченко',0,0],
  "znamenka": [
   "Москва · Знаменка",
   "Как устроить место для коротких встреч в проходном холле и оставить свободным путь к дверям?",
@@ -3816,7 +3887,7 @@ function useListRoute(h){
 }
 document.addEventListener('click',e=>{
  const a=e.target.closest('a[href^="#works/"],a[href="#projects"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.defaultPrevented)return;
- e.preventDefault();gotoList(Math.max(0,workKeys.indexOf(a.hash.split('/')[1])))
+ e.preventDefault();gotoList(Math.max(0,workKeys.indexOf(a.hash.split('/')[1])),1,a.hash.endsWith('/all')&&a.hash.split('/').length===3)
 });
 filters.innerHTML=categories.map((c,i)=>'<button data-filter="'+i+'">'+c+'</button>').join('');
 function workFilter(){
@@ -3842,14 +3913,12 @@ function itemTile(p,i){
 function render(){
  const selected=sharedIds.length>0;
  el('#shared').hidden=!selected;el('.browse').hidden=selected;el('.filterBar').hidden=selected;
- el('#portfolioTitle').textContent=selected?'Подборка':category?categories[category]:refining()?'Проекты':'Избранные работы';
+ el('#portfolioTitle').textContent=selected?'Подборка':category?categories[category]:refining()?'Проекты':'Каталог проектов';
  const terms=tidy(searchBox.value).split(' ');
  visible=selected?sharedIds.map(byId):sortedWorks.filter(p=>allowed(p)&&(!category||p.cat===category)&&(!actual.checked||!rendered(p))&&terms.every(t=>corpus.get(p).includes(t)));
- const landing=!selected&&!category&&!refining();
- focusFrames=landing?chosen.map(r=>r.index):[];
- if(landing)visible=chosen.map(r=>r.p);
+ focusFrames=[];
  const count=el('#workCount');
- count.setAttribute('aria-label',visible.length+' '+(landing?'кадр':plural(visible.length)));
+ count.setAttribute('aria-label',visible.length+' '+plural(visible.length));
  els('[data-filter]').forEach((b,i)=>b.setAttribute('aria-pressed',i===category));
  els('.railnav a[href^="#works"]').forEach(a=>a.setAttribute('aria-current',category===workKeys.indexOf(a.hash.split('/')[1])?'true':'false'));
  el('#workCount').textContent=visible.length;
@@ -4033,16 +4102,16 @@ const leadRoutes=new Map([['#request-project','human'],['#request-assistant','bo
 const leadEscape=s=>encodeURIComponent(s.toWellFormed?s.toWellFormed():Array.from(s,ch=>ch.length===1&&/[\uD800-\uDFFF]/.test(ch)?'�':ch).join(''));
 const leadMail=({subject,text})=>'mailto:'+mailbox+'?subject='+leadEscape(subject)+'&body='+leadEscape(text.replace(/\r?\n/g,'\r\n'));
 const chatTarget='https://t.me/step_3d_mngr';
-let leadStep=1,replyWay='mail',leadReturn='',leadTab='human';
+let tourChosen=false,leadStep=1,replyWay='mail',leadReturn='',leadTab='human';
 const replyFields={mail:'',phone:'',tg:''};
 function leadExamples(){
  const ids=[...favorites];
  if(!ids.length)return [];
  const names=ids.length>4?ids.length+' '+plural(ids.length):ids.map(id=>byId(id).name).join(', ');
- return ['Примеры из портфолио — '+names,selectionURL(ids)]
+ return [gallery.open&&ids.length>1&&ids.includes(active.id)?'Хочу похожий проект — '+active.name+' '+selectionURL([active.id]):'', 'Примеры из портфолио — '+names,selectionURL(ids)]
 }
 function leadContext(){
- return [fitIdea,chosenMarket&&'Раздел сайта «'+chosenMarket+'»',...leadExamples(),agentSource()?'Код агента — '+agentSource():''].filter(Boolean)
+ return [tourChosen?'Виртуальный тур «Дуб и олива» — '+withRef()+'#tour':'',fitIdea,chosenMarket&&'Раздел сайта «'+chosenMarket+'»',...leadExamples(),agentSource()?'Код агента — '+agentSource():''].filter(Boolean)
 }
 function quickDraft(call=false){
  const kind=el('#type').selectedIndex?fieldValue('type'):'';
@@ -4097,10 +4166,10 @@ function leadPage(n,focus=false){
  leadStep=n;
  els('#request [data-page-step]').forEach(node=>node.hidden=Number(node.dataset.pageStep)!==n);
  els('.progressLines span').forEach((node,i)=>node.classList.toggle('done',i<n));
- el('#robotProgress').textContent='Шаг '+n+' из 3';
- el('#leadBack').hidden=n===1;
- el('#leadNext').hidden=n===3;
- el('#email').hidden=el('#finishLinks').hidden=n!==3;
+ el('#robotProgress').textContent='Шаг '+n+' из 2';
+ if(n===2)el('#summary details').open=true;el('#leadBack').hidden=n===1;
+ el('#leadNext').hidden=n===2;
+ el('#email').hidden=el('#finishLinks').hidden=n!==2;
  makeDraft();
  if(focus){el('#leadQuestion'+n).focus({preventScroll:true});brief.scrollTop=0}
 }
@@ -4123,11 +4192,12 @@ function showLocalTime(){
  el('#briefTime').textContent=' · '+new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',hour:'2-digit',minute:'2-digit'}).format(new Date())
 }
 function openBrief(type=0,picks=false,mode='human'){
- leadReturn='';
+ leadReturn='';tourChosen=experience.open&&experience.dataset.key==='tour';
  if(type>0&&el('#type').selectedIndex!==type){el('#type').selectedIndex=type;subtype='';extras.clear()}
  if(type!==2&&type!==0)fitIdea='';
  leadStep=1;
  el('#noMail').hidden=el('#cbFallback').hidden=true;
+ el('#optionalBrief').open=false;
  if(!el('#teamFaces').childElementCount)el('#teamFaces').innerHTML=people.map(([photo])=>'<img alt="" src="'+src(photo)+'">').join('');
  showLocalTime();drawOrder();drawContext();el('#filmMain')?.pause();
  setLeadMode(picks?'picks':mode==='bot'?'bot':'human');
@@ -4191,7 +4261,7 @@ el('#copyEmail').onclick=()=>copyText(mailbox);
 el('#copyPhone').onclick=()=>copyText(el('#callNow small').textContent);
 el('#copyCall').onclick=()=>copyText(quickDraft(true).text);
 el('#saveCall').onclick=()=>mailFile(quickDraft(true));
-el('#leadNext').onclick=()=>leadPage(Math.min(3,leadStep+1),true);
+el('#leadNext').onclick=()=>leadPage(Math.min(2,leadStep+1),true);
 el('#leadBack').onclick=()=>leadPage(Math.max(1,leadStep-1),true);
 els('#replyChoice button').forEach(b=>b.onclick=()=>{
  replyFields[replyWay]=replyInput.value;replyWay=b.dataset.way;
@@ -4211,7 +4281,7 @@ function validReply(){
  replyWay==='mail'&&value&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)?'Проверьте почту или оставьте поле пустым, чтобы ответ пришёл на адрес отправителя.':'';
  return leadError(replyInput,el('#replyError'),msg)
 }
-el('#request').onsubmit=e=>{e.preventDefault();if(leadStep<3)el('#leadNext').click();else el('#email').click()};
+el('#request').onsubmit=e=>{e.preventDefault();if(leadStep<2)el('#leadNext').click();else el('#email').click()};
 el('#request').oninput=e=>{
  if(e.target===replyInput){
   if(replyWay==='phone'&&!e.inputType?.includes('delete'))formatLeadTel(replyInput);
@@ -4227,7 +4297,7 @@ for(const id of ['#email','#telegram'])el(id).addEventListener('click',e=>{
 el('#copy').onclick=()=>{if(validReply())copyText(orderDraft().text)};
 el('#saveMail').onclick=()=>{if(validReply())mailFile(orderDraft())};
 
-el('#similar').onclick=()=>{save(active.id,true);openBrief(['light','lamp'].includes(active.id)?5:[0,1,2,2,3,4,4][active.cat])};
+el('#similar').onclick=()=>{chosenMarket=fitIdea='';save(active.id,true);openBrief(['light','lamp'].includes(active.id)?5:[0,1,2,2,3,4,4][active.cat])};
 el('#saved').onclick=el('#openSaved').onclick=()=>openBrief(0,true);
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
@@ -4254,9 +4324,17 @@ function storyFor(p){
  const [place,question,answer,outcome,tech,i,j0]=item,j=p.photos.length===1?-1:j0;
  const photo=n=>n<0?'':`<button class="episode" data-show="${n}"><img loading="lazy" alt="${p.photos[n].caption}" src="${src(p.photos[n].src)}"><span>${p.photos[n].caption} ${icon('ic-expand')}</span></button>`;
  details.innerHTML=`<div class="wrap"><div class="case-lede"><p class="kicker">${place}</p><h2>${p.name}</h2></div><div class="episode-grid">
- <div><h3>Задача</h3><p>${question}</p><h3>Как работали</h3><p>${answer}</p><div class="tech">${tech}</div></div>${photo(i)}
+ <div><h3>Задача</h3><p>${question}</p><h3>Вклад команды</h3><p>${answer}</p><div class="tech"><b>Материалы и технология</b><br>${tech}</div></div>${photo(i)}
  </div><div class="episode-grid reverse">${photo(j)}<div><h3>Результат</h3><p>${outcome}</p><div class="tech">${p.credit}</div><button class="btn ink" id="caseCTA">Запросить расчёт ${icon('arrow')}</button></div></div><div class="row"><button class="link" id="caseBack">${icon('left')} К фотографиям</button><button class="link" data-pdf="project">Скачать PDF ${icon('pdf')}</button></div></div>`;
+ el('#caseCTA').textContent='Обсудить похожий проект';
  el('#caseCTA').onclick=()=>el('#similar').click();
+ const note=details.querySelector('.reverse .tech');
+ if(p.id==='yalta'){
+  details.querySelector('.reverse').classList.add('singleResult');
+  note.innerHTML='<a class="link" href="https://www.tour.crimea.com/NEWS/19.02.20/6828.html" target="_blank" rel="noopener">Об авторах композиции '+icon('arrow')+'</a>'
+ }
+ if(p.id==='znamenka')note.textContent='Дизайн интерьера · Оксана Ветрова';
+ if(p.id==='std')note.innerHTML='<a class="link" target="_blank" rel="noopener" href="https://technopark-rgsu.ru/skb/news/nagrady-dlya-zvezd-teatra/">Технопарк РГСУ · О создании наград '+icon('arrow')+'</a>';
  el('#caseBack').onclick=()=>{gallery.scrollTop=0;el('#expand').focus({preventScroll:true})};
  els('[data-show]').forEach(b=>b.onclick=()=>{displayPhoto(+b.dataset.show);el('#expand').click()});
 }
@@ -5086,11 +5164,11 @@ function drawOrder(){
  els('#extras button').forEach(b=>b.onclick=()=>{if(extras.has(b.textContent))extras.delete(b.textContent);else extras.add(b.textContent);b.setAttribute('aria-pressed',extras.has(b.textContent));makeDraft()})
 }
 function drawContext(){
- const text=[chosenMarket,fitIdea].filter(Boolean).join(' · ');
+ const text=[tourChosen?'Дуб и олива · 360° / VR':'',chosenMarket,fitIdea].filter(Boolean).join(' · ');
  el('#contextPill').hidden=!text;el('#contextPill span').textContent=text;
 }
-el('#clearContext').onclick=()=>{fitIdea=chosenMarket='';drawContext();makeDraft()};
-el('#type').onchange=()=>{subtype='';chosenMarket=fitIdea='';extras.clear();drawContext();drawOrder();makeDraft()};
+el('#clearContext').onclick=()=>{tourChosen=false;fitIdea=chosenMarket='';drawContext();makeDraft()};
+el('#type').onchange=()=>{tourChosen=false;subtype='';chosenMarket=fitIdea='';extras.clear();drawContext();drawOrder();makeDraft()};
 
 el('#brandMotion').src=movieURL('trifoti-03');
 
@@ -5175,7 +5253,7 @@ function initDirectory(){
  },src(photo)));
  const worksIndex=sortedWorks.map(p=>item(p.name,categories[p.cat]+(rendered(p)?' · Визуализация':''),corpus.get(p),()=>showCase(p.id),cover(p)));
  const all=[...destinations,...others,...peopleIndex,...worksIndex];
- const quick=['Выбор студии','Оставить заявку','Тур по квартире','Примерить панно','Команда','Все материалы','Моя подборка','Контакты'].map(n=>all.find(p=>p.title===n)).filter(Boolean);
+ const quick=['Каталог проектов','Оставить заявку','Тур по квартире','Примерить панно','Команда','Все материалы','Моя подборка','Контакты'].map(n=>all.find(p=>p.title===n)).filter(Boolean);
  let filtered=[];
  function listResults(){
   const q=tidy(field.value),words=q.split(' ');
