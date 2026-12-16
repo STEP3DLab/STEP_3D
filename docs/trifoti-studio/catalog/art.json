@@ -1,0 +1,270 @@
+{
+  "studio": "ТРИФОТИ",
+  "language": "ru",
+  "site": "https://step3dlab.github.io/STEP_3D/trifoti-studio/",
+  "directory": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html",
+  "info": "https://step3dlab.github.io/STEP_3D/trifoti-studio/studio.json",
+  "project_count": 10,
+  "image_count": 16,
+  "projects": [
+    {
+      "id": "red7",
+      "name": "Панно для RED7",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Интерьерный рельеф",
+      "credit": "Проект STEP 3D и X.Lab · Фото STEP 3D",
+      "description": "В холлах RED7 на проспекте Академика Сахарова установили два панно. Кольцо меняет оттенок с синего на лиловый, когда вы проходите мимо. У второго панно с медным оттенком мелкая фактура переходит в крупные складки.",
+      "work": "Для кольца подготовили общую основу и собрали на ней ряд тонких рёбер. В галерее можно сравнить работу в мастерской и два ракурса после монтажа.",
+      "audiences": [
+        "Для архитекторов",
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-red7",
+      "images": [
+        {
+          "caption": "Круглое панно в холле RED7",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-002.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7"
+        },
+        {
+          "caption": "Второе панно в интерьере",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-325.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7/2"
+        },
+        {
+          "caption": "Фактура медного рельефа",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-326.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7/3"
+        }
+      ]
+    },
+    {
+      "id": "bear",
+      "name": "Медведь",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Арт-объект",
+      "credit": "Визуализация и фотографии",
+      "description": "Лаконичный силуэт медведя меняется за счёт цвета и отделки. На первом кадре показана визуализация с красной накидкой. Дальше можно рассмотреть глянец готовых фигур с разных сторон.",
+      "work": "Пластика персонажа, варианты цвета и отделки.",
+      "audiences": [
+        "Для дома"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bear",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-bear",
+      "images": [
+        {
+          "caption": "Художественная визуализация · белый медведь в накидке",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-356.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bear",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Красный · три четверти",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-003.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bear/2",
+          "label": "Фотография",
+          "isolated": true
+        },
+        {
+          "caption": "Красный · общий вид",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-401.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bear/3",
+          "label": "Фотография"
+        },
+        {
+          "caption": "Красный · вид сзади",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-400.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bear/4",
+          "label": "Фотография"
+        },
+        {
+          "caption": "Белый · общий вид",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-405.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bear/5",
+          "label": "Фотография"
+        }
+      ]
+    },
+    {
+      "id": "lamp",
+      "name": "Абажур",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Свет для сцены",
+      "credit": "Технопарк РГСУ · Мюзикл",
+      "description": "Для мюзикла «Последняя сказка» сделали подвесные лампы с цветочной мозаикой. Диаметр корпуса по чертежу — 80 см. На двух половинах выложили синий фон, а на собранных лампах закончили цветочный рисунок.",
+      "work": "Моделирование корпуса, изготовление секций, сборка, мозаика и установка в театре.",
+      "audiences": [
+        "Для театра и сцены"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lamp",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-lamp",
+      "images": [
+        {
+          "caption": "Мозаичный абажур для мюзикла «Последняя сказка»",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-341.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lamp"
+        }
+      ]
+    },
+    {
+      "id": "relief",
+      "name": "Рельеф «Три грации»",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Настенная композиция",
+      "credit": "Декоративная пластика",
+      "description": "Фигуры и изогнутые стебли складываются в единый силуэт. Стена видна между деталями и становится фоном рельефа.",
+      "work": "Композиция, проработка силуэта и рельефа.",
+      "audiences": [
+        "Для дома",
+        "Для архитекторов",
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/relief",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-relief",
+      "images": [
+        {
+          "caption": "Декоративный рельеф с фигурами",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-352.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/relief"
+        }
+      ]
+    },
+    {
+      "id": "harmony",
+      "name": "«Гармония»",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Рельефное панно",
+      "credit": "Интерьерная скульптура",
+      "description": "Линии вытянутых рук и ног связывают центральную фигуру с окружностью. Тонкое обрамление позволяет видеть за композицией фактуру стены.",
+      "work": "Скульптурная композиция и обрамление.",
+      "audiences": [
+        "Для дома",
+        "Для архитекторов",
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/harmony",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-harmony",
+      "images": [
+        {
+          "caption": "Общий вид работы «Гармония»",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-012.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/harmony"
+        }
+      ]
+    },
+    {
+      "id": "gesture",
+      "name": "Пластика жеста",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Арт-объект",
+      "credit": "Фото из мастерской",
+      "description": "Руки обнимают сердце с двух сторон. Блики на серебристой поверхности меняются при повороте и подчёркивают контуры пальцев.",
+      "work": "Объёмная композиция и серебристая отделка.",
+      "audiences": [
+        "Для дома",
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/gesture",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-gesture",
+      "images": [
+        {
+          "caption": "Фигура с серебристой поверхностью",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-410.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/gesture"
+        }
+      ]
+    },
+    {
+      "id": "turquoise",
+      "name": "Бирюзовое панно",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Рельефное панно",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Тонкие рёбра раскрываются веером вокруг пустого центра. Сбоку между ними видны полосы света и тени.",
+      "work": "Рисунок рельефа и подбор цвета для стены.",
+      "audiences": [
+        "Для архитекторов"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/turquoise",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-turquoise",
+      "images": [
+        {
+          "caption": "Бирюзовое панно на светлой стене",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-009.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/turquoise"
+        }
+      ]
+    },
+    {
+      "id": "heart",
+      "name": "Сердце",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Арт-объект",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Ладони обнимают гладкую форму сердца. На золотистой поверхности видна разница между мягким контуром корпуса и тонким рельефом пальцев.",
+      "work": "Пластика рук, объём и финишная отделка.",
+      "audiences": [
+        "Для дома"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/heart",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-heart",
+      "images": [
+        {
+          "caption": "Форма сердца и переплетённые руки",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-358.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/heart",
+          "isolated": true
+        }
+      ]
+    },
+    {
+      "id": "deer",
+      "name": "Фигура оленя",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Арт-объект",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Вытянутый силуэт собран из ярких цветовых пятен. Рисунок переходит с корпуса на шею и ветвистые рога.",
+      "work": "Форма и цветовое решение фигуры.",
+      "audiences": [],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/deer",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-deer",
+      "images": [
+        {
+          "caption": "Многоцветная модель в мастерской",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-375.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/deer"
+        }
+      ]
+    },
+    {
+      "id": "pink",
+      "name": "Розовый персонаж",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Арт-объект",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Мягкая округлая форма подчёркнута единым розовым цветом. Силуэт легко читается даже при небольшом размере.",
+      "work": "Моделирование персонажа и подбор цвета поверхности.",
+      "audiences": [],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pink",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-pink",
+      "images": [
+        {
+          "caption": "Персонаж в розовом цвете",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-408.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pink"
+        }
+      ]
+    }
+  ]
+}

@@ -19,6 +19,10 @@
 <meta property="og:url" content="https://step3dlab.github.io/STEP_3D/trifoti-studio/">
 <meta property="og:image" content="https://step3dlab.github.io/STEP_3D/trifoti-studio/cover-selected.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<link rel="alternate" type="application/json" title="ТРИФОТИ · Справочник студии" href="studio.json">
+<link rel="alternate" type="application/json" title="ТРИФОТИ · Работы и изображения" href="projects.json">
+<link rel="alternate" type="text/plain" title="ТРИФОТИ · Для ИИ-агентов" href="llms.txt">
+<link rel="help" href="ai.html">
 <link rel="icon" type="image/webp" href="mark.webp">
 <link rel="preload" href="pick-001.webp" as="image" fetchpriority="high">
 <link rel="preload" href="mont-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
@@ -1022,10 +1026,204 @@ html{scroll-behavior:auto}
 .places button{white-space:nowrap;flex:none;font-size:13px;min-height:40px}#experience[data-key="tour"] #xp{padding-bottom:26px}
 #roomPrev{left:8px}#roomNext{right:8px}#projects #filters{gap:3px 16px}#projects #filters button{height:39px}}
 
+
+/* Связь со студией */
+.dirEnd .aiEntry{color:#104dbd;font-weight:590;min-height:42px}
+@media(min-width:971px) and (max-width:1250px){.dirEnd,.dirSocial{gap:13px}.dirBottom{font-size:11.5px}}
+@media(max-width:410px){.dirBottom .dirEnd{column-gap:8px;font-size:11.5px}}
+.railLeft,.quickPhone,.contactOptions{display:flex;align-items:center}
+.railLeft{gap:1.35vw;white-space:nowrap}
+.railnav{gap:1.15vw;font-size:clamp(11.8px,.9vw,17px)}
+.quickPhone{font-weight:590;font-size:clamp(12px,.94vw,17px);min-height:44px;gap:7px;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.quickPhone svg{width:1.15em;height:1.15em}
+.quickPhone:hover,#drawerPicks:hover{color:#a9c9ff}
+.quickPhone:after{content:'';width:1px;height:14px;background:#fff4;margin-left:.75vw}
+.rail .talk span:last-child{display:none}
+#drawerPicks{justify-content:flex-start;min-height:42px}
+.contactOptions{flex-wrap:wrap;gap:12px}
+.contactOptions .btn{padding-inline:21px;gap:10px}
+.contactOptions .altLead{border-color:#fff7}
+.contactOptions .altLead:hover{background:#fff2}
+@media(max-width:1330px){.railnav a:nth-child(4){display:none}}
+@media(max-width:1130px){.railnav a:nth-child(3){display:none}}
+@media(max-width:970px){
+ .rail .monogram{position:absolute;left:50%;transform:translateX(-50%)}
+ .quickPhone{font-size:13px}
+ .quickPhone:after,.shortcuts>a,.shortcuts>a[href="#contact"]{display:none}
+ .shortcuts{gap:10px}
+ .rail .talk{padding:0 15px;font-size:12px}
+ .searchIcon{margin:0 -5px 0 0}
+}
+@media(max-width:680px){.rail .talk span:first-child{display:none}.rail .talk span:last-child{display:inline}.rail .talk{padding-inline:13px}.shortcuts{gap:6px}}
+@media(max-width:560px){
+ .rail{padding-inline:14px}.rail .monogram{font-size:10px;letter-spacing:-.03em;flex-direction:column;gap:3px}
+ .rail .monogram img{height:25px;width:25px}
+ .quickPhone{font-size:12px;gap:5px}.rail #saved{display:none}
+}
+@media(max-width:378px){.rail{padding-inline:10px}.quickPhone{font-size:11.5px}.quickPhone svg{display:none}.rail .talk{padding:0 11px;font-size:11.5px}.shortcuts{gap:5px}}
+@media(max-width:340px){.quickPhone{font-size:10.8px}.rail .talk{font-size:11px;padding-inline:9px}.rail .monogram{font-size:9px}}
+#brief{
+ --edge:#ffffff30;--mid:#d2d3d7;--air:rgba(255,255,255,.085);
+ width:min(492px,calc(100vw - 24px));height:fit-content;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);
+ margin:auto;padding:21px 30px 17px;border:1px solid #fff4;border-radius:26px;
+ color:white;color-scheme:dark;font-size:15px;letter-spacing:-.015em;line-height:1.42;
+ background:linear-gradient(148deg,rgba(59,60,64,.84),rgba(24,25,28,.92) 86%);
+ -webkit-backdrop-filter:blur(42px) saturate(.65);backdrop-filter:blur(42px) saturate(.65);
+ box-shadow:0 24px 90px #0005,0 3px 14px #0002;scrollbar-width:thin;overflow:auto;
+ scroll-padding:16px;overscroll-behavior:contain
+}
+#brief::backdrop{background:rgba(7,8,11,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#brief :focus-visible{outline:2px solid #bad4ff;outline-offset:2px}
+#brief [tabindex="-1"]:is(h2,h3){outline:none}
+.briefTop,.whoBrand,#teamFaces,.leadLinks,#contactModes,.cbField,.cbLine,.directPair span,.stepRow,.progressLines,.leadNavigate,#refMini{display:flex;align-items:center}
+.briefTop,.cbLine,.stepRow,.leadNavigate{justify-content:space-between}
+.whoBrand{gap:10px;font-size:11px;letter-spacing:.01em;line-height:1.35}
+.whoBrand strong{font-weight:690;letter-spacing:.045em}
+.officeTime{font-size:11px;color:var(--mid);letter-spacing:0;font-variant-numeric:tabular-nums}
+#teamFaces img{width:32px;height:32px;border:1.5px solid #48494b;border-radius:50%;object-fit:cover;object-position:50% 29%;filter:grayscale(1)}
+#teamFaces img+img{margin-left:-9px}
+#brief .close{position:static;width:38px;height:38px;background:#111c;border:none;color:white;margin-right:-9px}
+#brief .close svg{width:18px;height:18px}
+#brief .close:hover{background:black}
+#brief h2{text-align:center;font-size:clamp(25px,4vw,30px);line-height:1.1;font-weight:550;margin:12px 0 20px;letter-spacing:-.052em}
+#contactModes{background:#08090b61;border:1px solid #ffffff14;padding:4px;border-radius:99px;gap:4px}
+#contactModes button{flex:1;min-height:41px;border-radius:99px;font-size:14px;font-weight:570;gap:8px;white-space:nowrap;color:#e6e6e8}
+#contactModes button:hover{background:#fff1}
+#contactModes button[aria-selected=true]{background:#f9f9f9;color:#151516;box-shadow:0 2px 6px #0001}
+#contactModes svg,.directPair svg{width:19px;height:19px}
+.directPair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:19px 0 0}
+.directPair a{min-width:0;flex-direction:column;min-height:79px;border-radius:18px;background:var(--air);border:1px solid var(--edge);gap:4px}
+.directPair a:hover{background:#ffffff27}
+.directPair span{font-size:16px;font-weight:610;gap:8px;line-height:1.2}
+.directPair small{font-size:12.5px;white-space:nowrap;color:#f2f4ff;letter-spacing:-.01em}
+#brief .leadAction,#brief .cbField button{background:var(--blue);color:white;border-color:transparent}
+#brief .leadAction:hover,#brief .cbField button:hover{background:#155aec}
+#callback{margin-top:20px;border-top:1px solid var(--edge);padding-top:9px}
+#callback label{margin:0;font-size:14px;font-weight:590;letter-spacing:-.02em}
+.cbLine{margin:0 0 4px}
+#brief input,#brief textarea,#brief select{border-radius:13px;background:#08090e33;font-size:15px;padding:11px 13px;min-width:0;border:1px solid #ffffff40;color:white;line-height:1.33;font-weight:480;letter-spacing:-.015em}
+#brief select{padding-right:33px}
+#brief select option{color:white;background:#222326}
+#brief input::placeholder,#brief textarea::placeholder{opacity:1;color:#c0c1c5}
+#brief #whenCall{border-radius:0;background:none;border:none;font-size:12px;min-height:39px;text-align:right;text-align-last:right;padding:0 18px 0 0;color:#e1e1e5}
+.cbLine .select:after{right:3px;width:6px;height:6px}
+#brief #exactCall{margin-bottom:10px;font-size:14px}
+.cbField{border-radius:50px;background:white;padding:5px;gap:2px}
+#brief #callbackTel{flex:1;color:#131313;font-size:16px;letter-spacing:0;min-width:0;background:none;border:0;outline:0;border-radius:50px;padding:8px 4px 8px 13px}
+#brief #callbackTel::placeholder{color:#65686d}
+#brief .cbField:focus-within{box-shadow:0 0 0 3px #94b6ff}
+#brief .cbField:has([aria-invalid=true]){box-shadow:0 0 0 2px #ffaba1}
+#brief .cbField button,.leadNavigate .leadAction,#brief #discussPicks{flex:none;border-radius:50px;font-size:14px;font-weight:600;min-height:44px;padding:0 21px;gap:8px}
+#brief .cbField svg,.leadNavigate svg,#brief #discussPicks svg{width:18px;height:18px}
+#cbNote,#cbFallback,#brief #request .privacy,#mailAssist,#brief .leadDescription,#brief .brief-hint{font-size:12px;color:var(--mid);padding:0;line-height:1.48;margin:10px 2px 0}
+#brief #noMail{font-size:12px;color:var(--mid);margin:6px 0 0;line-height:1.5;text-align:center}#brief #noMail button{font-weight:600;text-decoration:underline;text-underline-offset:4px;padding:8px 0;color:white}#cbFallback,#mailAssist{background:#0003;padding:12px;border-radius:13px;color:#fff}
+#brief .leadError{font-size:13px;color:#ffb6ab;margin:10px 0 3px}
+.leadLinks{justify-content:space-between;gap:6px;flex-wrap:wrap}
+.leadLinks a,.leadLinks button,#brief #mailAssist .link{min-height:40px;font-size:13px;gap:7px;color:#f6f6f8;font-weight:510}
+.leadLinks svg{width:16px;height:16px}
+.leadLinks button:hover,.leadLinks a:hover,#brief #mailAssist .link:hover,#drawerPicks:hover{text-decoration:underline;text-underline-offset:4px}
+.lowLinks{margin:12px 1px 0}
+#brief[data-mode=bot]{width:min(516px,calc(100vw - 24px))}
+#brief[data-mode=bot] h2{margin:5px 0 15px;font-size:25px}
+#brief .stepRow{gap:14px;margin:16px 0 11px}
+.progressLines{flex:1;gap:5px}
+.progressLines span{height:3px;border-radius:3px;background:#ffffff32;flex:1}
+.progressLines span.done{background:#79a1ff}
+#robotProgress{color:#e6e6ed;font-weight:520;font-size:12px}
+#brief h3{font-size:21px;font-weight:560;letter-spacing:-.04em}
+#brief .leadDescription{font-size:13px;margin:5px 0 0}
+#brief #request label,#brief #request .moreLabel{margin:14px 0 6px;font-size:13px;font-weight:570}
+#brief #request label small{color:#c8c8cc;font-weight:470;font-size:11px}
+#brief #request textarea#task{height:74px;min-height:64px}
+#brief .chipBar,#brief #request #extras{margin:8px 0 2px;gap:6px}
+#brief .chipBar button{font-size:12px;min-height:36px;white-space:normal;border-color:#fff5;color:#fff;font-weight:500;padding:5px 13px;line-height:1.25}
+#brief .chipBar button:hover{border-color:#fff;background:#ffffff19}
+#brief .chipBar button[aria-pressed=true]{background:#f8f8fb;color:#151518;border-color:transparent}
+#brief #contextPill{background:#ffffff17;color:white;padding:3px 5px 3px 11px;font-size:13px}
+.leadNavigate{gap:10px;margin:17px 0 4px}
+#brief #request #email,.leadNavigate #leadNext{flex:1;width:auto;min-height:48px;font-size:15px}
+#leadBack{min-height:44px;padding-right:14px;font-size:14px}
+.leadGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+#brief #summary{border-block:1px solid var(--edge);margin:16px 0 11px}
+#brief #summary summary{font-size:14px;font-weight:540;line-height:1.3;padding:13px 0}
+#brief #summary summary:after{filter:brightness(3)}
+#brief #draft{font-size:14px;min-height:125px;line-height:1.45;margin-bottom:9px}
+#brief #request #replyChoice{margin:13px 0 4px}
+#brief #replyChoice button{min-height:40px;flex:1;white-space:nowrap}
+#brief #finishLinks{margin-top:6px}
+#brief #briefReview{display:flex;width:100%;gap:10px;border-bottom:1px solid var(--edge);justify-content:flex-start;min-height:51px;font-size:13px;padding:7px 0}
+#refMini img{width:35px;height:29px;object-fit:cover;border:1px solid #888;border-radius:7px}
+#refMini img+img{margin-left:-10px}
+#refLabel{flex:1;text-align:left;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#briefReview svg{width:15px;height:15px}
+#brief .brief-hint{font-size:14px;text-align:center;margin:6px auto 20px}
+#brief .pick-title .link,#brief #shareActions .link{font-size:14px;color:#f0f2fd}
+#brief .choice img{border-radius:6px}
+#brief #chosen{max-height:35dvh}
+#brief #shareActions{margin:6px 0}
+#brief #discussPicks{width:100%;margin:6px 0;min-height:48px}
+@media(max-width:584px){
+ #brief,#brief[data-mode=bot]{width:calc(100vw - 20px);padding:16px 19px 10px;border-radius:22px;max-height:calc(100dvh - 20px)}
+ #brief .close{width:40px;height:40px;margin-right:-4px}
+ #brief h2,#brief[data-mode=bot] h2{font-size:25px;margin:9px 0 16px}
+ #contactModes button{font-size:13px;gap:6px}
+ #brief input,#brief select,#brief textarea,#brief #exactCall{font-size:16px}
+ .directPair{gap:8px;margin-top:15px}
+ .directPair a{border-radius:16px;min-height:75px}
+ .directPair span{font-size:15px;gap:6px}
+ .directPair small{font-size:12px}
+ #brief .cbField button{font-size:13px;padding:0 15px}
+ #brief #callbackTel{padding-left:10px}
+ .leadLinks a,.leadLinks button{font-size:12px;min-height:44px;gap:6px}
+ #brief .chipBar button{min-height:40px;padding-inline:11px}
+ #brief .leadGrid{grid-template-columns:1fr}
+ #brief #request label{margin:11px 0 5px}
+ #brief #request textarea#task{height:84px}
+ #brief .stepRow{margin:12px 0}
+ #brief #replyChoice button{padding-inline:8px}
+ #brief .leadNavigate{position:sticky;bottom:0;background:#232427;border-radius:35px;box-shadow:0 2px 9px #0001}
+ #brief #leadBack{padding:0 6px 0 13px;gap:4px;font-size:13px}
+ #brief #request #email{font-size:14px}
+ #brief[data-mode=bot]{scroll-padding-bottom:64px}
+ #brief .leadDescription{font-size:12.5px}
+}
+@media(max-width:389px){
+ #brief,#brief[data-mode=bot]{padding-inline:14px}
+ .directPair small{font-size:11px}
+ #contactModes button,#callback label{font-size:12px}
+ #brief .cbField button{padding-inline:12px;gap:4px}
+ #brief #callbackTel{padding-left:6px}
+ #brief .chipBar button{padding-inline:8px;font-size:11.5px}
+}
+@media(max-width:354px){
+ #brief,#brief[data-mode=bot]{padding-inline:12px;width:calc(100vw - 14px)}
+ #contactModes svg,.directPair svg{width:16px;height:16px}
+ #brief .cbField button svg,.leadLinks svg{display:none}
+ .directPair span{font-size:14px}
+ #brief #whenCall{font-size:11px}
+ #brief #request #email{font-size:13px;padding-inline:4px}
+ #brief .chipBar button{font-size:11px;padding-inline:7px}
+}
+@media(max-height:670px){#brief{padding-top:13px}#brief h2{font-size:24px;margin:6px 0 12px}#brief .directPair{margin-top:12px}#brief .stepRow{margin-block:8px}}
+@media(prefers-reduced-motion:reduce){#brief[open]{animation:none}}
+
+@media(max-width:584px){
+ #brief .leadNavigate{position:static;box-shadow:none}
+ #brief #request [data-page-step="2"] input::placeholder{font-size:13px}
+ #brief #request [data-page-step="2"] input{padding-inline:10px}
+}
+@media(min-width:360px) and (max-width:584px){
+ #brief #request [data-page-step="2"] .leadGrid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
+ #brief #request [data-page-step="2"] .leadGrid label{font-size:12px}
+}
+
 </style>
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="phoneLine" viewBox="0 0 24 24"><path d="M7 3H4a2 2 0 0 0-2 2.2c1 8.6 8.2 15.8 16.8 16.8a2 2 0 0 0 2.2-2v-3a2 2 0 0 0-1.5-1.9l-3.2-.8a2 2 0 0 0-1.9.5l-1.8 1.7A16 16 0 0 1 7.5 11l1.7-1.8a2 2 0 0 0 .5-1.9L8.9 4.5A2 2 0 0 0 7 3Z"/></symbol>
+<symbol id="personLine" viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4.1"/><path d="M4.4 20.5v-1c0-3 2.9-5.1 7.6-5.1s7.6 2.1 7.6 5.1v1"/></symbol>
+<symbol id="botLine" viewBox="0 0 24 24"><rect x="3.5" y="6.8" width="17" height="13" rx="4"/><path d="M12 3v3.5M1.3 12v2.5M22.7 12v2.5M9 12v2.5M15 12v2.5"/><circle cx="12" cy="2.8" r=".65"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></symbol>
 <symbol id="pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
 <symbol id="magnify" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.4"/><path d="m16 16 5 5"/></symbol>
@@ -1051,12 +1249,13 @@ html{scroll-behavior:auto}
 <a class="skip" href="#projects">Перейти к работам</a>
 <header id="topbar">
 <div class="rail">
+<div class="railLeft"><a class="quickPhone" href="tel:+79959009141" aria-label="Позвонить в ТРИФОТИ +7 995 900-91-41"><svg aria-hidden="true"><use href="#phoneLine"/></svg>+7 995 900-91-41</a>
 <nav class="railnav" id="menu" aria-label="Направления">
 <a href="#works/interiors">Интерьеры</a><a href="#works/art">Арт-объекты</a><a href="#works/sculpture">Скульптура</a><a href="#works/awards">Награды</a><a href="#services">Услуги</a>
-</nav>
+</nav></div>
 <a class="monogram" href="#home" aria-label="ТРИФОТИ, главная"><img src="mark.webp" width="32" height="32" alt="">ТРИФОТИ</a>
 <div class="shortcuts">
-<button class="talk" data-brief>Обсудить проект</button><a href="#studio">Команда</a><a href="#contact">Контакты</a>
+<button class="talk" data-brief aria-haspopup="dialog"><span>Обсудить проект</span><span>Связаться</span></button><a href="#studio">Команда</a><a href="#contact">Контакты</a>
 <button class="searchIcon" aria-label="Поиск по сайту" title="Поиск по сайту" data-finder><svg><use href="#magnify"/></svg></button><button id="saved" aria-label="Избранные проекты" title="Моя подборка"><svg><use href="#heart"/></svg><span id="badge" hidden></span></button>
 <button class="menu-btn" aria-controls="drawer" aria-haspopup="dialog" aria-expanded="false" aria-label="Меню"><svg><use href="#menuIcon"/></svg></button>
 </div></div></header>
@@ -1067,7 +1266,8 @@ html{scroll-behavior:auto}
 <a href="#projects">Выбор студии</a><a href="#works/interiors">Интерьеры</a><a href="#works/art">Арт-объекты</a><a href="#works/sculpture">Скульптура</a><a href="#works/awards">Награды</a><a href="#works/objects">Предметы</a><a href="#works/models">Макеты</a>
 </div>
 <div class="dsmall">
-<a href="#services">Услуги</a><a href="#case">Мастерская</a><a href="https://step3dlab.github.io/Technopark_project/dub-oliva-interior-3d/#panorama/living" data-xp="tour">Тур по квартире</a><a data-xp="try" href="#try">Примерить панно</a><a href="#audiences">Для клиентов</a><a href="#process">Этапы работы</a><a href="#studio">Команда</a><a href="#directory">Карта сайта</a><a href="#contact">Контакты</a><a href="agents.html">Для агентов</a>
+<button id="drawerPicks" type="button">Моя подборка</button><a href="ai.html">Для ИИ-агентов</a>
+<a href="#services">Услуги</a><a href="#case">Мастерская</a><a href="https://step3dlab.github.io/Technopark_project/dub-oliva-interior-3d/#panorama/living" data-xp="tour">Тур по квартире</a><a data-xp="try" href="#try">Примерить панно</a><a href="#audiences">Для клиентов</a><a href="#process">Этапы работы</a><a href="#studio">Команда</a><a href="#directory">Карта сайта</a><a href="#contact">Контакты</a><a href="agents.html">Для партнёров</a>
 </div>
 <div class="dfoot"><a href="mailto:info@step3d.tech">info@step3d.tech</a><a href="tel:+79959009141">+7 995 900-91-41</a><button class="talk" data-brief>Обсудить проект <svg><use href="#arrow"/></svg></button></div>
 </div></dialog>
@@ -1153,8 +1353,8 @@ html{scroll-behavior:auto}
 <div class="contact-body"><div>
 <p class="kicker">Связаться с командой</p>
 <h2>Обсудим проект?</h2>
-<p>Опишите идею и&nbsp;приложите примеры из&nbsp;портфолио. Для предварительной оценки укажите размер и&nbsp;желаемый срок.</p>
-<button class="btn light" data-brief>Запросить расчёт <svg><use href="#arrow"/></svg></button>
+<p>Позвоните или напишите команде. Для расчёта робот поможет собрать описание проекта и&nbsp;приложить примеры из&nbsp;портфолио.</p>
+<div class="contactOptions"><button class="btn light" data-brief><svg><use href="#personLine"/></svg>Связаться с командой</button><button class="btn altLead" data-brief data-mode="bot"><svg><use href="#botLine"/></svg>Заявка с роботом</button></div>
 </div>
 <div class="channels"><p>Заявки ТРИФОТИ · через STEP 3D</p><a href="mailto:info@step3d.tech">info@step3d.tech <svg><use href="#mail"/></svg></a><a href="tel:+79959009141">+7 995 900-91-41</a><a href="https://t.me/step_3d_mngr" target="_blank" rel="noopener">Telegram <svg><use href="#ic-telegram"/></svg></a></div>
 </div>
@@ -1165,9 +1365,9 @@ html{scroll-behavior:auto}
 <section id="agents" hidden>
 <div class="wrap">
 <div class="agentHead"><a class="brand home-link" href="./"><img src="mark.webp" width="50" height="50" alt=""><span>ТРИФОТИ<small>Творческий комбинат</small></span></a><div class="headLinks"><a class="link" href="demo.html">Кабинет · демо</a><a class="link home-link" href="./"><svg><use href="#left"/></svg>На сайт</a></div></div>
-<div class="portal"><p class="kicker">Для агентов</p><h1>Материалы для клиентов</h1>
+<div class="portal"><p class="kicker">Для партнёров и агентов</p><h1>Материалы для клиентов</h1>
 <p>Подберите примеры, отправьте клиенту ссылку или PDF и уточните детали для расчёта.</p>
-<div class="portal-actions"><button data-pdf="default" class="btn ink">Портфолио PDF <svg><use href="#pdf"/></svg></button><button class="btn outline" id="agentPick">Моя подборка <span id="agentNum"></span></button><button class="link" data-brief>Оформить заявку <svg><use href="#arrow"/></svg></button></div></div>
+<div class="portal-actions"><button data-pdf="default" class="btn ink">Портфолио PDF <svg><use href="#pdf"/></svg></button><button class="btn outline" id="agentPick">Моя подборка <span id="agentNum"></span></button><button class="link" data-brief data-mode="bot">Оформить заявку <svg><use href="#arrow"/></svg></button></div></div>
 <div class="tools4"><div class="toolsNav">
 <button data-panel="share4" aria-expanded="false">Агентская ссылка <span>+</span></button>
 <button data-panel="doc4" aria-expanded="false">Предложение и презентация <span>+</span></button>
@@ -1196,7 +1396,7 @@ html{scroll-behavior:auto}
 <section id="agentFAQ"><h2>Для первого разговора</h2><div id="scriptList"></div></section>
 <section id="agentsCatalog"><div class="section-top"><h2>Работы <sup id="found"></sup></h2><label class="toggle"><input type="checkbox" id="realAgency"><span></span>Только реализованные</label></div><div id="catalog"></div></section>
 <p id="noResults" hidden>По этому запросу ничего не нашлось. Сократите запрос или <button class="link" id="retry">покажите все материалы</button>.</p>
-<div class="agentContact"><div><h2>Запросить расчёт</h2><p>Укажите своё имя для связи, задачу, размеры, срок и город. Уточните у клиента, какие изображения и планы он готов передать команде. Смету и дату согласуем по проекту.</p><button class="btn light" data-brief>Подготовить заявку <svg><use href="#arrow"/></svg></button></div>
+<div class="agentContact"><div><h2>Запросить расчёт</h2><p>Укажите своё имя для связи, задачу, размеры, срок и город. Уточните у клиента, какие изображения и планы он готов передать команде. Смету и дату согласуем по проекту.</p><button class="btn light" data-brief data-mode="bot">Подготовить заявку <svg><use href="#arrow"/></svg></button></div>
 <div><a href="mailto:info@step3d.tech">info@step3d.tech</a><a href="tel:+79959009141">+7 995 900-91-41</a><a href="https://t.me/step_3d_mngr" target="_blank" rel="noopener">Telegram</a></div></div>
 <div class="agentHead"><a class="link home-link" href="./">Сайт ТРИФОТИ</a><button id="backtop" class="link">Наверх ↑</button></div>
 </div></section>
@@ -1212,12 +1412,12 @@ html{scroll-behavior:auto}
 <div class="dirCol"><h3>Услуги</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup1">Услуги<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup1"><a href="#service/interiors" data-words="план расстановка мебели проектирование пространства">Дизайн интерьеров</a><a href="#service/art" data-words="рельеф изготовление монтаж лепнина">Скульптура и панно</a><a href="#service/awards" data-words="серия тираж мерч сувениры">Награды и подарки</a><a href="#service/objects" data-words="3d-печать сканирование моделирование">Макеты и прототипы</a><a href="#process" data-words="процесс производство сроки изготовление">Этапы работы</a><a href="#faq" data-words="цены цена сколько стоит стоимость сроки чертеж договор оплата">Вопросы о заказе</a></div></div>
 <div class="dirCol"><h3>Для клиентов</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup2">Для клиентов<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup2"><a href="#for/designers" data-words="дизайнерам бюро" data-xp="for/designers">Архитекторам</a><a href="#for/developers" data-words="застройщик жилой комплекс" data-xp="for/developers">Девелоперам</a><a href="#for/hotels" data-words="гостиницы спа холл лобби" data-xp="for/hotels">Отелям</a><a href="#for/food" data-words="бар кафе" data-xp="for/food">Ресторанам</a><a href="#for/museums" data-words="выставки оцифровка тактильные экспонаты" data-xp="for/museums">Музеям</a><a href="#for/stage" data-words="реквизит сцена" data-xp="for/stage">Театрам</a><a href="#for/private" data-words="дом квартира физические лица" data-xp="for/private">Частным клиентам</a></div></div>
 <div class="dirCol"><h3>Мастерская</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup3">Мастерская<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup3"><a href="https://step3dlab.github.io/Technopark_project/dub-oliva-interior-3d/#panorama/living" data-words="виртуальный тур по комнатам 360 VR дуб и олива" data-xp="tour">Тур по квартире</a><a href="#try" data-words="фото стена загрузить примерка эскиз" data-xp="try">Примерить панно</a><a href="#lab/object" data-words="3d просмотр 3d модели в объеме">Вращать в 3D</a><a href="#lab/films" data-words="видео проекты студии">Фильм о студии</a><a href="#lab/compare" data-words="сравнить материалы отделка столовая">Два ракурса</a><a href="#project/lamp" data-words="последняя сказка театр свет" data-dir-project="lamp">Абажур для мюзикла</a></div></div>
-<div class="dirCol"><h3>Студия</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup4">Студия<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup4"><a href="#about" data-words="комбинат о нас trifoti">О ТРИФОТИ</a><a href="#studio" data-words="люди авторы сотрудники специалисты">Команда</a><a href="#film" data-words="шоурил видео" data-xp="film">Фильм о студии</a><a href="#press" data-words="статьи сми пресса упоминания">Публикации</a><a href="#contact" data-words="адрес связаться телефон почта telegram телеграм москва написать позвонить">Контакты</a><a href="#request-project" data-words="заказ бриф цена смета стоимость консультация рассчитать обсудить">Оставить заявку</a></div></div>
-<div class="dirCol"><h3><a href="agents.html">Для агентов</a></h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup5">Для агентов<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup5"><a href="agents.html" data-words="для агентов партнерам">Все материалы</a><a href="agents.html#agents/sets" data-words="подборки скачать pdf для клиента">Готовые подборки</a><a href="agents.html#agents/scripts" data-words="скрипты ответы первичный разговор">Тексты и вопросы</a><a href="agents.html#agents/offer" data-words="коммерческое предложение расчет презентация">Презентация и КП</a><a href="agents.html#agents/media" data-words="снимки архив zip скачать">Фото и видео</a><a href="agents.html#agents/link" data-words="визитка qr код агента">Ссылки и QR-код</a><a href="demo.html" data-words="демо статистика примеры заявок">Кабинет · демо</a></div></div>
+<div class="dirCol"><h3>Студия</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup4">Студия<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup4"><a href="#about" data-words="комбинат о нас trifoti">О ТРИФОТИ</a><a href="#studio" data-words="люди авторы сотрудники специалисты">Команда</a><a href="#film" data-words="шоурил видео" data-xp="film">Фильм о студии</a><a href="#press" data-words="статьи сми пресса упоминания">Публикации</a><a href="#contact" data-words="адрес связаться телефон почта telegram телеграм москва написать позвонить">Контакты</a><a href="#request-project" data-words="заказ бриф цена смета стоимость консультация рассчитать обсудить">Оставить заявку</a><a href="#request-callback" data-words="с человеком номер телефон перезвонить позвонить связь">Обратный звонок</a><a href="#request-assistant" data-words="с роботом помощник подробный бриф расчёт">Заявка с роботом</a></div></div>
+<div class="dirCol"><h3><a href="agents.html">Для партнёров</a></h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup5">Для партнёров<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup5"><a href="agents.html" data-words="для агентов партнерам клиентам">Все материалы</a><a href="agents.html#agents/sets" data-words="подборки скачать pdf для клиента">Готовые подборки</a><a href="agents.html#agents/scripts" data-words="скрипты ответы первичный разговор">Тексты и вопросы</a><a href="agents.html#agents/offer" data-words="коммерческое предложение расчет презентация">Презентация и КП</a><a href="agents.html#agents/media" data-words="снимки архив zip скачать">Фото и видео</a><a href="agents.html#agents/link" data-words="визитка qr код агента">Ссылки и QR-код</a><a href="demo.html" data-words="демо статистика примеры заявок">Кабинет · демо</a></div></div>
 </div>
 <div class="dirBottom">
 <div class="dirSocial"><span>Москва</span><a href="mailto:info@step3d.tech">info@step3d.tech</a><a href="tel:+79959009141">+7 995 900-91-41</a><a href="https://t.me/step_3d_mngr" target="_blank" rel="noopener">Telegram <svg><use href="#arrow"/></svg></a></div>
-<div class="dirEnd"><button id="dataNote">О данных на сайте</button><span>© ТРИФОТИ 2026</span><a href="#home" id="pageUp">Наверх <svg><use href="#down"/></svg></a></div>
+<div class="dirEnd"><a class="aiEntry" href="ai.html">Для ИИ-агентов</a><button id="dataNote">О данных на сайте</button><span>© ТРИФОТИ 2026</span><a href="#home" id="pageUp">Наверх <svg><use href="#down"/></svg></a></div>
 </div></div></footer>
 <dialog id="searchSite" aria-labelledby="finderLabel">
 <div class="searchHead"><label id="finderLabel" for="finderBox">Поиск по сайту</label><button aria-label="Закрыть поиск" data-close><svg><use href="#cross"/></svg></button></div>
@@ -1226,7 +1426,7 @@ html{scroll-behavior:auto}
 </dialog>
 <dialog id="aboutData" aria-label="О данных на сайте">
 <div class="searchHead"><h2>О данных на сайте</h2><button data-close aria-label="Закрыть информацию"><svg><use href="#cross"/></svg></button></div>
-<h3>Заявка</h3><p>Сайт готовит текст письма на info@step3d.tech. Проверьте черновик и отправьте его из своей почты. Если вы выбрали Telegram, текст откроется в мессенджере.</p>
+<h3>Заявка</h3><p>Помощник формирует заявку в браузере по вашим ответам. Запрос звонка и подробная заявка открываются как письмо на info@step3d.tech. Проверьте черновик и отправьте его из своей почты. Если вы выбрали Telegram, текст откроется в мессенджере.</p>
 <h3>Подборки и фото</h3><p>Избранные работы и ваш код агента сохраняются в этом браузере. Фотография для примерки панно обрабатывается на устройстве. Для передачи эскиза сохраните его и приложите к письму.</p>
 <h3>Ссылки и статистика</h3><p>Ссылка от агента может содержать его код. Он добавляется в текст заявки. В демо-кабинете показаны вымышленные данные. Сайт не отправляет события в систему аналитики.</p>
 </dialog>
@@ -1273,26 +1473,88 @@ html{scroll-behavior:auto}
 <div class="zoom-box"><img id="zoomImg" alt=""></div>
 <button class="circle side prev" data-step="-1" aria-label="Предыдущее фото"><svg><use href="#prev"/></svg></button><button class="circle side next" data-step="1" aria-label="Следующее фото"><svg><use href="#next"/></svg></button><div id="zoomCaption"></div></dialog>
 
-<dialog id="brief" aria-labelledby="briefTitle">
+<dialog id="brief" aria-labelledby="briefTitle" data-mode="human">
+<div class="briefTop">
+<div class="whoBrand"><div id="teamFaces" aria-hidden="true"></div><div><strong>ТРИФОТИ</strong><div class="officeTime">Москва<span id="briefTime"></span></div></div></div>
 <button class="circle close" aria-label="Закрыть" data-close><svg><use href="#cross"/></svg></button>
-<h2 id="briefTitle">Заявка на проект</h2>
-<p class="brief-hint">Опишите задачу в двух словах. Если есть размер и срок, укажите их для расчёта.</p>
+</div>
+<h2 id="briefTitle" tabindex="-1">Обсудить проект</h2>
+<div id="contactModes" role="tablist" aria-label="С кем хотите общаться?">
+<button type="button" role="tab" id="humanMode" aria-selected="true" aria-controls="personContact"><svg><use href="#personLine"/></svg>С человеком</button>
+<button type="button" role="tab" id="botMode" aria-selected="false" aria-controls="botContact" tabindex="-1"><svg><use href="#botLine"/></svg>С роботом</button>
+</div>
+<div id="pickArea" hidden>
+<p class="brief-hint">Отметьте работы сердцем, чтобы собрать подборку для обсуждения.</p>
 <div class="pick-title"><strong>Примеры <span id="pickTotal"></span></strong><button class="link" id="editSelection">Выбрать работы</button></div>
 <div id="chosen"></div><div id="shareActions"><button hidden id="shareList" class="link"><svg><use href="#share"/></svg>Ссылка</button><button class="link" id="briefPdf" data-pdf="auto">Скачать PDF</button></div>
-<form id="request">
-<label for="type">Что вас интересует?</label>
+<button type="button" class="leadAction" id="discussPicks">Обсудить подборку <svg><use href="#arrow"/></svg></button>
+</div>
+<div id="briefRefs" hidden><button type="button" id="briefReview" title="Посмотреть или изменить примеры"><span id="refMini" aria-hidden="true"></span><span id="refLabel"></span><svg><use href="#next"/></svg></button></div>
+<div id="personContact" role="tabpanel" aria-labelledby="humanMode">
+<div class="directPair">
+<a id="callNow" class="leadAction" href="tel:+79959009141"><span><svg><use href="#phoneLine"/></svg>Позвонить</span><small>+7 995 900-91-41</small></a>
+<a id="writeNow" href="mailto:info@step3d.tech"><span><svg><use href="#mail"/></svg>Написать</span><small>info@step3d.tech</small></a>
+</div>
+<div id="noMail" role="status" hidden>Если письмо не открылось, <button id="copyEmail">скопируйте адрес студии</button>.</div>
+<form id="callback" novalidate>
+<div class="cbLine"><label for="callbackTel">Перезвоните мне</label>
+<div class="select"><select id="whenCall" title="Время звонка по Москве" aria-label="Когда вам позвонить по Москве">
+<option value="">В любое время</option><option>Утром, 9–12 мск</option><option>Днём, 12–16 мск</option><option>Вечером, 16–20 мск</option><option>Своё время</option>
+</select></div></div>
+<input hidden id="exactCall" aria-label="Удобные день и время звонка" placeholder="Например, в пятницу после 15 по Москве" maxlength="90">
+<div class="cbField"><input type="tel" autocomplete="tel" inputmode="tel" id="callbackTel" aria-describedby="cbNote cbError" aria-required="true" placeholder="+7 (___) ___-__-__" maxlength="27">
+<button type="submit">К письму <svg><use href="#arrow"/></svg></button></div>
+<p id="cbError" class="leadError" role="alert" hidden></p>
+<p id="cbNote">Откроется письмо с вашим номером. Отправьте его, чтобы команда могла перезвонить.</p>
+<div id="cbFallback" hidden><p>Если почта не открылась, скопируйте запрос и отправьте его на <b>info@step3d.tech</b>.</p><div class="leadLinks"><button type="button" id="copyCall">Скопировать запрос</button><button type="button" id="saveCall">Скачать .eml</button></div></div>
+</form>
+<div class="leadLinks lowLinks"><a id="directChat" href="https://t.me/step_3d_mngr" target="_blank" rel="noopener noreferrer"><svg><use href="#ic-telegram"/></svg>Telegram</a><button type="button" id="copyPhone"><svg><use href="#ic-copy"/></svg>Скопировать номер</button></div>
+</div>
+<div id="botContact" role="tabpanel" aria-labelledby="botMode" hidden>
+<form id="request" novalidate>
+<div class="stepRow"><div class="progressLines" aria-hidden="true"><span></span><span></span><span></span></div><strong id="robotProgress" aria-live="polite"></strong></div>
+<div data-page-step="1">
+<h3 id="leadQuestion1" tabindex="-1">Что вы задумали?</h3>
+<p class="leadDescription">Робот поможет составить заявку за три шага. На письмо ответит команда студии.</p>
+<label for="type">Направление</label>
 <div class="select"><select id="type"><option>Нужна консультация</option><option>Дизайн интерьера</option><option>Скульптура или панно</option><option>Награды и подарки</option><option>Макет или прототип</option><option>Сценический костюм или реквизит</option></select></div>
-<div id="contextPill" hidden><span></span><button class="icon-btn" id="clearContext" type="button" aria-label="Убрать уточнение"><svg><use href="#cross"/></svg></button></div><div id="taskChips" class="chipBar"></div><label for="task">Задача</label><textarea id="task" rows="3" placeholder="Например, хотим заказать панно для холла отеля" maxlength="500"></textarea>
-<details class="params"><summary>Размеры, материалы и сроки</summary><label for="spec">Размеры или тираж</label><input id="spec" maxlength="70" placeholder="Например, 20 штук">
-<label for="material">Материалы и отделка</label><input id="material" maxlength="80" placeholder="Например, матовый металл">
-<label for="timing">Город и желаемый срок</label><input id="timing" maxlength="70" placeholder="Москва, к началу сентября">
-</details><div class="moreLabel">Что ещё потребуется?</div><div id="extras" class="chipBar"><button type="button" aria-pressed="false">Эскиз</button><button type="button" aria-pressed="false">Образец</button><button type="button" aria-pressed="false">Доставка</button><button type="button" aria-pressed="false">Монтаж</button></div><label for="replyTo">Ваше имя и удобный способ связи</label><input id="replyTo" maxlength="110" placeholder="Имя и удобный контакт">
+<div id="contextPill" hidden><span></span><button class="icon-btn" id="clearContext" type="button" aria-label="Убрать уточнение"><svg><use href="#cross"/></svg></button></div>
+<div id="taskChips" role="group" aria-label="Что вам нужно" class="chipBar"></div>
+<label for="task">Задача <small>по желанию</small></label>
+<textarea id="task" rows="3" maxlength="500"></textarea>
+</div>
+<div data-page-step="2" hidden>
+<h3 id="leadQuestion2" tabindex="-1">Уточним детали</h3>
+<p class="leadDescription" id="detailHint"></p>
+<div class="leadGrid">
+<div><label for="spec" id="specTitle">Размеры или тираж</label><input id="spec" maxlength="70"></div>
+<div><label for="material" id="surfaceTitle">Материалы</label><input id="material" maxlength="80"></div>
+<div><label for="timing">Город и срок</label><input id="timing" maxlength="90" placeholder="Москва, к маю"></div>
+<div><label for="budgetIdea">Бюджет, ₽</label><input id="budgetIdea" maxlength="70" placeholder="По желанию"></div>
+</div>
+<div class="moreLabel">Что ещё понадобится?</div><div id="extras" role="group" aria-label="Дополнительные услуги" class="chipBar"></div>
+</div>
+<div data-page-step="3" hidden>
+<h3 id="leadQuestion3" tabindex="-1">Как вам ответить?</h3>
+<div class="chipBar" id="replyChoice" role="group" aria-label="Предпочтительный способ ответа">
+<button type="button" aria-pressed="true" data-way="mail">По почте</button><button type="button" aria-pressed="false" data-way="phone">Позвонить</button><button type="button" aria-pressed="false" data-way="tg">Telegram</button>
+</div>
+<div class="leadGrid">
+<div><label for="leadName">Ваше имя <small>по желанию</small></label><input id="leadName" autocomplete="given-name" maxlength="72" placeholder="Как к вам обращаться"></div>
+<div><label for="replyTo" id="replyLabel">Почта для ответа</label><input id="replyTo" maxlength="110" autocomplete="email" type="email" aria-describedby="replyError" placeholder="Из письма"></div>
+</div>
+<p id="replyError" class="leadError" role="alert" hidden></p>
 <div id="summary"><details><summary>Проверить текст заявки</summary><textarea readonly id="draft" aria-label="Готовый текст заявки" rows="7"></textarea></details></div>
-<a class="btn ink" id="email" href="mailto:info@step3d.tech"><svg><use href="#mail"/></svg>Открыть письмо с заявкой</a>
-<p class="privacy">Письмо для <b>info@step3d.tech</b> откроется в вашей почте. Добавьте файлы, если нужно, и нажмите «Отправить».</p>
-<div class="row"><button type="button" class="link" id="copy"><svg><use href="#ic-copy"/></svg>Скопировать заявку</button><a class="link" id="telegram" target="_blank" rel="noopener" href="https://t.me/step_3d_mngr"><svg><use href="#ic-telegram"/></svg>В Telegram</a></div>
-<div id="mailAssist" hidden><p>Почта не открылась? Скопируйте заявку и вставьте её в письмо на <b>info@step3d.tech</b>.</p><button id="saveMail" class="link" type="button">Скачать черновик .eml</button></div>
-</form></dialog>
+<p class="privacy">Письмо на <b>info@step3d.tech</b> откроется в вашей почте. Прикрепите файлы, если нужно, и нажмите «Отправить».</p>
+</div>
+<div class="leadNavigate"><button type="button" id="leadBack" hidden><svg><use href="#prev"/></svg>Назад</button><button type="button" class="leadAction" id="leadNext">Далее <svg><use href="#right"/></svg></button>
+<a id="email" class="leadAction" href="mailto:info@step3d.tech" hidden>Открыть письмо <svg><use href="#arrow"/></svg></a></div>
+<div id="finishLinks" hidden>
+<div class="leadLinks"><button type="button" id="copy"><svg><use href="#ic-copy"/></svg>Скопировать заявку</button><a id="telegram" target="_blank" rel="noopener noreferrer" href="https://t.me/step_3d_mngr"><svg><use href="#ic-telegram"/></svg>В Telegram</a></div>
+<div id="mailAssist" hidden><p>Если почта не открылась или часть письма пропала, скопируйте заявку или скачайте черновик.</p><button id="saveMail" class="link" type="button">Скачать черновик .eml</button></div></div>
+</form></div>
+</dialog>
+
 <div id="notification" role="status" aria-live="polite"></div>
 <script>
 const categories=[
@@ -3767,32 +4029,49 @@ el('#shareProject').onclick=()=>copyText(withRef()+'#project/'+active.id+(frame?
 const mailbox='info@step3d.tech';
 const selectionURL=ids=>withRef()+(ids.length===1?'#project/'+ids[0]:'#selection/'+ids.join(','));
 const fieldValue=name=>el('#'+name).value.trim();
-function orderDraft(){
- const ids=[...favorites],form={kind:fieldValue('type'),message:fieldValue('task'),size:fieldValue('spec'),surface:fieldValue('material'),deadline:fieldValue('timing'),contact:fieldValue('replyTo'),examples:ids};
+const leadRoutes=new Map([['#request-project','human'],['#request-assistant','bot'],['#request-callback','callback']]);
+const leadEscape=s=>encodeURIComponent(s.toWellFormed?s.toWellFormed():Array.from(s,ch=>ch.length===1&&/[\uD800-\uDFFF]/.test(ch)?'�':ch).join(''));
+const leadMail=({subject,text})=>'mailto:'+mailbox+'?subject='+leadEscape(subject)+'&body='+leadEscape(text.replace(/\r?\n/g,'\r\n'));
+const chatTarget='https://t.me/step_3d_mngr';
+let leadStep=1,replyWay='mail',leadReturn='',leadTab='human';
+const replyFields={mail:'',phone:'',tg:''};
+function leadExamples(){
+ const ids=[...favorites];
+ if(!ids.length)return [];
  const names=ids.length>4?ids.length+' '+plural(ids.length):ids.map(id=>byId(id).name).join(', ');
- const lines=['Здравствуйте! Хочу обсудить проект с ТРИФОТИ.',form.kind,...specifics(),form.message,form.size&&'Размеры или тираж — '+form.size,form.surface&&'Материалы — '+form.surface,form.deadline&&'Город и срок — '+form.deadline,form.contact&&'Для связи — '+form.contact,names&&'Примеры из портфолио — '+names,ids.length?selectionURL(ids):''];
- return {form,subject:'Заявка в ТРИФОТИ · '+form.kind,text:lines.filter(Boolean).join('\n')};
+ return ['Примеры из портфолио — '+names,selectionURL(ids)]
+}
+function leadContext(){
+ return [fitIdea,chosenMarket&&'Раздел сайта «'+chosenMarket+'»',...leadExamples(),agentSource()?'Код агента — '+agentSource():''].filter(Boolean)
+}
+function quickDraft(call=false){
+ const kind=el('#type').selectedIndex?fieldValue('type'):'';
+ const when=el('#whenCall').selectedIndex===4?fieldValue('exactCall'):fieldValue('whenCall');
+ const lines=call?['Здравствуйте! Прошу перезвонить мне по номеру '+fieldValue('callbackTel')+'.','Удобное время — '+(when||'в любое время')]:['Здравствуйте! Хочу обсудить проект с ТРИФОТИ.'];
+ return {subject:(call?'Обратный звонок':'Обсудить проект')+' · ТРИФОТИ'+(kind?' · '+kind:''),text:[...lines,kind,...leadContext()].filter(Boolean).join('\n')}
+}
+function orderDraft(){
+ const kind=fieldValue('type'),name=fieldValue('leadName'),message=fieldValue('task'),size=fieldValue('spec'),surface=fieldValue('material'),deadline=fieldValue('timing'),budget=fieldValue('budgetIdea'),contact=fieldValue('replyTo');
+ const reply=replyWay==='phone'?'Прошу позвонить — '+contact:replyWay==='tg'?'Ответ в Telegram — '+contact:contact?'Ответ по почте — '+contact:'Прошу ответить на это письмо.';
+ const lines=['Здравствуйте! Хочу обсудить проект с ТРИФОТИ.',name&&'Меня зовут '+name+'.',kind,subtype,message,size&&el('#specTitle').textContent+' — '+size,surface&&el('#surfaceTitle').textContent+' — '+surface,deadline&&'Город и срок — '+deadline,budget&&'Бюджет (₽) — '+budget,extras.size?'Дополнительно — '+[...extras].join(', '):'',...leadContext(),reply];
+ return {subject:'Заявка в ТРИФОТИ · '+kind,text:lines.filter(Boolean).join('\n')}
 }
 function makeDraft(){
- const hints=['Например, хотим оформить входную зону отеля','Например, нужен проект квартиры для семьи с двумя детьми','Например, хотим панно для холла отеля','Например, нужны именные призы к финалу конкурса','Например, нужен макет дома для выставки','Например, нужна серия подвесных ламп для спектакля'];
- const dims=['Например, 20 штук','Например, 78 м²','Например, 120 × 80 см','Например, 20 статуэток','Например, масштаб 1 к 50','Например, 3 лампы диаметром 80 см'];
- el('#task').placeholder=hints[el('#type').selectedIndex];el('#spec').placeholder=dims[el('#type').selectedIndex];
- const {subject,text}=orderDraft();
- const safe=s=>encodeURIComponent(s.toWellFormed?s.toWellFormed():Array.from(s,ch=>ch.length===1&&/[\uD800-\uDFFF]/.test(ch)?'�':ch).join(''));
- const href='mailto:'+mailbox+'?subject='+safe(subject)+'&body='+safe(text.replace(/\n/g,'\r\n'));
- el('#draft').value=text;
- el('#telegram').href='https://t.me/step_3d_mngr?text='+safe(text);
+ const draft=orderDraft(),href=leadMail(draft),simple=quickDraft();
+ el('#draft').value=draft.text;
+ el('#telegram').href=chatTarget+'?text='+leadEscape(draft.text);
  el('#email').href=href;
  el('#mailAssist').hidden=href.length<1900;
+ el('#writeNow').href=leadMail(simple);
+ el('#directChat').href=chatTarget+'?text='+leadEscape(simple.text)
 }
-el('#email').addEventListener('click',()=>{el('#mailAssist').hidden=false});
+
 function fileDownload(blob,name){
  const url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download=name;(els('dialog[open]').at(-1)||document.body).append(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),120000)
 }
-el('#saveMail').onclick=()=>{
- const {subject,text}=orderDraft();
+function mailFile({subject,text}){
  const to64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
  const head=subject.match(/.{1,20}/gu).map(t=>'=?UTF-8?B?'+to64(t)+'?=').join('\r\n ');
  const body=to64(text.replace(/\n/g,'\r\n')).match(/.{1,76}/g).join('\r\n');
@@ -3802,26 +4081,152 @@ el('#saveMail').onclick=()=>{
 
 el('#shareList').onclick=()=>copyText(withRef()+'#selection/'+[...favorites].join(','));
 function renderBrief(){
- el('#shareList').hidden=!favorites.size;
- el('#pickTotal').textContent=favorites.size?'('+favorites.size+')':'';
- el('#shareActions').hidden=!favorites.size&&!brief.classList.contains('picks');
- el('#briefPdf').textContent=favorites.size?'Подборка в PDF':'Портфолио в PDF';
- el('#chosen').innerHTML=[...favorites].map(id=>{const p=byId(id);return `<div class="choice"><div><img src="${cover(p)}" alt="">${p.name}</div><button class="icon-btn" data-remove="${id}" aria-label="Убрать ${p.name}">${icon('cross')}</button></div>`}).join('')||'';
- el('#editSelection').textContent=favorites.size?'Добавить работы':'Выбрать работы';makeDraft()
+ const ids=[...favorites],picking=brief.classList.contains('picks');
+ el('#shareList').hidden=!ids.length;
+ el('#pickTotal').textContent=ids.length?'('+ids.length+')':'';
+ el('#briefPdf').textContent=ids.length?'Подборка в PDF':'Портфолио в PDF';
+ el('#chosen').innerHTML=ids.map(id=>{const p=byId(id);return `<div class="choice"><div><img loading="lazy" src="${cover(p)}" alt="">${p.name}</div><button class="icon-btn" data-remove="${id}" aria-label="Убрать ${p.name}">${icon('cross')}</button></div>`}).join('');
+ el('#editSelection').textContent=ids.length?'Добавить работы':'Выбрать работы';
+ el('#discussPicks').firstChild.nodeValue=leadReturn?'К заявке ':ids.length?'Обсудить подборку ':'Обсудить проект ';
+ el('#briefRefs').hidden=picking||!ids.length;
+ el('#refMini').innerHTML=ids.slice(0,3).map(id=>'<img src="'+cover(byId(id))+'" alt="">').join('');
+ el('#refLabel').textContent=ids.length===1?byId(ids[0]).name:ids.length+' '+plural(ids.length)+' в заявке';
+ makeDraft()
 }
-function openBrief(type=0,picks=false){
- brief.classList.toggle('picks',picks);if(type>0&&el('#type').selectedIndex!==type){el('#type').selectedIndex=type;subtype=''}
+function leadPage(n,focus=false){
+ leadStep=n;
+ els('#request [data-page-step]').forEach(node=>node.hidden=Number(node.dataset.pageStep)!==n);
+ els('.progressLines span').forEach((node,i)=>node.classList.toggle('done',i<n));
+ el('#robotProgress').textContent='Шаг '+n+' из 3';
+ el('#leadBack').hidden=n===1;
+ el('#leadNext').hidden=n===3;
+ el('#email').hidden=el('#finishLinks').hidden=n!==3;
+ makeDraft();
+ if(focus){el('#leadQuestion'+n).focus({preventScroll:true});brief.scrollTop=0}
+}
+function setLeadMode(mode){
+ const picks=mode==='picks',bot=mode==='bot';
+ if(!picks)leadTab=mode;
+ brief.dataset.mode=mode;
+ brief.classList.toggle('picks',picks);
+ el('#briefTitle').textContent=picks?'Моя подборка':'Обсудить проект';
+ el('#contactModes').hidden=picks;
+ el('#pickArea').hidden=!picks;
+ el('#personContact').hidden=picks||bot;
+ el('#botContact').hidden=!bot;
+ els('#contactModes button').forEach((b,i)=>{const selected=i===Number(bot);b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1});
+ if(bot)leadPage(leadStep);
+ renderBrief();
+ brief.scrollTop=0
+}
+function showLocalTime(){
+ el('#briefTime').textContent=' · '+new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',hour:'2-digit',minute:'2-digit'}).format(new Date())
+}
+function openBrief(type=0,picks=false,mode='human'){
+ leadReturn='';
+ if(type>0&&el('#type').selectedIndex!==type){el('#type').selectedIndex=type;subtype='';extras.clear()}
  if(type!==2&&type!==0)fitIdea='';
-
- drawOrder();drawContext();el('#filmMain')?.pause();
- el('#briefTitle').textContent=picks?'Моя подборка':'Заявка на проект';
- el('.brief-hint').textContent=picks?'Отметьте работы сердцем. Подборку можно отправить коллегам одной ссылкой или приложить к запросу на расчёт.':'Укажите, что нужно сделать. К письму можно добавить чертежи и фотографии.';
- renderBrief();brief.showModal();brief.scrollTop=0
+ leadStep=1;
+ el('#noMail').hidden=el('#cbFallback').hidden=true;
+ if(!el('#teamFaces').childElementCount)el('#teamFaces').innerHTML=people.map(([photo])=>'<img alt="" src="'+src(photo)+'">').join('');
+ showLocalTime();drawOrder();drawContext();el('#filmMain')?.pause();
+ setLeadMode(picks?'picks':mode==='bot'?'bot':'human');
+ if(!brief.open)brief.showModal();
+ (mode==='callback'?el('#callbackTel'):el('#briefTitle')).focus({preventScroll:true});
+ if(mode==='callback')el('#callbackTel').scrollIntoView({block:'nearest'});else brief.scrollTop=0
 }
+setInterval(()=>{if(brief.open&&!document.hidden)showLocalTime()},15000);
+el('#briefReview').onclick=()=>{leadReturn=leadTab;setLeadMode('picks');el('#briefTitle').focus()};
+el('#discussPicks').onclick=()=>{setLeadMode(leadReturn||'human');el('#contactModes [aria-selected=true]').focus();leadReturn=''};
+el('#drawerPicks').onclick=()=>{toggleMenu(false);openBrief(0,true)};
+el('#humanMode').onclick=()=>setLeadMode('human');
+el('#botMode').onclick=()=>setLeadMode('bot');
+el('#contactModes').onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+ e.preventDefault();
+ const bot=e.key==='End'||(e.key!=='Home'&&leadTab==='human');
+ const b=el(bot?'#botMode':'#humanMode');b.click();b.focus()
+};
+
 el('#editSelection').onclick=()=>{brief.close();if(experience.open){experience.close();clearXP();history.replaceState(null,'',agentMode?'#agents':'#projects')}if(gallery.open){gallery.close();history.replaceState(null,'',agentMode?'#agents':'#projects')}if(profile.open)profile.close();if(agentMode){el('#agentsCatalog').scrollIntoView();return}gotoList()};
-el('#request').onsubmit=e=>e.preventDefault();
-el('#request').oninput=makeDraft;el('#type').onchange=makeDraft;
-el('#copy').onclick=()=>copyText(el('#draft').value);
+function leadError(input,node,message=''){
+ node.hidden=!message;node.textContent=message;
+ if(message){input.setAttribute('aria-invalid','true');input.focus()}else input.removeAttribute('aria-invalid');
+ return !message
+}
+function leadTel(value){
+ if(!/^\+?[\d\s().-]+$/.test(value))return false;
+ const digits=value.replace(/\D/g,'');
+ if(value.startsWith('+')&&!digits.startsWith('7'))return /^[1-9]\d{7,14}$/.test(digits);
+ return /^[78]\d{10}$/.test(digits)||/^9\d{9}$/.test(digits)
+}
+function formatLeadTel(input){
+ const raw=input.value,d=raw.replace(/\D/g,'');
+ if(!/^\+?[\d\s().-]+$/.test(raw)||input.selectionStart!==raw.length||d.length>11||raw.startsWith('+')&&!d.startsWith('7'))return;
+ if(!/^[789]/.test(d))return;
+ const n=d[0]==='9'?d:d.slice(1);
+ if(!n.length)return;
+ input.value='+7 ('+n.slice(0,3)+(n.length>3?') '+n.slice(3,6):'')+(n.length>6?'-'+n.slice(6,8):'')+(n.length>8?'-'+n.slice(8,10):'')
+}
+const cbTel=el('#callbackTel'),cbError=el('#cbError'),customCall=el('#exactCall'),replyInput=el('#replyTo');
+el('#whenCall').onchange=()=>{
+ customCall.hidden=el('#whenCall').selectedIndex!==4;
+ if(!customCall.hidden)customCall.focus();
+ leadError(customCall,cbError);cbTel.removeAttribute('aria-invalid');el('#cbFallback').hidden=true
+};
+el('#callback').oninput=e=>{
+ if(e.target===cbTel&&!e.inputType?.includes('delete'))formatLeadTel(cbTel);
+ leadError(customCall,cbError);cbTel.removeAttribute('aria-invalid');el('#cbFallback').hidden=true
+};
+el('#callback').onsubmit=e=>{
+ e.preventDefault();
+ if(!leadTel(fieldValue('callbackTel')))return leadError(cbTel,cbError,'Укажите номер полностью. Для другой страны начните с «+» и кода страны.');
+ if(!customCall.hidden&&!fieldValue('exactCall'))return leadError(customCall,cbError,'Укажите удобное время звонка.');
+ el('#cbFallback').hidden=false;
+ const a=document.createElement('a');a.href=leadMail(quickDraft(true));
+ brief.append(a);a.click();a.remove()
+};
+el('#writeNow').addEventListener('click',()=>{el('#noMail').hidden=false});
+el('#copyEmail').onclick=()=>copyText(mailbox);
+el('#copyPhone').onclick=()=>copyText(el('#callNow small').textContent);
+el('#copyCall').onclick=()=>copyText(quickDraft(true).text);
+el('#saveCall').onclick=()=>mailFile(quickDraft(true));
+el('#leadNext').onclick=()=>leadPage(Math.min(3,leadStep+1),true);
+el('#leadBack').onclick=()=>leadPage(Math.max(1,leadStep-1),true);
+els('#replyChoice button').forEach(b=>b.onclick=()=>{
+ replyFields[replyWay]=replyInput.value;replyWay=b.dataset.way;
+ els('#replyChoice button').forEach(opt=>opt.setAttribute('aria-pressed',String(opt===b)));
+ const [label,type,hint]=({mail:['Почта для ответа','email','Из письма'],phone:['Номер телефона','tel','+7 (___) ___-__-__'],tg:['Имя в Telegram','text','@username']})[replyWay];
+ el('#replyLabel').textContent=label;
+ replyInput.type=type;replyInput.placeholder=hint;
+ replyInput.autocomplete=type==='text'?'off':type;
+ replyInput.setAttribute('aria-required',String(replyWay!=='mail'));
+ replyInput.value=replyFields[replyWay]||(replyWay==='phone'&&leadTel(fieldValue('callbackTel'))?fieldValue('callbackTel'):'');
+ leadError(replyInput,el('#replyError'));makeDraft()
+});
+function validReply(){
+ const value=fieldValue('replyTo');
+ const msg=replyWay==='phone'&&!leadTel(value)?'Укажите номер телефона с кодом страны.':
+ replyWay==='tg'&&!/^(?:@|(?:https?:\/\/)?t\.me\/)?[a-zA-Z][a-zA-Z0-9_]{3,31}\/?$/.test(value)?'Укажите имя в Telegram, например @username.':
+ replyWay==='mail'&&value&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)?'Проверьте почту или оставьте поле пустым, чтобы ответ пришёл на адрес отправителя.':'';
+ return leadError(replyInput,el('#replyError'),msg)
+}
+el('#request').onsubmit=e=>{e.preventDefault();if(leadStep<3)el('#leadNext').click();else el('#email').click()};
+el('#request').oninput=e=>{
+ if(e.target===replyInput){
+  if(replyWay==='phone'&&!e.inputType?.includes('delete'))formatLeadTel(replyInput);
+  leadError(replyInput,el('#replyError'))
+ }
+ makeDraft()
+};
+for(const id of ['#email','#telegram'])el(id).addEventListener('click',e=>{
+ if(!validReply()){e.preventDefault();return}
+ makeDraft();
+ if(id==='#email')el('#mailAssist').hidden=false
+});
+el('#copy').onclick=()=>{if(validReply())copyText(orderDraft().text)};
+el('#saveMail').onclick=()=>{if(validReply())mailFile(orderDraft())};
+
 el('#similar').onclick=()=>{save(active.id,true);openBrief(['light','lamp'].includes(active.id)?5:[0,1,2,2,3,4,4][active.cat])};
 el('#saved').onclick=el('#openSaved').onclick=()=>openBrief(0,true);
 document.addEventListener('click',e=>{
@@ -3831,7 +4236,7 @@ document.addEventListener('click',e=>{
  else if(data.photo!=null)displayPhoto(Number(data.photo));
  else if(data.save)save(data.save);
  else if(data.remove)save(data.remove);
- else if(data.brief!=null)openBrief(Number(data.brief))
+ else if(data.brief!=null)openBrief(Number(data.brief),false,data.mode||'human')
 });
 const profile=el('#profile'),secondary=/\/agents\.html$/i.test(location.pathname);
 let agentMode=secondary;
@@ -3885,7 +4290,7 @@ el('#people').addEventListener('click',e=>{
 function routeExtras(){
  const h=location.hash;
  if(secondary&&!loadedAgency)switchAgency(true);
- if(h!=='#request-project'&&brief.open)brief.close();
+ if(!leadRoutes.has(h)&&brief.open)brief.close();
  const isProject=h.startsWith('#project/');
  if(!isProject){
   const on=secondary||h==='#agents'||h.startsWith('#agents/');
@@ -3895,13 +4300,13 @@ function routeExtras(){
    const i=profiles.findIndex(row=>'#team/'+row[0]===h);
    if(i>=0){if(gallery.open)gallery.close();showProfile(i);return true}
   }
-  if(h==='#request-project'&&!brief.open)openBrief()
+  if(leadRoutes.has(h))openBrief(0,false,leadRoutes.get(h))
  }
  return false;
 }
 
 brief.addEventListener('close',()=>{
- if(location.hash==='#request-project'&&location.protocol.startsWith('http'))history.replaceState(null,'',location.pathname+location.search)
+ if(leadRoutes.has(location.hash)&&location.protocol.startsWith('http'))history.replaceState(null,'',location.pathname+location.search)
 });
 
 /* Авторские интерактивные эскизы по фотографиям. Координаты условные. */
@@ -4658,22 +5063,35 @@ const controlFields=[
  [['Костюм','Детали сценического костюма'],['Реквизит','Объект для сцены'],['Свет','Декоративный светильник']]
 ];
 let subtype='',extras=new Set();
-function specifics(){
- return [subtype,fitIdea,chosenMarket&&'Раздел сайта «'+chosenMarket+'»',extras.size?'Дополнительно — '+[...extras].join(', '):'',agentSource()?'Код агента — '+agentSource():''].filter(Boolean)
-}
+const leadPrompts=[
+ ['Хотим оформить входную зону отеля','Размер или тираж','20 штук','Материал','Открыты к идеям','Заполните только то, что знаете. Остальное уточним в разговоре.',['Эскиз','3D-модель','Образец','Монтаж']],
+ ['Нужен проект квартиры для семьи с двумя детьми','Площадь','78 м²','Стиль и материалы','Дуб и камень','Укажите площадь и предпочтения по отделке. План помещения можно приложить к письму.',['Планировка','Чертежи','Комплектация','Авторский надзор']],
+ ['Хотим панно на стене у входа в отель','Габариты','120 × 80 см','Материал и цвет','Гипс, белый','Важны размеры, материал и место установки. Если есть фото стены, приложите его к письму.',['Эскиз','Образец отделки','Доставка','Монтаж']],
+ ['Нужны именные призы к финалу конкурса','Тираж и высота','20 шт. по 25 см','Материал','Стекло, металл','Укажите тираж и дату вручения. Макет логотипа можно приложить к письму.',['Эскиз','Пробный экземпляр','Гравировка','Упаковка']],
+ ['Нужен макет дома для выставки','Масштаб или размер','Масштаб 1 к 50','Материал','Пластик, дерево','Подскажите масштаб и дату показа. Если есть чертежи или модель, добавьте их к письму.',['3D-сканирование','3D-модель','Подсветка','Футляр']],
+ ['Делаем серию подвесных ламп для спектакля','Размеры и количество','3 шт. по 80 см','Материал и вес','До 5 кг','Уточните размер, допустимый вес и дату первой репетиции. Эскиз можно добавить к письму.',['Эскиз','Прототип','Примерка','Монтаж']]
+];
 function drawOrder(){
- const defs=controlFields[el('#type').selectedIndex];
+ const i=el('#type').selectedIndex;
+ const [task,spec,dims,surface,mat,hint,more]=leadPrompts[i];
+ el('#task').placeholder=task;el('#specTitle').textContent=spec;el('#spec').placeholder=dims;
+ el('#surfaceTitle').textContent=surface;el('#material').placeholder=mat;el('#detailHint').textContent=hint;
+ const defs=controlFields[i];
  el('#taskChips').innerHTML=defs.map(([label,choice])=>'<button type="button" aria-pressed="'+(subtype===choice)+'">'+label+'</button>').join('');
- els('#taskChips button').forEach((b,i)=>b.onclick=()=>{subtype=subtype===defs[i][1]?'':defs[i][1];drawOrder();makeDraft()});
+ els('#taskChips button').forEach((b,j)=>b.onclick=()=>{
+  subtype=subtype===defs[j][1]?'':defs[j][1];
+  els('#taskChips button').forEach((opt,k)=>opt.setAttribute('aria-pressed',String(subtype===defs[k][1])));makeDraft()
+ });
+ el('#extras').innerHTML=more.map(label=>'<button type="button" aria-pressed="'+extras.has(label)+'">'+label+'</button>').join('');
+ els('#extras button').forEach(b=>b.onclick=()=>{if(extras.has(b.textContent))extras.delete(b.textContent);else extras.add(b.textContent);b.setAttribute('aria-pressed',extras.has(b.textContent));makeDraft()})
 }
 function drawContext(){
  const text=[chosenMarket,fitIdea].filter(Boolean).join(' · ');
  el('#contextPill').hidden=!text;el('#contextPill span').textContent=text;
 }
 el('#clearContext').onclick=()=>{fitIdea=chosenMarket='';drawContext();makeDraft()};
-el('#type').onchange=()=>{subtype='';chosenMarket=fitIdea='';drawContext();drawOrder();makeDraft()};
-els('#extras button').forEach(b=>b.onclick=()=>{if(extras.has(b.textContent))extras.delete(b.textContent);else extras.add(b.textContent);b.setAttribute('aria-pressed',extras.has(b.textContent));makeDraft()});
-el('#request').addEventListener('focusin',e=>{if(e.target===el('#draft'))makeDraft()});
+el('#type').onchange=()=>{subtype='';chosenMarket=fitIdea='';extras.clear();drawContext();drawOrder();makeDraft()};
+
 el('#brandMotion').src=movieURL('trifoti-03');
 
 function routeDirectory(hash){
@@ -4747,6 +5165,7 @@ function initDirectory(){
  const item=(title,group,keywords,open,img='')=>({title,group,words:tidy(title+' '+group+' '+keywords),main:tidy(title),open,img});
  const destinations=sameLinks.map(a=>item(a.textContent,a.closest('.dirCol').querySelector('h3').textContent,a.dataset.words,()=>a.click()));
  const others=[
+  item('Для ИИ-агентов','Справочник студии','для ии ai агентов роботов ботов llms.txt json данные портфолио студия справочник',()=>el('.aiEntry').click()),
   item('Моя подборка','Портфолио','избранное отложенные сохранить ссылка',()=>el('#dirSelection').click()),
   item('Скачать портфолио PDF','Портфолио','пдф подборка презентация',()=>el('#directory [data-pdf]').click()),
   item('О данных на сайте','Студия','приватность конфиденциальность почта информация',()=>el('#dataNote').click())

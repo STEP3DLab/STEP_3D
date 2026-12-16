@@ -1,0 +1,72 @@
+{
+  "studio": "ТРИФОТИ",
+  "language": "ru",
+  "site": "https://step3dlab.github.io/STEP_3D/trifoti-studio/",
+  "directory": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html",
+  "info": "https://step3dlab.github.io/STEP_3D/trifoti-studio/studio.json",
+  "project_count": 2,
+  "image_count": 4,
+  "projects": [
+    {
+      "id": "model",
+      "name": "Дом с башней",
+      "category": "Макеты",
+      "category_id": "models",
+      "kind": "Архитектурный макет",
+      "credit": "Макетирование",
+      "description": "Два ракурса позволяют обойти здание взглядом. На фасадах различимы кирпичная кладка, переплёты окон, ступени и ограждение башни.",
+      "work": "Изготовление деталей здания, имитация материалов и сборка макета.",
+      "audiences": [
+        "Для архитекторов",
+        "Для бизнеса",
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/model",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-model",
+      "images": [
+        {
+          "caption": "Здание с обратной стороны",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-348.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/model",
+          "isolated": true
+        },
+        {
+          "caption": "Вид со стороны лестницы",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-371.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/model/2",
+          "isolated": true
+        }
+      ]
+    },
+    {
+      "id": "dome",
+      "name": "Миниатюра с куполом",
+      "category": "Макеты",
+      "category_id": "models",
+      "kind": "Архитектурный макет",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "В миниатюре сохранены арочные грани и золотистая кровля. Надписи продолжаются по округлой стене.",
+      "work": "Архитектурная форма, мелкие детали и нанесение текста.",
+      "audiences": [
+        "Для архитекторов",
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/dome",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-dome",
+      "images": [
+        {
+          "caption": "Лицевая сторона с надписями",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-372.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/dome",
+          "isolated": true
+        },
+        {
+          "caption": "Боковая сторона миниатюры",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-373.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/dome/2",
+          "isolated": true
+        }
+      ]
+    }
+  ]
+}

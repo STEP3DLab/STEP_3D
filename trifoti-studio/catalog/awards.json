@@ -1,0 +1,261 @@
+{
+  "studio": "ТРИФОТИ",
+  "language": "ru",
+  "site": "https://step3dlab.github.io/STEP_3D/trifoti-studio/",
+  "directory": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html",
+  "info": "https://step3dlab.github.io/STEP_3D/trifoti-studio/studio.json",
+  "project_count": 10,
+  "image_count": 15,
+  "projects": [
+    {
+      "id": "std",
+      "name": "Премия СТД России",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Серия скульптурных наград",
+      "credit": "Проект команды Технопарка РГСУ",
+      "description": "В центре каждой награды — синее пламя между крыльями. 18 декабря 2025 года Владимир Машков вручил награды в Театральном центре «На Страстном».",
+      "work": "В Технопарке РГСУ разработали цифровую модель, напечатали серию на 3D-принтере, собрали и окрасили статуэтки.",
+      "audiences": [
+        "Для бизнеса",
+        "Для театра и сцены"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/std",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-std",
+      "images": [
+        {
+          "caption": "Серия статуэток",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-329.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/std"
+        },
+        {
+          "caption": "Вручение премии в Москве",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-332.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/std/2"
+        }
+      ]
+    },
+    {
+      "id": "rto",
+      "name": "Кубок Спартакиады РТО",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Переходящий кубок",
+      "credit": "STEP 3D · 2026",
+      "description": "В центре лаврового венка расположена монограмма Российского театрального общества. Имена победителей можно добавить на основание. Первым обладателем кубка стал театр «Ленком Марка Захарова».",
+      "work": "3D-моделирование, печать, сборка, декоративная отделка и изготовление таблички.",
+      "audiences": [
+        "Для бизнеса",
+        "Для театра и сцены"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/rto",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-rto",
+      "images": [
+        {
+          "caption": "Монограмма и лавровый венок",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-333.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/rto"
+        },
+        {
+          "caption": "Вручение кубка команде театра",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-335.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/rto/2"
+        },
+        {
+          "caption": "Участники Спартакиады РТО",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-336.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/rto/3"
+        }
+      ]
+    },
+    {
+      "id": "feather",
+      "name": "«Перо»",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Авторская статуэтка",
+      "credit": "Скульптурная награда",
+      "description": "Высокую статуэтку образуют две тонкие пластины. На одной читается рельеф пера, на другой — надпись. Круглое основание позволяет рассмотреть обе стороны.",
+      "work": "Форма статуэтки, рельеф, размещение надписи и отделка.",
+      "audiences": [
+        "Для бизнеса",
+        "Для театра и сцены"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/feather",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-feather",
+      "images": [
+        {
+          "caption": "Презентационный вид",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-010.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/feather"
+        },
+        {
+          "caption": "Деталь надписи",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-339.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/feather/2"
+        }
+      ]
+    },
+    {
+      "id": "vmeste",
+      "name": "Приз «Вместе»",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Награда в футляре",
+      "credit": "Предметный дизайн",
+      "description": "Силуэты двух людей заключены в круг. Лента киноплёнки соединяет их с круглым основанием. Для вручения приз уложен в индивидуальный футляр.",
+      "work": "Композиция, объёмное исполнение, отделка и оформление приза.",
+      "audiences": [
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/vmeste",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-vmeste",
+      "images": [
+        {
+          "caption": "Презентационный вид",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-350.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/vmeste"
+        },
+        {
+          "caption": "Готовый приз в футляре",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-351.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/vmeste/2"
+        }
+      ]
+    },
+    {
+      "id": "medallion",
+      "name": "Портретный медальон",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Памятный рельеф",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Профиль занимает центр круглого поля. По краю проходит тонкая рамка, отделяющая портрет от надписи.",
+      "work": "Профильный портрет и композиция медальона.",
+      "audiences": [
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/medallion",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-medallion",
+      "images": [
+        {
+          "caption": "Круглый рельеф с профилем",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-381.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/medallion"
+        }
+      ]
+    },
+    {
+      "id": "wolves",
+      "name": "Медаль «Волки»",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Эскиз медали",
+      "credit": "Визуализация",
+      "description": "Рельефная эмблема занимает лицевую сторону медали. На обороте оставили место для наградной надписи.",
+      "work": "Дизайн двух сторон медали и подвеса.",
+      "audiences": [
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/wolves",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-wolves",
+      "images": [
+        {
+          "caption": "Эскиз лицевой и оборотной сторон, надпись «Лучший игрок»",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-378.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/wolves",
+          "label": "Визуализация"
+        }
+      ]
+    },
+    {
+      "id": "cup",
+      "name": "Ажурный кубок",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Награда",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Ажурные элементы поднимаются от общего основания и расходятся у вершины кубка. Просветы делают силуэт легче.",
+      "work": "Разработка формы кубка и основания.",
+      "audiences": [
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/cup",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-cup",
+      "images": [
+        {
+          "caption": "Открытая композиция на фигурном основании",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-379.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/cup"
+        }
+      ]
+    },
+    {
+      "id": "helmet",
+      "name": "Награда с фигурой",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Награда",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Фигура в шлеме стоит на прямоугольном постаменте. Плотное основание уравновешивает сложный силуэт верхней части.",
+      "work": "Скульптурная модель и компоновка приза.",
+      "audiences": [
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/helmet",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-helmet",
+      "images": [
+        {
+          "caption": "Фигура в шлеме на прямоугольном основании",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-380.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/helmet"
+        }
+      ]
+    },
+    {
+      "id": "trophies",
+      "name": "Две скульптурные награды",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Награда",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "В одной награде лента огибает шар, в другой обрамляет портрет. Общая линия связывает два разных силуэта.",
+      "work": "Скульптурная форма и композиция оснований.",
+      "audiences": [
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/trophies",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-trophies",
+      "images": [
+        {
+          "caption": "Статуэтки с шаром и портретом",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-382.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/trophies"
+        }
+      ]
+    },
+    {
+      "id": "yalta-prize",
+      "name": "Приз «Дама с собачкой»",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Награда",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Две фигуры и собачка собраны на узкой площадке над шаром. Под ним начинается удлинённая рукоять с орнаментом.",
+      "work": "Миниатюрная композиция и пропорции приза.",
+      "audiences": [
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/yalta-prize",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-yalta-prize",
+      "images": [
+        {
+          "caption": "Фигурная композиция в верхней части приза",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-383.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/yalta-prize",
+          "isolated": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,343 @@
+{
+  "studio": "ТРИФОТИ",
+  "language": "ru",
+  "site": "https://step3dlab.github.io/STEP_3D/trifoti-studio/",
+  "directory": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html",
+  "info": "https://step3dlab.github.io/STEP_3D/trifoti-studio/studio.json",
+  "project_count": 15,
+  "image_count": 15,
+  "projects": [
+    {
+      "id": "yalta",
+      "name": "«Дама с собачкой»",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Городская скульптура",
+      "credit": "Ялта · Фёдор и Геннадий Паршины",
+      "description": "Героиня рассказа с собачкой и Антон Чехов стоят на одном уровне с прохожими. В просвет между фигурами можно войти и оказаться частью композиции.",
+      "work": "Образ персонажей, скульптурная композиция и её размещение в городской среде.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/yalta",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-yalta",
+      "images": [
+        {
+          "caption": "Скульптурная композиция на набережной Ялты",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-008.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/yalta"
+        }
+      ]
+    },
+    {
+      "id": "stela",
+      "name": "Фигура у стелы",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Парковая скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Сидящая фигура обращена к изогнутой каменной стеле. В просвете между ними видны поднятая рука и линии рельефа. Композиция рассчитана на круговой обход.",
+      "work": "Портретная пластика, компоновка фигуры и стелы на общем основании.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/stela",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-stela",
+      "images": [
+        {
+          "caption": "Скульптурная композиция в парке",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-387.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/stela"
+        }
+      ]
+    },
+    {
+      "id": "duet",
+      "name": "Двухфигурная композиция",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Одна фигура стоит, другая опустилась на колено. Обращённые друг к другу лица удерживают взгляд внутри композиции.",
+      "work": "Положение фигур, масштаб и силуэт группы.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/duet",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-duet",
+      "images": [
+        {
+          "caption": "Две фигуры, одна из которых стоит на колене",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-385.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/duet"
+        }
+      ]
+    },
+    {
+      "id": "portrait",
+      "name": "Портретный бюст",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Портретная скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Светлая поверхность подчёркивает плоскости лица, пластику волос и линию воротника.",
+      "work": "Моделирование портретных черт и проработка костюма.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/portrait",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-portrait",
+      "images": [
+        {
+          "caption": "Светлый бюст на постаменте",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-386.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/portrait"
+        }
+      ]
+    },
+    {
+      "id": "frame",
+      "name": "Две фигуры в раме",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Прямоугольная рама задаёт границы композиции. Внутри неё жесты двух фигур образуют встречные диагонали.",
+      "work": "Разработка силуэта и соотношения фигур с рамой.",
+      "audiences": [
+        "Для архитекторов"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/frame",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-frame",
+      "images": [
+        {
+          "caption": "Белая композиция в прямоугольной раме",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-391.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/frame"
+        }
+      ]
+    },
+    {
+      "id": "memorial",
+      "name": "Мемориальная стена",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Монументальная скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Вертикаль памятника разделяет длинную стену на две части. В одной свет выявляет рельеф, в другой отражается зелень парка.",
+      "work": "Взаимное расположение объёмной фигуры, рельефа и стены.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/memorial",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-memorial",
+      "images": [
+        {
+          "caption": "Общий вид памятника и рельефа",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-393.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/memorial"
+        }
+      ]
+    },
+    {
+      "id": "restoration",
+      "name": "Мемориальная композиция",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Восстановление скульптуры",
+      "credit": "STEP 3D",
+      "description": "Сначала зафиксировали состояние памятника. Затем в цифровой модели восстановили утраченные фрагменты и проверили силуэты фигур с разных сторон. В галерее можно сравнить состояние памятника до восстановления, модель и результат.",
+      "work": "Фиксация утрат и цифровое моделирование скульптурной группы.",
+      "audiences": [
+        "Для архитекторов",
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/restoration",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-restoration",
+      "images": [
+        {
+          "caption": "Общий вид композиции",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-342.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/restoration"
+        }
+      ]
+    },
+    {
+      "id": "three",
+      "name": "Три фигуры",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Скульптурная композиция",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Три вытянутые фигуры стоят на общей овальной площадке. У каждой свой жест. Линии рук, лодок и птицы соединяют их в одну композицию.",
+      "work": "Пластика фигур и проработка деталей на скульптурной модели.",
+      "audiences": [
+        "Для архитекторов",
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/three",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-three",
+      "images": [
+        {
+          "caption": "Светлая пластическая композиция",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-390.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/three"
+        }
+      ]
+    },
+    {
+      "id": "bench",
+      "name": "Портрет в парке",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Городская скульптура",
+      "credit": "Портретная пластика",
+      "description": "Фигура сидит на обычной парковой скамье. Зритель видит портрет вблизи и может присесть рядом, поэтому особенно заметны мимика, жест рук и детали костюма.",
+      "work": "Скульптурный портрет и композиция для паркового пространства.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bench",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-bench",
+      "images": [
+        {
+          "caption": "Портретная фигура на скамье",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-353.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bench"
+        }
+      ]
+    },
+    {
+      "id": "temple",
+      "name": "Памятник у храма",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Высокое основание поднимает фигуру над дорожкой. На фоне неба хорошо видны жест и складки одежды.",
+      "work": "Масштаб фигуры и её постановка на постаменте.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/temple",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-temple",
+      "images": [
+        {
+          "caption": "Фигура на высоком постаменте рядом с храмом",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-384.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/temple"
+        }
+      ]
+    },
+    {
+      "id": "warrior",
+      "name": "Памятник воину",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Светлый силуэт виден снизу, от подножия постамента. Поворот корпуса задаёт направление взгляду.",
+      "work": "Монументальная пластика и детали одежды.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/warrior",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-warrior",
+      "images": [
+        {
+          "caption": "Фигура с оружием на высоком пьедестале",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-388.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/warrior"
+        }
+      ]
+    },
+    {
+      "id": "stone",
+      "name": "Фигура на камне",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Неровный край камня связывает основание скульптуры с дорожкой и окружающими деревьями.",
+      "work": "Разработка фигуры с учётом ландшафта.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/stone",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-stone",
+      "images": [
+        {
+          "caption": "Скульптура среди деревьев",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-389.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/stone"
+        }
+      ]
+    },
+    {
+      "id": "uniform",
+      "name": "Бюст в мундире",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Портретная скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Рельеф эполет и орденов оттеняет более мягкую лепку лица. Поворот головы делает портрет выразительным в три четверти.",
+      "work": "Портретное моделирование и проработка деталей мундира.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/uniform",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-uniform",
+      "images": [
+        {
+          "caption": "Портрет с орденами и эполетами",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-392.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/uniform"
+        }
+      ]
+    },
+    {
+      "id": "stag",
+      "name": "Парковая скульптура оленя",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Парковая скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Фигура поднята над травой на низком основании. Тонкие ветви рогов продолжают линии деревьев на заднем плане.",
+      "work": "Анималистическая пластика для парковой среды.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/stag",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-stag",
+      "images": [
+        {
+          "caption": "Фигура оленя на низком основании",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-394.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/stag"
+        }
+      ]
+    },
+    {
+      "id": "kupala",
+      "name": "Иван Купала",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Вытянутый силуэт раскрывается от основания вверх. Положение рук и детали одежды связывают фигуру в единую вертикаль.",
+      "work": "Постановка фигуры, силуэт и моделирование деталей.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/kupala",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-kupala",
+      "images": [
+        {
+          "caption": "Фигура в светлом материале",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-395.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/kupala"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,560 @@
+{
+  "name": "ТРИФОТИ",
+  "alternate_name": "TRIFOTI",
+  "language": "ru",
+  "location": "Москва, Россия",
+  "timezone": "Europe/Moscow",
+  "description": "ТРИФОТИ — творческая студия в Москве. Проектируем интерьеры, создаём скульптуры, панно, награды и подарки, разрабатываем макеты и прототипы.",
+  "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/",
+  "logo": "https://step3dlab.github.io/STEP_3D/trifoti-studio/mark.webp",
+  "contacts": {
+    "email": "info@step3d.tech",
+    "telephone": "+79959009141",
+    "telegram": "https://t.me/step_3d_mngr",
+    "contact_page": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#contact",
+    "primary_channel": "email"
+  },
+  "inquiry": {
+    "human": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#request-project",
+    "callback": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#request-callback",
+    "guided_brief": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#request-assistant",
+    "directions": [
+      "Нужна консультация",
+      "Дизайн интерьера",
+      "Скульптура или панно",
+      "Награды и подарки",
+      "Макет или прототип",
+      "Сценический костюм или реквизит"
+    ],
+    "delivery": "Форма готовит черновик в браузере. Отправку письма подтверждает клиент в своей почте. Звонок и ответ команды возможны после получения запроса.",
+    "estimate": "Стоимость и сроки согласуются по проекту. Для оценки нужны задача, размеры или тираж, город, желаемый срок и примеры. Бюджет можно указать по желанию."
+  },
+  "portfolio": {
+    "project_count": 68,
+    "image_count": 208,
+    "directory": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html",
+    "index": "https://step3dlab.github.io/STEP_3D/trifoti-studio/llms.txt",
+    "catalog": "https://step3dlab.github.io/STEP_3D/trifoti-studio/projects.json",
+    "short_catalog": "https://step3dlab.github.io/STEP_3D/trifoti-studio/portfolio.md",
+    "categories": [
+      {
+        "id": "interiors",
+        "name": "Интерьеры",
+        "count": 28,
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#works/interiors",
+        "json": "https://step3dlab.github.io/STEP_3D/trifoti-studio/catalog/interiors.json"
+      },
+      {
+        "id": "art",
+        "name": "Арт-объекты",
+        "count": 10,
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#works/art",
+        "json": "https://step3dlab.github.io/STEP_3D/trifoti-studio/catalog/art.json"
+      },
+      {
+        "id": "sculpture",
+        "name": "Скульптура",
+        "count": 15,
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#works/sculpture",
+        "json": "https://step3dlab.github.io/STEP_3D/trifoti-studio/catalog/sculpture.json"
+      },
+      {
+        "id": "awards",
+        "name": "Награды",
+        "count": 10,
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#works/awards",
+        "json": "https://step3dlab.github.io/STEP_3D/trifoti-studio/catalog/awards.json"
+      },
+      {
+        "id": "objects",
+        "name": "Предметы",
+        "count": 3,
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#works/objects",
+        "json": "https://step3dlab.github.io/STEP_3D/trifoti-studio/catalog/objects.json"
+      },
+      {
+        "id": "models",
+        "name": "Макеты",
+        "count": 2,
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#works/models",
+        "json": "https://step3dlab.github.io/STEP_3D/trifoti-studio/catalog/models.json"
+      }
+    ],
+    "recommended": [
+      {
+        "id": "ilove",
+        "name": "ЖК iLove",
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove"
+      },
+      {
+        "id": "red7",
+        "name": "Панно для RED7",
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7"
+      },
+      {
+        "id": "znamenka",
+        "name": "Вестибюль на Знаменке",
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka"
+      },
+      {
+        "id": "std",
+        "name": "Премия СТД России",
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/std"
+      },
+      {
+        "id": "yalta",
+        "name": "«Дама с собачкой»",
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/yalta"
+      },
+      {
+        "id": "alisa",
+        "name": "ЖК «Алиса»",
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/alisa"
+      }
+    ],
+    "selection": {
+      "prefix": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#selection/",
+      "separator": ",",
+      "example": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#selection/std,rto,feather",
+      "description": "Для подборки перечислите id проектов через запятую без пробелов. Для одной работы используйте её поле url."
+    },
+    "image_notes": "Поле credit воспроизводит подпись проекта. В images поле label отмечает визуализации и ретушь. Отсутствие пометки само по себе не подтверждает реализацию. В поле url указан файл, в view — кадр на сайте."
+  },
+  "services": [
+    {
+      "name": "Дизайн интерьеров",
+      "description": "Квартиры, загородные дома и общественные пространства. Продумываем планировку, подбираем материалы, мебель и освещение. Передаём визуализации и согласованный комплект рабочих чертежей.",
+      "inputs": "План с размерами, площадь и состав помещений.",
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#service/interiors",
+      "example": {
+        "id": "znamenka",
+        "name": "Вестибюль на Знаменке",
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka"
+      }
+    },
+    {
+      "name": "Скульптура и панно",
+      "description": "Создаём скульптуры для города и интерьера, барельефы и декоративные панно. Согласуем эскиз, 3D-модель и образец покрытия. Заранее учитываем условия установки и крепления.",
+      "inputs": "Фотография места, примерные габариты и пожелания по материалу.",
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#service/art",
+      "example": {
+        "id": "red7",
+        "name": "Панно для RED7",
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7"
+      }
+    },
+    {
+      "name": "Награды и подарки",
+      "description": "Разрабатываем форму приза для конкретного события. Показываем модель и варианты отделки, согласуем надписи, изготавливаем один экземпляр или серию. Подберём футляр для вручения.",
+      "inputs": "Количество, дата события и логотип, если он нужен на изделии.",
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#service/awards",
+      "example": {
+        "id": "rto",
+        "name": "Кубок Спартакиады РТО",
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/rto"
+      }
+    },
+    {
+      "name": "Макеты и прототипы",
+      "description": "Работаем по чертежам, фотографиям или физическому образцу. Подготавливаем цифровую модель, проверяем детали на прототипе, изготавливаем и собираем макет.",
+      "inputs": "Размеры, масштаб и имеющиеся материалы. Подойдёт даже набросок.",
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#service/objects",
+      "example": {
+        "id": "model",
+        "name": "Дом с башней",
+        "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/model"
+      }
+    }
+  ],
+  "audiences": [
+    {
+      "name": "Архитекторам",
+      "title": "Авторский объект по вашему эскизу",
+      "description": "Подберём конструкцию, согласуем образец отделки и продумаем монтаж с учётом вашего проекта.",
+      "inputs": "План и развёртка стены, визуализация, материал основания и стадия строительства.",
+      "tasks": [
+        "Рельеф для холла",
+        "Декоративная решётка",
+        "Архитектурный макет"
+      ],
+      "examples": [
+        {
+          "id": "red7",
+          "name": "Панно для RED7",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7"
+        },
+        {
+          "id": "grilles",
+          "name": "Интерьерные решётки",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/grilles"
+        },
+        {
+          "id": "model",
+          "name": "Дом с башней",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/model"
+        }
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#for/designers"
+    },
+    {
+      "name": "Отелям",
+      "title": "Предметы, по которым запоминают отель",
+      "description": "Соберём образ лобби, зоны отдыха или спа. Подберём свет и мебель, предложим скульптуру или рельеф для ключевой точки маршрута гостя.",
+      "inputs": "План общих зон, категория отеля, ограничения по монтажу и дата открытия.",
+      "tasks": [
+        "Оформление лобби",
+        "Свет и мебель",
+        "Арт-объекты для общих зон"
+      ],
+      "examples": [
+        {
+          "id": "znamenka",
+          "name": "Вестибюль на Знаменке",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka"
+        },
+        {
+          "id": "pool",
+          "name": "Бассейн с зелёной стеной",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool"
+        },
+        {
+          "id": "red7",
+          "name": "Панно для RED7",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7"
+        }
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#for/hotels"
+    },
+    {
+      "name": "Ресторанам",
+      "title": "Характер заведения в каждой детали",
+      "description": "Спроектируем интерьер зала, декоративное освещение или объект для входной зоны. Сверим решения с концепцией и маршрутом гостей.",
+      "inputs": "Фотографии помещения, площадь, стиль заведения и сроки работ.",
+      "tasks": [
+        "Зал и входная зона",
+        "Декоративный свет",
+        "Именные подарки"
+      ],
+      "examples": [
+        {
+          "id": "garden",
+          "name": "Зимний сад",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/garden"
+        },
+        {
+          "id": "lamp",
+          "name": "Абажур",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lamp"
+        },
+        {
+          "id": "grilles",
+          "name": "Интерьерные решётки",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/grilles"
+        }
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#for/food"
+    },
+    {
+      "name": "Девелоперам",
+      "title": "Интерьеры и искусство для жилых комплексов",
+      "description": "Разработаем акцентные объекты для входных групп и интерьеры общественных зон. Покажем пропорции на модели, изготовим образец и обсудим серию.",
+      "inputs": "План, визуализации, число секций, расположение объектов и график сдачи.",
+      "tasks": [
+        "Панно для холлов",
+        "Общественные интерьеры",
+        "Макеты для отдела продаж"
+      ],
+      "examples": [
+        {
+          "id": "red7",
+          "name": "Панно для RED7",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7"
+        },
+        {
+          "id": "znamenka",
+          "name": "Вестибюль на Знаменке",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka"
+        },
+        {
+          "id": "model",
+          "name": "Дом с башней",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/model"
+        }
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#for/developers"
+    },
+    {
+      "name": "Музеям",
+      "title": "От обмера экспоната до копии для выставки",
+      "description": "Предложим способ оцифровки, согласуем степень детализации и формат показа. Для экспозиции изготовим макет или тактильную копию.",
+      "inputs": "Количество и размеры предметов, режим доступа, допустимые способы съёмки, формат экспозиции.",
+      "tasks": [
+        "Оцифровка предметов",
+        "Макеты и копии",
+        "Цифровая реконструкция"
+      ],
+      "examples": [
+        {
+          "id": "restoration",
+          "name": "Мемориальная композиция",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/restoration"
+        },
+        {
+          "id": "model",
+          "name": "Дом с башней",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/model"
+        },
+        {
+          "id": "relief",
+          "name": "Рельеф «Три грации»",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/relief"
+        }
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#for/museums"
+    },
+    {
+      "name": "Театрам",
+      "title": "Реквизит, свет и награды для сцены",
+      "description": "Переведём эскиз художника в объём. Согласуем масштаб, посадку и способ сборки, изготовим объекты к спектаклю или церемонии.",
+      "inputs": "Эскиз, условия сцены, ограничения по весу и дата первой примерки или репетиции.",
+      "tasks": [
+        "Объёмный реквизит",
+        "Детали костюмов",
+        "Награды и кубки"
+      ],
+      "examples": [
+        {
+          "id": "lamp",
+          "name": "Абажур",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lamp"
+        },
+        {
+          "id": "light",
+          "name": "Мозаичный светильник",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/light"
+        },
+        {
+          "id": "std",
+          "name": "Премия СТД России",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/std"
+        },
+        {
+          "id": "rto",
+          "name": "Кубок Спартакиады РТО",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/rto"
+        }
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#for/stage"
+    },
+    {
+      "name": "Частным клиентам",
+      "title": "Интерьер под ваш образ жизни",
+      "description": "Продумываем планировку, свет и материалы квартиры или дома. Можно начать с одной комнаты, авторского панно или предмета в подарок.",
+      "inputs": "План или фотография, размеры комнаты, примеры понравившихся интерьеров или предметов.",
+      "tasks": [
+        "Дизайн интерьера",
+        "Декоративные панно",
+        "Авторские подарки"
+      ],
+      "examples": [
+        {
+          "id": "pool",
+          "name": "Бассейн с зелёной стеной",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool"
+        },
+        {
+          "id": "garden",
+          "name": "Зимний сад",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/garden"
+        },
+        {
+          "id": "lounge",
+          "name": "Гостиная с каменной отделкой",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lounge"
+        },
+        {
+          "id": "chess",
+          "name": "Морские шахматы",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/chess"
+        }
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#for/private"
+    }
+  ],
+  "team": [
+    {
+      "name": "Оксана Ветрова",
+      "role": "Дизайнер интерьеров",
+      "description": "Продумывает планировку, свет и материалы. Подбирает мебель и произведения искусства под характер пространства.",
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#team/oksana",
+      "projects": [
+        {
+          "id": "znamenka",
+          "name": "Вестибюль на Знаменке",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka"
+        },
+        {
+          "id": "garden",
+          "name": "Зимний сад",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/garden"
+        },
+        {
+          "id": "pool",
+          "name": "Бассейн с зелёной стеной",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool"
+        }
+      ]
+    },
+    {
+      "name": "Фёдор Паршин",
+      "role": "Художник-скульптор",
+      "description": "Создаёт портреты и городские скульптуры. Вместе с Геннадием Паршиным создал композицию «Дама с собачкой» в Ялте.",
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#team/fedor",
+      "projects": [
+        {
+          "id": "yalta",
+          "name": "«Дама с собачкой»",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/yalta"
+        },
+        {
+          "id": "bench",
+          "name": "Портрет в парке",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bench"
+        },
+        {
+          "id": "relief",
+          "name": "Рельеф «Три грации»",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/relief"
+        }
+      ]
+    },
+    {
+      "name": "Владимир Ганьшин",
+      "role": "Инженер",
+      "description": "Отвечает за 3D-сканирование, конструкцию и прототипы. Руководит проектным центром «Технопарк РГСУ».",
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#team/vladimir",
+      "projects": [
+        {
+          "id": "restoration",
+          "name": "Мемориальная композиция",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/restoration"
+        },
+        {
+          "id": "red7",
+          "name": "Панно для RED7",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7"
+        },
+        {
+          "id": "chess",
+          "name": "Морские шахматы",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/chess"
+        }
+      ]
+    },
+    {
+      "name": "Христина Понкратова",
+      "role": "Промышленный дизайнер",
+      "description": "Восстанавливает геометрию предметов по образцам и готовит модели к печати. Руководит лабораторией промышленного дизайна и инжиниринга.",
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#team/kristina",
+      "projects": [
+        {
+          "id": "std",
+          "name": "Премия СТД России",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/std"
+        },
+        {
+          "id": "lamp",
+          "name": "Абажур",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lamp"
+        },
+        {
+          "id": "chess",
+          "name": "Морские шахматы",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/chess"
+        }
+      ]
+    }
+  ],
+  "process": [
+    {
+      "step": 1,
+      "name": "С чего начать",
+      "description": "Пришлите план, снимок или пример работы. Обсудим, кто будет пользоваться пространством или предметом и что важно сохранить."
+    },
+    {
+      "step": 2,
+      "name": "Проверяем место",
+      "description": "Уточним проходы, высоту, точки крепления и свет. Для вестибюля на Знаменке важно было оставить свободный путь между входом и креслами."
+    },
+    {
+      "step": 3,
+      "name": "Показываем идею",
+      "description": "Сравним композиции и материалы. В столовой на Знаменке масштаб панно виден в сочетании с длинным столом и группой светильников."
+    },
+    {
+      "step": 4,
+      "name": "Согласуем отделку",
+      "description": "На визуализации видно, как дерево, ткань и металл выглядят рядом. Для точного выбора цвета договоримся об образцах."
+    },
+    {
+      "step": 5,
+      "name": "Уточняем форму",
+      "description": "Перед тиражом проверим конструкцию и пропорции. В премии СТД России между крыльями осталось место для синего пламени."
+    },
+    {
+      "step": 6,
+      "name": "Собираем по частям",
+      "description": "Заранее определим, как доставить и установить объект. Панно RED7 собрано из множества рёбер, каждое из которых отвечает за часть рисунка."
+    },
+    {
+      "step": 7,
+      "name": "Смотрим в пространстве",
+      "description": "Проверим, как работа выглядит вблизи и на расстоянии. В Ялте композицию «Дама с собачкой» можно обойти и увидеть со стороны набережной."
+    }
+  ],
+  "faq": [
+    {
+      "question": "С чего начать, если нет чертежей?",
+      "answer": "Пришлите фотографию помещения или похожего предмета и назовите примерный размер. Можно отметить работы в портфолио сердцем и приложить подборку к запросу."
+    },
+    {
+      "question": "От чего зависит стоимость?",
+      "answer": "Для интерьера важны площадь и состав проекта, от планировки до рабочих чертежей. Для предмета учитываем габариты, сложность формы, материал, отделку и количество экземпляров. Отдельно обсудим доставку и монтаж."
+    },
+    {
+      "question": "Как согласовать результат до изготовления?",
+      "answer": "Интерьер покажем на планах и визуализациях, предмет — в виде эскиза или 3D-модели. Если важны цвет, фактура или точность сборки, предусмотрим образец или прототип и согласуем его стоимость."
+    },
+    {
+      "question": "Можно ли заказать один экземпляр?",
+      "answer": "Да. Делаем и единичные объекты, и серии. Для наград к конкретной дате укажите день вручения, тираж и необходимость индивидуальных надписей."
+    }
+  ],
+  "publications": [
+    {
+      "url": "https://step3dlab.github.io/Technopark_project/industrial-design-lab/cases/rto-traveling-cup/",
+      "publisher": "Архив лаборатории промышленного дизайна",
+      "title": "Переходящий кубок Спартакиады РТО"
+    },
+    {
+      "url": "https://stdrf.ru/novosti/sostoyalos-vruchenie-premiy-predsedatelya-i-sopredsedatelya-std-rf/",
+      "publisher": "Союз театральных деятелей России",
+      "title": "Вручение наград в театре «На Страстном»"
+    },
+    {
+      "url": "https://technopark-rgsu.ru/skb/news/nagrady-dlya-zvezd-teatra/",
+      "publisher": "Технопарк РГСУ",
+      "title": "Как создавали награды для лауреатов СТД"
+    },
+    {
+      "url": "https://technopark-rgsu.ru/skb/projects/14/",
+      "publisher": "Технопарк РГСУ",
+      "title": "Лампы для мюзикла «Последняя сказка»"
+    }
+  ],
+  "resources": {
+    "tour_360_vr": "https://step3dlab.github.io/Technopark_project/dub-oliva-interior-3d/#panorama/living",
+    "studio_film": "https://step3dlab.github.io/STEP_3D/trifoti-studio/selection-film.mp4",
+    "partner_materials": "https://step3dlab.github.io/STEP_3D/trifoti-studio/agents.html"
+  }
+}

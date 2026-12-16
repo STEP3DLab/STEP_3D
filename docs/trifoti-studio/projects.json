@@ -1,0 +1,2335 @@
+{
+  "studio": "ТРИФОТИ",
+  "language": "ru",
+  "site": "https://step3dlab.github.io/STEP_3D/trifoti-studio/",
+  "directory": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html",
+  "info": "https://step3dlab.github.io/STEP_3D/trifoti-studio/studio.json",
+  "project_count": 68,
+  "image_count": 208,
+  "projects": [
+    {
+      "id": "ilove",
+      "name": "ЖК iLove",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Дизайн квартиры",
+      "credit": "Визуализация",
+      "description": "Оливковый диван отделяет зону отдыха от обеденного стола. Из гостиной виден светильник в форме человеческой фигуры. В гостевой комнате его округлые линии повторяет настенный декор.",
+      "work": "Планировка, подбор мебели и светильников, визуализации комнат.",
+      "audiences": [
+        "Для дома"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-ilove",
+      "images": [
+        {
+          "caption": "Гостиная с модульным диваном",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-001.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Обеденная зона и светильник-скульптура",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-007.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove/2",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Вид от окна на холл",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-011.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove/3",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Сервировка стола и подвесной свет",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-107.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove/4",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Гостиная",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-108.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove/5",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Гостевая комната",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-101.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove/6",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Место для чтения у окна",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-103.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove/7",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Детская с подвесным светом",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-111.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove/8",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Изголовье и рисунок стены",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-110.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove/9",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Стол у окна",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-112.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove/10",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Встроенные шкафы в детской",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-113.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove/11",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Письменный стол и кресло",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-114.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove/12",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Основная спальня",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-145.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove/13",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Вариант отделки спальни",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-144.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove/14",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Душевая с подсветкой зеркала",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-130.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove/15",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Каменная стена в душевой",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-129.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove/16",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Ванная с крупным рисунком камня · вариант",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-140.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove/17",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Вид на душевую · вариант",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-141.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove/18",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Ванна в тёмной отделке · вариант",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-134.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove/19",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Подвесная тумба · вариант",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-137.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/ilove/20",
+          "label": "Визуализация"
+        }
+      ]
+    },
+    {
+      "id": "red7",
+      "name": "Панно для RED7",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Интерьерный рельеф",
+      "credit": "Проект STEP 3D и X.Lab · Фото STEP 3D",
+      "description": "В холлах RED7 на проспекте Академика Сахарова установили два панно. Кольцо меняет оттенок с синего на лиловый, когда вы проходите мимо. У второго панно с медным оттенком мелкая фактура переходит в крупные складки.",
+      "work": "Для кольца подготовили общую основу и собрали на ней ряд тонких рёбер. В галерее можно сравнить работу в мастерской и два ракурса после монтажа.",
+      "audiences": [
+        "Для архитекторов",
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-red7",
+      "images": [
+        {
+          "caption": "Круглое панно в холле RED7",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-002.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7"
+        },
+        {
+          "caption": "Второе панно в интерьере",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-325.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7/2"
+        },
+        {
+          "caption": "Фактура медного рельефа",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-326.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/red7/3"
+        }
+      ]
+    },
+    {
+      "id": "znamenka",
+      "name": "Вестибюль на Знаменке",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Общественный интерьер",
+      "credit": "Фотографии интерьера",
+      "description": "В проходном вестибюле устроили место для коротких встреч. Полукруглые кресла собрали вокруг небольших столиков, а над ними подвесили кольца света. На стеклянных перегородках виден рисунок городского фасада.",
+      "work": "Планировка зоны ожидания, подбор мебели и светильников, оформление перегородок.",
+      "audiences": [
+        "Для архитекторов",
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-znamenka",
+      "images": [
+        {
+          "caption": "Зона ожидания под кольцевым светильником",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-191.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka"
+        },
+        {
+          "caption": "Вид от входа",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-190.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka/2"
+        },
+        {
+          "caption": "Кресла и столики у окна",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-194.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka/3"
+        },
+        {
+          "caption": "Стеклянные перегородки",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-189.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/znamenka/4"
+        }
+      ]
+    },
+    {
+      "id": "yalta",
+      "name": "«Дама с собачкой»",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Городская скульптура",
+      "credit": "Ялта · Фёдор и Геннадий Паршины",
+      "description": "Героиня рассказа с собачкой и Антон Чехов стоят на одном уровне с прохожими. В просвет между фигурами можно войти и оказаться частью композиции.",
+      "work": "Образ персонажей, скульптурная композиция и её размещение в городской среде.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/yalta",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-yalta",
+      "images": [
+        {
+          "caption": "Скульптурная композиция на набережной Ялты",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-008.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/yalta"
+        }
+      ]
+    },
+    {
+      "id": "alisa",
+      "name": "ЖК «Алиса»",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Квартира для семьи",
+      "credit": "Визуализация",
+      "description": "В центре гостиной — группа диванов. Над ней лёгкие светильники, за ней симметричные панели. На кухне геометрию стен продолжает рисунок камня.",
+      "work": "Планировка гостиной и кухни, подбор материалов и визуализация.",
+      "audiences": [
+        "Для дома"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/alisa",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-alisa",
+      "images": [
+        {
+          "caption": "Столовая и каменная отделка",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-154.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/alisa",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Витрина в столовой",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-158.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/alisa/2",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Столовая",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-163.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/alisa/3",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Диваны и журнальные столики",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-153.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/alisa/4",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Симметрия гостиной",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-151.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/alisa/5",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Связь кухни и гостиной",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-155.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/alisa/6",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Гостиная со стороны прохода",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-156.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/alisa/7",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Фасады и рабочая поверхность",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-161.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/alisa/8",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Крупный план столешницы",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-162.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/alisa/9",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Зеркала и перспектива коридора",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-149.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/alisa/10",
+          "label": "Визуализация"
+        }
+      ]
+    },
+    {
+      "id": "std",
+      "name": "Премия СТД России",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Серия скульптурных наград",
+      "credit": "Проект команды Технопарка РГСУ",
+      "description": "В центре каждой награды — синее пламя между крыльями. 18 декабря 2025 года Владимир Машков вручил награды в Театральном центре «На Страстном».",
+      "work": "В Технопарке РГСУ разработали цифровую модель, напечатали серию на 3D-принтере, собрали и окрасили статуэтки.",
+      "audiences": [
+        "Для бизнеса",
+        "Для театра и сцены"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/std",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-std",
+      "images": [
+        {
+          "caption": "Серия статуэток",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-329.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/std"
+        },
+        {
+          "caption": "Вручение премии в Москве",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-332.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/std/2"
+        }
+      ]
+    },
+    {
+      "id": "saturday",
+      "name": "ЖК «Суббота»",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Квартира в Москве",
+      "credit": "Фотографии интерьера",
+      "description": "В гостиной цветные панно продолжают линию дивана. В кухне дерево обрамляет тёмные фасады, а в детской подоконник переходит в рабочий стол.",
+      "work": "Планировка, подбор отделки и мебели.",
+      "audiences": [
+        "Для дома"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-saturday",
+      "images": [
+        {
+          "caption": "Гостиная с цветными панно",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-026.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday"
+        },
+        {
+          "caption": "Кухня и обеденная зона",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-025.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/2"
+        },
+        {
+          "caption": "Вид из кухни на гостиную",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-024.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/3"
+        },
+        {
+          "caption": "Зеркало и подвесная тумба",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-027.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/4"
+        },
+        {
+          "caption": "Душевая за стеклом",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-028.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/5"
+        },
+        {
+          "caption": "Спальня с подвесным светом",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-030.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/6"
+        },
+        {
+          "caption": "Детская комната",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-032.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/7"
+        },
+        {
+          "caption": "Рабочее место у окна",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-033.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/8"
+        },
+        {
+          "caption": "Подвесное кресло",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-034.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/9"
+        },
+        {
+          "caption": "Вид от обеденного стола",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-166.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/10"
+        },
+        {
+          "caption": "Кухня с тёмными фасадами",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-167.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/11"
+        },
+        {
+          "caption": "Обеденный стол у окна",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-170.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/12"
+        },
+        {
+          "caption": "Облицовка ванной",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-173.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/13"
+        },
+        {
+          "caption": "Раковина и подсветка",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-174.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/14"
+        },
+        {
+          "caption": "Ванна и складная шторка",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-179.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/15"
+        },
+        {
+          "caption": "Отделка ванной комнаты",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-180.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/16"
+        }
+      ]
+    },
+    {
+      "id": "garden",
+      "name": "Зимний сад",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Загородный дом",
+      "credit": "Реализованный интерьер",
+      "description": "Под прозрачной кровлей разместили плетёные кресла и диваны. Посадки вдоль остекления оставляют открытым вид из дома в сад.",
+      "work": "Расстановка мебели и озеленение зоны отдыха.",
+      "audiences": [
+        "Для дома",
+        "Для архитекторов"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/garden",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-garden",
+      "images": [
+        {
+          "caption": "Общий вид зимнего сада",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-283.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/garden"
+        },
+        {
+          "caption": "Место для чтения у стеклянной стены",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-285.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/garden/2"
+        },
+        {
+          "caption": "Зона со стеклянной кровлей",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-288.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/garden/3"
+        }
+      ]
+    },
+    {
+      "id": "rto",
+      "name": "Кубок Спартакиады РТО",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Переходящий кубок",
+      "credit": "STEP 3D · 2026",
+      "description": "В центре лаврового венка расположена монограмма Российского театрального общества. Имена победителей можно добавить на основание. Первым обладателем кубка стал театр «Ленком Марка Захарова».",
+      "work": "3D-моделирование, печать, сборка, декоративная отделка и изготовление таблички.",
+      "audiences": [
+        "Для бизнеса",
+        "Для театра и сцены"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/rto",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-rto",
+      "images": [
+        {
+          "caption": "Монограмма и лавровый венок",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-333.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/rto"
+        },
+        {
+          "caption": "Вручение кубка команде театра",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-335.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/rto/2"
+        },
+        {
+          "caption": "Участники Спартакиады РТО",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-336.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/rto/3"
+        }
+      ]
+    },
+    {
+      "id": "krasnogorsk",
+      "name": "Квартира в Красногорске",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Дизайн интерьера",
+      "credit": "Визуализация",
+      "description": "Чёрная графика на стене прихожей перекликается с тёмными подвесами над столом. В жилых комнатах белые поверхности служат фоном для цветного текстиля.",
+      "work": "Планировка, подбор мебели и света, варианты отделки комнат.",
+      "audiences": [
+        "Для дома"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/krasnogorsk",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-krasnogorsk",
+      "images": [
+        {
+          "caption": "Прихожая с графикой на стене",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-047.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/krasnogorsk",
+          "label": "Визуализация · ретушь"
+        },
+        {
+          "caption": "Обеденный стол под парными подвесами",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-048.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/krasnogorsk/2",
+          "label": "Визуализация · ретушь"
+        },
+        {
+          "caption": "Кухня у окна",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-049.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/krasnogorsk/3",
+          "label": "Визуализация · ретушь"
+        },
+        {
+          "caption": "Гостиная и кухня",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-050.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/krasnogorsk/4",
+          "label": "Визуализация · ретушь"
+        },
+        {
+          "caption": "Холл и галерея",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-057.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/krasnogorsk/5",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Детская в двух ракурсах",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-053.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/krasnogorsk/6",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Кухня в двух ракурсах",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-054.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/krasnogorsk/7",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Спальня в двух ракурсах",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-055.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/krasnogorsk/8",
+          "label": "Визуализация"
+        }
+      ]
+    },
+    {
+      "id": "tarasovka",
+      "name": "Зимний сад в Тарасовке",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Загородный дом",
+      "credit": "Визуализация",
+      "description": "В двухсветном пространстве зимнего сада устроили гостиную. Днём её освещают высокие окна, вечером мягкая подсветка выделяет стекло и растения.",
+      "work": "Оформление зимнего сада и зоны отдыха.",
+      "audiences": [
+        "Для дома",
+        "Для архитекторов"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/tarasovka",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-tarasovka",
+      "images": [
+        {
+          "caption": "Вечерний свет в зимнем саду",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-312.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/tarasovka",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Растения и остекление",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-317.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/tarasovka/2",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Остекление на всю высоту",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-313.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/tarasovka/3",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Отдых под балконом",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-315.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/tarasovka/4",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Высокое дерево в интерьере",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-316.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/tarasovka/5",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Зона отдыха",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-320.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/tarasovka/6",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Столовая под балками",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-321.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/tarasovka/7",
+          "label": "Визуализация"
+        }
+      ]
+    },
+    {
+      "id": "feather",
+      "name": "«Перо»",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Авторская статуэтка",
+      "credit": "Скульптурная награда",
+      "description": "Высокую статуэтку образуют две тонкие пластины. На одной читается рельеф пера, на другой — надпись. Круглое основание позволяет рассмотреть обе стороны.",
+      "work": "Форма статуэтки, рельеф, размещение надписи и отделка.",
+      "audiences": [
+        "Для бизнеса",
+        "Для театра и сцены"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/feather",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-feather",
+      "images": [
+        {
+          "caption": "Презентационный вид",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-010.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/feather"
+        },
+        {
+          "caption": "Деталь надписи",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-339.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/feather/2"
+        }
+      ]
+    },
+    {
+      "id": "1147",
+      "name": "ЖК «1147»",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Дизайн квартиры",
+      "credit": "Визуализация",
+      "description": "Матовое стекло пропускает дневной свет в глубину квартиры и скрывает рабочее место. Тонкая чёрная рама перегородки продолжается в линиях потолочных светильников.",
+      "work": "Зонирование, встроенная мебель, цветовая схема и визуализации.",
+      "audiences": [
+        "Для дома"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/1147",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-1147",
+      "images": [
+        {
+          "caption": "Рабочее место у окна",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-093.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/1147",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Диван рядом с кухней",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-087.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/1147/2",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Гостиная со стороны кухни",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-088.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/1147/3",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Кухня и деревянный фасад",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-089.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/1147/4",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Спальня",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-094.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/1147/5",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Спальня за стеклянной перегородкой",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-095.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/1147/6",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Плитка в ванной комнате",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-096.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/1147/7",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Раковина и зеркало",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-097.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/1147/8",
+          "label": "Визуализация"
+        }
+      ]
+    },
+    {
+      "id": "bear",
+      "name": "Медведь",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Арт-объект",
+      "credit": "Визуализация и фотографии",
+      "description": "Лаконичный силуэт медведя меняется за счёт цвета и отделки. На первом кадре показана визуализация с красной накидкой. Дальше можно рассмотреть глянец готовых фигур с разных сторон.",
+      "work": "Пластика персонажа, варианты цвета и отделки.",
+      "audiences": [
+        "Для дома"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bear",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-bear",
+      "images": [
+        {
+          "caption": "Художественная визуализация · белый медведь в накидке",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-356.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bear",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Красный · три четверти",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-003.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bear/2",
+          "label": "Фотография",
+          "isolated": true
+        },
+        {
+          "caption": "Красный · общий вид",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-401.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bear/3",
+          "label": "Фотография"
+        },
+        {
+          "caption": "Красный · вид сзади",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-400.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bear/4",
+          "label": "Фотография"
+        },
+        {
+          "caption": "Белый · общий вид",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-405.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bear/5",
+          "label": "Фотография"
+        }
+      ]
+    },
+    {
+      "id": "dining",
+      "name": "Столовая на Знаменке",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Общественный интерьер",
+      "credit": "Визуализация",
+      "description": "Длинный стол собирает всех в центре комнаты. С одной стороны его обрамляет кухня со стеклянными фасадами, с другой — панно с крупным рисунком камня.",
+      "work": "Расстановка мебели, палитра материалов и подбор света для общего стола.",
+      "audiences": [
+        "Для архитекторов",
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/dining",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-dining",
+      "images": [
+        {
+          "caption": "Панно в столовой · второй вариант",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-211.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/dining",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Столовая, второй вариант",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-212.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/dining/2",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Расстановка столов вдоль окон",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-214.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/dining/3",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Стол и деревянная перегородка",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-213.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/dining/4",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Вид вдоль стола",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-215.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/dining/5",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Встроенная кухня · первый вариант",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-207.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/dining/6",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Обеденные столы · первый вариант",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-208.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/dining/7",
+          "label": "Визуализация"
+        }
+      ]
+    },
+    {
+      "id": "stela",
+      "name": "Фигура у стелы",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Парковая скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Сидящая фигура обращена к изогнутой каменной стеле. В просвете между ними видны поднятая рука и линии рельефа. Композиция рассчитана на круговой обход.",
+      "work": "Портретная пластика, компоновка фигуры и стелы на общем основании.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/stela",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-stela",
+      "images": [
+        {
+          "caption": "Скульптурная композиция в парке",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-387.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/stela"
+        }
+      ]
+    },
+    {
+      "id": "guest",
+      "name": "Гостевой дом",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Загородный интерьер",
+      "credit": "Реализованный интерьер",
+      "description": "В гостиной кресла стоят по обе стороны дивана. Керамику и семейные снимки можно собрать над ним в одну композицию. В спальнях цвет задают шторы, покрывала и изголовья.",
+      "work": "Планировка обеденной зоны и спальни, подбор отделки, света и текстиля.",
+      "audiences": [
+        "Для дома",
+        "Для архитекторов"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/guest",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-guest",
+      "images": [
+        {
+          "caption": "Гостиная с группой картин",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-280.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/guest"
+        },
+        {
+          "caption": "Спальня в гостевом доме",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-275.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/guest/2"
+        },
+        {
+          "caption": "Зелёный текстиль в спальне",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-282.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/guest/3"
+        },
+        {
+          "caption": "Мягкое изголовье и светильники",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-276.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/guest/4"
+        },
+        {
+          "caption": "Вид от кровати",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-277.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/guest/5"
+        },
+        {
+          "caption": "Деревянная тумба",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-278.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/guest/6"
+        },
+        {
+          "caption": "Зона отдыха",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-279.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/guest/7"
+        },
+        {
+          "caption": "Вид в сторону холла",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-281.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/guest/8"
+        }
+      ]
+    },
+    {
+      "id": "vmeste",
+      "name": "Приз «Вместе»",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Награда в футляре",
+      "credit": "Предметный дизайн",
+      "description": "Силуэты двух людей заключены в круг. Лента киноплёнки соединяет их с круглым основанием. Для вручения приз уложен в индивидуальный футляр.",
+      "work": "Композиция, объёмное исполнение, отделка и оформление приза.",
+      "audiences": [
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/vmeste",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-vmeste",
+      "images": [
+        {
+          "caption": "Презентационный вид",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-350.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/vmeste"
+        },
+        {
+          "caption": "Готовый приз в футляре",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-351.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/vmeste/2"
+        }
+      ]
+    },
+    {
+      "id": "lounge",
+      "name": "Гостиная с каменной отделкой",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Частная квартира",
+      "credit": "Реализованный интерьер",
+      "description": "Два дивана и кресла собраны вокруг круглого стола. Камень на стене и встроенная подсветка выделяют эту часть комнаты.",
+      "work": "Планировка общей зоны, подбор мебели, отделочных материалов и света.",
+      "audiences": [
+        "Для дома",
+        "Для архитекторов"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lounge",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-lounge",
+      "images": [
+        {
+          "caption": "Зона отдыха",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-302.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lounge"
+        },
+        {
+          "caption": "Гостиная со стороны холла",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-297.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lounge/2"
+        },
+        {
+          "caption": "Встроенная подсветка гостиной",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-305.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lounge/3"
+        },
+        {
+          "caption": "Кухня с подсветкой",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-295.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lounge/4"
+        },
+        {
+          "caption": "Письменный стол в кабинете",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-300.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lounge/5"
+        },
+        {
+          "caption": "Спальня в светлых тонах",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-308.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lounge/6"
+        },
+        {
+          "caption": "Ванная комната",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-291.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lounge/7"
+        }
+      ]
+    },
+    {
+      "id": "office",
+      "name": "Кабинет с деревянными панелями",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Частный кабинет",
+      "credit": "Фотографии интерьера",
+      "description": "У письменного стола собирается свет от нескольких небольших подвесов. Ритм деревянных панелей поддерживают складки высоких штор.",
+      "work": "Рабочая зона, отделка стен, свет и текстиль.",
+      "audiences": [
+        "Для дома",
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/office",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-office",
+      "images": [
+        {
+          "caption": "Рабочий стол у встроенных шкафов",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-037.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/office"
+        },
+        {
+          "caption": "Драпировка у окна",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-038.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/office/2"
+        },
+        {
+          "caption": "Гостиная зона кабинета",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-039.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/office/3"
+        }
+      ]
+    },
+    {
+      "id": "nursery",
+      "name": "Детская с цветущей ветвью",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Жилой интерьер",
+      "credit": "Визуализация",
+      "description": "Открытый стеллаж отделяет письменный стол от кровати и пропускает дневной свет в глубину комнаты. На свободной стене — рисунок цветущей ветви.",
+      "work": "Зонирование комнаты, проект стеллажа, выбор обоев и текстиля.",
+      "audiences": [
+        "Для дома"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/nursery",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-nursery",
+      "images": [
+        {
+          "caption": "Письменный стол и открытый стеллаж",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-042.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/nursery",
+          "label": "Визуализация · ретушь"
+        },
+        {
+          "caption": "Спальное место и зеркальные двери",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-040.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/nursery/2",
+          "label": "Визуализация · ретушь"
+        },
+        {
+          "caption": "Стеллаж между двумя зонами",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-041.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/nursery/3",
+          "label": "Визуализация · ретушь"
+        }
+      ]
+    },
+    {
+      "id": "molodezhnaya",
+      "name": "Квартира у Молодёжной",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Классический интерьер",
+      "credit": "Визуализация",
+      "description": "Столовая видна из прихожей через широкий проём. Тёмная мебель задаёт ритм на фоне светлых стен, а зеркала и стеклянные подвесы отражают дневной свет.",
+      "work": "Планировка и оформление жилых помещений.",
+      "audiences": [
+        "Для дома"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/molodezhnaya",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-molodezhnaya",
+      "images": [
+        {
+          "caption": "Обеденная группа",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-045.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/molodezhnaya",
+          "label": "Визуализация · ретушь"
+        },
+        {
+          "caption": "Переход к столовой",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-044.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/molodezhnaya/2",
+          "label": "Визуализация · ретушь"
+        },
+        {
+          "caption": "Гостиная",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-046.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/molodezhnaya/3",
+          "label": "Визуализация · ретушь"
+        }
+      ]
+    },
+    {
+      "id": "palace",
+      "name": "Классическая квартира",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Дизайн интерьера",
+      "credit": "Фотографии интерьера",
+      "description": "От овального зеркала в холле до росписи на потолке — плавные линии повторяются в декоре разных комнат. Тёплое дерево связывает кухню и гостиную.",
+      "work": "Мебель, декоративная отделка и освещение.",
+      "audiences": [
+        "Для дома"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/palace",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-palace",
+      "images": [
+        {
+          "caption": "Холл с овальным зеркалом",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-064.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/palace"
+        },
+        {
+          "caption": "Отделка ванной комнаты",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-068.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/palace/2"
+        },
+        {
+          "caption": "Гостиная с классической мебелью",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-062.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/palace/3"
+        },
+        {
+          "caption": "Обеденная зона",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-063.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/palace/4"
+        },
+        {
+          "caption": "Зеркало в ванной",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-065.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/palace/5"
+        },
+        {
+          "caption": "Роспись потолка",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-066.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/palace/6"
+        },
+        {
+          "caption": "Кухня и обеденный стол",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-067.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/palace/7"
+        }
+      ]
+    },
+    {
+      "id": "fili",
+      "name": "Квартира в Филях",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Жилой интерьер",
+      "credit": "Визуализация",
+      "description": "Цветочное панно над диваном стало главным акцентом гостиной. Для остальных стен выбрали спокойную светлую палитру, а места для хранения встроили в ниши.",
+      "work": "Варианты отделки, встроенная мебель и свет.",
+      "audiences": [
+        "Для дома"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/fili",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-fili",
+      "images": [
+        {
+          "caption": "Спальня с цветочным панно",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-245.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/fili",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Спальня",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-244.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/fili/2",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Свет из гостиной",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-235.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/fili/3",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Прихожая",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-236.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/fili/4",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Цветочное панно",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-237.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/fili/5",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Вид из прихожей",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-238.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/fili/6",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Светлые фасады в прихожей",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-251.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/fili/7",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Душевая с рисунком на плитке",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-252.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/fili/8",
+          "label": "Визуализация"
+        }
+      ]
+    },
+    {
+      "id": "boutique",
+      "name": "Винный бутик",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Торговый интерьер",
+      "credit": "Фотографии интерьера",
+      "description": "Открытые деревянные ячейки обрамляют арочное окно. Чередование полок и глухих фасадов задаёт ритм выкладке вдоль стены.",
+      "work": "Организация торгового зала, выкладка и отделка.",
+      "audiences": [
+        "Для архитекторов",
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/boutique",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-boutique",
+      "images": [
+        {
+          "caption": "Деревянные модули у арочного окна",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-366.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/boutique"
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "name": "Кухня с островом",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Дизайн интерьера",
+      "credit": "Фотографии интерьера",
+      "description": "Длинная столешница острова обращена к окнам. Центральный светильник отмечает место, где можно собраться за завтраком.",
+      "work": "Расстановка мебели, рабочие поверхности, подбор освещения.",
+      "audiences": [
+        "Для дома"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/kitchen",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-kitchen",
+      "images": [
+        {
+          "caption": "Окна и центральный остров",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-361.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/kitchen"
+        }
+      ]
+    },
+    {
+      "id": "shelves",
+      "name": "Кухня с открытыми полками",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Дизайн интерьера",
+      "credit": "Визуализация",
+      "description": "Линия деревянных полок соединяет кухню с гостиной. Чёрные детали мебели и белые подвесы подчёркивают глубину комнаты.",
+      "work": "Компоновка кухни и гостиной, подбор материалов и света.",
+      "audiences": [
+        "Для дома",
+        "Для архитекторов"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shelves",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-shelves",
+      "images": [
+        {
+          "caption": "Вид от обеденной зоны",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-364.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shelves",
+          "label": "Визуализация · ретушь"
+        }
+      ]
+    },
+    {
+      "id": "duet",
+      "name": "Двухфигурная композиция",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Одна фигура стоит, другая опустилась на колено. Обращённые друг к другу лица удерживают взгляд внутри композиции.",
+      "work": "Положение фигур, масштаб и силуэт группы.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/duet",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-duet",
+      "images": [
+        {
+          "caption": "Две фигуры, одна из которых стоит на колене",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-385.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/duet"
+        }
+      ]
+    },
+    {
+      "id": "portrait",
+      "name": "Портретный бюст",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Портретная скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Светлая поверхность подчёркивает плоскости лица, пластику волос и линию воротника.",
+      "work": "Моделирование портретных черт и проработка костюма.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/portrait",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-portrait",
+      "images": [
+        {
+          "caption": "Светлый бюст на постаменте",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-386.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/portrait"
+        }
+      ]
+    },
+    {
+      "id": "frame",
+      "name": "Две фигуры в раме",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Прямоугольная рама задаёт границы композиции. Внутри неё жесты двух фигур образуют встречные диагонали.",
+      "work": "Разработка силуэта и соотношения фигур с рамой.",
+      "audiences": [
+        "Для архитекторов"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/frame",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-frame",
+      "images": [
+        {
+          "caption": "Белая композиция в прямоугольной раме",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-391.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/frame"
+        }
+      ]
+    },
+    {
+      "id": "memorial",
+      "name": "Мемориальная стена",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Монументальная скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Вертикаль памятника разделяет длинную стену на две части. В одной свет выявляет рельеф, в другой отражается зелень парка.",
+      "work": "Взаимное расположение объёмной фигуры, рельефа и стены.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/memorial",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-memorial",
+      "images": [
+        {
+          "caption": "Общий вид памятника и рельефа",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-393.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/memorial"
+        }
+      ]
+    },
+    {
+      "id": "medallion",
+      "name": "Портретный медальон",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Памятный рельеф",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Профиль занимает центр круглого поля. По краю проходит тонкая рамка, отделяющая портрет от надписи.",
+      "work": "Профильный портрет и композиция медальона.",
+      "audiences": [
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/medallion",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-medallion",
+      "images": [
+        {
+          "caption": "Круглый рельеф с профилем",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-381.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/medallion"
+        }
+      ]
+    },
+    {
+      "id": "pool",
+      "name": "Бассейн с зелёной стеной",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Частная резиденция",
+      "credit": "Реализованный интерьер",
+      "description": "Вдоль борта бассейна расположили вертикальный сад. Листва отражается в воде и на потолке, а у торцевой стены её сменяет отделка из камня.",
+      "work": "Интерьер бассейна и декоративное озеленение.",
+      "audiences": [
+        "Для дома",
+        "Для архитекторов"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-pool",
+      "images": [
+        {
+          "caption": "Озеленение вдоль бортика",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-269.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool"
+        },
+        {
+          "caption": "Чаша бассейна и стена с зеленью",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-267.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool/2"
+        },
+        {
+          "caption": "Дорожка у витражного окна",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-268.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool/3"
+        },
+        {
+          "caption": "Комната отдыха при бассейне",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-272.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool/4"
+        },
+        {
+          "caption": "Деревянная отделка комнаты отдыха",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-273.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool/5"
+        }
+      ]
+    },
+    {
+      "id": "lamp",
+      "name": "Абажур",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Свет для сцены",
+      "credit": "Технопарк РГСУ · Мюзикл",
+      "description": "Для мюзикла «Последняя сказка» сделали подвесные лампы с цветочной мозаикой. Диаметр корпуса по чертежу — 80 см. На двух половинах выложили синий фон, а на собранных лампах закончили цветочный рисунок.",
+      "work": "Моделирование корпуса, изготовление секций, сборка, мозаика и установка в театре.",
+      "audiences": [
+        "Для театра и сцены"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lamp",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-lamp",
+      "images": [
+        {
+          "caption": "Мозаичный абажур для мюзикла «Последняя сказка»",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-341.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lamp"
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "name": "Дом с башней",
+      "category": "Макеты",
+      "category_id": "models",
+      "kind": "Архитектурный макет",
+      "credit": "Макетирование",
+      "description": "Два ракурса позволяют обойти здание взглядом. На фасадах различимы кирпичная кладка, переплёты окон, ступени и ограждение башни.",
+      "work": "Изготовление деталей здания, имитация материалов и сборка макета.",
+      "audiences": [
+        "Для архитекторов",
+        "Для бизнеса",
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/model",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-model",
+      "images": [
+        {
+          "caption": "Здание с обратной стороны",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-348.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/model",
+          "isolated": true
+        },
+        {
+          "caption": "Вид со стороны лестницы",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-371.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/model/2",
+          "isolated": true
+        }
+      ]
+    },
+    {
+      "id": "relief",
+      "name": "Рельеф «Три грации»",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Настенная композиция",
+      "credit": "Декоративная пластика",
+      "description": "Фигуры и изогнутые стебли складываются в единый силуэт. Стена видна между деталями и становится фоном рельефа.",
+      "work": "Композиция, проработка силуэта и рельефа.",
+      "audiences": [
+        "Для дома",
+        "Для архитекторов",
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/relief",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-relief",
+      "images": [
+        {
+          "caption": "Декоративный рельеф с фигурами",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-352.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/relief"
+        }
+      ]
+    },
+    {
+      "id": "harmony",
+      "name": "«Гармония»",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Рельефное панно",
+      "credit": "Интерьерная скульптура",
+      "description": "Линии вытянутых рук и ног связывают центральную фигуру с окружностью. Тонкое обрамление позволяет видеть за композицией фактуру стены.",
+      "work": "Скульптурная композиция и обрамление.",
+      "audiences": [
+        "Для дома",
+        "Для архитекторов",
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/harmony",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-harmony",
+      "images": [
+        {
+          "caption": "Общий вид работы «Гармония»",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-012.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/harmony"
+        }
+      ]
+    },
+    {
+      "id": "chess",
+      "name": "Морские шахматы",
+      "category": "Предметы",
+      "category_id": "objects",
+      "kind": "Корпоративный подарок",
+      "credit": "Технопарк РГСУ · «Комплекс-Сервис»",
+      "description": "Для «Комплекс-Сервис» сделали бело-синий комплект на морскую тему. На месте коня — морской конёк, король и королева стоят на волнах. Пешка держит мяч на носу.",
+      "work": "Разработка фигур, проработка деталей и изготовление комплекта.",
+      "audiences": [
+        "Для дома",
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/chess",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-chess",
+      "images": [
+        {
+          "caption": "Чёрный комплект на доске",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-006.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/chess"
+        },
+        {
+          "caption": "Синие фигуры с морскими мотивами",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-340.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/chess/2"
+        },
+        {
+          "caption": "Шахматные фигуры и доска",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-413.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/chess/3"
+        }
+      ]
+    },
+    {
+      "id": "grilles",
+      "name": "Интерьерные решётки",
+      "category": "Предметы",
+      "category_id": "objects",
+      "kind": "Декор на заказ",
+      "credit": "Фото из архива · Художественный комбинат",
+      "description": "Для узких горизонтальных и высоких вертикальных проёмов подобраны разные орнаменты. В одном варианте ячейка повторяет форму ромба, в двух других — четырёхлепесткового цветка.",
+      "work": "Разработка рисунка и изготовление решётки.",
+      "audiences": [
+        "Для дома",
+        "Для архитекторов",
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/grilles",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-grilles",
+      "images": [
+        {
+          "caption": "Орнамент и рамка решётки",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-354.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/grilles"
+        },
+        {
+          "caption": "Вертикальная решётка с тонким орнаментом",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-396.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/grilles/2"
+        },
+        {
+          "caption": "Вариант с четырёхлепестковым узором",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-397.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/grilles/3"
+        }
+      ]
+    },
+    {
+      "id": "restoration",
+      "name": "Мемориальная композиция",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Восстановление скульптуры",
+      "credit": "STEP 3D",
+      "description": "Сначала зафиксировали состояние памятника. Затем в цифровой модели восстановили утраченные фрагменты и проверили силуэты фигур с разных сторон. В галерее можно сравнить состояние памятника до восстановления, модель и результат.",
+      "work": "Фиксация утрат и цифровое моделирование скульптурной группы.",
+      "audiences": [
+        "Для архитекторов",
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/restoration",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-restoration",
+      "images": [
+        {
+          "caption": "Общий вид композиции",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-342.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/restoration"
+        }
+      ]
+    },
+    {
+      "id": "gesture",
+      "name": "Пластика жеста",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Арт-объект",
+      "credit": "Фото из мастерской",
+      "description": "Руки обнимают сердце с двух сторон. Блики на серебристой поверхности меняются при повороте и подчёркивают контуры пальцев.",
+      "work": "Объёмная композиция и серебристая отделка.",
+      "audiences": [
+        "Для дома",
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/gesture",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-gesture",
+      "images": [
+        {
+          "caption": "Фигура с серебристой поверхностью",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-410.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/gesture"
+        }
+      ]
+    },
+    {
+      "id": "razdory",
+      "name": "Дом в Раздорах",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Спортивный зал",
+      "credit": "Визуализация",
+      "description": "В центре помещения оставили свободное место для упражнений на полу. Тренажёры стоят вдоль окон, а зеркальная стена позволяет следить за техникой из разных точек зала.",
+      "work": "Расстановка оборудования, отделка, освещение и визуализация.",
+      "audiences": [
+        "Для дома",
+        "Для архитекторов"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/razdory",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-razdory",
+      "images": [
+        {
+          "caption": "Кабинет с библиотекой",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-070.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/razdory",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Спортзал",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-076.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/razdory/2",
+          "label": "Визуализация"
+        },
+        {
+          "caption": "Беговая дорожка и зеркало",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-080.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/razdory/3",
+          "label": "Визуализация"
+        }
+      ]
+    },
+    {
+      "id": "three",
+      "name": "Три фигуры",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Скульптурная композиция",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Три вытянутые фигуры стоят на общей овальной площадке. У каждой свой жест. Линии рук, лодок и птицы соединяют их в одну композицию.",
+      "work": "Пластика фигур и проработка деталей на скульптурной модели.",
+      "audiences": [
+        "Для архитекторов",
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/three",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-three",
+      "images": [
+        {
+          "caption": "Светлая пластическая композиция",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-390.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/three"
+        }
+      ]
+    },
+    {
+      "id": "bench",
+      "name": "Портрет в парке",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Городская скульптура",
+      "credit": "Портретная пластика",
+      "description": "Фигура сидит на обычной парковой скамье. Зритель видит портрет вблизи и может присесть рядом, поэтому особенно заметны мимика, жест рук и детали костюма.",
+      "work": "Скульптурный портрет и композиция для паркового пространства.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bench",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-bench",
+      "images": [
+        {
+          "caption": "Портретная фигура на скамье",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-353.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bench"
+        }
+      ]
+    },
+    {
+      "id": "cloak",
+      "name": "Гардеробная на Знаменке",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Общественный интерьер",
+      "credit": "Визуализация",
+      "description": "На дверцах шкафов арки собраны из мелких отверстий. Рисунок меняется вместе с углом обзора, а зеркало в полный рост продолжает ряд фасадов.",
+      "work": "Планировка входной зоны, рисунок перфорации, варианты отделки и освещения.",
+      "audiences": [
+        "Для архитекторов",
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/cloak",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-cloak",
+      "images": [
+        {
+          "caption": "Шкафы с арочными фасадами",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-199.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/cloak",
+          "label": "Визуализация"
+        }
+      ]
+    },
+    {
+      "id": "kitchen-office",
+      "name": "Кухня на Знаменке",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Общественный интерьер",
+      "credit": "Визуализация",
+      "description": "В углу комнаты собрались рабочая поверхность, техника и закрытые шкафы. Прямой свет направлен на столешницу.",
+      "work": "Планировка компактной кухни и встроенная мебель.",
+      "audiences": [
+        "Для архитекторов",
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/kitchen-office",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-kitchen-office",
+      "images": [
+        {
+          "caption": "Рабочая зона кухни",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-203.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/kitchen-office",
+          "label": "Визуализация"
+        }
+      ]
+    },
+    {
+      "id": "tulskaya",
+      "name": "Квартира на Тульской",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Жилой интерьер",
+      "credit": "Визуализация",
+      "description": "Вдоль стены за обеденным столом стоит витрина со стеклянными дверцами. Белые фасады и светлое дерево повторяются в гостиной, спальне и прихожей.",
+      "work": "Планировка, мебель, освещение и цветовая схема.",
+      "audiences": [
+        "Для дома"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/tulskaya",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-tulskaya",
+      "images": [
+        {
+          "caption": "Гостиная у окна",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-226.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/tulskaya",
+          "label": "Визуализация · ретушь"
+        },
+        {
+          "caption": "Столовая и зона отдыха",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-225.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/tulskaya/2",
+          "label": "Визуализация · ретушь"
+        },
+        {
+          "caption": "Рабочее место на лоджии",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-221.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/tulskaya/3",
+          "label": "Визуализация · ретушь"
+        },
+        {
+          "caption": "Встроенная мебель",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-229.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/tulskaya/4",
+          "label": "Визуализация · ретушь"
+        },
+        {
+          "caption": "Орнамент плитки в ванной",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-224.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/tulskaya/5",
+          "label": "Визуализация · ретушь"
+        }
+      ]
+    },
+    {
+      "id": "volyn",
+      "name": "Квартира на Староволынской",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Жилой интерьер",
+      "credit": "Визуализация",
+      "description": "Два кресла цвета морской волны и диван развернули к круглому столику. Классические карнизы и светильники связывают светлую гостиную с кухней в тёмных тонах.",
+      "work": "Расстановка мебели, подбор светильников и цветовые решения для трёх комнат.",
+      "audiences": [
+        "Для дома",
+        "Для архитекторов"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/volyn",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-volyn",
+      "images": [
+        {
+          "caption": "Зона отдыха в эркере",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-060.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/volyn",
+          "label": "Визуализация · ретушь"
+        },
+        {
+          "caption": "Кухня с тёмными фасадами",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-058.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/volyn/2",
+          "label": "Визуализация · ретушь"
+        }
+      ]
+    },
+    {
+      "id": "shore",
+      "name": "Белый берег",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Загородный дом",
+      "credit": "Фотографии интерьера",
+      "description": "Потолочные карнизы и высокие двери проводят из холла к столовой. В спальне тот же масштаб поддерживают высокие портьеры.",
+      "work": "Планировка, отделка и освещение жилых помещений.",
+      "audiences": [
+        "Для дома"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-shore",
+      "images": [
+        {
+          "caption": "Парадная гостиная",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-013.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore"
+        },
+        {
+          "caption": "Зеркальная стена у лестницы",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-014.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore/2"
+        },
+        {
+          "caption": "Спальня у окна",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-015.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore/3"
+        },
+        {
+          "caption": "Проход к окну",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-017.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore/4"
+        },
+        {
+          "caption": "Столовая в голубых тонах",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-018.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore/5"
+        },
+        {
+          "caption": "Кухня с островом",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-020.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore/6"
+        }
+      ]
+    },
+    {
+      "id": "verbitskaya",
+      "name": "Квартира на Вербицкой",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Дизайн интерьера",
+      "credit": "Фотографии интерьера",
+      "description": "Отражение в зеркале расширяет входную зону. Парные кресла и маленький стол у окна образуют тихое место для разговора.",
+      "work": "Организация холла и зоны отдыха.",
+      "audiences": [
+        "Для дома"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/verbitskaya",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-verbitskaya",
+      "images": [
+        {
+          "caption": "Холл с консолью",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-021.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/verbitskaya"
+        },
+        {
+          "caption": "Кресла у панорамного окна",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-022.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/verbitskaya/2"
+        }
+      ]
+    },
+    {
+      "id": "carved",
+      "name": "Спальня с резной мебелью",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Дизайн интерьера",
+      "credit": "Фотографии интерьера",
+      "description": "Плавная линия изголовья повторяется в спинке кресла. Свет над кроватью выделяет резьбу и мягкую обивку.",
+      "work": "Мебель, текстиль и освещение спальни.",
+      "audiences": [
+        "Для дома"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/carved",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-carved",
+      "images": [
+        {
+          "caption": "Кресло и кровать в тёплом освещении",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-365.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/carved"
+        }
+      ]
+    },
+    {
+      "id": "turquoise",
+      "name": "Бирюзовое панно",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Рельефное панно",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Тонкие рёбра раскрываются веером вокруг пустого центра. Сбоку между ними видны полосы света и тени.",
+      "work": "Рисунок рельефа и подбор цвета для стены.",
+      "audiences": [
+        "Для архитекторов"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/turquoise",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-turquoise",
+      "images": [
+        {
+          "caption": "Бирюзовое панно на светлой стене",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-009.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/turquoise"
+        }
+      ]
+    },
+    {
+      "id": "heart",
+      "name": "Сердце",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Арт-объект",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Ладони обнимают гладкую форму сердца. На золотистой поверхности видна разница между мягким контуром корпуса и тонким рельефом пальцев.",
+      "work": "Пластика рук, объём и финишная отделка.",
+      "audiences": [
+        "Для дома"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/heart",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-heart",
+      "images": [
+        {
+          "caption": "Форма сердца и переплетённые руки",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-358.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/heart",
+          "isolated": true
+        }
+      ]
+    },
+    {
+      "id": "deer",
+      "name": "Фигура оленя",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Арт-объект",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Вытянутый силуэт собран из ярких цветовых пятен. Рисунок переходит с корпуса на шею и ветвистые рога.",
+      "work": "Форма и цветовое решение фигуры.",
+      "audiences": [],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/deer",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-deer",
+      "images": [
+        {
+          "caption": "Многоцветная модель в мастерской",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-375.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/deer"
+        }
+      ]
+    },
+    {
+      "id": "pink",
+      "name": "Розовый персонаж",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Арт-объект",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Мягкая округлая форма подчёркнута единым розовым цветом. Силуэт легко читается даже при небольшом размере.",
+      "work": "Моделирование персонажа и подбор цвета поверхности.",
+      "audiences": [],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pink",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-pink",
+      "images": [
+        {
+          "caption": "Персонаж в розовом цвете",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-408.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pink"
+        }
+      ]
+    },
+    {
+      "id": "temple",
+      "name": "Памятник у храма",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Высокое основание поднимает фигуру над дорожкой. На фоне неба хорошо видны жест и складки одежды.",
+      "work": "Масштаб фигуры и её постановка на постаменте.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/temple",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-temple",
+      "images": [
+        {
+          "caption": "Фигура на высоком постаменте рядом с храмом",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-384.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/temple"
+        }
+      ]
+    },
+    {
+      "id": "warrior",
+      "name": "Памятник воину",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Светлый силуэт виден снизу, от подножия постамента. Поворот корпуса задаёт направление взгляду.",
+      "work": "Монументальная пластика и детали одежды.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/warrior",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-warrior",
+      "images": [
+        {
+          "caption": "Фигура с оружием на высоком пьедестале",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-388.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/warrior"
+        }
+      ]
+    },
+    {
+      "id": "stone",
+      "name": "Фигура на камне",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Неровный край камня связывает основание скульптуры с дорожкой и окружающими деревьями.",
+      "work": "Разработка фигуры с учётом ландшафта.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/stone",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-stone",
+      "images": [
+        {
+          "caption": "Скульптура среди деревьев",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-389.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/stone"
+        }
+      ]
+    },
+    {
+      "id": "uniform",
+      "name": "Бюст в мундире",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Портретная скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Рельеф эполет и орденов оттеняет более мягкую лепку лица. Поворот головы делает портрет выразительным в три четверти.",
+      "work": "Портретное моделирование и проработка деталей мундира.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/uniform",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-uniform",
+      "images": [
+        {
+          "caption": "Портрет с орденами и эполетами",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-392.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/uniform"
+        }
+      ]
+    },
+    {
+      "id": "stag",
+      "name": "Парковая скульптура оленя",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Парковая скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Фигура поднята над травой на низком основании. Тонкие ветви рогов продолжают линии деревьев на заднем плане.",
+      "work": "Анималистическая пластика для парковой среды.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/stag",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-stag",
+      "images": [
+        {
+          "caption": "Фигура оленя на низком основании",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-394.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/stag"
+        }
+      ]
+    },
+    {
+      "id": "kupala",
+      "name": "Иван Купала",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Вытянутый силуэт раскрывается от основания вверх. Положение рук и детали одежды связывают фигуру в единую вертикаль.",
+      "work": "Постановка фигуры, силуэт и моделирование деталей.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/kupala",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-kupala",
+      "images": [
+        {
+          "caption": "Фигура в светлом материале",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-395.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/kupala"
+        }
+      ]
+    },
+    {
+      "id": "wolves",
+      "name": "Медаль «Волки»",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Эскиз медали",
+      "credit": "Визуализация",
+      "description": "Рельефная эмблема занимает лицевую сторону медали. На обороте оставили место для наградной надписи.",
+      "work": "Дизайн двух сторон медали и подвеса.",
+      "audiences": [
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/wolves",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-wolves",
+      "images": [
+        {
+          "caption": "Эскиз лицевой и оборотной сторон, надпись «Лучший игрок»",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-378.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/wolves",
+          "label": "Визуализация"
+        }
+      ]
+    },
+    {
+      "id": "cup",
+      "name": "Ажурный кубок",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Награда",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Ажурные элементы поднимаются от общего основания и расходятся у вершины кубка. Просветы делают силуэт легче.",
+      "work": "Разработка формы кубка и основания.",
+      "audiences": [
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/cup",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-cup",
+      "images": [
+        {
+          "caption": "Открытая композиция на фигурном основании",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-379.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/cup"
+        }
+      ]
+    },
+    {
+      "id": "helmet",
+      "name": "Награда с фигурой",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Награда",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Фигура в шлеме стоит на прямоугольном постаменте. Плотное основание уравновешивает сложный силуэт верхней части.",
+      "work": "Скульптурная модель и компоновка приза.",
+      "audiences": [
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/helmet",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-helmet",
+      "images": [
+        {
+          "caption": "Фигура в шлеме на прямоугольном основании",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-380.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/helmet"
+        }
+      ]
+    },
+    {
+      "id": "trophies",
+      "name": "Две скульптурные награды",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Награда",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "В одной награде лента огибает шар, в другой обрамляет портрет. Общая линия связывает два разных силуэта.",
+      "work": "Скульптурная форма и композиция оснований.",
+      "audiences": [
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/trophies",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-trophies",
+      "images": [
+        {
+          "caption": "Статуэтки с шаром и портретом",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-382.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/trophies"
+        }
+      ]
+    },
+    {
+      "id": "yalta-prize",
+      "name": "Приз «Дама с собачкой»",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Награда",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Две фигуры и собачка собраны на узкой площадке над шаром. Под ним начинается удлинённая рукоять с орнаментом.",
+      "work": "Миниатюрная композиция и пропорции приза.",
+      "audiences": [
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/yalta-prize",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-yalta-prize",
+      "images": [
+        {
+          "caption": "Фигурная композиция в верхней части приза",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-383.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/yalta-prize",
+          "isolated": true
+        }
+      ]
+    },
+    {
+      "id": "light",
+      "name": "Мозаичный светильник",
+      "category": "Предметы",
+      "category_id": "objects",
+      "kind": "Предметный дизайн",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Цветные фрагменты складываются в орнамент на округлой поверхности. В серии видны разные стадии работы над плафоном.",
+      "work": "Сборка плафона и раскладка мозаики.",
+      "audiences": [
+        "Для дома",
+        "Для театра и сцены"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/light",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-light",
+      "images": [
+        {
+          "caption": "Мозаичные светильники и детали сборки",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-414.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/light"
+        }
+      ]
+    },
+    {
+      "id": "dome",
+      "name": "Миниатюра с куполом",
+      "category": "Макеты",
+      "category_id": "models",
+      "kind": "Архитектурный макет",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "В миниатюре сохранены арочные грани и золотистая кровля. Надписи продолжаются по округлой стене.",
+      "work": "Архитектурная форма, мелкие детали и нанесение текста.",
+      "audiences": [
+        "Для архитекторов",
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/dome",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-dome",
+      "images": [
+        {
+          "caption": "Лицевая сторона с надписями",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-372.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/dome",
+          "isolated": true
+        },
+        {
+          "caption": "Боковая сторона миниатюры",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-373.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/dome/2",
+          "isolated": true
+        }
+      ]
+    }
+  ]
+}

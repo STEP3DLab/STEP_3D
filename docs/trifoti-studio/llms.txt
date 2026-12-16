@@ -1,0 +1,34 @@
+# ТРИФОТИ / TRIFOTI
+
+> ТРИФОТИ — творческая студия в Москве. Проектируем интерьеры, создаём скульптуры, панно, награды и подарки, разрабатываем макеты и прототипы.
+
+## Основные материалы
+
+- [Студия](https://step3dlab.github.io/STEP_3D/trifoti-studio/studio.json) — контакты, услуги, входные данные для оценки, команда, этапы, ответы на вопросы, публикации и подборки для клиентов.
+- [Краткий каталог](https://step3dlab.github.io/STEP_3D/trifoti-studio/portfolio.md) — названия работ, типы, вклад команды, подписи проектов и ссылки.
+- [Всё портфолио](https://step3dlab.github.io/STEP_3D/trifoti-studio/projects.json) — 68 проектов, 208 изображений. В projects у каждой работы есть id, name, category_id, kind, credit, description, work, audiences, url, record и images.
+- [Справочник HTML](https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html) — все проекты и сведения о студии доступны без выполнения JavaScript.
+
+## Каталоги по направлениям
+
+- [Интерьеры](https://step3dlab.github.io/STEP_3D/trifoti-studio/catalog/interiors.json) — 28 проектов
+- [Арт-объекты](https://step3dlab.github.io/STEP_3D/trifoti-studio/catalog/art.json) — 10 проектов
+- [Скульптура](https://step3dlab.github.io/STEP_3D/trifoti-studio/catalog/sculpture.json) — 15 проектов
+- [Награды](https://step3dlab.github.io/STEP_3D/trifoti-studio/catalog/awards.json) — 10 проектов
+- [Предметы](https://step3dlab.github.io/STEP_3D/trifoti-studio/catalog/objects.json) — 3 проекта
+- [Макеты](https://step3dlab.github.io/STEP_3D/trifoti-studio/catalog/models.json) — 2 проекта
+
+## Как показать работы
+
+- Поле record ведёт к тексту о работе в справочнике, url проекта открывает галерею. У каждого кадра images[].url ведёт к WebP, images[].view — в галерею. Пометка images[].label уточняет тип кадра. Сохраняйте авторство из credit и пометки о визуализациях. Отсутствие пометки не гарантирует, что это фотография реализованного объекта.
+- [Пример подборки наград](https://step3dlab.github.io/STEP_3D/trifoti-studio/#selection/std,rto,feather). После #selection/ перечислены id через запятую без пробелов.
+- [Дуб и олива](https://step3dlab.github.io/Technopark_project/dub-oliva-interior-3d/#panorama/living) — тур по квартире, панорамы 360° и VR.
+
+## Связь
+
+- [Обсудить проект](https://step3dlab.github.io/STEP_3D/trifoti-studio/#request-project) — +7 995 900-91-41, info@step3d.tech.
+- [Заказать звонок](https://step3dlab.github.io/STEP_3D/trifoti-studio/#request-callback) — номер и время по Москве.
+- [Подготовить заявку](https://step3dlab.github.io/STEP_3D/trifoti-studio/#request-assistant) — Стоимость и сроки согласуются по проекту. Для оценки нужны задача, размеры или тираж, город, желаемый срок и примеры. Бюджет можно указать по желанию. Форма готовит черновик в браузере. Отправку письма подтверждает клиент в своей почте. Звонок и ответ команды возможны после получения запроса.
+- [Материалы для партнёров](https://step3dlab.github.io/STEP_3D/trifoti-studio/agents.html) — подборки и презентации для работы с клиентами.
+
+Все файлы относятся только к разделу сайта https://step3dlab.github.io/STEP_3D/trifoti-studio/

@@ -1,0 +1,101 @@
+{
+  "studio": "ТРИФОТИ",
+  "language": "ru",
+  "site": "https://step3dlab.github.io/STEP_3D/trifoti-studio/",
+  "directory": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html",
+  "info": "https://step3dlab.github.io/STEP_3D/trifoti-studio/studio.json",
+  "project_count": 3,
+  "image_count": 7,
+  "projects": [
+    {
+      "id": "chess",
+      "name": "Морские шахматы",
+      "category": "Предметы",
+      "category_id": "objects",
+      "kind": "Корпоративный подарок",
+      "credit": "Технопарк РГСУ · «Комплекс-Сервис»",
+      "description": "Для «Комплекс-Сервис» сделали бело-синий комплект на морскую тему. На месте коня — морской конёк, король и королева стоят на волнах. Пешка держит мяч на носу.",
+      "work": "Разработка фигур, проработка деталей и изготовление комплекта.",
+      "audiences": [
+        "Для дома",
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/chess",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-chess",
+      "images": [
+        {
+          "caption": "Чёрный комплект на доске",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-006.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/chess"
+        },
+        {
+          "caption": "Синие фигуры с морскими мотивами",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-340.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/chess/2"
+        },
+        {
+          "caption": "Шахматные фигуры и доска",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-413.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/chess/3"
+        }
+      ]
+    },
+    {
+      "id": "grilles",
+      "name": "Интерьерные решётки",
+      "category": "Предметы",
+      "category_id": "objects",
+      "kind": "Декор на заказ",
+      "credit": "Фото из архива · Художественный комбинат",
+      "description": "Для узких горизонтальных и высоких вертикальных проёмов подобраны разные орнаменты. В одном варианте ячейка повторяет форму ромба, в двух других — четырёхлепесткового цветка.",
+      "work": "Разработка рисунка и изготовление решётки.",
+      "audiences": [
+        "Для дома",
+        "Для архитекторов",
+        "Для бизнеса"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/grilles",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-grilles",
+      "images": [
+        {
+          "caption": "Орнамент и рамка решётки",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-354.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/grilles"
+        },
+        {
+          "caption": "Вертикальная решётка с тонким орнаментом",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-396.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/grilles/2"
+        },
+        {
+          "caption": "Вариант с четырёхлепестковым узором",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-397.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/grilles/3"
+        }
+      ]
+    },
+    {
+      "id": "light",
+      "name": "Мозаичный светильник",
+      "category": "Предметы",
+      "category_id": "objects",
+      "kind": "Предметный дизайн",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Цветные фрагменты складываются в орнамент на округлой поверхности. В серии видны разные стадии работы над плафоном.",
+      "work": "Сборка плафона и раскладка мозаики.",
+      "audiences": [
+        "Для дома",
+        "Для театра и сцены"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/light",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-light",
+      "images": [
+        {
+          "caption": "Мозаичные светильники и детали сборки",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-414.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/light"
+        }
+      ]
+    }
+  ]
+}
