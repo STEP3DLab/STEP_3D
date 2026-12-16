@@ -88,7 +88,7 @@ summary::-webkit-details-marker{display:none}summary:after{content:"+";margin-le
 <h1>Для ИИ-агентов</h1><p>Услуги, контакты и&nbsp;@@count@@ с&nbsp;подписями к&nbsp;изображениям. Передайте помощнику ссылку на&nbsp;справочник или выберите нужный раздел ниже.</p>
 <div class="actions"><button class="pill" hidden data-address="llms.txt">Скопировать ссылку</button><a class="heroLink" href="llms.txt">Открыть llms.txt ↗</a></div></div>
 <a class="visual" href="./#project/red7"><img src="pick-002.webp" alt="Рельефное панно в интерьере RED7" fetchpriority="high"><span>Панно для RED7 &nbsp; ↗</span></a></section>
-<section class="row"><div><h2>Данные студии</h2><p>@@intro@@</p><p><a class="under" href="mailto:info@step3d.tech">info@step3d.tech</a> &nbsp; · &nbsp; <a href="tel:+79959009141">+7 995 900-91-41</a></p></div><div>@@resources@@</div></section>
+<section class="row"><div><h2>Данные студии</h2><p>@@intro@@</p><p><a class="under" href="mailto:info@step3d.tech">Почта студии</a> &nbsp; · &nbsp; <a href="tel:+79959009141">+7 995 900-91-41</a></p></div><div>@@resources@@</div></section>
 <section class="catalog" id="catalog"><div class="stats"><h2>Проекты <sup id="count" aria-live="polite">@@n@@</sup></h2><input type="search" id="filter" hidden aria-label="Поиск по справочнику" autocomplete="off" placeholder="Название, материал или задача"></div>
 <div class="selects" hidden><button aria-pressed="true" data-type="all">Все</button>@@tabs@@</div><div id="noMatches" hidden>Работ по запросу не нашлось. <button type="button" id="clear">Сбросить фильтры</button></div>
 <div id="works">@@works@@</div></section>
@@ -99,7 +99,7 @@ summary::-webkit-details-marker{display:none}summary:after{content:"+";margin-le
 <section class="row"><div><h2>Как заказать</h2><p>@@sending@@</p><div class="links"><a href="./#request-project">Связаться с командой</a><a href="./#request-assistant">Составить заявку</a></div></div><div>@@faq@@</div></section>
 <section class="row"><div><h2>Ссылка на подборку</h2></div><div><p>Для одной работы используйте адрес из поля <b>url</b>. Для нескольких добавьте к <b>#selection/</b> их идентификаторы <b>id</b> через запятую без пробелов.</p><p>Например, <b>std,rto,feather</b> откроет три проекта наград.</p><a href="./#selection/std,rto,feather">Посмотреть подборку наград ↗</a></div></section>
 </div></main>
-<footer><nav class="foot" aria-label="Контакты"><a href="./">ТРИФОТИ</a><a href="agents.html">Для партнёров</a><a href="./#directory">Карта сайта</a><a href="mailto:info@step3d.tech">info@step3d.tech</a><a href="tel:+79959009141">+7 995 900-91-41</a></nav></footer>
+<footer><nav class="foot" aria-label="Контакты"><a href="./">ТРИФОТИ</a><a href="agents.html">Для партнёров</a><a href="./#directory">Карта сайта</a><a href="mailto:info@step3d.tech">Почта студии</a><a href="tel:+79959009141">+7 995 900-91-41</a></nav></footer>
 <div role="status" id="copied"></div>
 <script>
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];

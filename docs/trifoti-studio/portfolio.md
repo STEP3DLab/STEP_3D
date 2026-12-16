@@ -64,7 +64,7 @@
 
 ## [Арт-объекты](https://step3dlab.github.io/STEP_3D/trifoti-studio/catalog/art.json)
 
-- [Панно для RED7](https://step3dlab.github.io/STEP_3D/trifoti-studio/red7.html) · Интерьерный рельеф · Реализовано · Проект STEP 3D и X.Lab · Фото STEP 3D. Для кольца подготовили общую основу и собрали на ней ряд тонких рёбер. В галерее можно сравнить работу в мастерской и два ракурса после монтажа. [Обложка](https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-002.webp)
+- [Панно для RED7](https://step3dlab.github.io/STEP_3D/trifoti-studio/red7.html) · Интерьерный рельеф · Реализовано · Совместный проект с X.Lab. Для кольца подготовили общую основу и собрали на ней ряд тонких рёбер. В галерее можно сравнить работу в мастерской и два ракурса после монтажа. [Обложка](https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-002.webp)
 
 - [Медведь](https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bear) · Арт-объект · Статус не подтверждён · Визуализация и фотографии. Пластика персонажа, варианты цвета и отделки. [Обложка](https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-356.webp)
 
@@ -98,7 +98,7 @@
 
 - [Мемориальная стена](https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/memorial) · Монументальная скульптура · Статус не подтверждён · Из архива ТРИФОТИ. Взаимное расположение объёмной фигуры, рельефа и стены. [Обложка](https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-393.webp)
 
-- [Мемориальная композиция](https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/restoration) · Восстановление скульптуры · Статус не подтверждён · STEP 3D. Фиксация утрат и цифровое моделирование скульптурной группы. [Обложка](https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-342.webp)
+- [Мемориальная композиция](https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/restoration) · Восстановление скульптуры · Статус не подтверждён · Архив проекта. Фиксация утрат и цифровое моделирование скульптурной группы. [Обложка](https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-342.webp)
 
 - [Три фигуры](https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/three) · Скульптурная композиция · Статус не подтверждён · Из архива ТРИФОТИ. Пластика фигур и проработка деталей на скульптурной модели. [Обложка](https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-390.webp)
 
@@ -120,7 +120,7 @@
 
 - [Премия СТД России](https://step3dlab.github.io/STEP_3D/trifoti-studio/std.html) · Серия скульптурных наград · Реализовано · Проект команды Технопарка РГСУ. В Технопарке РГСУ разработали цифровую модель, напечатали серию на 3D-принтере, собрали и окрасили статуэтки. [Обложка](https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-329.webp)
 
-- [Кубок Спартакиады РТО](https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/rto) · Переходящий кубок · Реализовано · STEP 3D · 2026. 3D-моделирование, печать, сборка, декоративная отделка и изготовление таблички. [Обложка](https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-333.webp)
+- [Кубок Спартакиады РТО](https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/rto) · Переходящий кубок · Реализовано · Спартакиада РТО · 2026. 3D-моделирование, печать, сборка, декоративная отделка и изготовление таблички. [Обложка](https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-333.webp)
 
 - [«Перо»](https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/feather) · Авторская статуэтка · Статус не подтверждён · Скульптурная награда. Форма статуэтки, рельеф, размещение надписи и отделка. [Обложка](https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-010.webp)
 

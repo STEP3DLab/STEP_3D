@@ -116,7 +116,7 @@ write('llms.txt',f"""# ТРИФОТИ / TRIFOTI
 
 ## Связь
 
-- [Обсудить проект]({base}#request-project) — +7 995 900-91-41, info@step3d.tech.
+- [Обсудить проект]({base}#request-project) — +7 995 900-91-41, [почта студии](mailto:{email}).
 - [Заказать звонок]({base}#request-callback) — номер и время по Москве.
 - [Подготовить заявку]({base}#request-assistant) — {billing} {sending}
 - [Материалы для партнёров]({base}agents.html) — подборки и презентации для работы с клиентами.
@@ -181,7 +181,7 @@ for i,k in enumerate(keys):
   status='Концепция'
   caption='Гостиная · 3D-визуализация'
   cover='og-dub-oliva.jpg'
-  credit='Виртуальный тур · Публикация STEP3DLab'
+  credit='Панорамная визуализация · 360° / VR'
   lead='Квартира с отделкой из дуба и оливковыми акцентами. Панорамы позволяют пройти по комнатам и рассмотреть интерьер с разных точек.'
   view='Открыть тур 360° / VR'
   gallery='./#tour'

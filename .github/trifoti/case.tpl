@@ -67,7 +67,7 @@ footer{border-top:1px solid #444;padding:27px 0 42px;flex-wrap:wrap;font-size:14
 <section class="story"><h2>Результат</h2><p>@@result@@</p></section>
 <div class="row end"><a class="cta" href="./?case=@@id@@#request-project">Обсудить похожий проект</a><a href="./?case=@@id@@#request-assistant">Составить заявку</a></div>
 </article></main>
-<footer><a href="./">ТРИФОТИ</a><a href="mailto:@@email@@">@@email@@</a><a href="tel:@@tel@@">@@phone@@</a><a href="@@next@@">Далее · @@nextname@@</a></footer>
+<footer><a href="./">ТРИФОТИ</a><a href="mailto:@@email@@">Почта студии</a><a href="tel:@@tel@@">@@phone@@</a><a href="@@next@@">Далее · @@nextname@@</a></footer>
 <script>
 const current=new URL(location.href),ref=current.searchParams.get('ref');
 if(/^A[0-9A-F]{8}$/i.test(ref||''))document.querySelectorAll('a').forEach(a=>{const u=new URL(a.href);if(u.origin===current.origin&&u.protocol==='https:'){u.searchParams.set('ref',ref);a.href=u.href}});
