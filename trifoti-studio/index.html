@@ -1294,6 +1294,24 @@ html{scroll-behavior:auto}
 
 .workQuick .link{white-space:normal}#gallery .workQuick{flex-wrap:wrap;gap:4px 19px}.tourFoot{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.workInfo p{white-space:normal;overflow:visible}.sGrid img{object-fit:cover}
 .turntable{background:radial-gradient(ellipse at 50% 57%,#75645d,#383439 63%,#252428)}#model{position:relative;filter:drop-shadow(0 10px 8px #10080755)}.selectPiece [data-finish]{padding-inline:12px}
+#directory .dirTop{padding:10px 0;align-items:center;flex-wrap:nowrap;gap:6px;border:0}
+#dirToggle{display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px;padding:0 17px;border:1px solid #bcbcbc;border-radius:30px;color:#161616;font-size:14px;font-weight:550}
+#dirToggle svg{width:17px;height:17px;transform:rotate(90deg);transition:transform .2s}
+#dirToggle[aria-expanded=true] svg{transform:rotate(-90deg)}
+#directory #dirToggle:is(:hover,[aria-expanded=true]){background:#111;color:white;border-color:#111;text-decoration:none}
+#dirPanel[hidden]{display:none!important}
+#dirPanel .dirActions{padding:10px 0;justify-content:space-between;border-block:1px solid #d6d6d6}
+#directory .dirBottom{padding:6px 0 max(6px,env(safe-area-inset-bottom))}
+@media(max-width:740px){
+#dirToggle{gap:7px;font-size:13px;padding:0 11px}
+#directory .dirSocial,#directory .dirEnd{padding:0;gap:0 9px;justify-content:space-between}
+#directory .dirSocial a{font-size:clamp(11px,3vw,14px);width:auto;letter-spacing:-.03em}
+#directory .dirSocial svg{display:none}
+#directory .dirEnd span{width:auto;margin:3px auto}
+#directory .dirBottom{gap:1px}
+#directory .dirEnd{font-size:clamp(10px,2.9vw,13px)}
+}
+@media(max-width:359px){#directory .monogram{font-size:14px}#directory .dirSocial,#directory .dirEnd{column-gap:4px}#directory .dirSocial a{font-size:10.5px}}
 </style>
 </head>
 <body>
@@ -1479,12 +1497,13 @@ html{scroll-behavior:auto}
 </div></section>
 <footer id="directory" aria-label="Карта сайта"><div class="dirWrap">
 <div class="dirTop"><a class="monogram" href="#home" aria-label="На главную ТРИФОТИ"><img loading="lazy" src="mark.webp" width="32" height="32" alt="">ТРИФОТИ</a>
-<div class="dirActions">
+<button id="dirToggle" type="button" aria-expanded="false" aria-controls="dirPanel"><span>Карта сайта</span><svg aria-hidden="true"><use href="#next"/></svg></button></div>
+<div id="dirPanel" hidden><div class="dirActions">
 <button data-finder><svg><use href="#magnify"/></svg>Поиск по сайту <kbd>Ctrl K</kbd></button>
 <button id="dirSelection"><svg><use href="#heart"/></svg>Моя подборка</button>
 <button data-pdf="default"><svg><use href="#pdf"/></svg>Портфолио PDF</button>
 <button data-brief>Обсудить проект <svg><use href="#arrow"/></svg></button>
-</div></div>
+</div>
 <div class="dirColumns" role="navigation" aria-label="Все разделы"><div class="dirCol"><h3>Портфолио</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup0">Портфолио<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup0"><a href="#projects" data-words="работы примеры каталог поиск выбор библиотека кейсы">Каталог проектов</a><a href="#works/interiors" data-words="интерьер квартира спальня дом">Интерьеры</a><a href="#works/art" data-words="панно изготовление на заказ барельеф рельеф">Арт-объекты</a><a href="#works/sculpture" data-words="скульптурные композиции статуи бюсты">Скульптура</a><a href="#works/awards" data-words="кубки призы премии статуэтки">Награды</a><a href="#works/objects" data-words="декор предметный дизайн">Предметы</a><a href="#works/models" data-words="макетирование архитектура прототипы">Макеты</a></div></div>
 <div class="dirCol"><h3>Услуги</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup1">Услуги<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup1"><a href="#service/interiors" data-words="план расстановка мебели проектирование пространства">Дизайн интерьеров</a><a href="#service/art" data-words="рельеф изготовление монтаж лепнина">Скульптура и панно</a><a href="#service/awards" data-words="серия тираж мерч сувениры">Награды и подарки</a><a href="#service/objects" data-words="3d-печать сканирование моделирование">Макеты и прототипы</a><a href="#process" data-words="процесс производство сроки изготовление">Этапы работы</a><a href="#faq" data-words="цены цена сколько стоит стоимость сроки чертеж договор оплата">Вопросы о заказе</a></div></div>
 <div class="dirCol"><h3>Для клиентов</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup2">Для клиентов<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup2"><a href="#for/designers" data-words="дизайнерам бюро" data-xp="for/designers">Архитекторам</a><a href="#for/developers" data-words="застройщик жилой комплекс" data-xp="for/developers">Девелоперам</a><a href="#for/hotels" data-words="гостиницы спа холл лобби" data-xp="for/hotels">Отелям</a><a href="#for/food" data-words="бар кафе" data-xp="for/food">Ресторанам</a><a href="#for/museums" data-words="выставки оцифровка тактильные экспонаты" data-xp="for/museums">Музеям</a><a href="#for/stage" data-words="реквизит сцена" data-xp="for/stage">Театрам</a><a href="#for/private" data-words="дом квартира физические лица" data-xp="for/private">Частным клиентам</a></div></div>
@@ -1492,7 +1511,7 @@ html{scroll-behavior:auto}
 <div class="dirCol"><h3>Студия</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup4">Студия<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup4"><a href="#about" data-words="комбинат о нас trifoti">О ТРИФОТИ</a><a href="#studio" data-words="люди авторы сотрудники специалисты">Команда</a><a href="#film" data-words="шоурил видео" data-xp="film">Фильм о студии</a><a href="#press" data-words="статьи сми пресса упоминания">Публикации</a><a href="#contact" data-words="адрес связаться телефон почта telegram телеграм москва написать позвонить">Контакты</a><a href="#request-project" data-words="заказ бриф цена смета стоимость консультация рассчитать обсудить">Оставить заявку</a><a href="#request-callback" data-words="с человеком номер телефон перезвонить позвонить связь">Обратный звонок</a><a href="#request-assistant" data-words="с роботом помощник подробный бриф расчёт">Заявка с роботом</a></div></div>
 <div class="dirCol"><h3><a href="agents.html">Для партнёров</a></h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup5">Для партнёров<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup5"><a href="agents.html" data-words="для агентов партнерам клиентам">Все материалы</a><a href="agents.html#agents/sets" data-words="подборки скачать pdf для клиента">Готовые подборки</a><a href="agents.html#agents/scripts" data-words="скрипты ответы первичный разговор">Тексты и вопросы</a><a href="agents.html#agents/offer" data-words="коммерческое предложение расчет презентация">Презентация и КП</a><a href="agents.html#agents/media" data-words="снимки архив zip скачать">Фото и видео</a><a href="agents.html#agents/link" data-words="визитка qr код агента">Ссылки и QR-код</a><a href="demo.html" data-words="демо статистика примеры заявок">Кабинет · демо</a></div></div>
 </div>
-<div class="dirBottom">
+</div><div class="dirBottom">
 <div class="dirSocial"><span>Москва</span><a href="mailto:info@step3d.tech">info@step3d.tech</a><a href="tel:+79959009141">+7 995 900-91-41</a><a href="https://t.me/step_3d_mngr" target="_blank" rel="noopener">Telegram <svg><use href="#arrow"/></svg></a></div>
 <div class="dirEnd"><a class="aiEntry" href="ai.html">Для ИИ-агентов</a><button id="dataNote">О данных на сайте</button><span>© ТРИФОТИ 2026</span><a href="#home" id="pageUp">Наверх <svg><use href="#down"/></svg></a></div>
 </div></div></footer>
@@ -5226,6 +5245,21 @@ function initDirectory(){
  function foldAll(){
   els('.dirFold').forEach(b=>{b.setAttribute('aria-expanded','false');b.nextElementSibling.hidden=isSmall.matches})
  }
+ const dirToggle=el('#dirToggle'),dirPanel=el('#dirPanel');
+ function toggleMap(open){
+  dirPanel.hidden=!open;
+  dirToggle.setAttribute('aria-expanded',String(open));
+  dirToggle.querySelector('span').textContent=open?'Свернуть':'Карта сайта';
+  if(!open)foldAll();
+  else if(directory.getBoundingClientRect().bottom>innerHeight){
+   const top=Math.max(0,window.scrollY+directory.getBoundingClientRect().top-90);
+   window.scrollTo({top,behavior:reduce.matches?'instant':'smooth'});
+  }
+ }
+ dirToggle.onclick=()=>toggleMap(dirPanel.hidden);
+ directory.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!dirPanel.hidden){toggleMap(false);dirToggle.focus({preventScroll:true})}
+ });
  foldAll();isSmall.addEventListener?.('change',foldAll);
  els('.dirFold').forEach(b=>b.onclick=()=>{
   const list=b.nextElementSibling;list.hidden=!list.hidden;b.setAttribute('aria-expanded',String(!list.hidden));
