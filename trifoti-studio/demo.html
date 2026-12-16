@@ -10,7 +10,7 @@ header{background:#050505;color:#fff;padding:0 4%;height:64px;font-size:14px}hea
 main{width:min(91%,1390px);margin:auto;padding:60px 0 28px}h1,h2{font-weight:560;letter-spacing:-.047em;line-height:1.09}h1{font-size:clamp(37px,4.4vw,76px)}h2{font-size:clamp(26px,2.15vw,39px)}.tag{display:inline-block;color:#1455d9;text-transform:uppercase;font-size:12px;letter-spacing:.07em;font-weight:640;margin-bottom:13px}
 p{color:#585858;max-width:58em}.sub{margin-top:18px}.top{align-items:flex-end}
 button,select{min-height:43px;background:transparent;color:#111;border:1px solid #bbb;border-radius:24px;padding:0 16px;font-size:14px}
-button:hover,select:hover{border-color:#111}button.primary{background:#1557ee;border:none;color:white;padding-inline:22px}
+button:hover,select:hover{border-color:#111}button.primary{background:#0047d7;border:none;color:white;padding-inline:22px}
 button.primary:hover{background:#1547c9}.tools{gap:10px;flex-wrap:wrap}.tools select{padding-right:10px}
 .board{margin-top:35px;background:#080808;color:white;display:grid;grid-template-columns:repeat(4,1fr);padding:32px 1% 35px}
 .box{display:block;min-width:0;padding:3px 2.6vw;font-size:clamp(13px,1.08vw,20px);color:#c5c5c5}.box+.box{border-left:1px solid #494949}
@@ -41,7 +41,7 @@ footer{margin-top:24px;font-size:14px;color:#444}.empty{padding:16px 0;color:#66
 <p class="note">Переход к почте означает открытие черновика. В рабочей версии статус «Получена» можно будет ставить после получения письма студией.</p>
 <footer><a href="agents.html">← Материалы для агентов</a><button onclick="window.print()">Печать отчёта</button></footer></main>
 <script>
-const ui=id=>document.getElementById(id),names=['Панно для RED7','Дуб и олива','Премия СТД России','ЖК iLove','Вестибюль на Знаменке'],covers=['red7-hall','dub-still','award-series','94','182'];
+const ui=id=>document.getElementById(id),names=['Панно для RED7','ЖК «Алиса»','Премия СТД России','ЖК iLove','Вестибюль на Знаменке'],covers=['pick-002','pick-154','pick-329','pick-001','pick-191'];
 const dataDemo={
  web:[[124,268,19,8,55,42,37,30,24,38,25,14,10],[304,727,68,21,167,133,110,85,71,126,73,34,29]],
  partner:[[54,119,15,5,23,19,25,15,9,24,16,7,6],[169,373,48,14,80,68,77,46,32,74,43,22,18]]
@@ -72,7 +72,7 @@ function draw(){
  ui('totals').innerHTML=['Визиты','Просмотры работ','Скачивания PDF','Переходы к почте'].map((k,j)=>`<div class="box">${k}<b>${totals[j]}</b><i style="--pct:${100*totals[j]/maximum}%"></i></div>`).join('');
  const chart=(id,labels,values)=>{
  ui(id).innerHTML=labels.map((k,j)=>[k,values[j]]).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="datum"><span>${k}</span><i><em style="width:${v*100/Math.max(...values)}%"></em></i><b>${v}</b></div>`).join('')};
- chart('visited',names,report.slice(4,9));chart('actions',['Сохранили проект','Открыли тур 360°','Примерили панно','Открыли форму','Перешли к почте'],[...report.slice(9),report[3]]);
+ chart('visited',names,report.slice(4,9));chart('actions',['Сохранили проект','Открыли тур по квартире','Примерили панно','Открыли форму','Перешли к почте'],[...report.slice(9),report[3]]);
  ui('inbox').innerHTML=items.map(([days,source,i,title,text,status,id])=>`<div class="row"><img alt="" src="${covers[i]}.webp"><article><small>Демо №${id} · ${days?days+' дн. назад':'Сегодня'} · ${source==='web'?'Напрямую':'Агент'}</small><h3>${title}</h3><p>${text}</p></article><select aria-label="Статус заявки №${id}" data-id="${id}">${['Получена','На оценке','Отправлено КП','Закрыта'].map((s,k)=>'<option '+(k===status?'selected':'')+'>'+s+'</option>').join('')}</select></div>`).join('')
 }
 ui('period').onchange=ui('channel').onchange=draw;
