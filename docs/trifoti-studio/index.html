@@ -905,12 +905,104 @@ html{scroll-behavior:auto}
 #agents .portal h1{overflow-wrap:normal}
 #contact .channels a:hover{color:#a6c3ff}
 @media(pointer:coarse){.rail .menu-btn,.rail #saved{height:44px}.controls .credits button:not(#openHero){min-height:44px}.dsmall a{min-height:44px}}
+
+#directory{display:block;width:100%;background:#f2f2f2;color:#252525;margin:0;padding:0;border:0;letter-spacing:-.012em}
+.dirWrap{width:min(91%,1840px);margin:auto}
+.dirTop,.dirActions,.dirBottom,.dirSocial,.dirEnd,.searchHead,.finderField{display:flex;align-items:center}
+.dirTop{justify-content:space-between;padding:26px 0;gap:22px;border-bottom:1px solid #d6d6d6}
+.dirActions{gap:clamp(20px,2.8vw,74px);font-size:clamp(13px,1vw,18px);font-weight:520;letter-spacing:-.02em}
+.dirActions button,.dirBottom a,.dirBottom button{min-height:40px;gap:7px}
+.dirActions button svg{width:17px;height:17px}
+.dirActions button:last-child{color:#104dbd;font-weight:610}
+.dirActions kbd{font:500 11px/1.3 Manrope,Arial;border:1px solid #c7c7c7;border-radius:4px;color:#555;padding:3px 5px;margin-left:4px}
+.dirColumns{display:grid;grid-template-columns:1fr 1.1fr 1.1fr 1.15fr 1fr 1fr;gap:2vw;padding:clamp(32px,3vw,64px) 0 clamp(38px,3.5vw,75px)}
+.dirCol h3{font-size:clamp(15px,1.16vw,22px);letter-spacing:-.017em;color:#222;margin:0 0 12px;font-weight:640;line-height:1.35}
+.dirFold{display:none}
+.dirList{display:flex;flex-direction:column;align-items:flex-start}
+.dirList a{min-height:34px;padding:6px 0;justify-content:flex-start;line-height:1.45;color:#474747;font-size:clamp(12.5px,.96vw,18px);font-weight:470;letter-spacing:-.01em}
+#directory a:not(.monogram):hover,#directory button:not(.dirFold):hover{color:#0b4bbf;text-decoration:underline;text-underline-offset:4px}
+.dirBottom{justify-content:space-between;gap:20px;border-top:1px solid #d6d6d6;padding:17px 0 max(17px,env(safe-area-inset-bottom));color:#494949;font-size:clamp(12px,.9vw,17px);font-weight:470}
+.dirSocial,.dirEnd{gap:clamp(14px,2.1vw,62px)}
+.dirBottom a svg{width:14px;height:14px}
+#pageUp{color:#141414;font-weight:560}
+#pageUp svg{transform:rotate(180deg);width:18px;height:18px}
+#directory .monogram{font-size:clamp(17px,1.41vw,26px);color:#111;justify-self:auto;grid-column:auto}
+#directory .monogram img{flex:none}
+.searchIcon{width:36px;height:44px;margin:0 -16px 0 -5px}
+.searchIcon svg{width:19px;height:19px}
+.dSearch{width:100%;border:1px solid #454545;min-height:46px;justify-content:flex-start;font-size:14px;padding:0 15px;margin-top:21px;border-radius:4px;color:#ddd}
+.dSearch svg{width:18px;height:18px}
+.dSearch:hover{border-color:#999}
+#searchSite,#aboutData{width:min(660px,94vw);margin:clamp(30px,10dvh,152px) auto 0;max-height:82dvh;border-radius:10px;background:#fff;padding:20px clamp(18px,2.3vw,42px) 24px;box-shadow:0 16px 74px #0002}
+#searchSite[open]{display:flex;flex-direction:column}
+.searchHead{justify-content:space-between;gap:12px;margin-bottom:18px}
+.searchHead label,#aboutData h2{font-size:clamp(21px,1.85vw,32px);letter-spacing:-.035em;line-height:1.2;font-weight:590}
+.searchHead button{width:44px;height:44px;border-radius:50%;background:#f2f2f2;flex:none}
+.searchHead button:hover{background:#e4e4e4}
+.finderField{width:100%;gap:14px;min-height:56px;padding:0 20px;border-radius:4px;border:1px solid #ccc}
+.finderField:focus-within{border-color:#1758e9;box-shadow:0 0 0 1px #1758e9}
+.finderField>svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.6;fill:none;flex:none}
+#finderBox{margin:0;min-width:0;width:100%;height:50px;font-size:16px;line-height:1.3;background:transparent;border:0;box-shadow:none;outline:none;padding:0}
+.finderStatus{font-size:13px;margin:23px 0 12px;color:#616161}
+#finderResults{display:block;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;min-height:0}
+#finderResults button{width:100%;text-align:left;min-height:65px;padding:10px 9px;justify-content:flex-start;gap:15px;border-top:1px solid #e8e8e8;font-weight:550;font-size:15px;line-height:1.27}
+#finderResults button:hover,#finderResults button:focus-visible{background:#f1f4fd;color:#154ba9;outline-offset:-3px}
+#finderResults span small{display:block;color:#646464;margin-top:4px;font-size:12px;font-weight:460}
+#finderResults button>svg{margin-left:auto;width:16px;color:#777}
+#finderResults img,#finderResults b{width:54px;height:42px;object-fit:cover;border-radius:3px;flex:none}
+#finderResults b{display:grid;place-items:center;background:#f1f1f1}
+#finderResults b svg{width:17px}
+#aboutData h3{font-size:19px;margin:24px 0 8px}
+#aboutData p{font-size:15px;line-height:1.65;color:#444}
+@media(max-width:1280px){.shortcuts{gap:1.45vw}.searchIcon{margin-right:-10px}.dirColumns{gap:1.7vw}}
+@media(max-width:1130px){.dirColumns{grid-template-columns:repeat(3,1fr);gap:28px 5vw}.dirActions kbd{display:none}.dirSocial,.dirEnd{gap:15px}.dirList a{font-size:13px}}
+@media(max-width:970px){.dirBottom{flex-wrap:wrap;gap:2px}.dirSocial,.dirEnd{width:100%;justify-content:space-between}.dirTop{flex-wrap:wrap}.dirActions{flex-wrap:wrap;gap:10px 20px}.searchIcon{margin:0 -8px 0 -5px}.dirActions button{font-size:12px}}
+@media(max-width:740px){
+.searchIcon{display:none}
+.dirWrap{width:90%}
+.dirTop{align-items:flex-start;gap:15px;padding:27px 0 19px}
+.dirActions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+.dirActions button{font-size:clamp(12px,3.25vw,15px);min-height:43px;text-align:left;justify-content:flex-start;gap:6px;line-height:1.23}
+.dirActions button svg{width:15px; height:15px}
+.dirColumns{display:block;padding:0}
+.dirCol h3{display:none}
+.dirCol+.dirCol{border-top:1px solid #d8d8d8}
+.dirFold{display:flex;min-height:54px;width:100%;font-size:16px;font-weight:590;letter-spacing:-.02em;justify-content:space-between}
+.dirFold svg{width:19px;height:19px;transform:rotate(90deg);transition:transform .2s}
+.dirFold[aria-expanded=true] svg{transform:rotate(-90deg)}
+.dirList{padding:0 0 12px}
+.dirList a{width:100%;padding:9px 0 9px 7px;font-size:14px;min-height:42px}
+.dirSocial,.dirEnd{flex-wrap:wrap;gap:1px 21px;justify-content:flex-start}
+.dirSocial{padding-bottom:13px}
+.dirEnd{border-top:1px solid #d8d8d8;padding-top:12px;justify-content:space-between;row-gap:6px}
+.dirBottom{font-size:12px;padding-top:13px}
+.dirSocial span{display:none}
+.dirSocial a{font-size:13px}
+.dirSocial a:first-of-type{width:100%;justify-content:flex-start;font-size:20px;font-weight:530;color:#111;letter-spacing:-.038em}
+.dirEnd span{width:100%;order:3;font-size:11px}
+#searchSite,#aboutData{border-radius:0;width:100%;height:100dvh;max-height:100dvh;margin:0;padding:14px 18px max(12px,env(safe-area-inset-bottom))}
+.finderField{padding:0 12px;gap:10px;min-height:50px}
+.finderField>svg{width:18px;height:18px}
+#finderResults button{gap:12px;font-size:14px;padding-inline:4px}
+#finderResults img,#finderResults b{width:46px;height:40px}
+#finderBox{height:46px;font-size:16px;letter-spacing:-.025em}
+.finderStatus{margin:16px 0 10px}
+}
+@media(max-width:359px){.dirActions button{font-size:11px;gap:4px}.dirSocial{gap:0 10px}.dirSocial a{font-size:12px}.dirSocial a:first-of-type{font-size:19px}}
+
+
+@media(min-width:1131px){#contact .contact-body{padding-block:clamp(56px,4.25vw,94px)}#contact h2{font-size:clamp(3.15rem,5.25vw,7.2rem);margin-top:18px}#contact .contact-body p:not(.kicker){margin-block:20px 26px}#contact .channels p:not(.kicker){margin-block:0 16px}}
+.dirCol h3 a{justify-content:flex-start}
+@media (max-width:740px){.dirFold[aria-expanded=true]{color:#1246ae}}
+@media print{#directory,.dSearch,.searchIcon{display:none!important}}
+
 </style>
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></symbol>
 <symbol id="pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+<symbol id="magnify" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.4"/><path d="m16 16 5 5"/></symbol>
 <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
 <symbol id="pdf" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
 <symbol id="rays" viewBox="0 0 100 100"><g stroke="currentColor" stroke-width="4.9"><path d="M50 0V100" transform="rotate(0 50 50)"/><path d="M50 0V100" transform="rotate(15 50 50)"/><path d="M50 0V100" transform="rotate(30 50 50)"/><path d="M50 0V100" transform="rotate(45 50 50)"/><path d="M50 0V100" transform="rotate(60 50 50)"/><path d="M50 0V100" transform="rotate(75 50 50)"/><path d="M50 0V100" transform="rotate(90 50 50)"/><path d="M50 0V100" transform="rotate(105 50 50)"/><path d="M50 0V100" transform="rotate(120 50 50)"/><path d="M50 0V100" transform="rotate(135 50 50)"/><path d="M50 0V100" transform="rotate(150 50 50)"/><path d="M50 0V100" transform="rotate(165 50 50)"/></g></symbol>
@@ -939,17 +1031,17 @@ html{scroll-behavior:auto}
 <a class="monogram" href="#home" aria-label="ТРИФОТИ, главная"><img src="mark.webp" width="32" height="32" alt="">ТРИФОТИ</a>
 <div class="shortcuts">
 <button class="talk" data-brief>Обсудить проект</button><a href="#studio">Команда</a><a href="#contact">Контакты</a>
-<button id="saved" aria-label="Избранные проекты" title="Моя подборка"><svg><use href="#heart"/></svg><span id="badge" hidden></span></button>
+<button class="searchIcon" aria-label="Поиск по сайту" title="Поиск по сайту" data-finder><svg><use href="#magnify"/></svg></button><button id="saved" aria-label="Избранные проекты" title="Моя подборка"><svg><use href="#heart"/></svg><span id="badge" hidden></span></button>
 <button class="menu-btn" aria-controls="drawer" aria-haspopup="dialog" aria-expanded="false" aria-label="Меню"><svg><use href="#menuIcon"/></svg></button>
 </div></div></header>
 <dialog id="drawer" aria-label="Меню студии">
 <div class="drawerHead"><a class="monogram" href="#home"><img src="mark.webp" width="32" height="32" alt="">ТРИФОТИ</a><button data-close aria-label="Закрыть меню" autofocus><svg><use href="#cross"/></svg></button></div>
 <div class="drawerBody">
-<div class="dlist">
+<button class="dSearch" data-finder><svg><use href="#magnify"/></svg>Поиск по сайту</button><div class="dlist">
 <a href="#projects">Все проекты</a><a href="#works/interiors">Интерьеры</a><a href="#works/art">Арт-объекты</a><a href="#works/sculpture">Скульптура</a><a href="#works/awards">Награды</a><a href="#works/objects">Макеты и предметы</a>
 </div>
 <div class="dsmall">
-<a href="#services">Услуги</a><a href="#case">Мастерская</a><a href="#tour" data-xp="tour">Тур 360°</a><a data-xp="try" href="#try">Примерить панно</a><a href="#audiences">Для клиентов</a><a href="#process">Этапы работы</a><a href="#studio">Команда</a><a href="#pressTitle">Публикации</a><a href="#contact">Контакты</a><a href="agents.html">Для агентов</a>
+<a href="#services">Услуги</a><a href="#case">Мастерская</a><a href="#tour" data-xp="tour">Тур 360°</a><a data-xp="try" href="#try">Примерить панно</a><a href="#audiences">Для клиентов</a><a href="#process">Этапы работы</a><a href="#studio">Команда</a><a href="#directory">Карта сайта</a><a href="#contact">Контакты</a><a href="agents.html">Для агентов</a>
 </div>
 <div class="dfoot"><a href="mailto:info@step3d.tech">info@step3d.tech</a><a href="tel:+79959009141">+7 995 900-91-41</a><button class="talk" data-brief>Обсудить проект <svg><use href="#arrow"/></svg></button></div>
 </div></dialog>
@@ -1023,11 +1115,11 @@ html{scroll-behavior:auto}
 <div id="serviceList"></div>
 </section>
 <section id="audiences" class="wrap"><h2>Для кого мы работаем</h2><div id="doors"></div></section>
-<section class="wrap brandFeature"><div class="steamMotion"><video id="brandMotion" muted playsinline preload="none" poster="mark.webp" aria-label="Анимированный логотип ТРИФОТИ"></video><button class="circle" id="restartBrand" aria-label="Повторить анимацию">↻</button></div><div><p class="kicker">Творческий комбинат</p><h2>ТРИФОТИ</h2><p>За одним столом собираются дизайнер, скульптор и инженеры. Обсудите с нами интерьер целиком или начните с одного предмета.</p><button class="btn outline" data-xp="film">Смотреть фильм <svg><use href="#play"/></svg></button></div></section><section class="block wrap" id="studio">
+<section class="wrap brandFeature" id="about"><div class="steamMotion"><video id="brandMotion" muted playsinline preload="none" poster="mark.webp" aria-label="Анимированный логотип ТРИФОТИ"></video><button class="circle" id="restartBrand" aria-label="Повторить анимацию">↻</button></div><div><p class="kicker">Творческий комбинат</p><h2>ТРИФОТИ</h2><p>За одним столом собираются дизайнер, скульптор и инженеры. Обсудите с нами интерьер целиком или начните с одного предмета.</p><button class="btn outline" data-xp="film">Смотреть фильм <svg><use href="#play"/></svg></button></div></section><section class="block wrap" id="studio">
 <div class="section-top"><h2>Команда ТРИФОТИ</h2></div>
 <div id="people"></div>
 </section>
-<section class="wrap split press" aria-labelledby="pressTitle"><div><p class="kicker">Публикации</p><h2 id="pressTitle">О проектах</h2></div><div class="sources"><a href="https://step3dlab.github.io/Technopark_project/industrial-design-lab/cases/rto-traveling-cup/" target="_blank" rel="noopener"><span><small>Архив лаборатории промышленного дизайна</small>Переходящий кубок Спартакиады РТО</span><svg><use href="#arrow"/></svg></a>
+<section id="press" class="wrap split press" aria-labelledby="pressTitle"><div><p class="kicker">Публикации</p><h2 id="pressTitle">О проектах</h2></div><div class="sources"><a href="https://step3dlab.github.io/Technopark_project/industrial-design-lab/cases/rto-traveling-cup/" target="_blank" rel="noopener"><span><small>Архив лаборатории промышленного дизайна</small>Переходящий кубок Спартакиады РТО</span><svg><use href="#arrow"/></svg></a>
 <a href="https://stdrf.ru/novosti/sostoyalos-vruchenie-premiy-predsedatelya-i-sopredsedatelya-std-rf/" target="_blank" rel="noopener"><span><small>Союз театральных деятелей России</small>Вручение наград в театре «На Страстном»</span><svg><use href="#arrow"/></svg></a>
 <a href="https://technopark-rgsu.ru/skb/news/nagrady-dlya-zvezd-teatra/" target="_blank" rel="noopener"><span><small>Технопарк РГСУ</small>Как создавали награды для лауреатов СТД</span><svg><use href="#arrow"/></svg></a>
 <a href="https://technopark-rgsu.ru/skb/projects/14/" target="_blank" rel="noopener"><span><small>Технопарк РГСУ</small>Лампы для мюзикла «Последняя сказка»</span><svg><use href="#arrow"/></svg></a>
@@ -1051,7 +1143,8 @@ html{scroll-behavior:auto}
 </div>
 <div class="channels"><p>Заявки ТРИФОТИ · через STEP 3D</p><a href="mailto:info@step3d.tech">info@step3d.tech <svg><use href="#mail"/></svg></a><a href="tel:+79959009141">+7 995 900-91-41</a><a href="https://t.me/step_3d_mngr" target="_blank" rel="noopener">Telegram <svg><use href="#ic-telegram"/></svg></a></div>
 </div>
-<footer><a class="brand" href="#home"><img src="mark.webp" width="46" height="46" alt=""><span>ТРИФОТИ<small>Творческий комбинат</small></span></a><span>Москва · 2026</span><a href="agents.html" class="to-agents">Для агентов <svg><use href="#arrow"/></svg></a><a href="#home">Наверх</a></footer>
+
+
 </div></section>
 </main>
 <section id="agents" hidden>
@@ -1092,6 +1185,37 @@ html{scroll-behavior:auto}
 <div><a href="mailto:info@step3d.tech">info@step3d.tech</a><a href="tel:+79959009141">+7 995 900-91-41</a><a href="https://t.me/step_3d_mngr" target="_blank" rel="noopener">Telegram</a></div></div>
 <div class="agentHead"><a class="link home-link" href="./">Сайт ТРИФОТИ</a><button id="backtop" class="link">Наверх ↑</button></div>
 </div></section>
+<footer id="directory" aria-label="Карта сайта"><div class="dirWrap">
+<div class="dirTop"><a class="monogram" href="#home" aria-label="На главную ТРИФОТИ"><img loading="lazy" src="mark.webp" width="32" height="32" alt="">ТРИФОТИ</a>
+<div class="dirActions">
+<button data-finder><svg><use href="#magnify"/></svg>Поиск по сайту <kbd>Ctrl K</kbd></button>
+<button id="dirSelection"><svg><use href="#heart"/></svg>Моя подборка</button>
+<button data-pdf="default"><svg><use href="#pdf"/></svg>Портфолио PDF</button>
+<button data-brief>Обсудить проект <svg><use href="#arrow"/></svg></button>
+</div></div>
+<div class="dirColumns" role="navigation" aria-label="Все разделы"><div class="dirCol"><h3>Портфолио</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup0">Портфолио<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup0"><a href="#projects" data-words="работы примеры каталог поиск выбор библиотека кейсы">Все проекты</a><a href="#works/interiors" data-words="интерьер квартира спальня дом">Интерьеры</a><a href="#works/art" data-words="панно изготовление на заказ барельеф рельеф">Арт-объекты</a><a href="#works/sculpture" data-words="скульптурные композиции статуи бюсты">Скульптура</a><a href="#works/awards" data-words="кубки призы премии статуэтки">Награды</a><a href="#works/objects" data-words="макетирование декор прототипы">Макеты и предметы</a></div></div>
+<div class="dirCol"><h3>Услуги</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup1">Услуги<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup1"><a href="#service/interiors" data-words="план расстановка мебели проектирование пространства">Дизайн интерьеров</a><a href="#service/art" data-words="рельеф изготовление монтаж лепнина">Скульптура и панно</a><a href="#service/awards" data-words="серия тираж мерч сувениры">Награды и подарки</a><a href="#service/objects" data-words="3d-печать сканирование моделирование">Макеты и прототипы</a><a href="#process" data-words="процесс производство сроки изготовление">Этапы работы</a><a href="#faq" data-words="цены цена сколько стоит стоимость сроки чертеж договор оплата">Вопросы о заказе</a></div></div>
+<div class="dirCol"><h3>Для клиентов</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup2">Для клиентов<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup2"><a href="#for/designers" data-words="дизайнерам бюро" data-xp="for/designers">Архитекторам</a><a href="#for/developers" data-words="застройщик жилой комплекс" data-xp="for/developers">Девелоперам</a><a href="#for/hotels" data-words="гостиницы спа холл лобби" data-xp="for/hotels">Отелям</a><a href="#for/food" data-words="бар кафе" data-xp="for/food">Ресторанам</a><a href="#for/museums" data-words="выставки оцифровка тактильные экспонаты" data-xp="for/museums">Музеям</a><a href="#for/stage" data-words="реквизит сцена" data-xp="for/stage">Театрам</a><a href="#for/private" data-words="дом квартира физические лица" data-xp="for/private">Частным клиентам</a></div></div>
+<div class="dirCol"><h3>Мастерская</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup3">Мастерская<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup3"><a href="#tour" data-words="панорама vr виртуальный тур 3d дуб и олива" data-xp="tour">Тур по квартире 360°</a><a href="#try" data-words="фото стена загрузить примерка эскиз" data-xp="try">Примерить панно</a><a href="#lab/object" data-words="3d просмотр 3d модели в объеме">Вращать в 3D</a><a href="#lab/films" data-words="печать процесс производство">Видео из мастерской</a><a href="#lab/compare" data-words="реставрация восстановление сравнить">До и после</a><a href="#project/lamp" data-words="последняя сказка театр свет" data-dir-project="lamp">Лампы для мюзикла</a></div></div>
+<div class="dirCol"><h3>Студия</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup4">Студия<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup4"><a href="#about" data-words="комбинат о нас trifoti">О ТРИФОТИ</a><a href="#studio" data-words="люди авторы сотрудники специалисты">Команда</a><a href="#film" data-words="шоурил видео" data-xp="film">Фильм о студии</a><a href="#press" data-words="статьи сми пресса упоминания">Публикации</a><a href="#contact" data-words="адрес связаться телефон почта telegram телеграм москва написать позвонить">Контакты</a><a href="#request-project" data-words="заказ бриф цена смета стоимость консультация рассчитать обсудить">Оставить заявку</a></div></div>
+<div class="dirCol"><h3><a href="agents.html">Для агентов</a></h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup5">Для агентов<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup5"><a href="agents.html" data-words="для агентов партнерам">Все материалы</a><a href="agents.html#agents/sets" data-words="подборки скачать pdf для клиента">Готовые подборки</a><a href="agents.html#agents/scripts" data-words="скрипты ответы первичный разговор">Тексты и вопросы</a><a href="agents.html#agents/offer" data-words="коммерческое предложение расчет презентация">Презентация и КП</a><a href="agents.html#agents/media" data-words="снимки архив zip скачать">Фото и видео</a><a href="agents.html#agents/link" data-words="визитка qr код агента">Ссылки и QR-код</a><a href="demo.html" data-words="демо статистика примеры заявок">Кабинет · демо</a></div></div>
+</div>
+<div class="dirBottom">
+<div class="dirSocial"><span>Москва</span><a href="mailto:info@step3d.tech">info@step3d.tech</a><a href="tel:+79959009141">+7 995 900-91-41</a><a href="https://t.me/step_3d_mngr" target="_blank" rel="noopener">Telegram <svg><use href="#arrow"/></svg></a></div>
+<div class="dirEnd"><button id="dataNote">О данных на сайте</button><span>© ТРИФОТИ 2026</span><a href="#home" id="pageUp">Наверх <svg><use href="#down"/></svg></a></div>
+</div></div></footer>
+<dialog id="searchSite" aria-labelledby="finderLabel">
+<div class="searchHead"><label id="finderLabel" for="finderBox">Поиск по сайту</label><button aria-label="Закрыть поиск" data-close><svg><use href="#cross"/></svg></button></div>
+<div class="finderField"><svg><use href="#magnify"/></svg><input id="finderBox" autocomplete="off" type="search" autofocus maxlength="80" aria-controls="finderResults" placeholder="Проект, услуга, имя или материал"></div>
+<p class="finderStatus" role="status"></p><div id="finderResults"></div>
+</dialog>
+<dialog id="aboutData" aria-label="О данных на сайте">
+<div class="searchHead"><h2>О данных на сайте</h2><button data-close aria-label="Закрыть информацию"><svg><use href="#cross"/></svg></button></div>
+<h3>Заявка</h3><p>Сайт готовит текст письма на info@step3d.tech. Проверьте черновик и отправьте его из своей почты. Если вы выбрали Telegram, текст откроется в мессенджере.</p>
+<h3>Подборки и фото</h3><p>Избранные работы и ваш код агента сохраняются в этом браузере. Фотография для примерки панно обрабатывается на устройстве. Для передачи эскиза сохраните его и приложите к письму.</p>
+<h3>Ссылки и статистика</h3><p>Ссылка от агента может содержать его код. Он добавляется в текст заявки. В демо-кабинете показаны вымышленные данные. Сайт не отправляет события в систему аналитики.</p>
+</dialog>
+
 <dialog id="experience" aria-labelledby="xpTitle"><div class="xpTop"><div class="wrap"><h2 id="xpTitle">ТРИФОТИ</h2><button class="circle" id="xpExit" aria-label="Закрыть раздел"><svg><use href="#cross"/></svg></button></div></div><div id="xp" class="wrap"></div></dialog>
 <template id="tryTpl"><div class="tryBoard">
 <div class="designView"><div id="wall"><canvas tabindex="0" id="mock" aria-label="Расположение панно на фото. Перемещайте мышью, пальцем или стрелками."></canvas></div>
@@ -1649,6 +1773,7 @@ function showCase(id,n=0){
  openCase(id,n)
 }
 function readRoute(){
+ if(el("#searchSite").open)el("#searchSite").close();
  const xkey=location.hash.slice(1);
  if(xpCodes.includes(xkey)){
   if(gallery.open)gallery.close();if(zoom.open)zoom.close();if(brief.open)brief.close();
@@ -1660,6 +1785,7 @@ function readRoute(){
  if(match&&byId(match[1])){openCase(match[1],Math.max(0,Number(match[2]||1)-1));return}
  if(zoom.open)zoom.close();if(gallery.open)gallery.close();
  if(useListRoute(location.hash))return;
+ if(routeDirectory(location.hash))return;
  const list=location.hash.match(/^#selection\/([a-z0-9,-]{1,500})$/);
  const ids=list?[...new Set(list[1].split(',').filter(id=>byId(id)))]:[];
  if(ids.length&&ids.join(',')===sharedIds.join(','))return;
@@ -2715,6 +2841,125 @@ els('#extras button').forEach(b=>b.onclick=()=>{if(extras.has(b.textContent))ext
 el('#request').addEventListener('focusin',e=>{if(e.target===el('#draft'))makeDraft()});
 el('#brandMotion').src=movieURL('steam');
 
-buildPaths();setSteps();readRoute();initCover();
+function routeDirectory(hash){
+ const route=hash.slice(1),[group,slug]=route.split('/');
+ function align(node,block='start'){
+  requestAnimationFrame(()=>{if(node&&location.hash===hash)node.scrollIntoView({behavior:'instant',block})})
+ }
+ if(group==='service'){
+  const index=['interiors','art','awards','objects'].indexOf(slug);
+  if(index===-1)return false;
+  const items=els('#serviceList details');items.forEach((entry,j)=>entry.open=j===index);
+  align(innerWidth<=740?items[index]:el('#services'));
+  return true
+ }
+ if(group==='lab'&&['object','films','compare'].includes(slug)){
+  lab(slug);align(el('#case'));return true
+ }
+ if(group==='agents'&&agentMode){
+  const panels={offer:'doc4',media:'media4',link:'share4'},areas={sets:'agentKits',scripts:'agentFAQ',catalog:'agentsCatalog'};
+  if(Object.hasOwn(panels,slug)){
+   const key=panels[slug],panel=el('#'+key);
+   if(panel.hidden)el('[data-panel="'+key+'"]').click();
+   align(innerWidth>720?el('.tools4'):panel);return true
+  }
+  if(Object.hasOwn(areas,slug)){
+   el('#search').value='';el('#realAgency').checked=false;findAssets();
+   align(el('#'+areas[slug]));return true
+  }
+  if(!slug)align(el('#agents'));
+ }
+ if(['contact','directory','faq','about','press','services','studio','case','process','home','audiences'].includes(route)){
+  const node=document.getElementById(route);align(node);
+  if(document.fonts.status!=='loaded')document.fonts.ready.then(()=>align(node))
+ }
+ return false
+}
+function initDirectory(){
+ const directory=el('#directory'),search=el('#searchSite'),field=el('#finderBox'),out=el('#finderResults');
+ const agentHome=el('#pageUp'),sameLinks=els('.dirList a');
+ if(secondary){
+  els('#directory a[href^="#"]').forEach(a=>{
+   if(a===agentHome){a.href='#agents';return}
+   if(!a.dataset.xp&&!a.dataset.dirProject)a.setAttribute('href','./'+a.getAttribute('href'))
+  });
+ }
+ if(!secondary)agentHome.addEventListener('click',e=>{
+  if(agentMode){e.preventDefault();window.scrollTo({top:0,behavior:'instant'})}
+ });
+ const isSmall=matchMedia('(max-width:740px)');
+ function foldAll(){
+  els('.dirFold').forEach(b=>{b.setAttribute('aria-expanded','false');b.nextElementSibling.hidden=isSmall.matches})
+ }
+ foldAll();isSmall.addEventListener?.('change',foldAll);
+ els('.dirFold').forEach(b=>b.onclick=()=>{
+  const list=b.nextElementSibling;list.hidden=!list.hidden;b.setAttribute('aria-expanded',String(!list.hidden));
+  if(!list.hidden&&list.getBoundingClientRect().bottom>innerHeight)list.scrollIntoView({block:'nearest',behavior:reduce.matches?'instant':'smooth'})
+ });
+ el('#dirSelection').onclick=()=>openBrief(0,true);
+ el('#dataNote').onclick=()=>el('#aboutData').showModal();
+ [search,el('#aboutData')].forEach(d=>d.addEventListener('click',ev=>{
+  if(ev.target!==d)return;const r=d.getBoundingClientRect();
+  if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)d.close()
+ }));
+ directory.addEventListener('click',e=>{
+  const a=e.target.closest('a');if(!a||e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.defaultPrevented)return;
+  if(a.dataset.dirProject){e.preventDefault();showCase(a.dataset.dirProject);return}
+  const addr=a.getAttribute('href');
+  if(!secondary&&agentMode&&(addr==='#projects'||addr.startsWith('#works/')))switchAgency(false);
+  if(!a.dataset.xp&&a.hash===location.hash&&a.pathname===location.pathname&&/^#(agents|service|lab)\//.test(a.hash)){e.preventDefault();routeDirectory(a.hash)}
+ });
+ const item=(title,group,keywords,open,img='')=>({title,group,words:tidy(title+' '+group+' '+keywords),main:tidy(title),open,img});
+ const destinations=sameLinks.map(a=>item(a.textContent,a.closest('.dirCol').querySelector('h3').textContent,a.dataset.words,()=>a.click()));
+ const others=[
+  item('Моя подборка','Портфолио','избранное отложенные сохранить ссылка',()=>el('#dirSelection').click()),
+  item('Скачать портфолио PDF','Портфолио','пдф подборка презентация',()=>el('#directory [data-pdf]').click()),
+  item('О данных на сайте','Студия','приватность конфиденциальность почта информация',()=>el('#dataNote').click())
+ ];
+ const peopleIndex=people.map(([photo,name,role],i)=>item(name,'Команда',role,()=>{
+  const addr='#team/'+profiles[i][0];if(secondary)location.assign('./'+addr);else if(location.hash===addr)showProfile(i);else location.hash=addr
+ },src(photo)));
+ const worksIndex=sortedWorks.map(p=>item(p.name,categories[p.cat]+(rendered(p)?' · Визуализация':''),corpus.get(p),()=>showCase(p.id),cover(p)));
+ const all=[...destinations,...others,...peopleIndex,...worksIndex];
+ const quick=['Все проекты','Оставить заявку','Тур по квартире 360°','Примерить панно','Команда','Все материалы','Моя подборка','Контакты'].map(n=>all.find(p=>p.title===n)).filter(Boolean);
+ let filtered=[];
+ function listResults(){
+  const q=tidy(field.value),words=q.split(' ');
+  function score(row){return row.main===q?6:row.main.startsWith(q)?5:row.main.includes(q)?4:words.every(w=>row.main.includes(w))?3:row.img?2:1}
+  filtered=!q?quick:all.filter(row=>words.every(w=>row.words.includes(w))).sort((a,b)=>score(b)-score(a));
+  el('.finderStatus').textContent=!q?'Быстрые ссылки':filtered.length?'Результатов — '+filtered.length:'Совпадений нет. Попробуйте «панно», «театр» или «КП».';
+  out.innerHTML=filtered.map((row,i)=>`<button data-found="${i}">${row.img?'<img alt="" loading="lazy" src="'+row.img+'">':'<b>'+icon('arrow')+'</b>'}<span>${row.title}<small>${row.group}</small></span>${icon('next')}</button>`).join('');
+  out.scrollTop=0
+ }
+ function openSearch(){
+  if(drawer.open)toggleMenu(false);
+  if(el('dialog[open]'))return;
+  field.value='';listResults();search.showModal();field.focus({preventScroll:true})
+ }
+ const mac=/Mac|iPhone|iPad/.test(navigator.platform);
+ if(mac)el('#directory kbd').textContent='⌘ K';
+ els('[data-finder]').forEach(btn=>btn.onclick=openSearch);
+ field.oninput=listResults;
+ out.onclick=e=>{
+  const b=e.target.closest('[data-found]');if(!b)return;
+  search.close();filtered[+b.dataset.found].open()
+ };
+ search.addEventListener('keydown',e=>{
+  if(e.isComposing)return;
+  if(e.key==='Enter'&&e.target===field){e.preventDefault();out.firstElementChild?.click();return}
+  if(!['ArrowDown','ArrowUp'].includes(e.key)||!filtered.length)return;
+  e.preventDefault();
+  const controls=[field,...out.querySelectorAll('button')];
+  const i=controls.indexOf(document.activeElement),by=e.key==='ArrowDown'?1:-1;
+  controls[(i+controls.length+by)%controls.length].focus()
+ });
+ document.addEventListener('keydown',e=>{
+  if(!e.altKey&&(e.metaKey||e.ctrlKey)&&e.code==='KeyK'&&(!el('dialog[open]')||drawer.open||search.open)){
+   e.preventDefault();if(search.open)search.close();else openSearch()
+  }
+ });
+}
+
+initDirectory();buildPaths();setSteps();readRoute();initCover();
 
 </script></body></html>
