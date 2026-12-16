@@ -475,6 +475,8 @@ body.partners #topbar,body.partners main,body.partners .skip{display:none}
 #xp .samples{grid-template-columns:repeat(auto-fit,minmax(min(21%,300px),1fr))}
 .tourIntro{margin-bottom:23px}.tourIntro p,.tourNote,.wallForm p:not(.kicker){color:var(--mid);margin-top:8px}
 .tourFoot{margin:18px 0 12px;justify-content:flex-start}
+.tourEmbed{display:block;width:100%;height:clamp(560px,76dvh,960px);border:1px solid var(--edge);border-radius:var(--round);background:#f4f1eb;margin-top:14px}
+@media(max-width:650px){.tourEmbed{height:max(620px,80dvh)}#xp .tourIntro{margin-bottom:8px}#xp .tourIntro .btn{min-height:44px;padding-inline:12px}}
 .places,.panoTools,#swatches,.chipBar{display:flex;flex-wrap:wrap;gap:6px}
 .places button,.panoTools button,.chipBar button,#swatches button{border-radius:50px;border:1px solid #17181b3a;font-size:.93rem;font-weight:625;padding:0 18px;min-height:44px}
 #experience button[aria-pressed=true],.chipBar button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
@@ -1065,7 +1067,7 @@ html{scroll-behavior:auto}
 <a href="#projects">Выбор студии</a><a href="#works/interiors">Интерьеры</a><a href="#works/art">Арт-объекты</a><a href="#works/sculpture">Скульптура</a><a href="#works/awards">Награды</a><a href="#works/objects">Предметы</a><a href="#works/models">Макеты</a>
 </div>
 <div class="dsmall">
-<a href="#services">Услуги</a><a href="#case">Мастерская</a><a href="#tour" data-xp="tour">Тур по квартире</a><a data-xp="try" href="#try">Примерить панно</a><a href="#audiences">Для клиентов</a><a href="#process">Этапы работы</a><a href="#studio">Команда</a><a href="#directory">Карта сайта</a><a href="#contact">Контакты</a><a href="agents.html">Для агентов</a>
+<a href="#services">Услуги</a><a href="#case">Мастерская</a><a href="https://step3dlab.github.io/Technopark_project/dub-oliva-interior-3d/#panorama/living" data-xp="tour">Тур по квартире</a><a data-xp="try" href="#try">Примерить панно</a><a href="#audiences">Для клиентов</a><a href="#process">Этапы работы</a><a href="#studio">Команда</a><a href="#directory">Карта сайта</a><a href="#contact">Контакты</a><a href="agents.html">Для агентов</a>
 </div>
 <div class="dfoot"><a href="mailto:info@step3d.tech">info@step3d.tech</a><a href="tel:+79959009141">+7 995 900-91-41</a><button class="talk" data-brief>Обсудить проект <svg><use href="#arrow"/></svg></button></div>
 </div></dialog>
@@ -1108,7 +1110,7 @@ html{scroll-behavior:auto}
 </section>
 
 <section id="featured" class="wrap">
-<div class="demo-tiles"><button data-xp="tour"><img loading="lazy" src="pick-001.webp" alt="Гостиная в оливковых тонах"><span><small>ЖК iLove · Визуализация</small>Тур по квартире</span><b class="circle"><svg><use href="#arrow"/></svg></b></button><button data-xp="try"><img loading="lazy" src="pick-002.webp" alt="Панно для RED7"><span><small>На фотографии вашей комнаты</small>Примерить панно</span><b class="circle"><svg><use href="#arrow"/></svg></b></button></div>
+<div class="demo-tiles"><button data-xp="tour"><img loading="lazy" src="https://step3dlab.github.io/Technopark_project/dub-oliva-interior-3d/media/photo-living.webp" alt="Гостиная проекта «Дуб и олива»"><span><small>Дуб и олива · 360° / VR</small>Тур по квартире</span><b class="circle"><svg><use href="#arrow"/></svg></b></button><button data-xp="try"><img loading="lazy" src="pick-002.webp" alt="Панно для RED7"><span><small>На фотографии вашей комнаты</small>Примерить панно</span><b class="circle"><svg><use href="#arrow"/></svg></b></button></div>
 </section>
 <section id="case" aria-label="Мастерская"><div class="wrap lab-title"><h2>Мастерская</h2>
 <div id="labMenu" role="group" aria-label="В мастерской">
@@ -1209,7 +1211,7 @@ html{scroll-behavior:auto}
 <div class="dirColumns" role="navigation" aria-label="Все разделы"><div class="dirCol"><h3>Портфолио</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup0">Портфолио<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup0"><a href="#projects" data-words="работы примеры каталог поиск выбор библиотека кейсы">Выбор студии</a><a href="#works/interiors" data-words="интерьер квартира спальня дом">Интерьеры</a><a href="#works/art" data-words="панно изготовление на заказ барельеф рельеф">Арт-объекты</a><a href="#works/sculpture" data-words="скульптурные композиции статуи бюсты">Скульптура</a><a href="#works/awards" data-words="кубки призы премии статуэтки">Награды</a><a href="#works/objects" data-words="декор предметный дизайн">Предметы</a><a href="#works/models" data-words="макетирование архитектура прототипы">Макеты</a></div></div>
 <div class="dirCol"><h3>Услуги</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup1">Услуги<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup1"><a href="#service/interiors" data-words="план расстановка мебели проектирование пространства">Дизайн интерьеров</a><a href="#service/art" data-words="рельеф изготовление монтаж лепнина">Скульптура и панно</a><a href="#service/awards" data-words="серия тираж мерч сувениры">Награды и подарки</a><a href="#service/objects" data-words="3d-печать сканирование моделирование">Макеты и прототипы</a><a href="#process" data-words="процесс производство сроки изготовление">Этапы работы</a><a href="#faq" data-words="цены цена сколько стоит стоимость сроки чертеж договор оплата">Вопросы о заказе</a></div></div>
 <div class="dirCol"><h3>Для клиентов</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup2">Для клиентов<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup2"><a href="#for/designers" data-words="дизайнерам бюро" data-xp="for/designers">Архитекторам</a><a href="#for/developers" data-words="застройщик жилой комплекс" data-xp="for/developers">Девелоперам</a><a href="#for/hotels" data-words="гостиницы спа холл лобби" data-xp="for/hotels">Отелям</a><a href="#for/food" data-words="бар кафе" data-xp="for/food">Ресторанам</a><a href="#for/museums" data-words="выставки оцифровка тактильные экспонаты" data-xp="for/museums">Музеям</a><a href="#for/stage" data-words="реквизит сцена" data-xp="for/stage">Театрам</a><a href="#for/private" data-words="дом квартира физические лица" data-xp="for/private">Частным клиентам</a></div></div>
-<div class="dirCol"><h3>Мастерская</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup3">Мастерская<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup3"><a href="#tour" data-words="виртуальный тур по комнатам ilove" data-xp="tour">Тур по квартире</a><a href="#try" data-words="фото стена загрузить примерка эскиз" data-xp="try">Примерить панно</a><a href="#lab/object" data-words="3d просмотр 3d модели в объеме">Вращать в 3D</a><a href="#lab/films" data-words="видео проекты студии">Фильм о студии</a><a href="#lab/compare" data-words="сравнить материалы отделка столовая">Два ракурса</a><a href="#project/lamp" data-words="последняя сказка театр свет" data-dir-project="lamp">Абажур для мюзикла</a></div></div>
+<div class="dirCol"><h3>Мастерская</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup3">Мастерская<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup3"><a href="https://step3dlab.github.io/Technopark_project/dub-oliva-interior-3d/#panorama/living" data-words="виртуальный тур по комнатам 360 VR дуб и олива" data-xp="tour">Тур по квартире</a><a href="#try" data-words="фото стена загрузить примерка эскиз" data-xp="try">Примерить панно</a><a href="#lab/object" data-words="3d просмотр 3d модели в объеме">Вращать в 3D</a><a href="#lab/films" data-words="видео проекты студии">Фильм о студии</a><a href="#lab/compare" data-words="сравнить материалы отделка столовая">Два ракурса</a><a href="#project/lamp" data-words="последняя сказка театр свет" data-dir-project="lamp">Абажур для мюзикла</a></div></div>
 <div class="dirCol"><h3>Студия</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup4">Студия<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup4"><a href="#about" data-words="комбинат о нас trifoti">О ТРИФОТИ</a><a href="#studio" data-words="люди авторы сотрудники специалисты">Команда</a><a href="#film" data-words="шоурил видео" data-xp="film">Фильм о студии</a><a href="#press" data-words="статьи сми пресса упоминания">Публикации</a><a href="#contact" data-words="адрес связаться телефон почта telegram телеграм москва написать позвонить">Контакты</a><a href="#request-project" data-words="заказ бриф цена смета стоимость консультация рассчитать обсудить">Оставить заявку</a></div></div>
 <div class="dirCol"><h3><a href="agents.html">Для агентов</a></h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup5">Для агентов<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup5"><a href="agents.html" data-words="для агентов партнерам">Все материалы</a><a href="agents.html#agents/sets" data-words="подборки скачать pdf для клиента">Готовые подборки</a><a href="agents.html#agents/scripts" data-words="скрипты ответы первичный разговор">Тексты и вопросы</a><a href="agents.html#agents/offer" data-words="коммерческое предложение расчет презентация">Презентация и КП</a><a href="agents.html#agents/media" data-words="снимки архив zip скачать">Фото и видео</a><a href="agents.html#agents/link" data-words="визитка qr код агента">Ссылки и QR-код</a><a href="demo.html" data-words="демо статистика примеры заявок">Кабинет · демо</a></div></div>
 </div>
@@ -1241,9 +1243,10 @@ html{scroll-behavior:auto}
 <label for="objTilt">Ракурс</label><input type="range" id="objTilt" min="-60" max="60" value="0">
 <div class="barBelow"><button class="btn ink" id="calcWall">Хочу такое панно</button><button id="saveWall" class="link">Эскиз JPG <svg><use href="#pdf"/></svg></button></div><small>Масштаб условный. Для расчёта укажите размеры стены и приложите сохранённый эскиз к письму.</small>
 </div></div></template>
-<template id="tourTpl"><div class="tourIntro"><div><h3>ЖК iLove</h3><p>Москва · Визуализация</p></div><div class="places" aria-label="Комнаты"></div></div>
-<div id="pano" class="roomViews"><img alt="" id="roomShot"><button id="roomPrev" class="circle" aria-label="Предыдущий ракурс"><svg><use href="#prev"/></svg></button><button id="roomNext" class="circle" aria-label="Следующий ракурс"><svg><use href="#next"/></svg></button></div>
-<div class="tourFoot"><p id="roomInfo" aria-live="polite"></p><button class="btn ink" data-brief="1">Обсудить интерьер <svg><use href="#arrow"/></svg></button></div></template>
+<template id="tourTpl"><div class="tourIntro"><div><h3>Дуб и олива</h3><p>Интерьер квартиры в Москве · Панорамы 360° и 3D</p></div><a class="btn outline" href="https://step3dlab.github.io/Technopark_project/dub-oliva-interior-3d/#panorama/living" target="_blank" rel="noopener">Открыть отдельно / в VR <svg><use href="#arrow"/></svg></a></div>
+<p class="tourNote">Потяните панораму, чтобы осмотреться, или выберите комнату. В браузере совместимого шлема откройте тур отдельно и нажмите «VR-тур».</p>
+<iframe class="tourEmbed" title="Дуб и олива: интерактивный тур по квартире 360°" src="https://step3dlab.github.io/Technopark_project/dub-oliva-interior-3d/#panorama/living" allow="fullscreen; xr-spatial-tracking" allowfullscreen></iframe>
+<div class="tourFoot"><button class="btn ink" data-brief="1">Обсудить интерьер <svg><use href="#arrow"/></svg></button></div></template>
 <dialog id="profile" aria-labelledby="profileTitle"><button class="circle close" aria-label="Закрыть профиль" data-close><svg><use href="#cross"/></svg></button><div id="profileBody"></div></dialog>
 <dialog id="gallery" aria-labelledby="projectTitle">
 <div class="projectNav">
@@ -4317,23 +4320,6 @@ el('#catalog').addEventListener('click',async ev=>{
  catch{notify('Не удалось загрузить обложку')}
 });
 
-function startTour(){
- const p=byId('ilove'),rooms=[['Гостиная',0],['Гостевая',5],['Детская',7],['Спальня',12],['Ванная',14]];
- const places=xp.querySelector('.places'),photo=el('#roomShot'),panel=el('#pano');
- places.innerHTML=rooms.map(([name],i)=>`<button data-room="${i}">${name}</button>`).join('');
- let current=0;
- function move(num){
-  current=(num+p.photos.length)%p.photos.length;const f=p.photos[current];photo.src=src(f.src);photo.alt=f.caption;
-  el('#roomInfo').textContent=(current+1)+' / '+p.photos.length+'　'+f.caption;
-  els('[data-room]').forEach((b,i)=>b.setAttribute('aria-pressed',current>=rooms[i][1]&&current<(rooms[i+1]?.[1]??Infinity)))
- }
- places.onclick=e=>{const btn=e.target.closest('button');if(btn)move(rooms[btn.dataset.room][1])};
- el('#roomPrev').onclick=()=>move(current-1);el('#roomNext').onclick=()=>move(current+1);
- swipe(panel,n=>move(current+n));move(0);
- const keys=e=>{if(!brief.open&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();move(current+(e.key==='ArrowRight'?1:-1))}};
- experience.addEventListener('keydown',keys);
- return ()=>experience.removeEventListener('keydown',keys)
-}
 const experience=el('#experience'),xp=el('#xp');
 let teardown=()=>{},routed=false,currentMarket='',fitIdea='',chosenMarket='';
 const xpCodes=['film','try','tour',...markets.map(m=>'for/'+m[0])];
@@ -4369,7 +4355,7 @@ function enterXP(key,write=false){
   xp.append(el('#tryTpl').content.cloneNode(true));teardown=tryPanel();
  }else if(key==='tour'){
   xpTitle('Тур по квартире');
-  xp.append(el('#tourTpl').content.cloneNode(true));teardown=startTour();
+  xp.append(el('#tourTpl').content.cloneNode(true));
  }else openMarket(key.split('/')[1]);
  return true
 }
