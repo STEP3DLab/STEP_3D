@@ -1,74 +1,727 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ТРИФОТИ — интерьеры, скульптура и арт-объекты на заказ</title>
-<meta name="description" content="Творческий комбинат в Москве. Проектируем интерьеры, создаём рельефные панно, скульптуру, макеты и авторские награды. Посмотрите проекты и обсудите стоимость с командой."><link rel="icon" href="mark.webp"><meta property="og:image" content="https://step3dlab.github.io/STEP_3D/trifoti-studio/94.webp">
-<style>
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f8f7f3;color:#152738;font:16px Arial,sans-serif;--pad:5vw}a,button{font:inherit;cursor:pointer;color:inherit;text-decoration:none;background:none;border:0;padding:0}button,a{transition:.25s}button:hover,a:hover{opacity:.76}header,.row,nav,.brand,.pill,.arrows,footer{display:flex;align-items:center;gap:24px}header,.row,footer{justify-content:space-between}header{height:100px;border-bottom:1px solid #fff5;position:relative;z-index:2}header,footer{font-size:14px}.brand{gap:11px;font-size:24px;font-weight:bold;letter-spacing:.055em}.brand img{width:56px}.brand small{display:block;font:9px Arial;letter-spacing:.15em;margin-top:3px}nav{gap:3vw}.pill{display:inline-flex;justify-content:center;border:1px solid #fff9;padding:15px 23px;border-radius:40px;font-size:15px;gap:26px}.pill:hover,.white{background:white;color:#162d45;opacity:1}.white:hover,.active,.dark{background:#1e4578;color:white}.pill span{font-size:19px;line-height:1}
-#home{isolation:isolate;background:#24303a;position:relative;min-height:90svh;color:white;padding:0 var(--pad);display:flex;flex-direction:column}#scene,#home:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}#home:before{content:'';background:linear-gradient(90deg,#080f18bc,transparent 83%),linear-gradient(#09111c68,transparent 34%,transparent 60%,#080f18a8);z-index:-1}
-.intro{margin:auto 0;padding:8vh 0}.label,small{font-size:11px;letter-spacing:.15em;text-transform:uppercase}.label:before{content:'';display:inline-block;background:#7cc7f4;width:32px;height:2px;vertical-align:middle;margin-right:15px}h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.046em;line-height:.99;margin:0}h1{font-size:clamp(62px,7.4vw,145px);margin:26px 0 22px}p{line-height:1.55;margin:12px 0 25px}.intro p{font-size:clamp(17px,1.32vw,22px);max-width:29em;text-wrap:balance}.bottom{padding:24px 0 34px;border-top:1px solid #fff5}.arrows{gap:10px}.arrows button,.close{font-size:24px;width:47px;height:47px;border:1px solid #ffffff85;border-radius:50%}.arrows button:hover{background:#fff;color:#152738;opacity:1}#count{font-size:14px;margin-right:16px;letter-spacing:.13em}#caption{font-size:19px}.bottom small{opacity:.8;margin-right:20px}
-section{padding:90px var(--pad)}h2{font-size:clamp(45px,5vw,92px)}#filters{display:flex;gap:8px;flex-wrap:wrap;margin:36px 0}#filters button,#more{border:1px solid #8292a066;padding:12px 19px;border-radius:26px;font-size:14px}#grid,.team,.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:45px 2vw}.card{text-align:left;min-width:0}.card:hover{opacity:1}.pic{display:block;overflow:hidden;background:#e9e7e3;aspect-ratio:1.52;margin-bottom:20px}.pic img,.team img{width:100%;height:100%;object-fit:cover;transition:transform .7s}.card:hover img{transform:scale(1.045)}.card strong{font:normal clamp(23px,2.25vw,44px) Georgia;letter-spacing:-.035em}.card small{color:#47627b;display:block;margin-bottom:9px}.card i{font:24px Arial}#more{margin:48px auto 0;display:block;padding:16px 32px}#more[hidden]{display:none}#studio{background:#e9edf0}.team{grid-template-columns:repeat(4,1fr);margin-top:42px}.team img{aspect-ratio:1;height:auto;margin-bottom:16px}.team b{font:normal 23px Georgia}.team p,.steps p{font-size:15px;color:#4d5e6e}.steps{grid-template-columns:repeat(3,1fr);margin-top:50px}.steps div{border-top:1px solid #98a6ad;padding-top:22px}h3{font-size:34px;margin:20px 0}#contact,footer{color:white;background:#123459}#contact{display:grid;grid-template-columns:1fr 1fr;gap:5vw}#contact p{max-width:440px;color:#dae4ef}input,textarea{font:inherit;color:white;border:0;border-bottom:1px solid #fff7;background:none;padding:15px 0;width:100%;border-radius:0;margin-bottom:18px}textarea{resize:vertical}::placeholder{color:#c5d2df}footer{padding:30px var(--pad);border-top:1px solid #fff4}
-dialog{width:100%;height:100dvh;max-width:none;max-height:none;border:0;margin:0;padding:0;color:white;background:#101e2b}dialog[open]{display:grid;grid-template-columns:2fr 1fr;align-items:center}body:has(dialog[open]){overflow:hidden}.close{position:absolute;top:18px;right:18px;background:#102337b0;z-index:2}#photo{width:100%;height:85dvh;object-fit:contain}aside{padding:4vw}aside h2{font-size:clamp(34px,3.5vw,62px);margin-top:20px}aside p{color:#d8dfe6}.viewer{text-align:center}.viewer .arrows{justify-content:center;margin-top:12px}#menu{display:none}
-@media(max-width:850px){header{height:80px}nav{display:none}#menu{display:block;font-size:24px}nav.show{position:absolute;display:grid;top:100%;left:0;width:100%;padding:25px;background:#142f4e;gap:24px}.brand{font-size:17px;gap:7px}.brand small{font-size:6px}.brand img{width:39px}header .pill{margin-left:auto;font-size:12px;padding:10px 13px;gap:8px}header{gap:12px}.team{grid-template-columns:1fr 1fr}.steps,#contact{grid-template-columns:1fr}dialog[open]{display:block}#photo{height:52dvh}aside{padding:28px 6vw}.bottom small{display:none}}
-@media(max-width:620px){body{--pad:5.4vw}#home{min-height:93svh}h1{font-size:11.6vw;line-height:1.04}.intro p{font-size:16px}.intro{padding:60px 0}.label,small{font-size:10px}.bottom{gap:8px;padding:19px 0}#caption{font-size:14px;text-align:left}#count{margin:0;font-size:11px}.arrows button{width:39px;height:39px}.arrows{gap:7px}section{padding:56px var(--pad)}#grid{grid-template-columns:1fr;gap:32px}#filters{margin:26px 0}#filters button{padding:10px 12px;font-size:13px}.team{gap:24px 14px}.team b{font-size:19px}.team p{font-size:13px}.steps{gap:14px}footer{flex-wrap:wrap}header .pill span{display:none}.pic{margin-bottom:14px}#total{display:none}#home:before{background:linear-gradient(90deg,#09111ca1,#10141c22),linear-gradient(#1115,transparent,#09111c99)}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-em{font:normal 1.15em Arial;display:inline-block;transform:rotate(-45deg)}.card i em{font-size:22px}</style>
-<body><script>document.addEventListener('error',e=>{let img=e.target;if(img.tagName==='IMG'&&img.src.startsWith(location.origin+'/')&&location.protocol==='https:')img.src='https://raw.githubusercontent.com/STEP3DLab/STEP_3D/main/trifoti-studio/'+img.src.split('/').pop()},true)</script><main><div id="home"><img id="scene" src="94.webp" alt="Гостиная в ЖК iLove">
-<header><a href="#home" class="brand"><img src="mark.webp" alt=""><div>ТРИФОТИ<small>Творческий комбинат</small></div></a>
-<nav><a href="#projects">Проекты</a><a href="#studio">Команда</a><a href="#process">Как работаем</a><a href="#contact">Контакты</a></nav><a class="pill" href="#contact">Обсудить проект <span><em>→</em></span></a><button id="menu" aria-label="Меню">☰</button></header>
-<div class="intro"><div class="label">Студия дизайна и скульптуры · Москва</div>
-<h1>Интерьеры<br>и арт-объекты</h1><p>Проектируем жилые и общественные пространства. Создаём скульптуры, панно и награды на заказ.</p><a href="#projects" class="pill white">Смотреть проекты <span>↓</span></a></div>
-<div class="row bottom"><div><small>В кадре</small><button id="caption"></button></div><div class="arrows"><span id="count"></span><button aria-label="Предыдущий проект" onclick="slide(-1)">←</button><button aria-label="Следующий проект" onclick="slide(1)">→</button></div></div></div>
-<section id="projects"><div class="row"><h2>Избранные проекты</h2><small id="total"></small></div><div id="filters"></div><div id="grid"></div><button id="more">Показать ещё ↓</button></section>
-<section id="studio"><h2>Команда ТРИФОТИ</h2><p>Над пространством, пластикой и конструкцией объекта работаем вместе.<br>Можно заказать весь интерьер или отдельную вещь по своему эскизу.</p>
-<div class="team"></div></section>
-<section id="process"><h2>Как работаем</h2><div class="steps"><div><small>01 / Задача</small><h3>Обсуждаем идею</h3><p>Пришлите план помещения, эскиз или пример из портфолио. Уточним размеры, сроки и бюджет, предложим состав работ.</p></div><div><small>02 / Проект</small><h3>Показываем решение</h3><p>Для интерьера подготовим планировку и визуализации. Для скульптуры или награды согласуем форму в 3D, материал и образец отделки.</p></div><div><small>03 / Реализация</small><h3>Передаём результат</h3><p>По интерьеру передадим согласованный комплект чертежей. Для предметов организуем изготовление, проверим детали и обсудим доставку и монтаж.</p></div></div></section>
-<section id="contact"><div><h2>Обсудим проект?</h2><p>Расскажите, что хотите создать. Если есть план, фотографии или эскизы, приложите их в чате.</p><a href="https://t.me/step_3d_mngr">Написать менеджеру в Telegram <em>→</em></a></div><div><label for="idea">Ваша задача</label><textarea rows="3" id="idea" maxlength="700" placeholder="Например, нужно панно для холла отеля"></textarea><input id="details" aria-label="Размеры и срок" placeholder="Размеры, город и желаемый срок" maxlength="150"><a id="send" class="pill white" href="https://t.me/step_3d_mngr">Продолжить в Telegram <span><em>→</em></span></a><p style="font-size:13px">Откроется чат с черновиком. Вы сможете проверить сообщение перед отправкой.</p></div></section></main>
-<footer>© ТРИФОТИ · Москва <a href="https://step3dlab.github.io/STEP_3D/trifoti/warm/portfolio.html">Архив работ <em>→</em></a><a href="#home">Наверх ↑</a></footer>
-<dialog><button class="close" aria-label="Закрыть" onclick="this.parentNode.close()">×</button><div class="viewer"><img id="photo"><div class="arrows"><button onclick="frame(-1)" aria-label="Назад">←</button><span id="num"></span><button onclick="frame(1)" aria-label="Далее">→</button></div></div><aside><small id="cat"></small><h2 id="title"></h2><p id="desc"></p><button class="pill white" id="like">Обсудить похожий проект <em>→</em></button></aside></dialog>
-<script>
-const $=s=>document.querySelector(s), d=$('dialog'), types=['Все','Интерьеры','Арт-объекты','Скульптура','Награды','Макеты','Предметы']
-const projects=[
-['ЖК iLove',1,'94 95 87 102 135','Оливковый диван задаёт цвет гостиной. В спальнях ту же мягкость поддерживают округлые изголовья и тёплый рассеянный свет. Визуализации интерьера.'],
-['Рельефные панно RED7',2,'ring-installed copper-detail finishing','Два решения для интерьера. На синем кольце свет подчёркивает каждую грань рельефа, на медном панно проявляет глубину узора. Отделка в мастерской и результат после монтажа. STEP 3D / X.Lab.'],
-['Премия СТД России',4,'award-series view-35','Крылья образуют силуэт статуэтки. Серию напечатали на 3D-принтере и вручили в Театральном центре «На Страстном». Проект команды Технопарка РГСУ из портфолио STEP 3D.'],
-['Дом в Раздорах',1,'65 67 62 57 60','В домашнем зале зеркала продолжают линию панорамных окон. В кабинете тёмные стеллажи обрамляют рабочую зону. Визуализации двух помещений.'],
-['Городская скульптура',3,'view-46','Две фигуры на уровне пешеходов. Расстояние между ними оставляет прохожему место внутри композиции.'],
-['ЖК «Алиса»',1,'143 146 154','Светлая гостиная с парными светильниками и молдингами. В столовой ритм стен продолжают вертикали тёмной мебели. Визуализации.'],
-['Фигурные шахматы',6,'view-59','У каждой фигуры свой силуэт. На контрастной доске хорошо видны различия в высоте, пластике и деталях миниатюр.'],
-['ЖК «1147»',1,'74 81 79','Стеклянная перегородка отделяет рабочую зону и пропускает свет. Чёрная сетка профилей объединяет её с мебелью и светильниками. Визуализации.'],
-['Лампа для «Последней сказки»',2,'view-01','Реквизит для мюзикла. На синем корпусе золотой орнамент подчёркивает изгибы лампы и вытянутый носик.'],
-['Кубок Спартакиады РТО',4,'trophy','Переходящий кубок с лавровым венком и основанием для табличек победителей. Разработка и производство STEP 3D, 2026 год.'],
-['Знаменка',1,'182 203 198','Вестибюль с кольцевым светом и зеленью и варианты оформления столовой для сотрудников. Фотография и проектные визуализации.'],
-['Архитектурные миниатюры',5,'view-24 view-20','Два примера работы в масштабе. В первом внимание сосредоточено на деталях кирпичного фасада и башни, во втором — на форме купола.'],
-['Восстановление памятника',3,'result model-angle','Цифровая модель и восстановленная скульптурная группа. На модели можно рассмотреть позы и взаимное расположение фигур до переноса в материал. STEP 3D.'],
-['Зимний сад',1,'275 279','Прозрачная кровля над зоной отдыха. Плетёная мебель и растения продолжают сад внутри дома.'],
-['Квартира на Тульской',1,'216 210 221','Светлое дерево, белые фасады и спокойная палитра объединяют гостиную, спальню и санузел. Визуализации.'],
-['Декоративный рельеф',2,'view-48','Силуэт складывается из переплетённых линий. Просветы между ними оставляют видимой поверхность стены.'],
-['Квартира в Филях',1,'230 235 227','Открытые полки, встроенная мебель и локальная подсветка в разных комнатах одной квартиры. Визуализации.'],
-['«Гармония»',3,'view-57','Фигура вписана в окружность. На тёмном фоне особенно заметны пропорции тела и тонкая линия обрамления.'],
-['ЖК «Суббота»',1,'160 166 19 22','Подборка интерьеров жилого комплекса. В общей зоне открыты фактура дерева и цвет кухни, в спальне акцент перенесён на стену за изголовьем.'],
-['Интерьерные решётки',6,'view-61','Геометрический орнамент превращает вентиляционную решётку в декоративную вставку. Рисунок повторяется по всей длине изделия.'],
-['Тарасовка',1,'311 308','Зимний сад под высокой остеклённой крышей. Деревянные балки и вертикальное озеленение подчёркивают высоту помещения.'],
-['Квартира у Молодёжной',1,'31 33 32','Классический интерьер со светлыми стенами. Тёмные столы и стулья выделяют обеденную группу.'],
-['Гостиная с каменной отделкой',1,'293 286','Мягкая группа вокруг круглого стола и кухня со встроенным освещением. Фотографии готового интерьера.']
-].map(([name,t,imgs,copy],id)=>({name,t,imgs:imgs.split(' '),copy,id}))
-let hero=0,current,pos,category=0,limit=6
-function slide(n){hero=(hero+n+4)%4;let p=projects[[0,3,5,7][hero]];$('#scene').src=p.imgs[0]+'.webp';$('#scene').alt=p.name;$('#caption').innerHTML=p.name+' <em>→</em>';$('#caption').onclick=()=>show(p.id);$('#count').textContent='0'+(hero+1)+' / 04'}slide(0)
-function render(){
-let arr=projects.filter(p=>!category||p.t===category)
-$('#filters').innerHTML=types.map((t,i)=>'<button class="'+(category===i?'active':'')+'" aria-pressed="'+(category===i)+'" onclick="category='+i+';limit=6;render()">'+t+'</button>').join('')
-$('#total').textContent='В подборке / '+arr.length
-$('#grid').innerHTML=arr.slice(0,limit).map(p=>'<button class="card" onclick="show('+p.id+')"><span class="pic"><img loading="lazy" src="'+p.imgs[0]+'.webp" alt="'+p.name+'"></span><small>'+types[p.t]+' &nbsp; / &nbsp; '+String(p.imgs.length).padStart(2,'0')+' фото</small><span class="row"><strong>'+p.name+'</strong><i><em>→</em></i></span></button>').join('')
-$('#more').hidden=limit>=arr.length
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ТРИФОТИ — дизайн интерьеров, скульптура и арт-объекты в Москве</title>
+<meta name="description" content="Дизайн интерьеров квартир и домов, авторские панно, скульптура, награды и макеты. Выберите работы из портфолио ТРИФОТИ и обсудите стоимость с командой.">
+<meta name="theme-color" content="#111f30">
+<link rel="canonical" href="https://step3dlab.github.io/STEP_3D/trifoti-studio/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ТРИФОТИ · Интерьеры и арт-объекты">
+<meta property="og:description" content="От гостиной в ЖК iLove до арт-объектов для RED7 и наград для театральной премии. 28 проектов творческого комбината в Москве.">
+<meta property="og:url" content="https://step3dlab.github.io/STEP_3D/trifoti-studio/">
+<meta property="og:image" content="https://step3dlab.github.io/STEP_3D/trifoti-studio/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<link rel="icon" type="image/webp" href="mark.webp">
+<link rel="preload" href="94.webp" as="image" fetchpriority="high">
+<link rel="preload" href="serif-cyrillic-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="serif-cyrillic-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="sans-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:Manrope;src:url(sans-latin.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Manrope;src:url(sans-cyrillic.woff2) format("woff2");font-weight:200 800;unicode-range:U+0400-045F,U+0490-0491,U+2116;font-display:swap}
+@font-face{font-family:Cormorant;src:url(serif-latin-normal.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Cormorant;src:url(serif-cyrillic-normal.woff2);font-weight:500;font-display:swap;unicode-range:U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:Cormorant;src:url(serif-latin-italic.woff2);font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:Cormorant;src:url(serif-cyrillic-italic.woff2);font-weight:500;font-style:italic;font-display:swap;unicode-range:U+0400-045F,U+0490-0491,U+2116}
+:root{--paper:#fafaf8;--ink:#101f30;--navy:#132c49;--mid:#485967;--edge:#cfd5da;--ice:#9dd3f3;--bar:90px;--gap:clamp(20px,2.2vw,46px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:74px;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);background:var(--paper);font:500 1rem/1.55 Manrope,Arial,sans-serif;letter-spacing:-.011em}
+[hidden]{display:none!important}a,button{display:inline-flex;align-items:center;justify-content:center;gap:.65em;font:inherit;color:inherit;text-decoration:none;cursor:pointer;background:none;border:none;padding:0;transition:background .25s,color .25s,border-color .25s,opacity .25s;touch-action:manipulation}
+p,h1,h2,h3{margin:0}h1,h2{font:500 clamp(3.5rem,5.55vw,7.5rem)/.98 Cormorant,Georgia,serif;letter-spacing:-.032em;text-wrap:balance}h3{font-size:1.18rem;letter-spacing:-.03em;line-height:1.25;font-weight:650}
+h2 em{color:#375574}img{display:block;max-width:100%}button svg,a svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid #599fdd;outline-offset:4px}::selection{color:var(--ink);background:#b5e4fd}
+.skip{position:fixed;z-index:100;top:-120px;background:white;padding:1rem}.skip:focus{top:12px}.wrap{width:min(89.5%,1700px);margin-inline:auto}.block{padding-block:clamp(76px,7.6vw,155px)}
+.btn,.circle,.icon-btn{border-radius:999px;font-weight:650;white-space:nowrap}.btn{font-size:.97rem;min-height:54px;padding:0 29px;gap:14px;border:1px solid transparent;letter-spacing:-.018em}.ink{background:var(--navy);color:white}.light{background:white;color:var(--ink)}.outline{border-color:#a4b1bd}.glass{color:white;border-color:#ffffff99}.icon-btn{width:44px;height:44px}.icon-btn svg{width:24px;height:24px}
+.circle{border:1px solid #ffffff85;color:white;width:46px;height:46px;flex:none}.circle svg{width:22px;height:22px}.link{font-size:.95rem;font-weight:650;min-height:44px}.link svg{width:19px;height:19px}
+#topbar{position:fixed;inset:0 0 auto;z-index:9;color:white;transition:background .3s,box-shadow .3s}
+.bar,.actions,nav,.section-top,.row,.showcase,.slide-controls,.pages,.slide-selection,.thumbs,.caption,.pick-title,footer{display:flex;align-items:center}
+.bar,.section-top,.showcase,.row,.caption,.pick-title,footer{justify-content:space-between}.bar{height:var(--bar);border-bottom:1px solid #ffffff4d;transition:height .3s}
+#topbar.solid,#topbar.open{background:#10243bef;backdrop-filter:blur(16px);box-shadow:0 2px 16px #14233b12}#topbar.solid .bar,#topbar.open .bar{height:74px;border-color:transparent}
+.brand{text-align:left;gap:12px;font-weight:800;letter-spacing:.035em;font-size:1.58rem;line-height:1.2}
+.brand img{border-radius:50%}.brand small{display:block;text-transform:uppercase;letter-spacing:.088em;font-size:.61rem;font-weight:600;margin-top:3px}
+nav{gap:clamp(18px,2.75vw,56px);font-size:.94rem;font-weight:550}nav a{position:relative;padding:12px 0}nav a:after{content:'';position:absolute;bottom:7px;left:0;width:0;border-bottom:1px solid;transition:width .2s}
+.actions{gap:clamp(10px,1.6vw,35px)}.bar .btn{min-height:46px;font-size:.9rem;padding:0 23px}#saved{position:relative}#badge{position:absolute;right:-3px;top:0;background:var(--ice);color:#0b2139;font-size:.75rem;line-height:19px;min-width:19px;border-radius:50px}.menu-btn{display:none}
+#home{isolation:isolate;position:relative;overflow:hidden;background:#1e211e;color:#fff;transition:background .4s}
+.scene,.scene:after{position:absolute;inset:0;z-index:-1}
+.scene img{position:absolute;right:0;top:0;height:100%;width:100%;object-fit:cover;object-position:50% 56%}
+.scene:after{content:"";z-index:1;background:linear-gradient(90deg,rgba(8,16,24,.78),rgba(9,17,26,.62) 34%,rgba(10,20,25,.06) 76%),linear-gradient(180deg,#070f1b87,transparent 28%,transparent 60%,#070e17ad)}
+#home.product{background:#1b222e}#home.gold{background:#211711}
+.product .scene img,.gold .scene img{width:59%;object-position:center;mask-image:linear-gradient(90deg,transparent,black 25%);object-fit:contain;mask-composite:intersect}
+.gold .scene img{width:65%;object-fit:cover}.product .scene img{mask-image:linear-gradient(90deg,transparent,black 25%,black 80%,transparent),linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+.cover{min-height:max(695px,94svh);display:flex;flex-direction:column;padding-top:var(--bar);padding-bottom:clamp(28px,4.5svh,60px)}
+.intro{margin:auto 0;padding-block:clamp(60px,7vh,130px)}
+.kicker{display:flex;align-items:center;gap:14px;font-weight:650;font-size:.765rem;line-height:1.6;letter-spacing:.15em;text-transform:uppercase}
+.kicker:before{content:'';height:1px;width:35px;background:currentColor}.kicker span{display:flex;gap:14px;align-items:center}.kicker span:before{content:'';width:4px;height:4px;border-radius:50%;background:var(--ice)}
+h1{font-size:clamp(5.8rem,min(8.65vw,14.3svh),11rem);line-height:.93;margin:clamp(24px,3.3svh,50px) 0 32px -.04em;letter-spacing:-.03em}h1 em{font-weight:500;letter-spacing:-.035em}
+.lead{font-size:clamp(1rem,1.25vw,1.4rem);max-width:28.4em;line-height:1.55;text-wrap:pretty;color:#fffffff5;letter-spacing:0}
+.intro .btn{margin-top:clamp(26px,3.8svh,55px);min-height:58px}.intro .btn svg{width:18px}
+.slide-controls{gap:10px}.pages{margin-left:16px;gap:16px;font-size:.875rem;font-variant-numeric:tabular-nums;color:#fff9}.pages #curr{color:white}.track{width:clamp(70px,8vw,160px);height:1px;background:#fff6}.track i{width:25%;display:block;height:2px;background:white;transition:transform .35s}
+.slide-selection{gap:26px}.current-work{display:grid;text-align:right;justify-items:end;gap:2px;font-size:1.08rem;font-weight:650}.current-work small{font-size:.83rem;color:#fffe;font-weight:450;border-bottom:1px solid #fff6}
+.thumbs{gap:11px}.thumbs button{width:clamp(72px,6.4vw,118px);aspect-ratio:1.46;border:1px solid transparent;padding:3px;opacity:.78;border-radius:5px}
+.thumbs img{width:100%;height:100%;object-fit:cover;border-radius:2px}.thumbs [aria-pressed=true]{border-color:white;opacity:1}
+#projects{padding-top:clamp(64px,6vw,112px)}.section-top{gap:20px}sup{font:550 1rem Manrope,Arial,sans-serif;vertical-align:top;display:inline-block;margin:.65em 0 0 .65em;letter-spacing:0}
+#filters{display:flex;flex-wrap:wrap;gap:8px;margin:36px 0}
+#filters button{font-size:.92rem;padding:10px 19px;border:1px solid var(--edge);border-radius:40px;min-height:44px}
+#filters [aria-pressed=true]{color:white;background:var(--navy);border-color:var(--navy)}
+#grid{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(38px,3.8vw,72px) var(--gap)}
+.card{grid-column:span 7;position:relative;min-width:0}.card:nth-child(4n+2),.card:nth-child(4n+3){grid-column:span 5}
+.card:only-child{grid-column:span 7}.tile{text-align:left;display:block;width:100%;white-space:normal}
+.shot{display:block;position:relative;overflow:hidden;background:#e1e4e5;height:clamp(320px,32vw,650px);border-radius:4px}
+.shot img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.65,.35,1)}
+.shot.fit img{object-fit:contain}.shot .circle{display:grid;place-items:center;position:absolute;bottom:18px;left:18px;background:#12233870;opacity:0;transition:.25s}
+.fave{position:absolute;right:16px;top:16px;border:0;background:#0c192c65;backdrop-filter:blur(10px);width:44px;height:44px}.fave[aria-pressed=true]{background:white;color:var(--navy)}[aria-pressed=true] svg:has(use[href="#heart"]){fill:currentColor}
+.project-meta{display:flex;align-items:center;gap:12px;justify-content:space-between;color:var(--mid);font-size:.875rem;margin:17px 0 6px}
+.project-meta span{display:flex;align-items:center;gap:8px}.project-meta svg{width:17px;height:17px}.tile strong{font-weight:600;font-size:clamp(1.35rem,1.9vw,2.1rem);letter-spacing:-.045em;line-height:1.25}
+.center{text-align:center}.center .btn{margin-top:50px}
+#case,#contact{background:#122a44;color:white}
+.case-inner{display:grid;grid-template-columns:40% 53%;justify-content:space-between;align-items:center;padding-block:clamp(62px,6vw,110px)}
+.story h2,.split h2:not(:first-child),#contact h2{margin-top:26px}
+.story h2 em,#contact h2 em{color:#bfd8eb}
+.story>p:not(.kicker),.service-note,.contact-body p:not(.kicker){max-width:30em;font-size:1.04rem;line-height:1.65;margin:24px 0;color:#dce6ef}
+#stages{display:flex;gap:clamp(14px,1.8vw,34px);margin-top:36px;border-bottom:1px solid #fff4}#stages button{padding:0 0 12px;color:#ccdae7;font-size:.96rem;position:relative}#stages button[aria-pressed=true]{color:white;font-weight:700}#stages button[aria-pressed=true]:after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--ice)}
+.story #stageText{font-size:1rem;min-height:4.8em}
+.story-photo>button{display:block;position:relative;width:100%;aspect-ratio:1.21;background:#1a3655}.story-photo img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;border-radius:3px}
+.story-photo .circle{position:absolute;bottom:18px;right:18px;background:#132e4b88;display:grid;place-items:center}
+.story-photo p{display:flex;justify-content:space-between;color:#cedbe6;margin-top:12px;font-size:.875rem}
+.split{display:grid;grid-template-columns:38% 55%;justify-content:space-between}
+.service-note{color:var(--mid);max-width:24em}
+details{border-bottom:1px solid var(--edge);padding-bottom:1px}details:first-child{border-top:1px solid var(--edge)}
+summary{font-size:clamp(1.12rem,1.68vw,2.2rem);line-height:1.32;font-weight:600;letter-spacing:-.035em;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 0}
+summary::-webkit-details-marker{display:none}summary:after{content:'';background:linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat;width:20px;height:20px;flex:none;transition:transform .25s}details[open]>summary:after{transform:rotate(45deg)}
+details p{max-width:40em;margin:0 0 22px;color:var(--mid);line-height:1.72}details .row{margin:22px 0 28px;justify-content:flex-start;gap:25px}.row .link{border-bottom:1px solid #6a7b89}
+#studio{border-block:1px solid var(--edge)}#people{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);margin-top:48px}
+.person img{aspect-ratio:1/1.15;width:100%;object-fit:cover;object-position:50% 35%;filter:grayscale(1);transition:filter .5s;border-radius:3px}
+.person h3{margin:22px 0 6px;font-size:clamp(1.12rem,1.6vw,1.8rem);letter-spacing:-.035em}
+.person strong{display:block;font-size:.88rem;color:#395c7a;font-weight:650}.person p{font-size:1rem;margin:16px 0 8px;color:var(--mid)}
+.person .link{font-size:.89rem;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#b6bec7;text-align:left}
+#faq summary{font-size:clamp(1.1rem,1.4vw,1.65rem)}
+.contact-body{display:grid;grid-template-columns:60% 31%;align-items:center;justify-content:space-between;padding-block:clamp(75px,7.8vw,140px)}
+.contact-body h2{font-size:clamp(3.4rem,6.4vw,8.2rem)}
+.contact-body p:not(.kicker){margin:26px 0 32px}
+.channels a{display:flex;border-top:1px solid #ffffff42;font-size:clamp(1.15rem,1.72vw,2.2rem);padding:16px 0;justify-content:space-between}
+.channels p:not(.kicker){font-size:.9rem;margin:0 0 16px;color:#bdcee0}
+footer{border-top:1px solid #fff4;padding:28px 0;font-size:.92rem}footer>.brand{font-size:1.32rem}footer .brand small{font-size:.52rem}
+html:has(dialog[open]){overflow:hidden}
+dialog{background:var(--paper);color:var(--ink);padding:0;border:0;max-width:none;max-height:none;overscroll-behavior:contain}
+dialog::backdrop{background:#060e18bf;backdrop-filter:blur(5px)}
+dialog[open]{animation:reveal .25s both}@keyframes reveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.close{position:absolute;z-index:4;right:15px;top:15px;color:var(--ink);background:#fff;border-color:var(--edge)}
+#gallery{width:min(94vw,1670px);height:min(89dvh,1000px);border-radius:8px}
+.gal-shell{display:grid;grid-template-columns:62% 38%;height:100%}
+.gal-media{background:#0b1421;color:white;min-width:0;min-height:0;display:flex;flex-direction:column;padding:20px}
+#view{position:relative;min-height:0;flex:auto}#expand{position:absolute;inset:0;cursor:zoom-in;width:100%;height:100%}
+#expand img{width:100%;height:100%;object-fit:contain}#expand span{display:grid;place-items:center;position:absolute;bottom:8px;right:8px;background:#0d1b2b88}
+.side{position:absolute;top:50%;transform:translateY(-50%);background:#0d1b2ba8}.side.prev{left:8px}.side.next{right:8px}
+.caption{font-size:.9rem;gap:14px;margin:14px 0 2px;color:#e2ebf5}#number{flex:none}
+#film{display:flex;gap:8px;padding-top:14px;overflow:auto}#film:empty{display:none}#film button{width:72px;height:54px;flex:none;opacity:.52;border:1px solid transparent;padding:2px;border-radius:3px}#film img{width:100%;height:100%;object-fit:cover}#film [aria-pressed=true]{opacity:1;border-color:white}
+.gal-text{min-width:0;overflow:auto;padding:clamp(62px,5vw,100px) clamp(24px,3.1vw,60px) 35px;scrollbar-width:thin}
+.gal-text h2{font-size:clamp(2.4rem,3.6vw,4.7rem);margin:18px 0 24px}
+.gal-text p{color:var(--mid);line-height:1.65}
+.gal-text h3{margin:24px 0 8px;font-size:1.02rem}
+#credit{font-size:.9rem;margin:18px 0 28px;color:#395f80}
+#similar,#telegram{width:100%}
+.gal-text .row,#request .row{margin:10px 0 22px;flex-wrap:wrap;gap:6px}
+.gal-text .row .link,#request .row .link{border:none;font-size:.9rem}
+.next-project{border-top:1px solid var(--edge);text-align:left;justify-content:space-between;width:100%;padding:22px 0}
+#zoom{width:100vw;height:100dvh;background:#060b11;color:white}#zoom .close{color:white;background:#08152396;border-color:#ffffff70;position:fixed}
+.zoom-box{height:100%;width:100%;overflow:auto;display:grid;place-items:center;padding-block:42px 56px}
+#zoomImg{object-fit:contain;max-height:calc(100dvh - 98px);cursor:zoom-in}
+.zoomed #zoomImg{max-height:none;max-width:none;min-width:160vw;cursor:zoom-out}
+#zoomCaption{position:absolute;bottom:0;left:0;width:100%;text-align:center;padding:13px;background:#050b15bc;font-size:.9rem;pointer-events:none}
+#brief{margin:0 0 0 auto;width:min(540px,100vw);height:100dvh;padding:50px clamp(24px,3.3vw,54px) 38px}
+#brief h2{font-size:clamp(2.7rem,3.5vw,3.8rem);margin:16px 0}
+.brief-hint{color:var(--mid);margin-bottom:18px}
+.pick-title .link{font-size:.9rem;color:#265585;text-decoration:underline;text-underline-offset:4px}
+#chosen{border-bottom:1px solid var(--edge);padding-bottom:14px}.empty{color:var(--mid);font-size:.94rem}
+.choice{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.9rem;padding:4px 0}
+.choice div{display:flex;align-items:center;gap:12px}.choice img{width:55px;height:43px;object-fit:cover}.choice button{flex:none}
+form label{font-size:.92rem;font-weight:650;display:block;margin:20px 0 7px}
+input,textarea,select{display:block;width:100%;font:inherit;color:var(--ink);background:white;border:1px solid #bdc9d3;padding:12px 14px;border-radius:6px;resize:vertical}
+select{appearance:none;padding-right:36px;cursor:pointer}.select{position:relative}.select:after{content:'';position:absolute;width:8px;height:8px;border:solid currentColor;border-width:0 1.5px 1.5px 0;right:18px;top:40%;transform:rotate(45deg);pointer-events:none}
+#summary summary{font-size:.94rem;font-weight:600;letter-spacing:0;padding:18px 0}#summary summary:after{width:15px;height:15px}#summary details{border:none}
+#draft{font-size:1rem;margin-bottom:16px}
+.privacy{color:var(--mid);font-size:.87rem}
+#notification{position:fixed;z-index:50;bottom:24px;left:50%;transform:translateX(-50%);background:#122c48;color:white;box-shadow:0 6px 32px #0002;font-weight:550;font-size:.94rem;border-radius:10px;text-align:center;width:max-content;max-width:90%;padding:14px 24px;pointer-events:none;transition:opacity .2s}
+#notification:empty{opacity:0}
+@media(hover:hover){
+.btn.light:hover,.btn.ink:hover{background:#b6def8;color:#0b2744}.btn.outline:hover{background:var(--ink);color:white}
+.glass:hover,.circle:hover,.icon-btn:hover{background:white;color:var(--navy);border-color:white}
+.close:hover,.choice .icon-btn:hover{background:#ddecfd}
+nav a:hover:after,nav a[aria-current=true]:after{width:100%}
+.link:hover,summary:hover{color:#346893}.current-work:hover,.channels a:hover,footer a:hover{color:var(--ice)}
+.thumbs button:hover,#film button:hover{opacity:1}#filters button:hover{border-color:var(--ink)}
+.tile:hover img{transform:scale(1.04)}.tile:hover .circle{opacity:1}
+.person:hover img{filter:none}
 }
-$('#more').onclick=()=>{limit+=6;render()};render()
-function show(i){current=projects[i];pos=0;frame(0);$('#cat').textContent=types[current.t];$('#title').textContent=current.name;$('#desc').textContent=current.copy;d.showModal();d.scrollTop=0}
-function frame(n){let a=current.imgs;pos=(pos+n+a.length)%a.length;$('#photo').src=a[pos]+'.webp';$('#photo').alt=current.name+' — '+(pos+1);$('#num').textContent=(pos+1)+' / '+a.length;$('.viewer .arrows').style.display=a.length===1?'none':'flex'}
-d.onkeydown=e=>{if(e.key==='ArrowLeft')frame(-1);if(e.key==='ArrowRight')frame(1)}
-function swipe(el,fn){let x;el.ontouchstart=e=>x=e.touches[0].clientX;el.ontouchend=e=>{let diff=x-e.changedTouches[0].clientX;if(Math.abs(diff)>65)fn(Math.sign(diff))}}
-swipe($('#photo'),frame);swipe($('#home'),slide)
-$('#menu').onclick=()=>$('nav').classList.toggle('show');$('nav').onclick=()=>$('nav').classList.remove('show')
-$('.team').innerHTML=[['fedor-parshin','Фёдор Паршин','Художник-скульптор'],['oksana-vetrova','Оксана Ветрова','Дизайн интерьеров'],['khristina-ponkratova','Христина Понкратова','Реверсивный инжиниринг и 3D-печать'],['vladimir-ganshin','Владимир Ганьшин','Инженерия и прототипирование']].map(([s,n,r])=>'<div><img loading="lazy" alt="'+n+'" src="'+s+'.webp"><b>'+n+'</b><p>'+r+'</p></div>').join('')
+@media(min-width:1600px){.intro{padding-block:100px}.lead{max-width:30em}}
+@media(max-width:1100px){
+:root{--bar:80px}
+.wrap{width:91%}.brand{font-size:1.32rem;gap:9px}.brand img{width:45px;height:45px}.brand small{font-size:.52rem}nav{font-size:.88rem;gap:22px}
+.actions{gap:11px}.bar .btn{padding-inline:18px}.slide-selection{gap:15px}.thumbs{gap:6px}
+#people{grid-template-columns:repeat(2,1fr);row-gap:42px}.person img{aspect-ratio:1.12;object-position:center 31%}.person h3{font-size:1.36rem}
+.case-inner{grid-template-columns:44% 51%}.story-photo>button{aspect-ratio:.85}
+.gal-shell{grid-template-columns:56% 44%}.gal-text{padding:68px 25px 26px}.gal-media{padding:14px}.gal-text .row .link{font-size:.84rem}
+}
+@media(max-width:900px){
+.menu-btn{display:inline-flex;margin-right:-8px}
+nav{display:none}#topbar.open nav{display:flex;position:absolute;flex-direction:column;align-items:flex-start;gap:6px;left:0;right:0;top:100%;padding:16px 5% 30px;background:#10243b;font-size:1.15rem}
+#topbar.open{background:#10243b}.menu-btn[aria-expanded=true]{background:#ffffff15}
+#filters{gap:8px;margin:24px 0}#filters button{font-size:.875rem;padding:9px 14px}
+.cover{min-height:max(670px,89svh)}.intro{padding-block:75px}.lead{max-width:25em}
+.slide-controls{gap:6px}.pages{gap:9px;margin-left:7px}.track{width:44px}.current-work{font-size:.9rem}
+.thumbs button{width:57px}.case-inner{grid-template-columns:1fr 1fr;gap:28px}.split{grid-template-columns:35% 60%}
+h2{font-size:clamp(2.95rem,6.4vw,3.7rem)}.shot{height:32vw}
+.project-meta{font-size:.8rem}.fave{right:10px;top:10px}
+#stages{gap:14px}#stages button{font-size:.86rem}
+.contact-body{grid-template-columns:59% 36%}.contact-body h2{font-size:3.25rem}
+.gal-text .btn{font-size:.88rem;padding:0 15px}
+.gal-shell{display:block}.gal-media{height:55dvh}.gal-text{overflow:visible;padding:30px 6vw 42px}
+#gallery .close{position:fixed;right:calc(3vw + 12px);top:calc(5.5dvh + 12px);color:white;background:var(--navy)}
+}
+@media(max-width:700px){
+:root{--bar:72px}.wrap{width:89%}#topbar.solid .bar,#topbar.open .bar{height:65px}
+.brand{gap:7px;font-size:1.15rem}.brand small{font-size:.445rem}.brand img{width:39px;height:39px}
+.bar .btn{min-height:38px;padding:0 13px;font-size:.8rem}.actions{gap:4px}.bar .icon-btn{width:39px}.bar .icon-btn svg{width:21px}
+.cover{min-height:max(660px,93svh);padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.intro{padding:70px 0 52px}.kicker{font-size:.71rem;letter-spacing:.115em;gap:10px}.kicker:before{width:24px}.kicker span{gap:10px}
+h1{font-size:clamp(3.52rem,13.9vw,5.5rem);line-height:.94;margin:22px 0 18px}
+.lead{max-width:22em;text-wrap:pretty;font-size:1rem}
+.intro .btn{min-height:52px;margin-top:25px;padding:0 23px;font-size:.9rem}
+.scene img{object-position:56% center}.scene:after{background:linear-gradient(90deg,#07121ec4,#0e152039),linear-gradient(180deg,#07121e70,transparent 25%,#111d2659 52%,transparent 68%,#07131fda)}
+.product .scene img,.gold .scene img{width:100%;height:90%;object-fit:cover;object-position:center;mask-image:linear-gradient(transparent,black 25%,black 68%,transparent)}
+.showcase{align-items:flex-end;position:relative}.slide-controls{gap:9px}.slide-controls .circle{width:42px;height:42px}.pages{display:none}
+.current-work{position:absolute;bottom:calc(100% + 12px);left:0;display:flex;gap:10px;font-size:.95rem;text-align:left}.current-work small{font-size:.81rem}
+.thumbs button{width:clamp(45px,13.7vw,80px);aspect-ratio:1.22;padding:2px}.thumbs{gap:4px}
+.intro{padding-bottom:90px}h2{font-size:clamp(2.95rem,10.5vw,4.6rem)}.block,#projects{padding-block:57px}
+.section-top{gap:10px;align-items:flex-start;flex-direction:column}.section-top .link{font-size:.9rem;min-height:38px}
+sup{font-size:.85rem}.card,#grid .card{grid-column:1/-1}
+#filters{margin:12px 0 24px;gap:6px}#filters button{font-size:.82rem;min-height:39px;padding:8px 12px}
+.shot{height:68vw}.project-meta{font-size:.85rem;margin:14px 0 5px}.tile strong{font-size:1.42rem}#grid{row-gap:33px}.center .btn{margin-top:36px}
+.case-inner,.split,.contact-body{display:block;padding-block:58px}
+.story-photo{margin-top:28px}.story-photo>button{aspect-ratio:1.1}
+.story h2,.split h2:not(:first-child),#contact h2{margin-top:17px}.split h2 br,.story h2 br{display:none}
+.split h2 em:before,.story h2 em:before{content:' '}
+.story>p:not(.kicker),.service-note,.contact-body p:not(.kicker){font-size:1rem;margin:21px 0}
+#stages{gap:18px;margin-top:28px}#stages button{font-size:.92rem}.story #stageText{min-height:0}
+#serviceList,#faq h2{margin-bottom:24px}#serviceList{margin-top:28px;margin-bottom:0}summary{padding:20px 0}
+#people{gap:30px 16px;margin-top:30px}.person h3{font-size:1.1rem;margin-top:14px}.person .link{font-size:.87rem}.person img{aspect-ratio:.84}
+.person p{font-size:.95rem}.person strong{font-size:.83rem}.person p{margin:12px 0 0}
+.contact-body h2{font-size:3.2rem}.channels{margin-top:42px}.channels a{font-size:1.25rem}
+footer{flex-wrap:wrap;gap:20px;font-size:.88rem}footer>span{display:none}
+#gallery{width:100%;height:100dvh;border-radius:0}#gallery .close{right:10px;top:10px;width:41px;height:41px}
+.gal-media{height:54dvh;min-height:345px;padding:0 0 14px}.caption{margin:10px 16px 0;font-size:.8rem}#film{padding:10px 16px 0}#film button{width:59px;height:43px}
+.side{width:39px;height:39px}#expand span{width:36px;height:36px}.gal-text h2{font-size:2.55rem}.gal-text .btn{font-size:.95rem}
+}
+@media(max-width:470px){
+.bar{width:92%}.bar .btn{padding:0 11px;font-size:.75rem}.bar .icon-btn{width:34px}.actions{gap:5px}.brand img{width:36px;height:36px}.brand{font-size:1.03rem;gap:6px}.brand small{font-size:.404rem}
+.intro .kicker{font-size:.64rem;letter-spacing:.1em}.intro .kicker:before{width:17px}
+#people{grid-template-columns:1fr}.person{display:grid;grid-template-columns:110px auto;gap:0 16px;align-items:start}.person img{grid-row:1/4;aspect-ratio:.86}.person h3{margin:1px 0 4px;font-size:1.13rem}.person p{grid-column:1/-1;font-size:1rem}.person .link{grid-column:2;grid-row:3;justify-self:start}.person strong{font-size:.85rem}
+#filters button{font-size:.81rem;padding:7px 11px}.story h2{font-size:2.8rem}.intro{padding-top:52px}
+}
+@media(max-width:370px){.bar .brand span{font-size:.94rem}.bar .brand small{display:none}.bar .brand img{width:30px;height:30px}.bar .btn{padding:0 8px;font-size:.72rem}.actions{gap:2px}.intro .kicker span{display:none}.thumbs button{width:42px}.slide-controls .circle{width:39px;height:39px}.person{grid-template-columns:96px auto}.slide-controls{gap:6px}#stages{gap:11px}#stages button{font-size:.83rem}h1{font-size:3.1rem}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media(min-width:471px){.person{display:flex;flex-direction:column}.person .link{margin-top:auto;align-self:flex-start}}
+#brief .close{position:fixed;top:15px;right:18px}
+#brief{scroll-padding:70px 0}
+#request .btn:focus-visible{outline-offset:2px}
+#gallery .close{right:18px}
+@media(max-width:700px){html{scroll-padding-top:65px}#gallery .close{right:10px}}
+@media(max-width:450px){#brief{padding-top:55px}.privacy{padding-bottom:30px}}
+.menu-btn[aria-expanded="true"]{color:#fff;background:#ffffff20}
+.quick{font-size:.89rem;color:var(--mid);margin:8px 0 16px}.quick a{color:#1d4d79;font-weight:700;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+#chosen{max-height:210px;overflow:auto;scrollbar-width:thin}#gallery .close{background:#fafaf8}#summary summary{padding-block:20px}
+@media(max-width:900px){#gallery .close{background:#142c47df}}
+@media(max-width:365px){.intro .kicker{font-size:.66rem}.thumbs button{width:40px}.brand img{flex-shrink:0}.bar .btn{padding-inline:7px}.bar .icon-btn{width:32px}}
+@media(max-width:700px){.scene:after{background:linear-gradient(90deg,#07121ec4,#0e152050),linear-gradient(180deg,#07121e70,transparent 25%,#111d2670 52%,transparent 68%,#07131fda)}}
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="heart" viewBox="0 0 24 24"><path d="M20.5 5.2a5.4 5.4 0 0 0-7.65 0L12 6l-.85-.8a5.4 5.4 0 0 0-7.65 7.65L12 21l8.5-8.15a5.4 5.4 0 0 0 0-7.65Z"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M3 12h18m-9-9v18"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="tiles" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+<symbol id="ic-expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5 M6 11H3v10h18V11h-3"/></symbol>
+<symbol id="ic-telegram" viewBox="0 0 24 24"><path d="M2 10 22 2l-4 20-7-6-4 3v-6zM7 13l8-5-5 7 1 1"/></symbol>
+<symbol id="menuIcon" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></symbol>
+<symbol id="ic-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+</svg>
+<a class="skip" href="#projects">Перейти к работам</a>
+<header id="topbar">
+<div class="wrap bar">
+<a class="brand" href="#home" aria-label="ТРИФОТИ, главная"><img src="mark.webp" width="54" height="54" alt=""><span>ТРИФОТИ<small>Творческий комбинат</small></span></a>
+<nav id="menu" aria-label="Навигация">
+<a href="#projects">Портфолио</a><a href="#services">Услуги</a><a href="#studio">Команда</a><a href="#contact">Контакты</a>
+</nav>
+<div class="actions">
+<button id="saved" class="icon-btn" aria-label="Избранные проекты" title="Избранные проекты"><svg><use href="#heart"/></svg><span id="badge" hidden></span></button>
+<button class="btn glass" data-brief>Обсудить проект</button>
+<button class="icon-btn menu-btn" aria-controls="menu" aria-expanded="false" aria-label="Меню"><svg><use href="#menuIcon"/></svg></button>
+</div></div></header>
+<main>
+<section id="home" aria-labelledby="title">
+<div class="scene" aria-hidden="true">
+<img id="mainPhoto" src="94.webp" alt="" fetchpriority="high">
+</div>
+<div class="wrap cover">
+<div class="intro">
+<p class="kicker">Студия дизайна и скульптуры <span>Москва</span></p>
+<h1 id="title">Интерьеры<br><em>и арт-объекты</em></h1>
+<p class="lead">Проектируем квартиры, дома и&nbsp;общественные пространства. Создаём скульптуры, панно и&nbsp;награды на&nbsp;заказ.</p>
+<a class="btn light" href="#projects"><svg><use href="#tiles"/></svg>Смотреть портфолио</a>
+</div>
+<div class="showcase" role="group" aria-label="Проекты на обложке">
+<div class="slide-controls"><button id="prevHero" class="circle" aria-label="Предыдущая работа"><svg><use href="#prev"/></svg></button><button id="nextHero" class="circle" aria-label="Следующая работа"><svg><use href="#next"/></svg></button><div class="pages" aria-hidden="true"><span id="curr">01</span><span class="track"><i></i></span>04</div></div>
+<div class="slide-selection">
+<button class="current-work" id="openHero" data-project="ilove" aria-live="polite"><span>ЖК iLove</span><small>Открыть проект</small></button>
+<div class="thumbs">
+<button data-slide="0" aria-pressed="true" aria-label="ЖК iLove"><img src="thumb-94.webp" alt=""></button>
+<button data-slide="1" aria-pressed="false" aria-label="Награды СТД России"><img src="thumb-view-35.webp" alt=""></button>
+<button data-slide="2" aria-pressed="false" aria-label="Дом в Раздорах"><img src="thumb-65.webp" alt=""></button>
+<button data-slide="3" aria-pressed="false" aria-label="Статуэтка Перо"><img src="thumb-feather.webp" alt=""></button>
+</div></div>
+</div></div>
+</section>
 
-function update(){$('#send').href='https://t.me/step_3d_mngr?text='+encodeURIComponent(['Здравствуйте! Хочу обсудить проект с ТРИФОТИ.',$('#idea').value,$('#details').value].filter(Boolean).join('\n'))}
-$('#like').onclick=()=>{d.close();let s='Ориентир — '+current.name;if(!$('#idea').value.includes(s))$('#idea').value=($('#idea').value+'\n'+s).trim();update();location.hash='contact';$('#contact').scrollIntoView()}
-$('#idea').oninput=$('#details').oninput=update;update()
+<section id="projects" class="wrap block">
+<div class="section-top"><h2>Портфолио<sup id="workCount">28</sup></h2>
+<button class="link" id="openSaved"><svg><use href="#heart"/></svg>Моя подборка<span id="pickedCount"></span></button></div>
+<div id="filters" aria-label="Направления" role="group"></div>
+<div id="grid"></div>
+<div class="center"><button class="btn outline" id="more"></button></div>
+<noscript><p>Для просмотра интерактивной галереи включите JavaScript или откройте <a href="https://step3dlab.github.io/STEP_3D/trifoti/warm/portfolio.html">архив работ</a>.</p></noscript>
+</section>
+
+<section id="case" aria-labelledby="casetitle"><div class="wrap case-inner">
+<div class="story"><p class="kicker">Из мастерской</p>
+<h2 id="casetitle">Как создавали<br><em>панно RED7</em></h2>
+<p>Для холлов дома на&nbsp;проспекте Академика Сахарова, 7 создали два рельефных панно. Одно из&nbsp;них меняет цвет от&nbsp;лилового до&nbsp;синего, когда вы проходите мимо.</p>
+<div id="stages" role="group" aria-label="Этапы работы над панно">
+<button data-stage="0" aria-pressed="true">Сборка</button><button data-stage="1" aria-pressed="false">Отделка</button><button data-stage="2" aria-pressed="false">В интерьере</button>
+</div>
+<p id="stageText" aria-live="polite">Тонкие рёбра собрали по кругу. Изгиб и поворот каждого элемента задают рисунок всего кольца.</p>
+<button class="btn glass" data-project="red7">Смотреть проект</button>
+</div>
+<div class="story-photo"><button data-project="red7" data-n="3" aria-label="Открыть фотографию сборки"><img src="ring-workshop.webp" alt="Сборка круглого панно в мастерской" loading="lazy"><span class="circle"><svg><use href="#ic-expand"/></svg></span></button><p>Москва · RED7 <span>STEP 3D &nbsp;/&nbsp; X.Lab</span></p></div>
+</div></section>
+
+<section id="services" class="block wrap split">
+<div><p class="kicker">Услуги</p><h2>Что можно<br><em>заказать</em></h2><p class="service-note">Можно принести готовый эскиз или начать с&nbsp;идеи. Уточним задачу и&nbsp;предложим состав работ, сроки и&nbsp;стоимость.</p></div>
+<div id="serviceList"></div>
+</section>
+<section class="block wrap" id="studio">
+<div class="section-top"><h2>Команда <em>ТРИФОТИ</em></h2></div>
+<div id="people"></div>
+</section>
+<section class="block wrap split" id="faq">
+<h2>О заказе</h2>
+<div>
+<details><summary>С чего начать, если нет чертежей?</summary><p>Пришлите фотографию помещения или похожего предмета и назовите примерный размер. Можно отметить работы в портфолио сердцем и приложить подборку к запросу.</p></details>
+<details><summary>От чего зависит стоимость?</summary><p>Для интерьера важны площадь и состав проекта, от планировки до рабочих чертежей. Для предмета учитываем габариты, сложность формы, материал, отделку и количество экземпляров. Отдельно обсудим доставку и монтаж.</p></details>
+<details><summary>Как согласовать результат до изготовления?</summary><p>Интерьер покажем на планах и визуализациях, предмет — в виде эскиза или 3D-модели. Если важны цвет, фактура или точность сборки, предусмотрим образец или прототип и согласуем его стоимость.</p></details>
+<details><summary>Можно ли заказать один экземпляр?</summary><p>Да. Делаем и единичные объекты, и серии. Для наград к конкретной дате укажите день вручения, тираж и необходимость индивидуальных надписей.</p></details>
+</div>
+</section>
+<section id="contact">
+<div class="wrap">
+<div class="contact-body"><div>
+<p class="kicker">Связаться с командой</p>
+<h2>Обсудим <em>проект?</em></h2>
+<p>Опишите идею и&nbsp;приложите примеры из&nbsp;портфолио. Для предварительной оценки укажите размер и&nbsp;желаемый срок.</p>
+<button class="btn light" data-brief>Запросить расчёт</button>
+</div>
+<div class="channels"><p>Менеджер проектов · STEP 3D</p><a href="https://t.me/step_3d_mngr" target="_blank" rel="noopener">Telegram <svg><use href="#ic-telegram"/></svg></a><a href="tel:+79959009141">+7 995 900-91-41</a><a href="mailto:info@step3d.tech">info@step3d.tech</a></div>
+</div>
+<footer><a class="brand" href="#home"><img src="mark.webp" width="46" height="46" alt=""><span>ТРИФОТИ<small>Творческий комбинат</small></span></a><span>Москва · 2026</span><a href="#home">Наверх</a></footer>
+</div></section>
+</main>
+<dialog id="gallery" aria-labelledby="projectTitle">
+<div class="gal-shell">
+<button class="circle close" aria-label="Закрыть проект" data-close><svg><use href="#cross"/></svg></button>
+<div class="gal-media">
+<div id="view"><button id="expand" aria-label="Увеличить фото"><img id="large" alt=""><span class="circle"><svg><use href="#ic-expand"/></svg></span></button>
+<button class="circle side prev" aria-label="Предыдущее фото" data-step="-1"><svg><use href="#prev"/></svg></button>
+<button class="circle side next" aria-label="Следующее фото" data-step="1"><svg><use href="#next"/></svg></button>
+</div>
+<div class="caption" aria-live="polite"><span id="photoCaption"></span><span id="number"></span></div>
+<div id="film"></div>
+</div>
+<div class="gal-text">
+<div id="category" class="kicker"></div>
+<h2 id="projectTitle"></h2>
+<p id="story"></p><h3>Работа над проектом</h3><p id="scope"></p><div id="credit"></div>
+<button class="btn ink" id="similar">Обсудить похожий проект</button>
+<div class="row"><button id="saveProject" class="link"></button><button id="shareProject" class="link"><svg><use href="#share"/></svg>Ссылка</button></div>
+<button class="link next-project" id="nextCase"></button>
+</div></div>
+</dialog>
+<dialog id="zoom" aria-label="Просмотр фотографий"><button data-close class="circle close" aria-label="Закрыть полноэкранный просмотр"><svg><use href="#cross"/></svg></button>
+<div class="zoom-box"><img id="zoomImg" alt=""></div>
+<button class="circle side prev" data-step="-1" aria-label="Предыдущее фото"><svg><use href="#prev"/></svg></button><button class="circle side next" data-step="1" aria-label="Следующее фото"><svg><use href="#next"/></svg></button><div id="zoomCaption"></div></dialog>
+
+<dialog id="brief" aria-labelledby="briefTitle">
+<button class="circle close" aria-label="Закрыть" data-close><svg><use href="#cross"/></svg></button>
+<h2 id="briefTitle">Ваш проект</h2>
+<p class="brief-hint">Отметьте работы, которые вам близки, или сразу опишите задачу.</p>
+<p class="quick">Или позвоните менеджеру <a href="tel:+79959009141">+7 995 900-91-41</a></p>
+<div class="pick-title"><strong>Подборка</strong><button class="link" id="editSelection">Выбрать работы</button></div>
+<div id="chosen"></div>
+<form id="request">
+<label for="type">Что вас интересует?</label>
+<div class="select"><select id="type"><option>Нужна консультация</option><option>Дизайн интерьера</option><option>Скульптура или панно</option><option>Награды и подарки</option><option>Макет или прототип</option></select></div>
+<label for="task">Задача</label><textarea id="task" rows="3" placeholder="Например, хотим заказать панно для холла отеля" maxlength="520"></textarea>
+<label for="spec">Размеры или тираж</label><input id="spec" maxlength="90" placeholder="Например, 20 штук">
+<label for="timing">Город и желаемый срок</label><input id="timing" maxlength="90" placeholder="Москва, к началу сентября">
+<div id="summary"><details><summary>Текст обращения</summary><textarea readonly id="draft" aria-label="Готовый текст обращения" rows="7"></textarea></details></div>
+<a class="btn ink" id="telegram" target="_blank" rel="noopener" href="https://t.me/step_3d_mngr"><svg><use href="#ic-telegram"/></svg>Продолжить в Telegram</a>
+<div class="row"><a class="link" id="email" href="mailto:info@step3d.tech">По почте</a><button type="button" class="link" id="copy"><svg><use href="#ic-copy"/></svg>Скопировать текст</button></div>
+<p class="privacy">Откроется черновик для менеджера STEP 3D. Прикрепите фото или планы и отправьте сообщение сами.</p>
+</form></dialog>
+<div id="notification" role="status" aria-live="polite"></div>
+<script>
+/* Работы и подписи к кадрам. Первый снимок — обложка проекта. */
+const categories=['Все работы','Интерьеры','Арт-объекты','Скульптура','Награды','Макеты и предметы'];
+const collection=[
+['ilove',1,'ЖК iLove','Дизайн квартиры','Визуализация',
+'Оливковый диван отделяет зону отдыха от обеденного стола. Из гостиной виден светильник в форме человеческой фигуры. В гостевой комнате его округлые линии повторяет настенный декор.',
+'Планировка, подбор мебели и светильников, визуализации комнат.',
+'94 Гостиная с модульным диваном|95 Обеденная зона и светильник-скульптура|96 Вид от окна на холл|97 Сервировка стола и подвесной свет|87 Гостевая комната|102 Детская|135 Основная спальня|134 Вариант отделки спальни'],
+['red7',2,'Панно для RED7','Интерьерный рельеф','Москва · STEP 3D и X.Lab',
+'В одном холле тонкие рёбра образуют синее кольцо, в другом медный рельеф напоминает складки ткани. При движении вдоль стены меняется рисунок теней. В мастерской рёбра кольца установили на общую основу, чтобы сохранить точный шаг при монтаже.',
+'Сборка объёмных композиций, ручная обработка, отделка и монтаж.',
+'ring-installed Круглое панно в холле RED7|copper-context Второе панно в интерьере|copper-detail Фактура медного рельефа|ring-workshop Сборка радиальных элементов|finishing Обработка поверхности в мастерской'],
+['std',4,'Премия СТД России','Серия скульптурных наград','Технопарк РГСУ · STEP 3D',
+'Для театральной премии создали серию статуэток с синим пламенем между крыльями. 18 декабря 2025 года Владимир Машков вручил награды в Театральном центре «На Страстном».',
+'Цифровая модель, 3D-печать серии, сборка и отделка.',
+'view-35 Образ награды|view-39 Серия статуэток|design-process Обсуждение формы в Технопарке РГСУ|award-series Готовая серия в мастерской|award-ceremony Вручение премии в Москве'],
+['yalta',3,'«Дама с собачкой»','Городская скульптура','Ялта · Фёдор и Геннадий Паршины',
+'Героиня рассказа с собачкой и Антон Чехов стоят на одном уровне с прохожими. В просвет между фигурами можно войти и оказаться частью композиции.',
+'Образ персонажей, скульптурная композиция и её размещение в городской среде.',
+'view-46 Скульптурная композиция на набережной Ялты'],
+['razdory',1,'Дом в Раздорах','Спортивный зал','Визуализация',
+'В центре помещения оставили свободное место для упражнений на полу. Тренажёры стоят вдоль окон, а зеркальная стена позволяет следить за техникой из разных точек зала.',
+'Расстановка оборудования, отделка, освещение и визуализация.',
+'65 Зона свободных тренировок|67 Беговая дорожка и зеркало|62 Тренажёры у панорамного окна|71 Озеленение у входа'],
+['rto',4,'Кубок Спартакиады РТО','Переходящий кубок','STEP 3D · 2026',
+'В центре лаврового венка расположена монограмма Российского театрального общества. На основании есть место для имён победителей. Первым обладателем кубка стал театр «Ленком Марка Захарова».',
+'3D-моделирование, печать, сборка, декоративная отделка и изготовление таблички.',
+'view-38 Монограмма и лавровый венок|trophy Готовый кубок с именной табличкой|ceremony Вручение кубка команде театра|winners Участники Спартакиады РТО'],
+['alisa',1,'ЖК «Алиса»','Квартира для семьи','Визуализация',
+'В центре гостиной — группа диванов. Над ней лёгкие светильники, за ней симметричные панели. На кухне геометрию стен продолжает рисунок камня.',
+'Планировка гостиной и кухни, подбор материалов и визуализация.',
+'143 Зона отдыха|145 Столовая и каменная отделка|147 Гостиная со стороны прохода|146 Связь кухни и гостиной|152 Фасады и рабочая поверхность|154 Столовая'],
+['feather',4,'«Перо»','Авторская статуэтка','Скульптурная награда',
+'Высокую статуэтку образуют две тонкие пластины. На одной читается рельеф пера, на другой — надпись. Круглое основание позволяет рассмотреть обе стороны.',
+'Скульптурная форма, рельеф, размещение надписи и отделка.',
+'feather Презентационный вид|feather-front Фото награды спереди|feather-angle Боковой ракурс|feather-inscription Деталь надписи'],
+['chess',5,'Фигурные шахматы','Коллекционный комплект','Технопарк РГСУ · Корпоративный подарок',
+'Вместо привычных шахматных силуэтов на доске стоят миниатюрные скульптуры. В синем комплекте каждой фигуре соответствует свой морской персонаж.',
+'Разработка фигур, проработка деталей и изготовление комплекта.',
+'view-59 Чёрный комплект на доске|view-60 Синие фигуры с морскими мотивами'],
+['1147',1,'ЖК «1147»','Дизайн квартиры','Визуализация',
+'Матовое стекло пропускает дневной свет в глубину квартиры и скрывает рабочее место. Тонкая чёрная рама перегородки продолжается в линиях потолочных светильников.',
+'Зонирование, встроенная мебель, цветовая схема и визуализации.',
+'74 Диван рядом с кухней|73 Перегородка рабочего места|75 Гостиная со стороны кухни|81 Спальня|80 Рабочий стол и хранение|79 Прихожая'],
+['office',1,'Кабинет в Раздорах','Частный дом','Визуализация',
+'Письменный стол развёрнут к окну. Книги и документы убраны за стеклянные дверцы, а у дальней стены предусмотрено место для чтения.',
+'Планировка, встроенные шкафы, мебель и свет.',
+'57 Кабинет с библиотекой|60 Рабочая поверхность|59 Место для чтения|61 Потолочный светильник'],
+['lamp',2,'«Последняя сказка»','Театральный реквизит','Технопарк РГСУ · Мюзикл',
+'Для мюзикла создали лампу с вытянутым носиком и мозаичным рисунком. Крупный силуэт хорошо различим на сцене, а вблизи видны цветные фрагменты орнамента.',
+'Объёмная форма и декоративное оформление реквизита.',
+'view-01 Лампа для мюзикла «Последняя сказка»'],
+['restoration',3,'Мемориальная композиция','Восстановление скульптуры','STEP 3D',
+'Сначала зафиксировали состояние памятника. Затем в цифровой модели восстановили утраченные фрагменты и проверили силуэты фигур с разных сторон. Сравните модель с фотографиями на месте.',
+'Фиксация утрат и цифровое моделирование скульптурной группы.',
+'result Общий вид композиции|initial Вид до восстановления|loss-detail Деталь утраченной части|model-front Цифровая модель, вид спереди|model-angle Цифровая модель, поворот|result-detail Деталь готовой композиции'],
+['znamenka',1,'Знаменка','Общественные пространства','Фото и визуализации',
+'В вестибюле круговые светильники выделяют небольшие группы кресел. Для столовой сотрудников проработали варианты с разным количеством посадочных мест и разной отделкой.',
+'Планировка, выбор мебели и освещения, варианты интерьера.',
+'203 Столовая, второй вариант|205 Расстановка столов вдоль окон|198 Столовая, первый вариант|201 Мягкая посадка|182 Фотография вестибюля'],
+['model',5,'Дом с башней','Архитектурный макет','Макетирование',
+'На фасадах видны ряды кирпичей, переплёты окон и рисунок кровли. Отдельные секции модели показывают, как устроена башня и как она соединяется с основным объёмом.',
+'Изготовление деталей здания, имитация материалов и сборка макета.',
+'view-24 Главный фасад и башня|view-26 Здание с обратной стороны|view-25 Секции здания в мастерской'],
+['vmeste',4,'Приз «Вместе»','Награда в футляре','Предметный дизайн',
+'Силуэты двух людей заключены в круг. Лента киноплёнки соединяет их с круглым основанием. Для вручения приз уложен в индивидуальный футляр.',
+'Композиция, объёмное исполнение, отделка и оформление приза.',
+'together Презентационный вид|view-40 Силуэт приза|view-30 Готовый приз в футляре'],
+['garden',1,'Зимний сад','Загородный дом','Реализованный интерьер',
+'Под прозрачной кровлей разместили плетёные кресла и диваны. Посадки вдоль остекления оставляют открытым вид из дома в сад.',
+'Расстановка мебели и озеленение зоны отдыха.',
+'274 Общий вид зимнего сада|275 Зона отдыха у окна|278 Вид на выход в сад|279 Зона со стеклянной кровлей'],
+['relief',2,'Ажурный рельеф','Настенная композиция','Декоративная пластика',
+'Фигуры и изогнутые стебли складываются в единый силуэт. Стена видна между деталями и становится фоном рельефа.',
+'Композиция, проработка силуэта и рельефа.',
+'view-48 Декоративный рельеф с фигурами'],
+['fili',1,'Квартира в Филях','Жилой интерьер','Визуализация',
+'Цветочное панно над диваном стало главным акцентом гостиной. Для остальных стен выбрали спокойную светлую палитру, а места для хранения встроили в ниши.',
+'Варианты отделки, встроенная мебель и свет.',
+'228 Цветочное панно|230 Гостиная|232 Уголок с рабочим столом|235 Спальня|227 Прихожая'],
+['bench',3,'Портрет в парке','Городская скульптура','Портретная пластика',
+'Фигура сидит на обычной парковой скамье. Зритель видит портрет вблизи и может присесть рядом, поэтому особенно заметны мимика, жест рук и детали костюма.',
+'Скульптурный портрет и композиция для паркового пространства.',
+'view-47 Портретная фигура на скамье'],
+['pool',1,'Бассейн с зелёной стеной','Частная резиденция','Реализованный интерьер',
+'Вдоль борта бассейна расположили вертикальный сад. Листва отражается в воде и на потолке, а у торцевой стены её сменяет отделка из камня.',
+'Интерьер бассейна и декоративное озеленение.',
+'262 Зелёная стена у воды|261 Чаша бассейна|257 Торцевая стена с каменной отделкой'],
+['harmony',3,'«Гармония»','Фигура в круге','Интерьерная скульптура',
+'Линии вытянутых рук и ног связывают центральную фигуру с окружностью. Тонкое обрамление позволяет видеть за композицией фактуру стены.',
+'Скульптурная композиция и обрамление.',
+'view-57 Общий вид работы «Гармония»'],
+['tulskaya',1,'Квартира на Тульской','Жилой интерьер','Визуализация',
+'Вдоль стены за обеденным столом стоит витрина со стеклянными дверцами. Белые фасады и светлое дерево повторяются в гостиной, спальне и прихожей.',
+'Планировка, мебель, освещение и цветовая схема.',
+'216 Столовая и гостиная|210 Спальня|220 Встроенная мебель|221 Прихожая'],
+['grilles',5,'Интерьерные решётки','Декор на заказ','Предметный дизайн',
+'Вентиляционная решётка продолжает орнамент интерьера. Повторяющийся узор заполняет узкую прямоугольную рамку по всей длине.',
+'Разработка рисунка и изготовление решётки.',
+'view-61 Орнамент и рамка решётки'],
+['tarasovka',1,'Тарасовка','Зимний сад','Реализованный интерьер',
+'В центре зимнего сада устроили место для общения. Взгляд от кресел поднимается к деревянным фермам и светопрозрачной кровле.',
+'Оформление зимнего сада и зоны отдыха.',
+'311 Зона отдыха|308 Растения и остекление|310 Деревянные балки кровли'],
+['saturday',1,'ЖК «Суббота»','Частные интерьеры','Фотографии квартир',
+'В гостиной открытая кухня с графитовыми фасадами занимает одну стену. В спальне глубокий синий цвет выделяет зону изголовья. В подборке также показана светлая детская.',
+'Планировка, подбор отделки и мебели.',
+'160 Кухня|166 Спальня|19 Детская комната|22 Рабочий стол у окна'],
+['molodezhnaya',1,'Квартира у Молодёжной','Классический интерьер','Фотографии интерьера',
+'Столовая видна из прихожей через широкий проём. Тёмная мебель задаёт ритм на фоне светлых стен, а зеркала и стеклянные подвесы отражают дневной свет.',
+'Планировка и оформление жилых помещений.',
+'31 Переход к столовой|32 Обеденная группа|33 Гостиная'],
+['lounge',1,'Гостиная с каменной отделкой','Частная квартира','Реализованный интерьер',
+'Два дивана и кресла собраны вокруг круглого стола. Камень на стене и встроенная подсветка выделяют эту часть комнаты.',
+'Оформление общей зоны, мебели и света.',
+'293 Зона отдыха|295 Композиция гостиной|286 Кухня с подсветкой']
+].map(([id,cat,name,kind,credit,story,work,photos])=>({id,cat,name,kind,credit,story,work,photos:photos.split('|').map(s=>({src:s.split(' ')[0],caption:s.slice(s.indexOf(' ')+1)}))}));
+const people=[
+['oksana-vetrova','Оксана Ветрова','Дизайнер интерьеров','Продумывает планировку, свет и материалы. Связывает мебель, предметы искусства и архитектуру в одном интерьере.','ilove'],
+['fedor-parshin','Фёдор Паршин','Художник-скульптор','Создаёт портреты и городские скульптуры. Вместе с Геннадием Паршиным создал композицию «Дама с собачкой» в Ялте.','yalta'],
+['vladimir-ganshin','Владимир Ганьшин','Инженер, руководитель проектов','Отвечает за 3D-сканирование, конструкцию и прототипы. Руководит проектным центром «Технопарк РГСУ».','restoration'],
+['khristina-ponkratova','Кристина Понкратова','Специалист по 3D-печати','Восстанавливает геометрию предметов по образцам и готовит модели к печати. Руководит лабораторией промышленного дизайна и инжиниринга.','std']
+];
+const services=[
+['Дизайн интерьеров','Квартиры, загородные дома и общественные пространства. Продумываем планировку, подбираем материалы, мебель и освещение. Передаём визуализации и согласованный комплект рабочих чертежей.','План с размерами, площадь и состав помещений.','Дизайн интерьера','alisa'],
+['Скульптура и панно','Создаём скульптуры для города и интерьера, барельефы и декоративные панно. Согласуем эскиз, 3D-модель и образец покрытия. Заранее учитываем условия установки и крепления.','Фотография места, примерные габариты и пожелания по материалу.','Скульптура или панно','red7'],
+['Награды и подарки','Разрабатываем форму приза для конкретного события. Показываем модель и варианты отделки, согласуем надписи, изготавливаем один экземпляр или серию. Подберём футляр для вручения.','Количество, дата события и логотип, если он нужен на изделии.','Награды и подарки','rto'],
+['Макеты и прототипы','Работаем по чертежам, фотографиям или физическому образцу. Подготавливаем цифровую модель, проверяем детали на прототипе, изготавливаем и собираем макет.','Размеры, масштаб и имеющиеся материалы. Подойдёт даже набросок.','Макет или прототип','model']
+];
+
+const el=s=>document.querySelector(s),els=s=>[...document.querySelectorAll(s)];
+const byId=id=>collection.find(p=>p.id===id);
+const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
+const src=name=>name+'.webp';
+const small=new Set(['57','65','143','262','274','result','view-46','view-47','view-48','view-57']);
+const cover=p=>src((small.has(p.photos[0].src)?'sm-':'')+p.photos[0].src);
+const liveURL='https://step3dlab.github.io/STEP_3D/trifoti-studio/';
+const gallery=el('#gallery'),zoom=el('#zoom'),brief=el('#brief'),header=el('#topbar');
+let hero=0,category=0,limit=6,active=null,frame=0,toastTimer,visible=collection;
+let favorites=new Set();
+try{const ids=JSON.parse(localStorage.getItem('trifoti-favorites')||'[]');favorites=new Set(ids.filter(id=>byId(id)))}catch{}
+const notice=el('#notification');
+function notify(msg){
+ const parent=els('dialog[open]').at(-1)||document.body;
+ parent.append(notice);notice.textContent=msg;
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>{notice.textContent=''},2600);
+}
+function toggleMenu(show){
+ header.classList.toggle('open',show);el('.menu-btn').setAttribute('aria-expanded',show);
+ el('.menu-btn use').setAttribute('href',show?'#cross':'#menuIcon');
+}
+el('.menu-btn').onclick=()=>toggleMenu(!header.classList.contains('open'));
+document.addEventListener('click',ev=>{if(!ev.target.closest('.menu-btn'))toggleMenu(false)});
+function solid(){header.classList.toggle('solid',scrollY>44)}
+window.addEventListener('scroll',solid,{passive:true});solid();
+function swipe(node,callback){
+ let start;
+ node.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+ node.addEventListener('touchend',e=>{
+ if(!start||window.visualViewport?.scale>1.05)return;
+ const end=e.changedTouches[0],x=start.clientX-end.clientX,y=start.clientY-end.clientY;
+ if(Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*1.7)callback(Math.sign(x));start=null
+ },{passive:true})
+}
+const slides=['ilove','std','razdory','feather'];
+function slide(i){
+ hero=(i+slides.length)%slides.length;
+ const p=byId(slides[hero]),img=el('#mainPhoto');
+ el('#home').className=['','product','','gold'][hero];
+ img.src=src(p.photos[0].src);
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)img.animate([{opacity:.54,transform:'scale(1.018)'},{opacity:1,transform:'none'}],{duration:560});
+ el('#curr').textContent='0'+(hero+1);el('.track i').style.transform='translateX('+hero*100+'%)';
+ el('#openHero').dataset.project=p.id;el('#openHero span').textContent=p.name;
+ els('[data-slide]').forEach((btn,n)=>btn.setAttribute('aria-pressed',n===hero))
+}
+el('#prevHero').onclick=()=>slide(hero-1);el('#nextHero').onclick=()=>slide(hero+1);
+els('[data-slide]').forEach((btn,i)=>btn.onclick=()=>slide(i));swipe(el('#home'),n=>slide(hero+n));
+const filters=el('#filters'),grid=el('#grid'),more=el('#more');
+filters.innerHTML=categories.map((c,i)=>'<button data-filter="'+i+'">'+c+'</button>').join('');
+filters.onclick=ev=>{
+ const b=ev.target.closest('[data-filter]');if(!b)return;
+ category=+b.dataset.filter;limit=6;render();
+};
+function render(){
+ visible=collection.filter(p=>!category||p.cat===category);
+ els('[data-filter]').forEach((b,i)=>b.setAttribute('aria-pressed',i===category));
+ el('#workCount').textContent=visible.length;
+ grid.innerHTML=visible.slice(0,limit).map(p=>{
+ const pos={yalta:'52% 55%',red7:'50% 55%',pool:'50% 50%',lamp:'50% 58%',bench:'50% 32%',harmony:'50% 36%'}[p.id]||'center';
+ const fit=['harmony','lamp','grilles','bench','std'].includes(p.id);
+ const color={harmony:'#394957',lamp:'#481917',grilles:'#fff',bench:'#16241f',std:'#35404d'}[p.id]||'#e4e5e6';
+ return `<article class="card"><button class="tile" data-project="${p.id}" aria-label="Открыть проект ${p.name}"><span class="shot${fit?' fit':''}" style="background:${color}"><img loading="lazy" decoding="async" src="${cover(p)}" alt="${p.name} · ${p.photos[0].caption}" style="object-position:${pos}"><span class="circle">${icon('ic-expand')}</span></span><span class="project-meta"><span>${p.kind}</span><span>${icon('tiles')}${p.photos.length}</span></span><strong>${p.name}</strong></button><button class="fave circle" data-save="${p.id}">${icon('heart')}</button></article>`
+ }).join('');
+ more.hidden=visible.length<=limit;more.textContent='Показать все работы ('+visible.length+')';
+ updateFav();
+}
+more.onclick=()=>{const n=limit;limit=collection.length;render();els('.tile')[n]?.focus({preventScroll:true});els('.tile')[n]?.scrollIntoView({block:'start'})}
+function updateFav(){
+ const n=favorites.size;
+ el('#badge').hidden=!n;el('#badge').textContent=n;
+ el('#saved').setAttribute('aria-label','Избранные проекты, '+n);
+ el('#pickedCount').textContent=n?'('+n+')':'';
+ els('[data-save]').forEach(b=>{
+ const id=b.dataset.save,on=favorites.has(id);
+ const label=(on?'Убрать из подборки':'Добавить в подборку')+' — '+byId(id).name;
+ b.setAttribute('aria-label',label);b.title=label;b.setAttribute('aria-pressed',on);
+ if(b.id==='saveProject')b.innerHTML=icon('heart')+(on?'В подборке':'В подборку')
+ });
+}
+function save(id,always=false){
+ if(!byId(id))return;
+ const toAdd=always||!favorites.has(id);
+ if(toAdd)favorites.add(id);else favorites.delete(id);
+ try{localStorage.setItem('trifoti-favorites',JSON.stringify([...favorites]))}catch{}
+ updateFav();if(!always)notify(toAdd?'Добавлено в подборку':'Удалено из подборки');
+ if(brief.open)renderBrief()
+}
+render();
+el('#people').innerHTML=people.map(([photo,name,role,text,id])=>`<article class="person"><img src="${src(photo)}" loading="lazy" alt="${name}"><h3>${name}</h3><strong>${role}</strong><p>${text}</p><button class="link" data-project="${id}">Смотреть проект</button></article>`).join('');
+el('#serviceList').innerHTML=services.map(([name,info,inputs,kind,id],i)=>`<details ${i===0?'open':''}><summary>${name}</summary><p>${info}</p><p><b>Для оценки</b><br>${inputs}</p><div class="row"><button class="link" data-project="${id}">Пример работы</button><button class="link" data-brief="${i+1}">Запросить расчёт</button></div></details>`).join('');
+const stages=[[3,'Тонкие рёбра собрали по кругу. Изгиб и поворот каждого элемента задают рисунок всего кольца.'],[4,'Перед финишной сборкой поверхность обработали вручную, чтобы свет ровно ложился на рёбра и основание.'],[0,'В холле хорошо виден переход от синего к лиловому. При взгляде сбоку рёбра перекрывают друг друга и оттенок меняется.']];
+els('[data-stage]').forEach((btn,i)=>btn.onclick=()=>{
+ const [index,copy]=stages[i],ph=byId('red7').photos[index];
+ els('[data-stage]').forEach(b=>b.setAttribute('aria-pressed',b===btn));
+ el('#stageText').textContent=copy;el('.story-photo img').src=src(ph.src);el('.story-photo img').alt=ph.caption;
+ el('.story-photo button').dataset.n=index;el('.story-photo button').setAttribute('aria-label','Открыть фото. '+ph.caption)
+});
+function displayPhoto(n){
+ const total=active.photos.length;frame=(n+total)%total;
+ const photo=active.photos[frame],label=photo.caption,count=(frame+1)+' / '+total;
+ el('#large').src=src(photo.src);el('#large').alt=label;el('#number').textContent=count;el('#photoCaption').textContent=label;
+ els('[data-step]').forEach(b=>b.hidden=total===1);
+ els('[data-photo]').forEach((b,i)=>{b.setAttribute('aria-pressed',i===frame);if(i===frame)el('#film').scrollLeft=b.offsetLeft-el('#film').offsetLeft-el('#film').clientWidth/2+b.offsetWidth/2});
+ if(zoom.open)zoomPhoto();
+}
+function openCase(id,n=0){
+ if(!byId(id))return;
+ active=byId(id);
+ const p=active;el('#category').textContent=categories[p.cat];el('#projectTitle').textContent=p.name;
+ el('#story').textContent=p.story;el('#scope').textContent=p.work;el('#credit').textContent=p.credit;
+ el('#saveProject').dataset.save=id;updateFav();
+ el('#film').innerHTML=p.photos.length===1?'':p.photos.map((photo,i)=>`<button data-photo="${i}" aria-label="${photo.caption}"><img src="${src(photo.src)}" alt=""></button>`).join('');
+ const group=visible.includes(p)&&visible.length>1?visible:collection;
+ const next=group[(group.indexOf(p)+1)%group.length];el('#nextCase').dataset.project=next.id;el('#nextCase').innerHTML='Далее · '+next.name+icon('next');
+ if(!gallery.open)gallery.showModal();
+ gallery.scrollTop=0;el('.gal-text').scrollTop=0;displayPhoto(n);el('#gallery .close').focus({preventScroll:true});
+}
+function showCase(id,n=0){
+ if(!byId(id))return;
+ if(location.protocol.startsWith('http')){
+ const action=gallery.open?'replaceState':'pushState';
+ history[action]({trifoti:true},'','#project/'+id)
+ }
+ openCase(id,n)
+}
+function readRoute(){
+ const match=location.hash.match(/^#project\/([a-z0-9-]+)$/);
+ if(match&&byId(match[1]))openCase(match[1]);else{if(zoom.open)zoom.close();if(gallery.open)gallery.close()}
+}
+window.addEventListener('popstate',readRoute);
+function dismissGallery(){
+ if(!gallery.open)return;
+ gallery.close();
+ if(location.hash.startsWith('#project/')){
+ if(history.state?.trifoti)history.back();
+ else history.replaceState(null,'',location.pathname+location.search+'#projects')
+ }
+}
+gallery.oncancel=ev=>{ev.preventDefault();dismissGallery()};
+function zoomPhoto(){
+ el('#zoomImg').src=el('#large').src;el('#zoomImg').alt=el('#large').alt;el('#zoomCaption').textContent=el('#large').alt+' · '+el('#number').textContent;
+ zoom.classList.remove('zoomed');el('.zoom-box').scrollTo(0,0)
+}
+el('#expand').onclick=()=>{zoomPhoto();zoom.showModal()};
+el('#zoomImg').onclick=e=>{
+ if(zoom.classList.toggle('zoomed')){
+ const box=el('.zoom-box');box.scrollLeft=box.scrollWidth*(e.clientX/innerWidth)-box.clientWidth/2;box.scrollTop=box.scrollHeight*(e.clientY/innerHeight)-box.clientHeight/2
+ }
+};
+[gallery,brief,zoom].forEach(dialog=>{
+ dialog.addEventListener('click',ev=>{
+ const r=dialog.getBoundingClientRect();
+ if(ev.target===dialog&&(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom))dialog===gallery?dismissGallery():dialog.close();
+ });
+ dialog.addEventListener('close',()=>{if(dialog.contains(notice))notice.textContent=''})
+});
+els('[data-close]').forEach(b=>b.onclick=()=>{const d=b.closest('dialog');d===gallery?dismissGallery():d.close()});
+els('[data-step]').forEach(b=>b.onclick=()=>displayPhoto(frame+Number(b.dataset.step)));
+swipe(el('#view'),step=>displayPhoto(frame+step));swipe(el('.zoom-box'),step=>{if(!zoom.classList.contains('zoomed'))displayPhoto(frame+step)});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&header.classList.contains('open'))toggleMenu(false);
+ if(brief.open||!['ArrowRight','ArrowLeft'].includes(e.key))return;
+ const step=e.key==='ArrowRight'?1:-1;
+ if(gallery.open){e.preventDefault();displayPhoto(frame+step)}
+ else if(scrollY<200&&!e.target.closest('dialog'))slide(hero+step)
+});
+async function copyText(value){
+ try{await navigator.clipboard.writeText(value);notify('Скопировано');return}catch{}
+ const field=document.createElement('textarea');field.value=value;
+ (els('dialog[open]').at(-1)||document.body).append(field);field.select();
+ let ok=false;try{ok=document.execCommand('copy')}catch{}field.remove();
+ if(ok)notify('Скопировано');else window.prompt('Скопируйте текст',value)
+}
+el('#shareProject').onclick=()=>copyText(liveURL+'#project/'+active.id);
+function makeDraft(){
+ const hints=['Опишите идею в нескольких словах','Например, нужен проект двухкомнатной квартиры','Например, хотим панно для холла отеля','Например, нужны именные призы к финалу конкурса','Например, нужен макет дома для выставки'];
+ const dims=['Например, 20 штук','Например, 78 м²','Например, 120 × 80 см','Например, 20 статуэток','Например, масштаб 1 к 50'];
+ el('#task').placeholder=hints[el('#type').selectedIndex];el('#spec').placeholder=dims[el('#type').selectedIndex];
+ const examples=[...favorites].map(id=>byId(id).name).join(', ');
+ const text=['Здравствуйте! Хочу обсудить проект с ТРИФОТИ.',el('#type').value,el('#task').value.trim(),el('#spec').value.trim()?'Размеры или тираж — '+el('#spec').value.trim():'',el('#timing').value.trim()?'Город и срок — '+el('#timing').value.trim():'',examples?'Примеры из портфолио — '+examples:'',favorites.size===1?liveURL+'#project/'+[...favorites][0]:''].filter(Boolean).join('\n');
+ el('#draft').value=text;
+ el('#telegram').href='https://t.me/step_3d_mngr?text='+encodeURIComponent(text);
+ el('#email').href='mailto:info@step3d.tech?subject='+encodeURIComponent('ТРИФОТИ · '+el('#type').value)+'&body='+encodeURIComponent(text)
+}
+function renderBrief(){
+ el('#chosen').innerHTML=[...favorites].map(id=>{const p=byId(id);return `<div class="choice"><div><img src="${cover(p)}" alt="">${p.name}</div><button class="icon-btn" data-remove="${id}" aria-label="Убрать ${p.name}">${icon('cross')}</button></div>`}).join('')||'<p class="empty">Можно отправить запрос без примеров.</p>';
+ el('#editSelection').textContent=favorites.size?'Добавить работы':'Выбрать работы';makeDraft()
+}
+function openBrief(type=0,picks=false){
+ if(type>0)el('#type').selectedIndex=type;
+ el('#briefTitle').textContent=picks?'Моя подборка':'Обсудить проект';
+ el('.brief-hint').textContent=picks?'Соберите понравившиеся работы в один запрос. Примеры попадут в текст обращения.':'Заполните только то, что уже знаете. Мы обсудим детали и подготовим оценку.';
+ renderBrief();brief.showModal();brief.scrollTop=0
+}
+el('#editSelection').onclick=()=>{brief.close();if(category){category=0;render()}el('#projects').scrollIntoView()};
+el('#request').onsubmit=e=>e.preventDefault();
+el('#request').oninput=makeDraft;el('#type').onchange=makeDraft;
+el('#copy').onclick=()=>copyText(el('#draft').value);
+el('#similar').onclick=()=>{save(active.id,true);const type=[0,1,2,2,3,4][active.cat];dismissGallery();openBrief(type)};
+el('#saved').onclick=el('#openSaved').onclick=()=>openBrief(0,true);
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const data=b.dataset;
+ if(data.project)showCase(data.project,Number(data.n||0));
+ else if(data.photo!=null)displayPhoto(Number(data.photo));
+ else if(data.save)save(data.save);
+ else if(data.remove)save(data.remove);
+ else if(data.brief!=null)openBrief(Number(data.brief))
+});
+readRoute();
+
 </script></body></html>
