@@ -3968,6 +3968,18 @@ const workKeys=['all','interiors','art','sculpture','awards','objects','models']
 const sortedWorks=collection;
 const catalogFirst=['garden','rto','krasnogorsk','tarasovka','feather','lounge'];
 const initialCatalog=[...catalogFirst.map(byId).filter(Boolean),...collection.filter(p=>!catalogFirst.includes(p.id))];
+const categoryFirst={
+  "interiors":["saturday","shore","pool"],
+  "art":["lamp","relief","turquoise"],
+  "sculpture":["portrait","bench","stela"],
+  "awards":["rto","feather","vmeste"],
+  "objects":["chess","light","grilles"],
+  "models":["model","dome"]
+};
+const frontOfCategory=workKeys.map(key=>{
+ const ids=categoryFirst[key];
+ return ids?[...ids.map(byId),...sortedWorks.filter(p=>!ids.includes(p.id))]:sortedWorks;
+});
 let focusFrames=[];
 const rendered=p=>p.credit==='Визуализация';
 const completedWork=p=>p.status==='Реализовано';
@@ -4046,7 +4058,7 @@ function render(){
  el('#shared').hidden=!selected;el('.browse').hidden=selected;el('.filterBar').hidden=selected;
  el('#portfolioTitle').textContent=selected?'Подборка':category?categories[category]:refining()?'Проекты':'Каталог проектов';
  const terms=tidy(searchBox.value).split(' ');
- visible=selected?sharedIds.map(byId):(!category&&!refining()?initialCatalog:sortedWorks).filter(p=>allowed(p)&&(!category||p.cat===category)&&(!actual.checked||completedWork(p))&&terms.every(t=>corpus.get(p).includes(t)));
+ visible=selected?sharedIds.map(byId):(refining()?sortedWorks:category?frontOfCategory[category]:initialCatalog).filter(p=>allowed(p)&&(!category||p.cat===category)&&(!actual.checked||completedWork(p))&&terms.every(t=>corpus.get(p).includes(t)));
  focusFrames=[];
  const count=el('#workCount');
  count.setAttribute('aria-label',visible.length+' '+plural(visible.length));

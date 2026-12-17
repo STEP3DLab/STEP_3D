@@ -8,35 +8,6 @@
   "image_count": 15,
   "projects": [
     {
-      "id": "std",
-      "name": "Премия СТД России",
-      "status": "Реализовано",
-      "category": "Награды",
-      "category_id": "awards",
-      "kind": "Серия скульптурных наград",
-      "credit": "Проект команды Технопарка РГСУ",
-      "description": "В центре каждой награды — синее пламя между крыльями. 18 декабря 2025 года Владимир Машков вручил награды в Театральном центре «На Страстном».",
-      "work": "В Технопарке РГСУ разработали цифровую модель, напечатали серию на 3D-принтере, собрали и окрасили статуэтки.",
-      "audiences": [
-        "Для бизнеса",
-        "Для театра и сцены"
-      ],
-      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/std.html",
-      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-std",
-      "images": [
-        {
-          "caption": "Серия статуэток",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-329.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/std.html"
-        },
-        {
-          "caption": "Вручение премии в Москве",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-332.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/std.html#photo-2"
-        }
-      ]
-    },
-    {
       "id": "rto",
       "name": "Кубок Спартакиады РТО",
       "status": "Реализовано",
@@ -124,6 +95,35 @@
           "caption": "Готовый приз в футляре",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-351.webp",
           "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/vmeste/2"
+        }
+      ]
+    },
+    {
+      "id": "std",
+      "name": "Премия СТД России",
+      "status": "Реализовано",
+      "category": "Награды",
+      "category_id": "awards",
+      "kind": "Серия скульптурных наград",
+      "credit": "Проект команды Технопарка РГСУ",
+      "description": "В центре каждой награды — синее пламя между крыльями. 18 декабря 2025 года Владимир Машков вручил награды в Театральном центре «На Страстном».",
+      "work": "В Технопарке РГСУ разработали цифровую модель, напечатали серию на 3D-принтере, собрали и окрасили статуэтки.",
+      "audiences": [
+        "Для бизнеса",
+        "Для театра и сцены"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/std.html",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-std",
+      "images": [
+        {
+          "caption": "Серия статуэток",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-329.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/std.html"
+        },
+        {
+          "caption": "Вручение премии в Москве",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-332.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/std.html#photo-2"
         }
       ]
     },

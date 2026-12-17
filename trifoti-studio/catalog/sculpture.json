@@ -8,25 +8,48 @@
   "image_count": 15,
   "projects": [
     {
-      "id": "yalta",
-      "name": "«Дама с собачкой»",
-      "status": "Реализовано",
+      "id": "portrait",
+      "name": "Портретный бюст",
+      "status": "Статус не подтверждён",
       "category": "Скульптура",
       "category_id": "sculpture",
-      "kind": "Городская скульптура",
-      "credit": "Скульпторы Фёдор и Геннадий Паршины · Архитектор Ю. А. Иванченко",
-      "description": "Героиня рассказа с собачкой и Антон Чехов стоят на одном уровне с прохожими. В просвет между фигурами можно войти и оказаться частью композиции.",
-      "work": "Образ персонажей, скульптурная композиция и её размещение в городской среде.",
+      "kind": "Портретная скульптура",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Светлая поверхность подчёркивает плоскости лица, пластику волос и линию воротника.",
+      "work": "Моделирование портретных черт и проработка костюма.",
       "audiences": [
         "Для города и музеев"
       ],
-      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/yalta.html",
-      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-yalta",
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/portrait",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-portrait",
       "images": [
         {
-          "caption": "Скульптурная композиция на набережной Ялты",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-008.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/yalta.html"
+          "caption": "Светлый бюст на постаменте",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-386.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/portrait"
+        }
+      ]
+    },
+    {
+      "id": "bench",
+      "name": "Портрет в парке",
+      "status": "Статус не подтверждён",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Городская скульптура",
+      "credit": "Портретная пластика",
+      "description": "Фигура сидит на обычной парковой скамье. Зритель видит портрет вблизи и может присесть рядом, поэтому особенно заметны мимика, жест рук и детали костюма.",
+      "work": "Скульптурный портрет и композиция для паркового пространства.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bench",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-bench",
+      "images": [
+        {
+          "caption": "Портретная фигура на скамье",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-353.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bench"
         }
       ]
     },
@@ -54,6 +77,29 @@
       ]
     },
     {
+      "id": "yalta",
+      "name": "«Дама с собачкой»",
+      "status": "Реализовано",
+      "category": "Скульптура",
+      "category_id": "sculpture",
+      "kind": "Городская скульптура",
+      "credit": "Скульпторы Фёдор и Геннадий Паршины · Архитектор Ю. А. Иванченко",
+      "description": "Героиня рассказа с собачкой и Антон Чехов стоят на одном уровне с прохожими. В просвет между фигурами можно войти и оказаться частью композиции.",
+      "work": "Образ персонажей, скульптурная композиция и её размещение в городской среде.",
+      "audiences": [
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/yalta.html",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-yalta",
+      "images": [
+        {
+          "caption": "Скульптурная композиция на набережной Ялты",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-008.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/yalta.html"
+        }
+      ]
+    },
+    {
       "id": "duet",
       "name": "Двухфигурная композиция",
       "status": "Статус не подтверждён",
@@ -73,29 +119,6 @@
           "caption": "Две фигуры, одна из которых стоит на колене",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-385.webp",
           "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/duet"
-        }
-      ]
-    },
-    {
-      "id": "portrait",
-      "name": "Портретный бюст",
-      "status": "Статус не подтверждён",
-      "category": "Скульптура",
-      "category_id": "sculpture",
-      "kind": "Портретная скульптура",
-      "credit": "Из архива ТРИФОТИ",
-      "description": "Светлая поверхность подчёркивает плоскости лица, пластику волос и линию воротника.",
-      "work": "Моделирование портретных черт и проработка костюма.",
-      "audiences": [
-        "Для города и музеев"
-      ],
-      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/portrait",
-      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-portrait",
-      "images": [
-        {
-          "caption": "Светлый бюст на постаменте",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-386.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/portrait"
         }
       ]
     },
@@ -190,29 +213,6 @@
           "caption": "Светлая пластическая композиция",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-390.webp",
           "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/three"
-        }
-      ]
-    },
-    {
-      "id": "bench",
-      "name": "Портрет в парке",
-      "status": "Статус не подтверждён",
-      "category": "Скульптура",
-      "category_id": "sculpture",
-      "kind": "Городская скульптура",
-      "credit": "Портретная пластика",
-      "description": "Фигура сидит на обычной парковой скамье. Зритель видит портрет вблизи и может присесть рядом, поэтому особенно заметны мимика, жест рук и детали костюма.",
-      "work": "Скульптурный портрет и композиция для паркового пространства.",
-      "audiences": [
-        "Для города и музеев"
-      ],
-      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bench",
-      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-bench",
-      "images": [
-        {
-          "caption": "Портретная фигура на скамье",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-353.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bench"
         }
       ]
     },

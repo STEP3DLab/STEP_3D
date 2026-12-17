@@ -8,6 +8,77 @@
   "image_count": 16,
   "projects": [
     {
+      "id": "lamp",
+      "name": "Абажур",
+      "status": "Реализовано",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Свет для сцены",
+      "credit": "Технопарк РГСУ · Мюзикл",
+      "description": "Для мюзикла «Последняя сказка» сделали подвесные лампы с цветочной мозаикой. Диаметр корпуса по чертежу — 80 см. На двух половинах выложили синий фон, а на собранных лампах закончили цветочный рисунок.",
+      "work": "Моделирование корпуса, изготовление секций, сборка, мозаика и установка в театре.",
+      "audiences": [
+        "Для театра и сцены"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lamp",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-lamp",
+      "images": [
+        {
+          "caption": "Мозаичный абажур для мюзикла «Последняя сказка»",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-341.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lamp"
+        }
+      ]
+    },
+    {
+      "id": "relief",
+      "name": "Рельеф «Три грации»",
+      "status": "Статус не подтверждён",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Настенная композиция",
+      "credit": "Декоративная пластика",
+      "description": "Фигуры и изогнутые стебли складываются в единый силуэт. Стена видна между деталями и становится фоном рельефа.",
+      "work": "Композиция, проработка силуэта и рельефа.",
+      "audiences": [
+        "Для дома",
+        "Для архитекторов",
+        "Для города и музеев"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/relief",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-relief",
+      "images": [
+        {
+          "caption": "Декоративный рельеф с фигурами",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-352.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/relief"
+        }
+      ]
+    },
+    {
+      "id": "turquoise",
+      "name": "Бирюзовое панно",
+      "status": "Статус не подтверждён",
+      "category": "Арт-объекты",
+      "category_id": "art",
+      "kind": "Рельефное панно",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Тонкие рёбра раскрываются веером вокруг пустого центра. Сбоку между ними видны полосы света и тени.",
+      "work": "Рисунок рельефа и подбор цвета для стены.",
+      "audiences": [
+        "Для архитекторов"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/turquoise",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-turquoise",
+      "images": [
+        {
+          "caption": "Бирюзовое панно на светлой стене",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-009.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/turquoise"
+        }
+      ]
+    },
+    {
       "id": "red7",
       "name": "Панно для RED7",
       "status": "Реализовано",
@@ -91,54 +162,6 @@
       ]
     },
     {
-      "id": "lamp",
-      "name": "Абажур",
-      "status": "Реализовано",
-      "category": "Арт-объекты",
-      "category_id": "art",
-      "kind": "Свет для сцены",
-      "credit": "Технопарк РГСУ · Мюзикл",
-      "description": "Для мюзикла «Последняя сказка» сделали подвесные лампы с цветочной мозаикой. Диаметр корпуса по чертежу — 80 см. На двух половинах выложили синий фон, а на собранных лампах закончили цветочный рисунок.",
-      "work": "Моделирование корпуса, изготовление секций, сборка, мозаика и установка в театре.",
-      "audiences": [
-        "Для театра и сцены"
-      ],
-      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lamp",
-      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-lamp",
-      "images": [
-        {
-          "caption": "Мозаичный абажур для мюзикла «Последняя сказка»",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-341.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lamp"
-        }
-      ]
-    },
-    {
-      "id": "relief",
-      "name": "Рельеф «Три грации»",
-      "status": "Статус не подтверждён",
-      "category": "Арт-объекты",
-      "category_id": "art",
-      "kind": "Настенная композиция",
-      "credit": "Декоративная пластика",
-      "description": "Фигуры и изогнутые стебли складываются в единый силуэт. Стена видна между деталями и становится фоном рельефа.",
-      "work": "Композиция, проработка силуэта и рельефа.",
-      "audiences": [
-        "Для дома",
-        "Для архитекторов",
-        "Для города и музеев"
-      ],
-      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/relief",
-      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-relief",
-      "images": [
-        {
-          "caption": "Декоративный рельеф с фигурами",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-352.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/relief"
-        }
-      ]
-    },
-    {
       "id": "harmony",
       "name": "«Гармония»",
       "status": "Статус не подтверждён",
@@ -184,29 +207,6 @@
           "caption": "Фигура с серебристой поверхностью",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-410.webp",
           "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/gesture"
-        }
-      ]
-    },
-    {
-      "id": "turquoise",
-      "name": "Бирюзовое панно",
-      "status": "Статус не подтверждён",
-      "category": "Арт-объекты",
-      "category_id": "art",
-      "kind": "Рельефное панно",
-      "credit": "Из архива ТРИФОТИ",
-      "description": "Тонкие рёбра раскрываются веером вокруг пустого центра. Сбоку между ними видны полосы света и тени.",
-      "work": "Рисунок рельефа и подбор цвета для стены.",
-      "audiences": [
-        "Для архитекторов"
-      ],
-      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/turquoise",
-      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-turquoise",
-      "images": [
-        {
-          "caption": "Бирюзовое панно на светлой стене",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-009.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/turquoise"
         }
       ]
     },

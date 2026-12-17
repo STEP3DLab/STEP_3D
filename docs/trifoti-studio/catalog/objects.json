@@ -42,6 +42,30 @@
       ]
     },
     {
+      "id": "light",
+      "name": "Мозаичный светильник",
+      "status": "Статус не подтверждён",
+      "category": "Предметы",
+      "category_id": "objects",
+      "kind": "Предметный дизайн",
+      "credit": "Из архива ТРИФОТИ",
+      "description": "Цветные фрагменты складываются в орнамент на округлой поверхности. В серии видны разные стадии работы над плафоном.",
+      "work": "Сборка плафона и раскладка мозаики.",
+      "audiences": [
+        "Для дома",
+        "Для театра и сцены"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/light",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-light",
+      "images": [
+        {
+          "caption": "Мозаичные светильники и детали сборки",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-414.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/light"
+        }
+      ]
+    },
+    {
       "id": "grilles",
       "name": "Интерьерные решётки",
       "status": "Статус не подтверждён",
@@ -73,30 +97,6 @@
           "caption": "Вариант с четырёхлепестковым узором",
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-397.webp",
           "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/grilles/3"
-        }
-      ]
-    },
-    {
-      "id": "light",
-      "name": "Мозаичный светильник",
-      "status": "Статус не подтверждён",
-      "category": "Предметы",
-      "category_id": "objects",
-      "kind": "Предметный дизайн",
-      "credit": "Из архива ТРИФОТИ",
-      "description": "Цветные фрагменты складываются в орнамент на округлой поверхности. В серии видны разные стадии работы над плафоном.",
-      "work": "Сборка плафона и раскладка мозаики.",
-      "audiences": [
-        "Для дома",
-        "Для театра и сцены"
-      ],
-      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/light",
-      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-light",
-      "images": [
-        {
-          "caption": "Мозаичные светильники и детали сборки",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-414.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/light"
         }
       ]
     }
