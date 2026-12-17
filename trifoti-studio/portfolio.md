@@ -66,7 +66,7 @@
 
 - [Панно для RED7](https://step3dlab.github.io/STEP_3D/trifoti-studio/red7.html) · Интерьерный рельеф · Реализовано · Совместный проект с X.Lab. Для кольца подготовили общую основу и собрали на ней ряд тонких рёбер. В галерее можно сравнить работу в мастерской и два ракурса после монтажа. [Обложка](https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-002.webp)
 
-- [Медведь](https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bear) · Арт-объект · Статус не подтверждён · Визуализация и фотографии. Пластика персонажа, варианты цвета и отделки. [Обложка](https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-356.webp)
+- [Медведь ТРИФОТИ](https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/bear) · Арт-объект · Статус не подтверждён · Визуализация и фотографии. Пластика персонажа, варианты цвета и отделки. [Обложка](https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-356.webp)
 
 - [Абажур](https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lamp) · Свет для сцены · Реализовано · Технопарк РГСУ · Мюзикл. Моделирование корпуса, изготовление секций, сборка, мозаика и установка в театре. [Обложка](https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-341.webp)
 
