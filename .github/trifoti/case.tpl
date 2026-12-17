@@ -51,7 +51,7 @@ footer{border-top:1px solid #444;padding:27px 0 42px;flex-wrap:wrap;font-size:14
 }
 </style></head>
 <body>
-<header><span class="phonePending">8 495 99999… <small>· пока не работает</small></span><a class="logo" href="./"><img src="mark.webp" alt="">ТРИФОТИ</a><a class="cta" href="./?case=@@id@@#request-project">Связаться</a></header>
+<header><span class="phonePending">8 495 99999… <small>· звонки пока недоступны</small></span><a class="logo" href="./"><img src="mark.webp" alt="">ТРИФОТИ</a><a class="cta" href="./?case=@@id@@#request-project">Связаться</a></header>
 <main>
 <nav><a href="./#showcase">Все проекты</a><button id="share">Скопировать ссылку</button></nav>
 <article>
@@ -61,13 +61,13 @@ footer{border-top:1px solid #444;padding:27px 0 42px;flex-wrap:wrap;font-size:14
 <div class="row"><a href="@@gallery@@" class="cta">@@view@@</a><a href="#story">История проекта</a></div></div>
 </div>
 <section id="story" class="story"><h2>Задача</h2><p>@@task@@</p></section>
-<section class="story"><h2>Вклад команды</h2><p>@@work@@</p></section>
+<section class="story"><h2>Что сделали</h2><p>@@work@@</p></section>
 <div class="photos">@@photos@@</div>
 <section class="story"><h2>Материалы и технология</h2><p>@@tech@@</p></section>
 <section class="story"><h2>Результат</h2><p>@@result@@</p></section>
 <div class="row end"><a class="cta" href="./?case=@@id@@#request-project">Обсудить похожий проект</a><a href="./?case=@@id@@#request-assistant">Составить заявку</a></div>
 </article></main>
-<footer><a href="./">ТРИФОТИ</a><a href="mailto:@@email@@">Почта студии</a><span class="phonePending">8 495 99999… <small>· пока не работает</small></span><a href="@@next@@">Далее · @@nextname@@</a></footer>
+<footer><a href="./">ТРИФОТИ</a><a href="mailto:@@email@@">Почта ТРИФОТИ</a><span class="phonePending">8 495 99999… <small>· звонки пока недоступны</small></span><a href="@@next@@">Далее · @@nextname@@</a></footer>
 <script>
 const current=new URL(location.href),ref=current.searchParams.get('ref');
 if(/^A[0-9A-F]{8}$/i.test(ref||''))document.querySelectorAll('a').forEach(a=>{const u=new URL(a.href);if(u.origin===current.origin&&u.protocol==='https:'){u.searchParams.set('ref',ref);a.href=u.href}});

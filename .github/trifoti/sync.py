@@ -87,9 +87,9 @@ services=[dict(name=name,description=text,inputs=inputs,url=base+'#service/'+key
 audiences=[dict(name=nm,title=t,description=desc,inputs=inputs,tasks=tasks.split('|'),examples=[ref(i) for i in ids.split()],url=base+'#for/'+cid) for cid,nm,t,desc,inputs,tasks,ids,*_ in j['markets']]
 steps=[dict(step=int(no),name=title,description=desc) for _,no,_,title,desc in j['steps']]
 directions=[clean(opt) for opt in re.findall('<option>(.*?)</option>',doc.split('<select id="type">')[1].split('</select>')[0])]
-intro='ТРИФОТИ — творческая студия в Москве. Проектируем интерьеры, создаём скульптуры, панно, награды и подарки, разрабатываем макеты и прототипы.'
+intro='ТРИФОТИ — творческий комбинат в Москве. Проектируем интерьеры, создаём скульптуры, панно, награды и подарки, разрабатываем макеты и прототипы.'
 billing='Стоимость и сроки согласуются по проекту. Для оценки нужны задача, размеры или тираж, город, желаемый срок и примеры. Бюджет можно указать по желанию.'
-sending='Форма готовит черновик в браузере. Отправку письма подтверждает клиент в своей почте. Звонок и ответ команды возможны после получения запроса.'
+sending='Форма готовит текст заявки. Отправьте его из своей почты или в Telegram.'
 demo=base+'#selection/std,rto,feather'
 studio=dict(name='ТРИФОТИ',alternate_name='TRIFOTI',language='ru',location='Москва, Россия',timezone='Europe/Moscow',description=intro,url=base,logo=base+'mark.webp',
  contacts=dict(email=email,telegram=chat,contact_page=base+'#contact',primary_channel='email'),
@@ -104,7 +104,7 @@ write('llms.txt',f"""# ТРИФОТИ / TRIFOTI
 
 ## Основные материалы
 
-- [Студия](<{base}studio.json>) — контакты, услуги, входные данные для оценки, команда, этапы, ответы на вопросы, публикации и подборки для клиентов.
+- [О ТРИФОТИ](<{base}studio.json>) — контакты, услуги, входные данные для оценки, команда, этапы, ответы на вопросы, публикации и подборки для клиентов.
 - [Краткий каталог]({base}portfolio.md) — названия работ, типы, вклад команды, подписи проектов и ссылки.
 - [Всё портфолио]({base}projects.json) — {form(n)}, {form(photos,'изображение','изображения','изображений')}. В projects у каждой работы есть id, name, category_id, kind, credit, description, work, audiences, url, record и images.
 - [Справочник HTML]({base}ai.html) — все проекты и сведения о студии доступны без выполнения JavaScript.
@@ -121,7 +121,7 @@ write('llms.txt',f"""# ТРИФОТИ / TRIFOTI
 
 ## Связь
 
-- [Обсудить проект]({base}#request-project) · [почта студии](mailto:{email}).
+- [Обсудить проект]({base}#request-project) · [почта ТРИФОТИ](mailto:{email}).
 - [Заказать звонок]({base}#request-callback) — номер и время по Москве.
 - [Подготовить заявку]({base}#request-assistant) — {billing} {sending}
 - [Материалы для партнёров]({base}agents.html) — подборки и презентации для работы с клиентами.
@@ -149,8 +149,8 @@ def card(p):
 <div class="desc"><p class="note">{escaped(p['category'])} · {escaped(p['status'])} · {escaped(p['credit'])}</p><p>{escaped(p['description'])}</p><p>{escaped(p['work'])}</p><div class="links"><a href="{p['url']}">Открыть проект ↗</a>{images}</div></div></details>'''
 def detail(title,desc,link='',cta=''):
  return '<details><summary>'+escaped(title)+'</summary><p>'+escaped(desc)+'</p>'+('<a href="'+link+'">'+cta+' ↗</a>' if link else '')+'</details>'
-rfiles=[('studio.json','Справочник студии','Услуги, команда, контакты и ответы на вопросы'),('projects.json','Полное портфолио',f'{form(n)}, {form(photos,"изображение","изображения","изображений")} и прямые ссылки'),('portfolio.md','Краткий каталог','По одной записи на проект, с обложкой и ссылкой')]
-metadata={'@context':'https://schema.org','@type':'Dataset','name':'ТРИФОТИ · Справочник студии и портфолио','description':intro,'url':base+'ai.html','inLanguage':'ru','creator':{'@type':'Organization','name':'ТРИФОТИ','url':base,'email':studio['contacts']['email']},'distribution':[{'@type':'DataDownload','name':name,'contentUrl':base+f,'encodingFormat':'application/json' if f.endswith('json') else 'text/markdown'} for f,name,_ in rfiles]}
+rfiles=[('studio.json','Справочник ТРИФОТИ','Услуги, команда, контакты и ответы на вопросы'),('projects.json','Полное портфолио',f'{form(n)}, {form(photos,"изображение","изображения","изображений")} и прямые ссылки'),('portfolio.md','Краткий каталог','По одной записи на проект, с обложкой и ссылкой')]
+metadata={'@context':'https://schema.org','@type':'Dataset','name':'ТРИФОТИ · Справочник ТРИФОТИ и портфолио','description':intro,'url':base+'ai.html','inLanguage':'ru','creator':{'@type':'Organization','name':'ТРИФОТИ','url':base,'email':studio['contacts']['email']},'distribution':[{'@type':'DataDownload','name':name,'contentUrl':base+f,'encodingFormat':'application/json' if f.endswith('json') else 'text/markdown'} for f,name,_ in rfiles]}
 fill=dict(base=base,count=form(n),n=str(n),intro=intro,billing=billing,sending=sending,metadata=json.dumps(metadata,ensure_ascii=False),resources='\n'.join(resource(*r) for r in rfiles),tabs=''.join(f'<button data-type="{c["id"]}" aria-pressed="false">{c["name"]} <small>{c["count"]}</small></button>' for c in cats),works='\n'.join(card(p) for p in items),categories='\n'.join(resource(c['json'][len(base):],c['name'],form(c['count'])) for c in cats),services='\n'.join(detail(r['name'],r['description']+' '+r['inputs'],r['url'],'Подробнее') for r in services),team='\n'.join(detail(r['name'],r['role']+'. '+r['description'],r['url'],'Посмотреть работы') for r in team),faq='\n'.join(detail(r['question'],r['answer']) for r in faq))
 for k,v in fill.items():template=template.replace('@@'+k+'@@',v)
 assert '@@' not in template
