@@ -4589,7 +4589,7 @@ function lab(mode='object',id){
  const p=byId(id),info={
  bear:['Интерактивная 3D-модель','Медведь ТРИФОТИ','Поверните фигурку, чтобы рассмотреть накидку со спины. Сравните три варианта отделки в одном ракурсе.'],
  ilove:['Фотографии и визуализации','Выбор студии','За сорок секунд загляните в жилые и общественные интерьеры, рассмотрите скульптуры и награды. Первый кадр — гостиная в ЖК iLove.'],
- restoration:['Реставрация · фотографии из архива','Памятник до и после','На первом снимке у красной звезды не хватает одной из фигур. На втором она уже на месте. Ракурсы разные: переключайтесь между целыми кадрами или сдвигайте границу.']
+ restoration:['Реставрация · фотографии из архива','Памятник до и после','На первом снимке у красной звезды не хватает фигуры солдата. На втором восстановленная фигура уже на месте, но работы ещё идут. Цифровое проектирование выполнила команда Технопарка РГСУ, скульптурные и реставрационные работы — Фёдор Паршин.']
  }[id];
  const choices=[];
  commentary.innerHTML=`<p class="kicker">${info[0]}</p><h3>${info[1]}</h3><p>${info[2]}</p>${choices.length?'<div class="selectPiece">'+choices.map(([v,label])=>'<button aria-pressed="'+(v===id)+'" data-piece="'+v+'">'+label+'</button>').join('')+'</div>':''}<button class="btn glass" data-project="${id}">Смотреть проект ${icon('arrow')}</button>`;
@@ -4605,15 +4605,15 @@ function lab(mode='object',id){
   const archive='../trifoti/assets/projects/restoration/';
   const thumbs='../trifoti/assets/responsive/restoration/';
   const photo=(name,alt)=>`<img src="${archive}${name}.webp" srcset="${thumbs}${name}-480.webp 480w, ${thumbs}${name}-800.webp 800w, ${archive}${name}.webp 960w" sizes="(max-width: 740px) 90vw, 42vw" width="960" height="1280" alt="${alt}">`;
-  exhibit.innerHTML=`<div class="compare restoration-compare">${photo('result','После работ: восстановленная фигура слева от сохранившейся, рядом красная звезда')}${photo('initial','До работ: у красной звезды видна сохранившаяся часть памятника')}`+
+  exhibit.innerHTML=`<div class="compare restoration-compare"><img src="restoration-installed-960.webp" srcset="restoration-installed-600.webp 600w, restoration-installed-960.webp 960w" sizes="(max-width: 740px) 90vw, 42vw" width="960" height="1280" alt="После установки: справа от сохранившегося солдата стоит восстановленная фигура в плаще, наверху виден рабочий тент">${photo('initial','До работ: у красной звезды видна сохранившаяся часть памятника')}`+
    `<span aria-hidden="true">До</span><span aria-hidden="true">После</span><i aria-hidden="true"></i><input type="range" min="0" max="100" value="50" aria-label="Сравнить фотографии памятника до и после реставрации" aria-valuetext="Оба кадра"></div>
-   <div class="restoration-actions" role="group" aria-label="Показать этап реставрации"><button type="button" data-split="100" aria-pressed="false">До целиком</button><button type="button" data-split="50" aria-pressed="true">Сравнить</button><button type="button" data-split="0" aria-pressed="false">После целиком</button></div>
-   <p class="restoration-caption">Снимки с разных точек. <a href="${archive}loss-detail.webp">Утрата крупным планом</a></p>`;
+   <div class="restoration-actions" role="group" aria-label="Показать этап реставрации"><button type="button" data-split="100" aria-pressed="false">До целиком</button><button type="button" data-split="50" aria-pressed="true">Сравнить</button><button type="button" data-split="0" aria-pressed="false">После установки</button></div>
+   <p class="restoration-caption">Снимки с разных точек. <a href="${archive}loss-detail.webp">Утрата крупным планом</a> · <a href="https://vesti-k.ru/news/2026/06/19/v-posyolke-razdolnoe-zavershili-restavraciyu-pamyatnogo-znaka-na-meste-bratskoj-mogily/">Фото после завершения работ</a></p>`;
   const range=el('.compare input',exhibit), buttons=els('[data-split]',exhibit);
   const update=()=>{
    range.parentNode.style.setProperty('--cut',range.value+'%');
    range.parentNode.dataset.full=range.value==='0'?'after':range.value==='100'?'before':'both';
-   range.setAttribute('aria-valuetext',range.value==='0'?'После реставрации':range.value==='100'?'До реставрации':'Оба кадра, до: '+range.value+'%');
+   range.setAttribute('aria-valuetext',range.value==='0'?'После установки фигуры':range.value==='100'?'До реставрации':'Оба кадра, до: '+range.value+'%');
    buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.split===range.value));
   };
   range.oninput=update;buttons.forEach(b=>b.onclick=()=>{range.value=b.dataset.split;update()});update();
