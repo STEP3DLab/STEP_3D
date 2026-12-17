@@ -1352,6 +1352,28 @@ html{scroll-behavior:auto}
 .restoration-caption a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:740px){.restoration-compare{height:auto;aspect-ratio:3/4;max-height:70vh}}
 </style>
+<style>
+.audiencePaths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0 0;text-align:left}
+.audiencePath{display:grid;grid-template-columns:clamp(68px,11vw,175px) minmax(0,1fr) 20px;align-items:center;gap:clamp(10px,1.8vw,26px);padding:12px 18px 12px 12px;color:inherit;border:1px solid var(--edge);border-radius:14px;text-decoration:none}
+.audiencePath img{width:100%;aspect-ratio:1.24;object-fit:cover;border-radius:7px}
+.audiencePath h3{font-size:clamp(16px,1.6vw,27px);line-height:1.17;overflow-wrap:anywhere;margin:0 0 4px}
+.audiencePath p{font-size:clamp(12px,1.12vw,17px);line-height:1.3;margin:0}
+.audiencePath>svg{width:19px;height:19px}
+.audiencePath:hover,.audiencePath:focus-visible{outline:2px solid #84abff;outline-offset:3px}
+.marketFeatured .marketHdr,.marketFeatured+.marketHdr{margin-top:clamp(28px,4vw,64px)}
+.marketExample{display:block;min-width:0;text-decoration:none;color:inherit;font-weight:650}
+.marketExample:hover{text-decoration:underline}
+.marketFoot:has([data-market-lead]){gap:16px}
+.marketFoot:has([data-market-lead])>div{flex:1 1 380px}
+#xp .marketFoot [data-market-lead]{white-space:normal;min-height:44px}
+@media(max-width:740px){
+ .audiencePaths{grid-template-columns:1fr;gap:12px;margin-top:18px}
+ .audiencePath{grid-template-columns:72px minmax(0,1fr) 16px}
+ .audiencePath>svg{width:16px;height:16px}
+ .samples .marketExample{display:grid;grid-template-columns:30% 1fr;width:100%;gap:15px;align-items:center;margin-bottom:16px}
+ .samples .marketExample span{margin:0}
+}
+</style>
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -1480,7 +1502,7 @@ html{scroll-behavior:auto}
 <div><p class="kicker">Услуги</p><h2>Что можно заказать</h2><p class="service-note">Для первого разговора хватит фотографии или наброска. Обсудим размеры и&nbsp;материалы, предложим состав работ, сроки и&nbsp;стоимость.</p></div>
 <div id="serviceList"></div>
 </section>
-<section id="audiences" class="wrap"><h2>Для кого мы работаем</h2><div id="doors"></div></section>
+<section id="audiences" class="wrap" aria-labelledby="audience-title"><h2 id="audience-title">Для кого мы работаем</h2><div id="audiencePaths" class="audiencePaths"></div><div id="doors" aria-label="Другие направления"></div></section>
 <section class="wrap brandFeature" id="about"><div class="steamMotion"><video id="brandMotion" muted playsinline preload="none" data-poster="mark-03.webp" aria-label="Анимированный логотип ТРИФОТИ"></video><button class="circle" id="restartBrand" aria-label="Повторить анимацию">↻</button></div><div><p class="kicker">Творческий комбинат</p><h2>ТРИФОТИ</h2><p>В ТРИФОТИ работают дизайнеры, скульптор и инженеры. Проектируем интерьеры и делаем панно, скульптуры и награды.</p><button class="btn outline" data-xp="film">Смотреть фильм <svg><use href="#play"/></svg></button></div></section><section class="block wrap" id="studio">
 <div class="section-top"><h2>Команда ТРИФОТИ</h2></div>
 <div id="people"></div>
@@ -1562,7 +1584,7 @@ html{scroll-behavior:auto}
 </div>
 <div class="dirColumns" role="navigation" aria-label="Все разделы"><div class="dirCol"><h3>Портфолио</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup0">Портфолио<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup0"><a href="#projects" data-words="работы примеры каталог поиск выбор библиотека кейсы">Каталог проектов</a><a href="#works/interiors" data-words="интерьер квартира спальня дом">Интерьеры</a><a href="#works/art" data-words="панно изготовление на заказ барельеф рельеф">Арт-объекты</a><a href="#works/sculpture" data-words="скульптурные композиции статуи бюсты">Скульптура</a><a href="#works/awards" data-words="кубки призы премии статуэтки">Награды</a><a href="#works/objects" data-words="декор предметный дизайн">Предметы</a><a href="#works/models" data-words="макетирование архитектура прототипы">Макеты</a></div></div>
 <div class="dirCol"><h3>Услуги</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup1">Услуги<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup1"><a href="#service/interiors" data-words="план расстановка мебели проектирование пространства">Дизайн интерьеров</a><a href="#service/art" data-words="рельеф изготовление монтаж лепнина">Скульптура и панно</a><a href="#service/awards" data-words="серия тираж мерч сувениры">Награды и подарки</a><a href="#service/objects" data-words="3d-печать сканирование моделирование">Макеты и прототипы</a><a href="#process" data-words="процесс производство сроки изготовление">Этапы работы</a><a href="#faq" data-words="цены цена сколько стоит стоимость сроки чертеж договор оплата">Вопросы о заказе</a></div></div>
-<div class="dirCol"><h3>Для клиентов</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup2">Для клиентов<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup2"><a href="#for/designers" data-words="дизайнерам бюро" data-xp="for/designers">Архитекторам</a><a href="#for/developers" data-words="застройщик жилой комплекс" data-xp="for/developers">Девелоперам</a><a href="#for/hotels" data-words="гостиницы спа холл лобби" data-xp="for/hotels">Отелям</a><a href="#for/food" data-words="бар кафе" data-xp="for/food">Ресторанам</a><a href="#for/museums" data-words="выставки оцифровка тактильные экспонаты" data-xp="for/museums">Музеям</a><a href="#for/stage" data-words="реквизит сцена" data-xp="for/stage">Театрам</a><a href="#for/private" data-words="дом квартира физические лица" data-xp="for/private">Частным клиентам</a></div></div>
+<div class="dirCol"><h3>Для клиентов</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup2">Для клиентов<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup2"><a href="#for/architecture" data-words="архитекторы дизайн бюро девелоперы застройщики" data-xp="for/architecture">Архитекторам и девелоперам</a><a href="#for/culture" data-words="музеи театры экспозиция сцена реконструкция" data-xp="for/culture">Музеям и театрам</a><a href="#for/hotels" data-words="гостиницы спа холл лобби" data-xp="for/hotels">Отелям</a><a href="#for/food" data-words="бар кафе" data-xp="for/food">Ресторанам</a><a href="#for/private" data-words="дом квартира физические лица" data-xp="for/private">Частным клиентам</a></div></div>
 <div class="dirCol"><h3>Мастерская</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup3">Мастерская<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup3"><a href="https://step3dlab.github.io/Technopark_project/dub-oliva-interior-3d/#panorama/living" data-words="виртуальный тур по комнатам 360 VR дуб и олива" data-xp="tour">Тур по квартире</a><a href="#try" data-words="фото стена загрузить примерка эскиз" data-xp="try">Примерить панно</a><a href="#lab/object" data-words="медведь трифоти 3d просмотр 3d модели в объеме">Вращать в 3D</a><a href="#lab/films" data-words="видео проекты студии">Фильм о ТРИФОТИ</a><a href="#lab/compare" data-words="реставрация памятник звезда сравнить">До и после реставрации</a><a href="#project/lamp" data-words="последняя сказка театр свет" data-dir-project="lamp">Абажур для мюзикла</a></div></div>
 <div class="dirCol"><h3>О ТРИФОТИ</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup4">О ТРИФОТИ<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup4"><a href="#about" data-words="комбинат о нас trifoti">О ТРИФОТИ</a><a href="#studio" data-words="люди авторы сотрудники специалисты">Команда</a><a href="#film" data-words="шоурил видео" data-xp="film">Фильм о ТРИФОТИ</a><a href="#press" data-words="статьи сми пресса упоминания">Публикации</a><a href="#contact" data-words="адрес связаться телефон почта telegram телеграм москва написать позвонить">Контакты</a><a href="#request-project" data-words="заказ бриф цена смета стоимость консультация рассчитать обсудить">Оставить заявку</a><a href="#request-callback" data-words="с человеком номер телефон перезвонить позвонить связь">Обратный звонок</a><a href="#request-assistant" data-words="с роботом помощник подробный бриф расчёт">Составить заявку</a></div></div>
 <div class="dirCol"><h3><a href="agents.html">Для партнёров</a></h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup5">Для партнёров<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup5"><a href="agents.html" data-words="для агентов партнерам клиентам">Все материалы</a><a href="agents.html#agents/sets" data-words="подборки скачать pdf для клиента">Готовые подборки</a><a href="agents.html#agents/scripts" data-words="скрипты ответы первичный разговор">Тексты и вопросы</a><a href="agents.html#agents/offer" data-words="коммерческое предложение расчет презентация">Предложение и презентация</a><a href="agents.html#agents/media" data-words="снимки архив zip скачать">Фото и видео</a><a href="agents.html#agents/link" data-words="визитка qr код агента">Ссылки и QR-код</a></div></div>
@@ -3883,6 +3905,8 @@ const noteFor=(p,f)=>f.refined?'Визуализация · ретушь':p.cred
 const liveURL='https://step3dlab.github.io/STEP_3D/trifoti-studio/';
 const gallery=el('#gallery'),zoom=el('#zoom'),brief=el('#brief'),header=el('#topbar');
 const markets=[
+ ['architecture','Архитекторам и девелоперам','Интерьеры и объекты для ваших проектов','Проектируем входные группы и общественные пространства. По эскизу или с нуля разрабатываем панно, решётки и макеты. Материал, образец и крепления согласуем до изготовления.','Пришлите план или фото места, примерные размеры, город и когда нужен результат. Если проект уже в работе, добавьте развёртку стены и требования к монтажу.','Интерьеры общественных зон|Панно и рельефы|Архитектурные макеты','red7 znamenka model',2,'pick-191','Холлы, панно и макеты'],
+ ['culture','Музеям и театрам','От экспоната до сценического объекта','Готовим 3D-модели для музейных копий и реконструкции. Для выставок и спектаклей проектируем и изготавливаем макеты, декоративный свет и реквизит.','Пришлите фото или эскиз, размеры и дату открытия или премьеры. Для экспоната укажите условия съёмки, для сцены — ограничения по весу и креплению.','Цифровая реконструкция|Музейные копии и макеты|Сценический свет и реквизит','restoration lamp std',4,'pick-341','Экспозиции, сцена и награды'],
  ['designers','Архитекторам','Авторский объект по вашему эскизу','Подберём конструкцию, согласуем образец отделки и продумаем монтаж с учётом вашего проекта.','План и развёртка стены, визуализация, материал основания и стадия строительства.','Рельеф для холла|Декоративная решётка|Архитектурный макет','red7 grilles model',2,'pick-002','Панно и решётки'],
  ['hotels','Отелям','Предметы, по которым запоминают отель','Соберём образ лобби, зоны отдыха или спа. Подберём свет и мебель, предложим скульптуру или рельеф для ключевой точки маршрута гостя.','План общих зон, категория отеля, ограничения по монтажу и дата открытия.','Оформление лобби|Свет и мебель|Арт-объекты для общих зон','znamenka pool red7',1,'pick-191','Лобби и зоны отдыха'],
  ['food','Ресторанам','Характер заведения в каждой детали','Спроектируем интерьер зала, декоративное освещение или объект для входной зоны. Сверим решения с концепцией и маршрутом гостей.','Фотографии помещения, площадь, стиль заведения и сроки работ.','Зал и входная зона|Декоративный свет|Именные подарки','garden lamp grilles',1,'pick-283','Интерьер и декор'],
@@ -4559,6 +4583,7 @@ function routeExtras(){
 }
 
 brief.addEventListener('close',()=>{
+ chosenMarket='';
  if(leadRoutes.has(location.hash)&&location.protocol.startsWith('http'))history.replaceState(null,'',location.pathname+location.search)
 });
 
@@ -4935,8 +4960,8 @@ function enterXP(key,write=false){
  el('#xpExit').focus({preventScroll:true});
  experience.scrollTop=0;
  if(key==='film'){
-  xpTitle('ТРИФОТИ  /  Фильм о ТРИФОТИ');
-  xp.innerHTML=`<video id="filmMain" playsinline controls preload="metadata" src="${movieURL('selection-film')}" poster="${src('pick-191')}" aria-label="Фильм о ТРИФОТИ ТРИФОТИ"></video><div class="barBelow movieFoot"><p>Работы ТРИФОТИ · фото и визуализации · 40 секунд</p><button class="btn light" data-brief>Обсудить проект ${icon('arrow')}</button></div>`;
+  xpTitle('Фильм о ТРИФОТИ');
+  xp.innerHTML=`<video id="filmMain" playsinline controls preload="metadata" src="${movieURL('selection-film')}" poster="${src('pick-191')}" aria-label="Фильм о ТРИФОТИ"></video><div class="barBelow movieFoot"><p>Работы ТРИФОТИ · фото и визуализации · 40 секунд</p><button class="btn light" data-brief>Обсудить проект ${icon('arrow')}</button></div>`;
   if(write)el('#filmMain').play().catch(()=>{});
  }else if(key==='try'){
   xpTitle('Примерить панно');
@@ -4947,21 +4972,31 @@ function enterXP(key,write=false){
  }else openMarket(key.split('/')[1]);
  return true
 }
+const featuredMarkets=new Set(['architecture','culture']);
 function openMarket(id){
- 
  currentMarket=id;const [,name,title,desc,inputs,what,ids,type,photo]=markets.find(o=>o[0]===id);
- xpTitle('ТРИФОТИ  /  '+name);
- xp.innerHTML=`<div class="market"><img src="${src(photo)}" alt="${name}"><div><p class="kicker">${name}</p><h3>${title}</h3><p>${desc}</p><ul>${what.split('|').map(t=>'<li>'+t+'</li>').join('')}</ul><button class="btn ink" data-market-lead="${type}">Обсудить задачу ${icon('arrow')}</button></div></div>
- <div class="marketHdr"><h3>Примеры работ</h3><button class="link" data-pdf="market">Скачать подборку ${icon('pdf')}</button></div>
- <div class="samples">${ids.split(' ').map(key=>{const p=byId(key);return `<button data-project="${key}"><img src="${cover(p)}" alt="${p.name}"><span>${p.name} ${icon('arrow')}</span></button>`}).join('')}</div>
- <div class="marketFoot"><div><h3>Для первого расчёта</h3><p>${inputs}</p></div><button class="btn outline" id="shareMarket">Скопировать ссылку ${icon('share')}</button></div>`;
- el('[data-market-lead]').onclick=()=>{chosenMarket=name;fitIdea='';openBrief(type)};
+ const featured=featuredMarkets.has(id);
+ const lead=`<button type="button" class="btn ink" data-market-lead="${type}">Составить заявку ${icon('arrow')}</button>`;
+ xpTitle(featured?name:'ТРИФОТИ  /  '+name);
+ const examples=ids.split(' ').map(key=>{
+  const p=byId(key), thumb=featured&&key==='restoration'?'restoration-installed-600.webp':listing(p.photos[0].src);
+  const card=`<img loading="lazy" decoding="async" src="${thumb}" alt=""><span>${p.name} ${icon('arrow')}</span>`;
+  return featured&&key==='restoration'?`<a class="marketExample" href="#lab/compare">${card}</a>`:`<button type="button" data-project="${key}">${card}</button>`;
+ }).join('');
+ xp.innerHTML=`<div class="market${featured?' marketFeatured':''}"><img src="${listing(photo)}" alt=""><div><p class="kicker">${name}</p><h3>${title}</h3><p>${desc}</p><ul>${what.split('|').map(t=>'<li>'+t+'</li>').join('')}</ul>${featured?'':lead}</div></div>
+ <div class="marketHdr"><h3>Примеры работ</h3>${featured?'':`<button class="link" data-pdf="market">Скачать подборку ${icon('pdf')}</button>`}</div>
+ <div class="samples">${examples}</div>
+ <div class="marketFoot"><div><h3>Что прислать для оценки</h3><p>${inputs}</p></div>${featured?lead:''}<button type="button" class="link" id="shareMarket">Скопировать ссылку ${icon('share')}</button></div>`;
+ el('[data-market-lead]').onclick=()=>{chosenMarket=name;fitIdea='';openBrief(type,false,'bot')};
  el('#shareMarket').onclick=()=>copyText(withRef()+'#for/'+id)
 }
 function buildPaths(){
- el('#doors').innerHTML=markets.map(([id,name])=>'<a href="#for/'+id+'" data-xp="for/'+id+'">'+name+' '+icon('arrow')+'</a>').join('');
+ el('#audiencePaths').innerHTML=markets.filter(([id])=>featuredMarkets.has(id)).map(([id,name,,,,,,,photo,summary])=>`<a class="audiencePath" href="#for/${id}" data-xp="for/${id}">
+ <img src="${listing(photo)}" alt="" loading="lazy" decoding="async"><div><h3>${name}</h3><p>${summary}</p></div>${icon('arrow')}</a>`).join('');
+ const grouped=new Set(['architecture','culture','designers','developers','museums','stage']);
+ el('#doors').innerHTML=markets.filter(([id])=>!grouped.has(id)).map(([id,name])=>'<a href="#for/'+id+'" data-xp="for/'+id+'">'+name+' '+icon('arrow')+'</a>').join('');
  document.addEventListener('click',e=>{
-  const target=e.target.closest('[data-xp]');if(!target||e.ctrlKey||e.metaKey)return;
+  const target=e.target.closest('[data-xp]');if(!target||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   e.preventDefault();enterXP(target.dataset.xp,true)
  });
  const mark=el('#brandMotion');
@@ -5275,7 +5310,7 @@ function drawContext(){
  el('#contextPill').hidden=!text;el('#contextPill span').textContent=text;
 }
 el('#clearContext').onclick=()=>{tourChosen=false;fitIdea=chosenMarket='';drawContext();makeDraft()};
-el('#type').onchange=()=>{tourChosen=false;subtype='';chosenMarket=fitIdea='';extras.clear();drawContext();drawOrder();makeDraft()};
+el('#type').onchange=()=>{tourChosen=false;subtype='';fitIdea='';extras.clear();drawContext();drawOrder();makeDraft()};
 
 
 
