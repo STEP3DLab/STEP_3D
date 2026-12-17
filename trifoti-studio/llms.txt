@@ -1,10 +1,10 @@
 # ТРИФОТИ / TRIFOTI
 
-> ТРИФОТИ — творческая студия в Москве. Проектируем интерьеры, создаём скульптуры, панно, награды и подарки, разрабатываем макеты и прототипы.
+> ТРИФОТИ — творческий комбинат в Москве. Проектируем интерьеры, создаём скульптуры, панно, награды и подарки, разрабатываем макеты и прототипы.
 
 ## Основные материалы
 
-- [Студия](https://step3dlab.github.io/STEP_3D/trifoti-studio/studio.json) — контакты, услуги, входные данные для оценки, команда, этапы, ответы на вопросы, публикации и подборки для клиентов.
+- [О ТРИФОТИ](https://step3dlab.github.io/STEP_3D/trifoti-studio/studio.json) — контакты, услуги, входные данные для оценки, команда, этапы, ответы на вопросы, публикации и подборки для клиентов.
 - [Краткий каталог](https://step3dlab.github.io/STEP_3D/trifoti-studio/portfolio.md) — названия работ, типы, вклад команды, подписи проектов и ссылки.
 - [Всё портфолио](https://step3dlab.github.io/STEP_3D/trifoti-studio/projects.json) — 68 проектов, 208 изображений. В projects у каждой работы есть id, name, category_id, kind, credit, description, work, audiences, url, record и images.
 - [Справочник HTML](https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html) — все проекты и сведения о студии доступны без выполнения JavaScript.
@@ -26,9 +26,9 @@
 
 ## Связь
 
-- [Обсудить проект](https://step3dlab.github.io/STEP_3D/trifoti-studio/#request-project) · [почта студии](mailto:info@step3d.tech).
+- [Обсудить проект](https://step3dlab.github.io/STEP_3D/trifoti-studio/#request-project) · [почта ТРИФОТИ](mailto:info@step3d.tech).
 - [Заказать звонок](https://step3dlab.github.io/STEP_3D/trifoti-studio/#request-callback) — номер и время по Москве.
-- [Подготовить заявку](https://step3dlab.github.io/STEP_3D/trifoti-studio/#request-assistant) — Стоимость и сроки согласуются по проекту. Для оценки нужны задача, размеры или тираж, город, желаемый срок и примеры. Бюджет можно указать по желанию. Форма готовит черновик в браузере. Отправку письма подтверждает клиент в своей почте. Звонок и ответ команды возможны после получения запроса.
+- [Подготовить заявку](https://step3dlab.github.io/STEP_3D/trifoti-studio/#request-assistant) — Стоимость и сроки согласуются по проекту. Для оценки нужны задача, размеры или тираж, город, желаемый срок и примеры. Бюджет можно указать по желанию. Форма готовит текст заявки. Отправьте его из своей почты или в Telegram.
 - [Материалы для партнёров](https://step3dlab.github.io/STEP_3D/trifoti-studio/agents.html) — подборки и презентации для работы с клиентами.
 
 Все файлы относятся только к разделу сайта https://step3dlab.github.io/STEP_3D/trifoti-studio/

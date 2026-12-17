@@ -2,15 +2,15 @@
 <html lang="ru">
 <head><meta name="format-detection" content="telephone=no">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Для ИИ-агентов — ТРИФОТИ</title>
-<meta name="description" content="Студия ТРИФОТИ в Москве. Справочник услуг, авторов и работ. Открытый каталог с подписями изображений, контактами и примерами для подбора проектов.">
+<title>Справочник проектов — ТРИФОТИ</title>
+<meta name="description" content="Открытый справочник ТРИФОТИ: проекты, авторы, услуги, фотографии и контакты.">
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
 <link rel="canonical" href="@@base@@ai.html">
 <link rel="alternate" type="application/json" title="ТРИФОТИ · Справочник" href="studio.json">
 <link rel="alternate" type="application/json" title="ТРИФОТИ · Проекты" href="projects.json">
 <link rel="alternate" type="text/plain" title="ТРИФОТИ · Для ИИ-агентов" href="llms.txt">
 <link rel="icon" type="image/webp" href="mark.webp">
-<meta property="og:title" content="ТРИФОТИ · Справочник для ИИ-агентов">
+<meta property="og:title" content="ТРИФОТИ · Справочник проектов">
 <meta property="og:image" content="@@base@@pick-002.webp">
 <script type="application/ld+json">@@metadata@@</script>
 <style>
@@ -82,13 +82,13 @@ summary::-webkit-details-marker{display:none}summary:after{content:"+";margin-le
 </style>
 </head>
 <body>
-<header><nav class="bar" aria-label="Навигация"><span class="phonePending">8 495 99999… <small>· пока не работает</small></span><a href="./" class="brand"><img src="mark.webp" alt="">ТРИФОТИ</a><div class="jump"><a href="agents.html">Для партнёров</a><a href="./#request-project" class="pill">Связаться</a></div></nav></header>
+<header><nav class="bar" aria-label="Навигация"><span class="phonePending">8 495 99999… <small>· звонки пока недоступны</small></span><a href="./" class="brand"><img src="mark.webp" alt="">ТРИФОТИ</a><div class="jump"><a href="agents.html">Для партнёров</a><a href="./#request-project" class="pill">Связаться</a></div></nav></header>
 <main>
 <section class="intro"><div><div class="over">ТРИФОТИ &nbsp; / &nbsp; Справочник студии</div>
-<h1>Для ИИ-агентов</h1><p>Услуги, контакты и&nbsp;@@count@@ с&nbsp;подписями к&nbsp;изображениям. Передайте помощнику ссылку на&nbsp;справочник или выберите нужный раздел ниже.</p>
+<h1>Справочник проектов</h1><p>@@count@@ с фотографиями и описаниями. Подборки по направлениям можно открыть на сайте или скачать.</p>
 <div class="actions"><button class="pill" hidden data-address="llms.txt">Скопировать ссылку</button><a class="heroLink" href="llms.txt">Открыть llms.txt ↗</a></div></div>
 <a class="visual" href="./#project/red7"><img src="pick-002.webp" alt="Рельефное панно в интерьере RED7" fetchpriority="high"><span>Панно для RED7 &nbsp; ↗</span></a></section>
-<section class="row"><div><h2>Данные студии</h2><p>@@intro@@</p><p><a class="under" href="mailto:info@step3d.tech">Почта студии</a> &nbsp; · &nbsp; <span class="phonePending">8 495 99999… <small>· пока не работает</small></span></p></div><div>@@resources@@</div></section>
+<section class="row"><div><h2>О ТРИФОТИ</h2><p>@@intro@@</p><p><a class="under" href="mailto:info@step3d.tech">Почта ТРИФОТИ</a> &nbsp; · &nbsp; <span class="phonePending">8 495 99999… <small>· звонки пока недоступны</small></span></p></div><div>@@resources@@</div></section>
 <section class="catalog" id="catalog"><div class="stats"><h2>Проекты <sup id="count" aria-live="polite">@@n@@</sup></h2><input type="search" id="filter" hidden aria-label="Поиск по справочнику" autocomplete="off" placeholder="Название, материал или задача"></div>
 <div class="selects" hidden><button aria-pressed="true" data-type="all">Все</button>@@tabs@@</div><div id="noMatches" hidden>Работ по запросу не нашлось. <button type="button" id="clear">Сбросить фильтры</button></div>
 <div id="works">@@works@@</div></section>
@@ -99,7 +99,7 @@ summary::-webkit-details-marker{display:none}summary:after{content:"+";margin-le
 <section class="row"><div><h2>Как заказать</h2><p>@@sending@@</p><div class="links"><a href="./#request-project">Связаться с командой</a><a href="./#request-assistant">Составить заявку</a></div></div><div>@@faq@@</div></section>
 <section class="row"><div><h2>Ссылка на подборку</h2></div><div><p>Для одной работы используйте адрес из поля <b>url</b>. Для нескольких добавьте к <b>#selection/</b> их идентификаторы <b>id</b> через запятую без пробелов.</p><p>Например, <b>std,rto,feather</b> откроет три проекта наград.</p><a href="./#selection/std,rto,feather">Посмотреть подборку наград ↗</a></div></section>
 </div></main>
-<footer><nav class="foot" aria-label="Контакты"><a href="./">ТРИФОТИ</a><a href="agents.html">Для партнёров</a><a href="./#directory">Карта сайта</a><a href="mailto:info@step3d.tech">Почта студии</a><span class="phonePending">8 495 99999… <small>· пока не работает</small></span></nav></footer>
+<footer><nav class="foot" aria-label="Контакты"><a href="./">ТРИФОТИ</a><a href="agents.html">Для партнёров</a><a href="./#directory">Карта сайта</a><a href="mailto:info@step3d.tech">Почта ТРИФОТИ</a><span class="phonePending">8 495 99999… <small>· звонки пока недоступны</small></span></nav></footer>
 <div role="status" id="copied"></div>
 <script>
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];

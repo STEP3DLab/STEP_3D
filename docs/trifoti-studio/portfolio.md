@@ -1,6 +1,6 @@
 # ТРИФОТИ · Портфолио
 
-ТРИФОТИ — творческая студия в Москве. Проектируем интерьеры, создаём скульптуры, панно, награды и подарки, разрабатываем макеты и прототипы.
+ТРИФОТИ — творческий комбинат в Москве. Проектируем интерьеры, создаём скульптуры, панно, награды и подарки, разрабатываем макеты и прототипы.
 
 [Полные сведения и ракурсы](https://step3dlab.github.io/STEP_3D/trifoti-studio/projects.json) · [Студия и контакты](https://step3dlab.github.io/STEP_3D/trifoti-studio/studio.json)
 
@@ -98,7 +98,7 @@
 
 - [Мемориальная стена](https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/memorial) · Монументальная скульптура · Статус не подтверждён · Из архива ТРИФОТИ. Взаимное расположение объёмной фигуры, рельефа и стены. [Обложка](https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-393.webp)
 
-- [Мемориальная композиция](https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/restoration) · Восстановление скульптуры · Статус не подтверждён · Архив проекта. Фиксация утрат и цифровое моделирование скульптурной группы. [Обложка](https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-342.webp)
+- [Мемориальная композиция](https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/restoration) · Восстановление скульптуры · Статус не подтверждён · Архив проекта. Цифровое проектирование и подготовка 3D-моделей: команда Технопарка РГСУ. Скульптурные и реставрационные работы: Фёдор Паршин. [Обложка](https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-342.webp)
 
 - [Три фигуры](https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/three) · Скульптурная композиция · Статус не подтверждён · Из архива ТРИФОТИ. Пластика фигур и проработка деталей на скульптурной модели. [Обложка](https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-390.webp)
 
