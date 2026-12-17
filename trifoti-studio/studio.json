@@ -167,6 +167,64 @@
   ],
   "audiences": [
     {
+      "name": "Архитекторам и девелоперам",
+      "title": "Интерьеры и объекты для ваших проектов",
+      "description": "Проектируем входные группы и общественные пространства. По эскизу или с нуля разрабатываем панно, решётки и макеты. Материал, образец и крепления согласуем до изготовления.",
+      "inputs": "Пришлите план или фото места, примерные размеры, город и когда нужен результат. Если проект уже в работе, добавьте развёртку стены и требования к монтажу.",
+      "tasks": [
+        "Интерьеры общественных зон",
+        "Панно и рельефы",
+        "Архитектурные макеты"
+      ],
+      "examples": [
+        {
+          "id": "red7",
+          "name": "Панно для RED7",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/red7.html"
+        },
+        {
+          "id": "znamenka",
+          "name": "Вестибюль на Знаменке",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/znamenka.html"
+        },
+        {
+          "id": "model",
+          "name": "Дом с башней",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/model"
+        }
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#for/architecture"
+    },
+    {
+      "name": "Музеям и театрам",
+      "title": "От экспоната до сценического объекта",
+      "description": "Готовим 3D-модели для музейных копий и реконструкции. Для выставок и спектаклей проектируем и изготавливаем макеты, декоративный свет и реквизит.",
+      "inputs": "Пришлите фото или эскиз, размеры и дату открытия или премьеры. Для экспоната укажите условия съёмки, для сцены — ограничения по весу и креплению.",
+      "tasks": [
+        "Цифровая реконструкция",
+        "Музейные копии и макеты",
+        "Сценический свет и реквизит"
+      ],
+      "examples": [
+        {
+          "id": "restoration",
+          "name": "Мемориальная композиция",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/restoration"
+        },
+        {
+          "id": "lamp",
+          "name": "Абажур",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/lamp"
+        },
+        {
+          "id": "std",
+          "name": "Премия СТД России",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/std.html"
+        }
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#for/culture"
+    },
+    {
       "name": "Архитекторам",
       "title": "Авторский объект по вашему эскизу",
       "description": "Подберём конструкцию, согласуем образец отделки и продумаем монтаж с учётом вашего проекта.",
