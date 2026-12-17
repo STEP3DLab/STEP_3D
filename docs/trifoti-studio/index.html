@@ -1339,6 +1339,20 @@ html{scroll-behavior:auto}
 #brief .phoneCard>span{display:flex;align-items:center;gap:7px}
 #brief .phoneCard svg{width:1em;height:1em}
 </style>
+<style>
+.restoration-compare{width:100%;max-width:610px;background:#101117}
+.restoration-compare img{object-fit:contain}
+.restoration-compare[data-full="before"] span:nth-of-type(2),
+.restoration-compare[data-full="after"] span:nth-of-type(1),
+.restoration-compare:not([data-full="both"]) i{display:none}
+.restoration-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.restoration-actions button{background:transparent;color:inherit;border:1px solid currentColor;border-radius:22px;padding:0 12px;min-height:44px;font:inherit;font-size:max(12px,.86rem);cursor:pointer}
+.restoration-actions button[aria-pressed="true"]{background:#f4f4f6;color:#111;border-color:#f4f4f6}
+.restoration-actions button:focus-visible{outline:2px solid #96adff;outline-offset:3px}
+.restoration-caption{text-align:center;font-size:.84rem;margin:10px auto 0}
+.restoration-caption a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:740px){.restoration-compare{height:auto;aspect-ratio:3/4;max-height:70vh}}
+</style>
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -1452,7 +1466,7 @@ html{scroll-behavior:auto}
 </section>
 <section id="case" aria-label="Мастерская"><div class="wrap lab-title"><h2>Мастерская</h2>
 <div id="labMenu" role="group" aria-label="В мастерской">
-<button data-lab="object" aria-pressed="true">Вращать в 3D</button><button data-lab="films" aria-pressed="false">Видео</button><button data-lab="compare" aria-pressed="false">Два ракурса</button><button data-lab="steps" aria-controls="process">Этапы работы ↓</button></div></div>
+<button data-lab="object" aria-pressed="true">Вращать в 3D</button><button data-lab="films" aria-pressed="false">Видео</button><button data-lab="compare" aria-pressed="false">До и после</button><button data-lab="steps" aria-controls="process">Этапы работы ↓</button></div></div>
 <div class="wrap case-inner" id="liveLab">
 <div class="story" id="commentary" aria-live="polite"></div><div id="exhibit"></div>
 </div>
@@ -1550,7 +1564,7 @@ html{scroll-behavior:auto}
 <div class="dirColumns" role="navigation" aria-label="Все разделы"><div class="dirCol"><h3>Портфолио</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup0">Портфолио<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup0"><a href="#projects" data-words="работы примеры каталог поиск выбор библиотека кейсы">Каталог проектов</a><a href="#works/interiors" data-words="интерьер квартира спальня дом">Интерьеры</a><a href="#works/art" data-words="панно изготовление на заказ барельеф рельеф">Арт-объекты</a><a href="#works/sculpture" data-words="скульптурные композиции статуи бюсты">Скульптура</a><a href="#works/awards" data-words="кубки призы премии статуэтки">Награды</a><a href="#works/objects" data-words="декор предметный дизайн">Предметы</a><a href="#works/models" data-words="макетирование архитектура прототипы">Макеты</a></div></div>
 <div class="dirCol"><h3>Услуги</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup1">Услуги<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup1"><a href="#service/interiors" data-words="план расстановка мебели проектирование пространства">Дизайн интерьеров</a><a href="#service/art" data-words="рельеф изготовление монтаж лепнина">Скульптура и панно</a><a href="#service/awards" data-words="серия тираж мерч сувениры">Награды и подарки</a><a href="#service/objects" data-words="3d-печать сканирование моделирование">Макеты и прототипы</a><a href="#process" data-words="процесс производство сроки изготовление">Этапы работы</a><a href="#faq" data-words="цены цена сколько стоит стоимость сроки чертеж договор оплата">Вопросы о заказе</a></div></div>
 <div class="dirCol"><h3>Для клиентов</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup2">Для клиентов<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup2"><a href="#for/designers" data-words="дизайнерам бюро" data-xp="for/designers">Архитекторам</a><a href="#for/developers" data-words="застройщик жилой комплекс" data-xp="for/developers">Девелоперам</a><a href="#for/hotels" data-words="гостиницы спа холл лобби" data-xp="for/hotels">Отелям</a><a href="#for/food" data-words="бар кафе" data-xp="for/food">Ресторанам</a><a href="#for/museums" data-words="выставки оцифровка тактильные экспонаты" data-xp="for/museums">Музеям</a><a href="#for/stage" data-words="реквизит сцена" data-xp="for/stage">Театрам</a><a href="#for/private" data-words="дом квартира физические лица" data-xp="for/private">Частным клиентам</a></div></div>
-<div class="dirCol"><h3>Мастерская</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup3">Мастерская<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup3"><a href="https://step3dlab.github.io/Technopark_project/dub-oliva-interior-3d/#panorama/living" data-words="виртуальный тур по комнатам 360 VR дуб и олива" data-xp="tour">Тур по квартире</a><a href="#try" data-words="фото стена загрузить примерка эскиз" data-xp="try">Примерить панно</a><a href="#lab/object" data-words="медведь трифоти 3d просмотр 3d модели в объеме">Вращать в 3D</a><a href="#lab/films" data-words="видео проекты студии">Фильм о студии</a><a href="#lab/compare" data-words="сравнить материалы отделка столовая">Два ракурса</a><a href="#project/lamp" data-words="последняя сказка театр свет" data-dir-project="lamp">Абажур для мюзикла</a></div></div>
+<div class="dirCol"><h3>Мастерская</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup3">Мастерская<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup3"><a href="https://step3dlab.github.io/Technopark_project/dub-oliva-interior-3d/#panorama/living" data-words="виртуальный тур по комнатам 360 VR дуб и олива" data-xp="tour">Тур по квартире</a><a href="#try" data-words="фото стена загрузить примерка эскиз" data-xp="try">Примерить панно</a><a href="#lab/object" data-words="медведь трифоти 3d просмотр 3d модели в объеме">Вращать в 3D</a><a href="#lab/films" data-words="видео проекты студии">Фильм о студии</a><a href="#lab/compare" data-words="реставрация памятник звезда сравнить">До и после реставрации</a><a href="#project/lamp" data-words="последняя сказка театр свет" data-dir-project="lamp">Абажур для мюзикла</a></div></div>
 <div class="dirCol"><h3>Студия</h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup4">Студия<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup4"><a href="#about" data-words="комбинат о нас trifoti">О ТРИФОТИ</a><a href="#studio" data-words="люди авторы сотрудники специалисты">Команда</a><a href="#film" data-words="шоурил видео" data-xp="film">Фильм о студии</a><a href="#press" data-words="статьи сми пресса упоминания">Публикации</a><a href="#contact" data-words="адрес связаться телефон почта telegram телеграм москва написать позвонить">Контакты</a><a href="#request-project" data-words="заказ бриф цена смета стоимость консультация рассчитать обсудить">Оставить заявку</a><a href="#request-callback" data-words="с человеком номер телефон перезвонить позвонить связь">Обратный звонок</a><a href="#request-assistant" data-words="с роботом помощник подробный бриф расчёт">Заявка с роботом</a></div></div>
 <div class="dirCol"><h3><a href="agents.html">Для партнёров</a></h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup5">Для партнёров<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup5"><a href="agents.html" data-words="для агентов партнерам клиентам">Все материалы</a><a href="agents.html#agents/sets" data-words="подборки скачать pdf для клиента">Готовые подборки</a><a href="agents.html#agents/scripts" data-words="скрипты ответы первичный разговор">Тексты и вопросы</a><a href="agents.html#agents/offer" data-words="коммерческое предложение расчет презентация">Презентация и КП</a><a href="agents.html#agents/media" data-words="снимки архив zip скачать">Фото и видео</a><a href="agents.html#agents/link" data-words="визитка qr код агента">Ссылки и QR-код</a><a href="demo.html" data-words="демо статистика примеры заявок">Кабинет · демо</a></div></div>
 </div>
@@ -4571,11 +4585,11 @@ function lab(mode='object',id){
  els('[data-lab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lab===mode));
  exhibit.innerHTML='';commentary.innerHTML='';
  if(mode==='steps')return;
- id=mode==='object'?'bear':mode==='films'?'ilove':'dining';
+ id=mode==='object'?'bear':mode==='films'?'ilove':'restoration';
  const p=byId(id),info={
  bear:['Интерактивная 3D-модель','Медведь ТРИФОТИ','Поверните фигурку, чтобы рассмотреть накидку со спины. Сравните три варианта отделки в одном ракурсе.'],
  ilove:['Фотографии и визуализации','Выбор студии','За сорок секунд загляните в жилые и общественные интерьеры, рассмотрите скульптуры и награды. Первый кадр — гостиная в ЖК iLove.'],
- dining:['Столовая на Знаменке · Визуализация','Два ракурса','Сдвиньте границу. С одной стороны видна стена с рисунком камня, с другой — встроенная кухня с синими фасадами.']
+ restoration:['Реставрация · фотографии из архива','Памятник до и после','На первом снимке у красной звезды не хватает одной из фигур. На втором она уже на месте. Ракурсы разные: переключайтесь между целыми кадрами или сдвигайте границу.']
  }[id];
  const choices=[];
  commentary.innerHTML=`<p class="kicker">${info[0]}</p><h3>${info[1]}</h3><p>${info[2]}</p>${choices.length?'<div class="selectPiece">'+choices.map(([v,label])=>'<button aria-pressed="'+(v===id)+'" data-piece="'+v+'">'+label+'</button>').join('')+'</div>':''}<button class="btn glass" data-project="${id}">Смотреть проект ${icon('arrow')}</button>`;
@@ -4588,8 +4602,23 @@ function lab(mode='object',id){
  }else if(mode==='films'){
   exhibit.innerHTML=`<video controls playsinline preload="none" src="${movieURL('selection-film')}" poster="${src('pick-001')}" aria-label="Фильм о студии"></video><p class="lab-caption"><span>Проекты ТРИФОТИ · 00:40</span><span>Без звука</span></p>`;
  }else{
-  exhibit.innerHTML=`<div class="compare"><img src="${src('pick-212')}" alt="Столовая со стороны кухни"><img src="${src('pick-211')}" alt="Рисунок стены"><span>Панно</span><span>Кухня</span><i></i><input type="range" min="0" max="100" value="50" aria-label="Сравнить ракурсы столовой"></div>`;
-  const range=el('.compare input');range.oninput=()=>range.parentNode.style.setProperty('--cut',range.value+'%')
+  const archive='../trifoti/assets/projects/restoration/';
+  const thumbs='../trifoti/assets/responsive/restoration/';
+  const photo=(name,alt)=>`<img src="${archive}${name}.webp" srcset="${thumbs}${name}-480.webp 480w, ${thumbs}${name}-800.webp 800w, ${archive}${name}.webp 960w" sizes="(max-width: 740px) 90vw, 42vw" width="960" height="1280" alt="${alt}">`;
+  exhibit.innerHTML=`<div class="compare restoration-compare">${photo('result','После работ: восстановленная фигура слева от сохранившейся, рядом красная звезда')}${photo('initial','До работ: у красной звезды видна сохранившаяся часть памятника')}`+
+   `<span aria-hidden="true">До</span><span aria-hidden="true">После</span><i aria-hidden="true"></i><input type="range" min="0" max="100" value="50" aria-label="Сравнить фотографии памятника до и после реставрации" aria-valuetext="Оба кадра"></div>
+   <div class="restoration-actions" role="group" aria-label="Показать этап реставрации"><button type="button" data-split="100" aria-pressed="false">До целиком</button><button type="button" data-split="50" aria-pressed="true">Сравнить</button><button type="button" data-split="0" aria-pressed="false">После целиком</button></div>
+   <p class="restoration-caption">Снимки с разных точек. <a href="${archive}loss-detail.webp">Утрата крупным планом</a></p>`;
+  const range=el('.compare input',exhibit), buttons=els('[data-split]',exhibit);
+  const update=()=>{
+   range.parentNode.style.setProperty('--cut',range.value+'%');
+   range.parentNode.dataset.full=range.value==='0'?'after':range.value==='100'?'before':'both';
+   range.setAttribute('aria-valuetext',range.value==='0'?'После реставрации':range.value==='100'?'До реставрации':'Оба кадра, до: '+range.value+'%');
+   buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.split===range.value));
+  };
+  range.oninput=update;buttons.forEach(b=>b.onclick=()=>{range.value=b.dataset.split;update()});update();
+  const project=commentary.querySelector('[data-project]');
+  project.outerHTML=`<a class="btn glass" href="../trifoti/cases/restoration.html">Все фото и 3D-эскизы ${icon('arrow')}</a>`;
  }
 }
 els('[data-lab]').forEach(b=>b.onclick=()=>b.dataset.lab==='steps'?el('#process').scrollIntoView({behavior:'instant'}):lab(b.dataset.lab));
