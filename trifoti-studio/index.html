@@ -1313,6 +1313,21 @@ html{scroll-behavior:auto}
 }
 @media(max-width:359px){#directory .monogram{font-size:14px}#directory .dirSocial,#directory .dirEnd{column-gap:4px}#directory .dirSocial a{font-size:10.5px}}
 </style>
+<style>
+.order-paths{padding-block:38px 46px;scroll-margin-top:70px}
+.order-paths h2{margin:0 0 18px;font-size:clamp(26px,3.3vw,40px);line-height:1.1}
+.order-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.order-card{display:flex;flex-direction:column;gap:12px;padding:clamp(18px,2.6vw,32px);background:#121212;border:1px solid #333;border-radius:16px;color:#fff}
+.order-card h3,.order-card p{margin:0}
+.order-card h3{font-size:clamp(20px,2.1vw,28px)}
+.order-card p{line-height:1.5;color:#e4e4e4}
+.order-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:auto}
+.order-actions button,.order-actions a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:600}
+.order-actions button{padding:0 15px;border:1px solid transparent;border-radius:30px;background:#fff;color:#101010;cursor:pointer}
+.order-actions a{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.order-actions :focus-visible{outline:2px solid #8aaaff;outline-offset:4px}
+@media(max-width:620px){.order-paths{padding-block:26px 32px}.order-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -1370,13 +1385,30 @@ html{scroll-behavior:auto}
 <section id="home" aria-labelledby="title">
 <div class="screen" aria-hidden="true">
 <img id="still" src="pick-001.webp" fetchpriority="high" alt=""><video muted loop playsinline preload="none" id="coverFilm" tabindex="-1"></video></div>
-<h1 id="title">Проектируем <a href="#works/interiors">интерьеры</a> <br>и создаём <a href="#works/art">арт-объекты</a> на&nbsp;заказ</h1><div class="estimate"><span>Узнайте стоимость и&nbsp;сроки<br>вашего проекта</span><button data-brief>Оставить заявку</button></div>
+<h1 id="title">Проектируем <a href="#works/interiors">интерьеры</a> <br>и создаём <a href="#works/art">арт-объекты</a> на&nbsp;заказ</h1><div class="estimate"><span>Узнайте стоимость и&nbsp;сроки<br>вашего проекта</span><button data-brief>Обсудить проект</button></div>
 <div class="controls">
 <button data-xp="film" class="watch" aria-label="Фильм о студии"><svg><use href="#play"/></svg>Фильм о студии <small>00:40</small></button>
 <a href="#showcase" class="discover" aria-label="Смотреть проекты"><svg><use href="#next"/></svg></a>
 <div class="credits"><button id="openHero" data-project="ilove" data-n="0"><span>ЖК iLove</span><svg><use href="#arrow"/></svg></button><button id="prevHero" aria-label="Предыдущий проект"><svg><use href="#prev"/></svg></button><button id="pauseHero" aria-label="Остановить видео"><svg><use href="#pause"/></svg></button><button id="nextHero" aria-label="Следующий проект"><svg><use href="#next"/></svg></button></div>
 </div></section>
 <section id="showcase"><div class="sHead"><h2>Выбор студии</h2><a href="#works/all/all">Все проекты <svg><use href="#arrow"/></svg></a></div><div class="sGrid"><button data-project="znamenka"><span><img src="s-191.webp" loading="lazy" fetchpriority="low" alt=""><svg><use href="#arrow"/></svg></span><small>Интерьер · Москва</small><strong>Вестибюль на Знаменке</strong></button><button data-project="red7"><span><img src="s-002.webp" loading="lazy" fetchpriority="low" alt=""><svg><use href="#arrow"/></svg></span><small>Рельеф · Москва</small><strong>Панно для RED7</strong></button><button data-project="yalta"><span><img src="s-008.webp" loading="lazy" fetchpriority="low" alt=""><svg><use href="#arrow"/></svg></span><small>Скульптура · Ялта</small><strong>Дама с собачкой</strong></button><button data-project="std"><span><img src="s-329.webp" loading="lazy" fetchpriority="low" alt=""><svg><use href="#arrow"/></svg></span><small>Награды · Москва</small><strong>Премия СТД России</strong></button><button data-xp="tour"><span><img src="s-tour.webp" fetchpriority="low" alt=""><svg><use href="#arrow"/></svg></span><small>360° / VR</small><strong>Дуб и олива</strong></button></div></section>
+<section class="wrap order-paths" id="order-paths" aria-labelledby="order-paths-title">
+<h2 id="order-paths-title">С чего начать проект</h2>
+<div class="order-grid">
+<article class="order-card">
+<h3>Интерьер</h3>
+<p>Планировка, материалы и свет, 3D-визуализации и рабочие чертежи по согласованному составу.</p>
+<p><strong>Для оценки:</strong> план или фото помещения, площадь и город.</p>
+<div class="order-actions"><button type="button" data-brief="1" data-mode="bot" aria-haspopup="dialog">Заказать интерьер</button><a href="znamenka.html">Вестибюль на Знаменке ↗</a></div>
+</article>
+<article class="order-card">
+<h3>Арт-объект</h3>
+<p>Панно и скульптура: эскиз, 3D-модель, согласование материала и изготовление.</p>
+<p><strong>Для оценки:</strong> фото места, примерные габариты и город.</p>
+<div class="order-actions"><button type="button" data-brief="2" data-mode="bot" aria-haspopup="dialog">Заказать арт-объект</button><a href="red7.html">Панно для RED7 ↗</a></div>
+</article>
+</div>
+</section>
 <section id="projects">
 <div class="indexHead">
 <h2><span id="portfolioTitle">Проекты</span><sup id="workCount" aria-label="51 кадр">51</sup></h2>
@@ -3886,7 +3918,7 @@ function swipe(node,callback){
 }
 const slides=[['ilove',0],['znamenka',0],['std',0],['alisa',0],['yalta',0]];
 const reduce=matchMedia('(prefers-reduced-motion:reduce)');
-let playing=!matchMedia('(max-width: 760px)').matches&&!reduce.matches&&!navigator.connection?.saveData,coverOn=false,coverReady=false;
+let playing=false,coverOn=false,coverReady=false;
 const bg=el('#coverFilm'),still=el('#still'),titleBtn=el('#openHero');
 function updateName(index,poster=false){
  hero=(index+slides.length)%slides.length;
