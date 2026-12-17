@@ -6,8 +6,8 @@
 <title>ТРИФОТИ — дизайн интерьеров, скульптура и арт-объекты в Москве</title>
 <meta name="description" content="Дизайн интерьеров квартир и домов, авторские панно, скульптура, награды и макеты. Выберите работы из портфолио ТРИФОТИ и обсудите стоимость с командой.">
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
-<meta name="theme-color" content="#000000">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"ТРИФОТИ","url":"https://step3dlab.github.io/STEP_3D/trifoti-studio/","logo":"https://step3dlab.github.io/STEP_3D/trifoti-studio/mark.webp","image":"https://step3dlab.github.io/STEP_3D/trifoti-studio/cover-selected.jpg","description":"Творческая студия дизайна интерьеров и скульптуры в Москве.","contactPoint":{"@type":"ContactPoint","contactType":"sales","telephone":"+79959009141","email":"info@step3d.tech","availableLanguage":"ru"}}</script>
+<meta name="theme-color" content="#000000"><meta name="format-detection" content="telephone=no">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"ТРИФОТИ","url":"https://step3dlab.github.io/STEP_3D/trifoti-studio/","logo":"https://step3dlab.github.io/STEP_3D/trifoti-studio/mark.webp","image":"https://step3dlab.github.io/STEP_3D/trifoti-studio/cover-selected.jpg","description":"Творческая студия дизайна интерьеров и скульптуры в Москве.","contactPoint":{"@type":"ContactPoint","contactType":"sales","email":"info@step3d.tech","availableLanguage":"ru"}}</script>
 <link rel="sitemap" type="application/xml" href="sitemap.xml">
 <link rel="canonical" href="https://step3dlab.github.io/STEP_3D/trifoti-studio/">
 <meta property="og:locale" content="ru_RU">
@@ -1037,7 +1037,7 @@ html{scroll-behavior:auto}
 .railnav{gap:1.15vw;font-size:clamp(11.8px,.9vw,17px)}
 .quickPhone{font-weight:590;font-size:clamp(12px,.94vw,17px);min-height:44px;gap:7px;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
 .quickPhone svg{width:1.15em;height:1.15em}
-.quickPhone:hover,#drawerPicks:hover{color:#a9c9ff}
+#drawerPicks:hover{color:#a9c9ff}
 .quickPhone:after{content:'';width:1px;height:14px;background:#fff4;margin-left:.75vw}
 .rail .talk span:last-child{display:none}
 #drawerPicks{justify-content:flex-start;min-height:42px}
@@ -1329,6 +1329,16 @@ html{scroll-behavior:auto}
 .order-actions :focus-visible{outline:2px solid #8aaaff;outline-offset:4px}
 @media(max-width:620px){.order-paths{padding-block:26px 32px}.order-grid{grid-template-columns:1fr}}
 </style>
+<style>
+.phonePending{cursor:default}
+.phonePending small{font-size:.83em}
+.channels>.phonePending{display:block;border-top:1px solid #ffffff42;padding:16px 0}
+.dfoot>.phonePending{min-height:36px}
+#directory .dirSocial>.phonePending{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:clamp(10px,2.6vw,13px)}
+#brief .phoneCard{display:flex;flex-direction:column}
+#brief .phoneCard>span{display:flex;align-items:center;gap:7px}
+#brief .phoneCard svg{width:1em;height:1em}
+</style>
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -1360,7 +1370,7 @@ html{scroll-behavior:auto}
 <a class="skip" href="#projects">Перейти к работам</a>
 <header id="topbar">
 <div class="rail">
-<div class="railLeft"><a class="quickPhone" href="tel:+79959009141" aria-label="Позвонить в ТРИФОТИ +7 995 900-91-41"><svg aria-hidden="true"><use href="#phoneLine"/></svg>+7 995 900-91-41</a>
+<div class="railLeft"><span class="quickPhone phonePending" aria-label="Телефон пока не работает"><svg aria-hidden="true"><use href="#phoneLine"/></svg>8 495 99999…</span>
 <nav class="railnav" id="menu" aria-label="Направления">
 <a href="#works/interiors">Интерьеры</a><a href="#works/art">Арт-объекты</a><a href="#works/sculpture">Скульптура</a><a href="#works/awards">Награды</a><a href="#services">Услуги</a>
 </nav></div>
@@ -1380,7 +1390,7 @@ html{scroll-behavior:auto}
 <button id="drawerPicks" type="button">Моя подборка</button><a href="ai.html">Для ИИ-агентов</a>
 <a href="#services">Услуги</a><a href="#case">Мастерская</a><a href="https://step3dlab.github.io/Technopark_project/dub-oliva-interior-3d/#panorama/living" data-xp="tour">Тур по квартире</a><a data-xp="try" href="#try">Примерить панно</a><a href="#audiences">Для клиентов</a><a href="#process">Этапы работы</a><a href="#studio">Команда</a><a href="#directory">Карта сайта</a><a href="#contact">Контакты</a><a href="agents.html">Для партнёров</a>
 </div>
-<div class="dfoot"><a href="mailto:info@step3d.tech">Почта студии</a><a href="tel:+79959009141">+7 995 900-91-41</a><button class="talk" data-brief>Обсудить проект <svg><use href="#arrow"/></svg></button></div>
+<div class="dfoot"><a href="mailto:info@step3d.tech">Почта студии</a><span class="phonePending">8 495 99999… <small>· пока не работает</small></span><button class="talk" data-brief>Обсудить проект <svg><use href="#arrow"/></svg></button></div>
 </div></dialog>
 <main>
 <section id="home" aria-labelledby="title">
@@ -1484,7 +1494,7 @@ html{scroll-behavior:auto}
 <p>Позвоните или напишите команде. Для расчёта робот поможет собрать описание проекта и&nbsp;приложить примеры из&nbsp;портфолио.</p>
 <div class="contactOptions"><button class="btn light" data-brief><svg><use href="#personLine"/></svg>Связаться с командой</button><button class="btn altLead" data-brief data-mode="bot"><svg><use href="#botLine"/></svg>Заявка с роботом</button></div>
 </div>
-<div class="channels"><p>Связаться с ТРИФОТИ</p><a href="mailto:info@step3d.tech">Написать в студию <svg><use href="#mail"/></svg></a><a href="tel:+79959009141">+7 995 900-91-41</a><a href="https://t.me/step_3d_mngr" target="_blank" rel="noopener">Telegram <svg><use href="#ic-telegram"/></svg></a></div>
+<div class="channels"><p>Связаться с ТРИФОТИ</p><a href="mailto:info@step3d.tech">Написать в студию <svg><use href="#mail"/></svg></a><span class="phonePending">8 495 99999… <small>· пока не работает</small></span><a href="https://t.me/step_3d_mngr" target="_blank" rel="noopener">Telegram <svg><use href="#ic-telegram"/></svg></a></div>
 </div>
 
 
@@ -1525,7 +1535,7 @@ html{scroll-behavior:auto}
 <section id="agentsCatalog"><div class="section-top"><h2>Работы <sup id="found"></sup></h2><label class="toggle"><input type="checkbox" id="realAgency"><span></span>Только реализованные</label></div><div id="catalog"></div></section>
 <p id="noResults" hidden>По этому запросу ничего не нашлось. Сократите запрос или <button class="link" id="retry">покажите все материалы</button>.</p>
 <div class="agentContact"><div><h2>Запросить расчёт</h2><p>Укажите своё имя для связи, задачу, размеры, срок и город. Уточните у клиента, какие изображения и планы он готов передать команде. Смету и дату согласуем по проекту.</p><button class="btn light" data-brief data-mode="bot">Подготовить заявку <svg><use href="#arrow"/></svg></button></div>
-<div><a href="mailto:info@step3d.tech">Почта студии</a><a href="tel:+79959009141">+7 995 900-91-41</a><a href="https://t.me/step_3d_mngr" target="_blank" rel="noopener">Telegram</a></div></div>
+<div><a href="mailto:info@step3d.tech">Почта студии</a><span class="phonePending">8 495 99999… <small>· пока не работает</small></span><a href="https://t.me/step_3d_mngr" target="_blank" rel="noopener">Telegram</a></div></div>
 <div class="agentHead"><a class="link home-link" href="./">Сайт ТРИФОТИ</a><button id="backtop" class="link">Наверх ↑</button></div>
 </div></section>
 <footer id="directory" aria-label="Карта сайта"><div class="dirWrap">
@@ -1545,7 +1555,7 @@ html{scroll-behavior:auto}
 <div class="dirCol"><h3><a href="agents.html">Для партнёров</a></h3><button class="dirFold" aria-expanded="false" aria-controls="dirGroup5">Для партнёров<svg><use href="#next"/></svg></button><div class="dirList" id="dirGroup5"><a href="agents.html" data-words="для агентов партнерам клиентам">Все материалы</a><a href="agents.html#agents/sets" data-words="подборки скачать pdf для клиента">Готовые подборки</a><a href="agents.html#agents/scripts" data-words="скрипты ответы первичный разговор">Тексты и вопросы</a><a href="agents.html#agents/offer" data-words="коммерческое предложение расчет презентация">Презентация и КП</a><a href="agents.html#agents/media" data-words="снимки архив zip скачать">Фото и видео</a><a href="agents.html#agents/link" data-words="визитка qr код агента">Ссылки и QR-код</a><a href="demo.html" data-words="демо статистика примеры заявок">Кабинет · демо</a></div></div>
 </div>
 </div><div class="dirBottom">
-<div class="dirSocial"><span>Москва</span><a href="mailto:info@step3d.tech">Почта студии</a><a href="tel:+79959009141">+7 995 900-91-41</a><a href="https://t.me/step_3d_mngr" target="_blank" rel="noopener">Telegram <svg><use href="#arrow"/></svg></a></div>
+<div class="dirSocial"><span>Москва</span><a href="mailto:info@step3d.tech">Почта студии</a><span class="phonePending">8 495 99999… <small>· пока не работает</small></span><a href="https://t.me/step_3d_mngr" target="_blank" rel="noopener">Telegram <svg><use href="#arrow"/></svg></a></div>
 <div class="dirEnd"><a class="aiEntry" href="ai.html">Для ИИ-агентов</a><button id="dataNote">О данных на сайте</button><span>© ТРИФОТИ 2026</span><a href="#home" id="pageUp">Наверх <svg><use href="#down"/></svg></a></div>
 </div></div></footer>
 <dialog id="searchSite" aria-labelledby="finderLabel">
@@ -1622,8 +1632,8 @@ html{scroll-behavior:auto}
 <div id="briefRefs" hidden><button type="button" id="briefReview" title="Посмотреть или изменить примеры"><span id="refMini" aria-hidden="true"></span><span id="refLabel"></span><svg><use href="#next"/></svg></button></div>
 <div id="personContact" role="tabpanel" aria-labelledby="humanMode">
 <div class="directPair">
-<a id="callNow" class="leadAction" href="tel:+79959009141"><span><svg><use href="#phoneLine"/></svg>Позвонить</span><small>+7 995 900-91-41</small></a>
-<a id="directChat" href="https://t.me/step_3d_mngr" target="_blank" rel="noopener noreferrer"><span><svg><use href="#ic-telegram"/></svg>Написать в Telegram</span><small>Команда ТРИФОТИ</small></a></div><div class="leadLinks lowLinks"><a id="writeNow" href="mailto:info@step3d.tech"><svg><use href="#mail"/></svg>Написать на почту</a><button type="button" id="copyPhone"><svg><use href="#ic-copy"/></svg>Скопировать номер</button></div>
+<span id="callNow" class="phonePending phoneCard"><span><svg aria-hidden="true"><use href="#phoneLine"/></svg>8 495 99999…</span><small>Номер пока не работает</small></span>
+<a id="directChat" href="https://t.me/step_3d_mngr" target="_blank" rel="noopener noreferrer"><span><svg><use href="#ic-telegram"/></svg>Написать в Telegram</span><small>Команда ТРИФОТИ</small></a></div><div class="leadLinks lowLinks"><a id="writeNow" href="mailto:info@step3d.tech"><svg><use href="#mail"/></svg>Написать на почту</a></div>
 <div id="noMail" role="status" hidden>Если письмо не открылось, <button id="copyEmail">скопируйте адрес студии</button>.</div>
 <form id="callback" novalidate>
 <div class="cbLine"><label for="callbackTel">Обратный звонок</label>
@@ -4407,7 +4417,6 @@ el('#callback').onsubmit=e=>{
 };
 el('#writeNow').addEventListener('click',()=>{el('#noMail').hidden=false});
 el('#copyCallEmail').onclick=el('#copyEmail').onclick=()=>copyText(mailbox);
-el('#copyPhone').onclick=()=>copyText(el('#callNow small').textContent);
 el('#copyCall').onclick=()=>copyText(quickDraft(true).text);
 el('#saveCall').onclick=()=>mailFile(quickDraft(true));
 el('#leadNext').onclick=()=>leadPage(Math.min(2,leadStep+1),true);
@@ -4687,8 +4696,8 @@ async function portfolioPDF(ids,picture=jpegForPDF,proposal=null){
    }
    rect(32,730,216,40,blue);textAt('Полистать работы на сайте',50,755,12.5,1,'1 1 1');
    url(selection,32,730,216,40);
-   textAt('Написать в студию',272,754,12,1,ink);textAt('+7 995 900-91-41',436,754,12,1,ink);
-   url('mailto:info@step3d.tech',268,730,136,40);url('tel:+79959009141',429,730,135,40);
+   textAt('Написать в студию',272,754,12,1,ink);textAt('info@step3d.tech',436,754,12,1,ink);
+   url('mailto:info@step3d.tech',268,730,136,40);url('mailto:info@step3d.tech',429,730,135,40);
    rect(32,790,531,.7,'0.8 0.8 0.8');
    textAt('Дизайн интерьеров, скульптура и арт-объекты',32,812,10,0,muted);
    textAt(ids.length+' '+plural(ids.length),471,812,10,1,muted,90);
@@ -4714,8 +4723,8 @@ async function portfolioPDF(ids,picture=jpegForPDF,proposal=null){
   textAt(p.credit,32,Math.max(695,end2+6),10,1,muted);
   rect(32,730,205,40,blue);textAt('Открыть проект на сайте',51,755,12,1,'1 1 1');
   url(project,32,730,205,40);url(project,32,166,531,354);
-  textAt('Написать в студию',275,754,12,1,ink);textAt('+7 995 900-91-41',436,754,12,1,ink);
-  url('mailto:info@step3d.tech',274,730,128,40);url('tel:+79959009141',429,730,135,40);
+  textAt('Написать в студию',275,754,12,1,ink);textAt('info@step3d.tech',436,754,12,1,ink);
+  url('mailto:info@step3d.tech',274,730,128,40);url('mailto:info@step3d.tech',429,730,135,40);
   rect(32,790,531,.7,'0.8 0.8 0.8');
   textAt('Портфолио ТРИФОТИ',32,813,9,1,muted);textAt('Открыть сайт ТРИФОТИ',428,813,9,0,muted);
   url(withRef('',agentSource(),'pdf'),320,797,245,24);
@@ -4846,7 +4855,7 @@ async function archive(records){
  return new Blob([...parts,...dir,end],{type:'application/zip'})
 }
 async function agencyPack(status=()=>{},picture=jpegForPDF){
- const entries=[],note=['ТРИФОТИ  /  Материалы для агентов',liveURL+'agents.html','Заявки и вопросы — +7 995 900-91-41','',...scripts.flatMap(([title,body])=>[title.toUpperCase(),body,'']),'ССЫЛКИ НА ПОДБОРКИ',''];
+ const entries=[],note=['ТРИФОТИ  /  Материалы для агентов',liveURL+'agents.html','Заявки и вопросы: info@step3d.tech','',...scripts.flatMap(([title,body])=>[title.toUpperCase(),body,'']),'ССЫЛКИ НА ПОДБОРКИ',''];
  for(const [i,[name,ids,desc]] of kits.entries()){
   status(i+1);
   const list=ids.split(' ');entries.push(['0'+(i+1)+' '+name+'.pdf',await portfolioPDF(list,picture)]);
@@ -5086,7 +5095,7 @@ function paintCard(canvas,mark,link,title,agent){
  txt('Интерьеры',77,409,103,600);
  txt('и арт-объекты',77,523,103,600);
  txt('Связаться с нами',82,677,37,675,dark,369);
- txt('+7 995 900-91-41',489,677,41,600,dark,398);
+ txt('info@step3d.tech',489,677,41,600,dark,398);
  box(940,64,595,595,'#fff');
  const x=Math.floor(1237.5-n*s/2),y=Math.floor(361.5-n*s/2);
  for(let j=0;j<n;j++)for(let k=0;k<n;k++)if(qr.isDark(j,k))box(x+k*s,y+j*s,s,s,dark);
@@ -5100,7 +5109,7 @@ function buildCard(){
  dl.onclick=()=>cn.toBlob(file=>{if(file)fileDownload(file,'TRIFOTI-'+(myCode||'Studio')+'.png')});
  sig.onclick=()=>{
   const title=dest.selectedOptions[0].textContent;
-  const body=['Творческий комбинат ТРИФОТИ','Интерьеры и арт-объекты · Москва','+7 995 900-91-41',title+' — '+el('#linkBox').dataset.url];
+  const body=['Творческий комбинат ТРИФОТИ','Интерьеры и арт-объекты · Москва','info@step3d.tech',title+' — '+el('#linkBox').dataset.url];
   if(myCode)body.push('Код агента — '+myCode);
   copyText(body.join('\n'))
  };

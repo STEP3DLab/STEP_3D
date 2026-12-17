@@ -21,12 +21,10 @@ j['steps']=ast.literal_eval(doc.split('function setSteps(){')[1].split('const pa
 reading=ast.literal_eval(doc.split('const reading=')[1].split('};')[0].replace(' yalta:'," 'yalta':")+'}')
 base=re.search("const liveURL='(.*?)'",doc)[1]
 org=json.loads(re.search('<script type="application/ld\\+json">(.*?)</script>',doc)[1])
-phone=org['contactPoint']['telephone']
 email=org['contactPoint']['email']
-phone_text=re.search('<a class="quickPhone".*?</svg>(.*?)</a>',doc)[1]
 chat=re.search("const chatTarget='(.*?)'",doc)[1]
-assert phone=='+'+re.sub('[^0-9]','',phone_text)
-assert set(re.findall('href="tel:([^"]+)"',doc))=={phone}
+assert 'telephone' not in org['contactPoint']
+assert not re.search(r'href="tel:',doc)
 assert set(re.findall('href="mailto:([^"?]+)',doc))=={email}
 assert "const mailbox='"+email+"'" in doc and org['url']==base
 assert set(re.findall('href="(https://t.me/[^"?]+)',doc))=={chat}
@@ -94,7 +92,7 @@ billing='Стоимость и сроки согласуются по проек
 sending='Форма готовит черновик в браузере. Отправку письма подтверждает клиент в своей почте. Звонок и ответ команды возможны после получения запроса.'
 demo=base+'#selection/std,rto,feather'
 studio=dict(name='ТРИФОТИ',alternate_name='TRIFOTI',language='ru',location='Москва, Россия',timezone='Europe/Moscow',description=intro,url=base,logo=base+'mark.webp',
- contacts=dict(email=email,telephone=phone,telegram=chat,contact_page=base+'#contact',primary_channel='email'),
+ contacts=dict(email=email,telegram=chat,contact_page=base+'#contact',primary_channel='email'),
  inquiry=dict(human=base+'#request-project',callback=base+'#request-callback',guided_brief=base+'#request-assistant',directions=directions,delivery=sending,estimate=billing),
  portfolio=dict(project_count=n,image_count=photos,directory=base+'ai.html',index=base+'llms.txt',catalog=base+'projects.json',short_catalog=base+'portfolio.md',categories=cats,recommended=[ref(i) for i in ['ilove','red7','znamenka','std','yalta','alisa']],selection=dict(prefix=base+'#selection/',separator=',',example=demo,description='Для подборки перечислите id проектов через запятую без пробелов. Для одной работы используйте её поле url.'),image_notes='Поле credit воспроизводит подпись проекта. В images поле label отмечает визуализации и ретушь. Отсутствие пометки само по себе не подтверждает реализацию. В поле url указан файл, в view — кадр на сайте.'),
  services=services,audiences=audiences,team=team,process=steps,faq=faq,publications=press,resources=dict(tour_360_vr=tour,studio_film=base+'selection-film.mp4',partner_materials=base+'agents.html'))
@@ -123,7 +121,7 @@ write('llms.txt',f"""# ТРИФОТИ / TRIFOTI
 
 ## Связь
 
-- [Обсудить проект]({base}#request-project) — +7 995 900-91-41, [почта студии](mailto:{email}).
+- [Обсудить проект]({base}#request-project) · [почта студии](mailto:{email}).
 - [Заказать звонок]({base}#request-callback) — номер и время по Москве.
 - [Подготовить заявку]({base}#request-assistant) — {billing} {sending}
 - [Материалы для партнёров]({base}agents.html) — подборки и презентации для работы с клиентами.
@@ -152,7 +150,7 @@ def card(p):
 def detail(title,desc,link='',cta=''):
  return '<details><summary>'+escaped(title)+'</summary><p>'+escaped(desc)+'</p>'+('<a href="'+link+'">'+cta+' ↗</a>' if link else '')+'</details>'
 rfiles=[('studio.json','Справочник студии','Услуги, команда, контакты и ответы на вопросы'),('projects.json','Полное портфолио',f'{form(n)}, {form(photos,"изображение","изображения","изображений")} и прямые ссылки'),('portfolio.md','Краткий каталог','По одной записи на проект, с обложкой и ссылкой')]
-metadata={'@context':'https://schema.org','@type':'Dataset','name':'ТРИФОТИ · Справочник студии и портфолио','description':intro,'url':base+'ai.html','inLanguage':'ru','creator':{'@type':'Organization','name':'ТРИФОТИ','url':base,'telephone':studio['contacts']['telephone'],'email':studio['contacts']['email']},'distribution':[{'@type':'DataDownload','name':name,'contentUrl':base+f,'encodingFormat':'application/json' if f.endswith('json') else 'text/markdown'} for f,name,_ in rfiles]}
+metadata={'@context':'https://schema.org','@type':'Dataset','name':'ТРИФОТИ · Справочник студии и портфолио','description':intro,'url':base+'ai.html','inLanguage':'ru','creator':{'@type':'Organization','name':'ТРИФОТИ','url':base,'email':studio['contacts']['email']},'distribution':[{'@type':'DataDownload','name':name,'contentUrl':base+f,'encodingFormat':'application/json' if f.endswith('json') else 'text/markdown'} for f,name,_ in rfiles]}
 fill=dict(base=base,count=form(n),n=str(n),intro=intro,billing=billing,sending=sending,metadata=json.dumps(metadata,ensure_ascii=False),resources='\n'.join(resource(*r) for r in rfiles),tabs=''.join(f'<button data-type="{c["id"]}" aria-pressed="false">{c["name"]} <small>{c["count"]}</small></button>' for c in cats),works='\n'.join(card(p) for p in items),categories='\n'.join(resource(c['json'][len(base):],c['name'],form(c['count'])) for c in cats),services='\n'.join(detail(r['name'],r['description']+' '+r['inputs'],r['url'],'Подробнее') for r in services),team='\n'.join(detail(r['name'],r['role']+'. '+r['description'],r['url'],'Посмотреть работы') for r in team),faq='\n'.join(detail(r['question'],r['answer']) for r in faq))
 for k,v in fill.items():template=template.replace('@@'+k+'@@',v)
 assert '@@' not in template
@@ -195,7 +193,7 @@ for i,k in enumerate(keys):
   shots=''
   studio['resources']['tour_case']={'name':name,'url':url,'status':status,'credit':credit}
  nxt=keys[(i+1)%len(keys)]
- data=dict(name=name,url=url,id=k,kind=kind,place=place,status=status,intro=lead,task=task,work=work,result=result,tech=tech,credit=credit,cover=cover,image=image,caption=caption,portrait='portrait' if k=='red7' else '',gallery=gallery,view=view,tel=phone,phone=phone_text,email=email,next=nxt+'.html',nextname=pages[nxt])
+ data=dict(name=name,url=url,id=k,kind=kind,place=place,status=status,intro=lead,task=task,work=work,result=result,tech=tech,credit=credit,cover=cover,image=image,caption=caption,portrait='portrait' if k=='red7' else '',gallery=gallery,view=view,email=email,next=nxt+'.html',nextname=pages[nxt])
  page=case_tpl
  for field,val in data.items():page=page.replace('@@'+field+'@@',escaped(val))
  ld={'@context':'https://schema.org','@type':'CreativeWork','name':name,'description':lead,'url':url,'image':image,'creditText':credit,'publisher':org}
