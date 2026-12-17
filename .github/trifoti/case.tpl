@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru">
-<head>
+<head><meta name="format-detection" content="telephone=no">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>@@name@@ — @@kind@@ · ТРИФОТИ</title>
 <meta name="description" content="@@intro@@">
@@ -51,7 +51,7 @@ footer{border-top:1px solid #444;padding:27px 0 42px;flex-wrap:wrap;font-size:14
 }
 </style></head>
 <body>
-<header><a href="tel:@@tel@@">@@phone@@</a><a class="logo" href="./"><img src="mark.webp" alt="">ТРИФОТИ</a><a class="cta" href="./?case=@@id@@#request-project">Связаться</a></header>
+<header><span class="phonePending">8 495 99999… <small>· пока не работает</small></span><a class="logo" href="./"><img src="mark.webp" alt="">ТРИФОТИ</a><a class="cta" href="./?case=@@id@@#request-project">Связаться</a></header>
 <main>
 <nav><a href="./#showcase">Все проекты</a><button id="share">Скопировать ссылку</button></nav>
 <article>
@@ -67,7 +67,7 @@ footer{border-top:1px solid #444;padding:27px 0 42px;flex-wrap:wrap;font-size:14
 <section class="story"><h2>Результат</h2><p>@@result@@</p></section>
 <div class="row end"><a class="cta" href="./?case=@@id@@#request-project">Обсудить похожий проект</a><a href="./?case=@@id@@#request-assistant">Составить заявку</a></div>
 </article></main>
-<footer><a href="./">ТРИФОТИ</a><a href="mailto:@@email@@">Почта студии</a><a href="tel:@@tel@@">@@phone@@</a><a href="@@next@@">Далее · @@nextname@@</a></footer>
+<footer><a href="./">ТРИФОТИ</a><a href="mailto:@@email@@">Почта студии</a><span class="phonePending">8 495 99999… <small>· пока не работает</small></span><a href="@@next@@">Далее · @@nextname@@</a></footer>
 <script>
 const current=new URL(location.href),ref=current.searchParams.get('ref');
 if(/^A[0-9A-F]{8}$/i.test(ref||''))document.querySelectorAll('a').forEach(a=>{const u=new URL(a.href);if(u.origin===current.origin&&u.protocol==='https:'){u.searchParams.set('ref',ref);a.href=u.href}});
