@@ -14,6 +14,9 @@ def jsfield(key):
  try:return json.JSONDecoder().raw_decode(raw)[0]
  except ValueError:return ast.literal_eval(raw.split('];',1)[0]+']')
 j={k:jsfield(k) for k in ['collection','categories','people','profiles','services','groups','markets','workKeys','priority']}
+category_first=json.JSONDecoder().raw_decode(doc.split('const categoryFirst=',1)[1])[0]
+showcase=set(re.findall(r'data-project="([^"]+)"',doc.split('<section id="showcase">',1)[1].split('</section>',1)[0]))
+assert set(category_first)==set(j['workKeys'][1:])
 j['steps']=ast.literal_eval(doc.split('function setSteps(){')[1].split('const parts=')[1].split('];')[0]+']')
 reading=ast.literal_eval(doc.split('const reading=')[1].split('};')[0].replace(' yalta:'," 'yalta':")+'}')
 base=re.search("const liveURL='(.*?)'",doc)[1]
@@ -69,6 +72,10 @@ def collection(rows):
  return {**meta,'project_count':len(rows),'image_count':sum(len(p['images']) for p in rows),'projects':rows}
 for cid,name in zip(j['workKeys'][1:],j['categories'][1:]):
  rows=[row for row in items if row['category_id']==cid]
+ first=category_first[cid]
+ assert len(first)==len(set(first))==min(3,len(rows)),cid
+ assert set(first)<={row['id'] for row in rows} and not set(first)&showcase,cid
+ rows=[index[ident] for ident in first]+[row for row in rows if row['id'] not in first]
  file='catalog/'+cid+'.json'
  cats.append(dict(id=cid,name=name,count=len(rows),url=base+'#works/'+cid,json=base+file))
  dump(file,collection(rows))

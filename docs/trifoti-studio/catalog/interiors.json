@@ -8,6 +8,196 @@
   "image_count": 151,
   "projects": [
     {
+      "id": "saturday",
+      "name": "ЖК «Суббота»",
+      "status": "Реализовано",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Квартира в Москве",
+      "credit": "Фотографии интерьера",
+      "description": "В гостиной цветные панно продолжают линию дивана. В кухне дерево обрамляет тёмные фасады, а в детской подоконник переходит в рабочий стол.",
+      "work": "Планировка, подбор отделки и мебели.",
+      "audiences": [
+        "Для дома"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-saturday",
+      "images": [
+        {
+          "caption": "Гостиная с цветными панно",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-026.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday"
+        },
+        {
+          "caption": "Кухня и обеденная зона",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-025.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/2"
+        },
+        {
+          "caption": "Вид из кухни на гостиную",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-024.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/3"
+        },
+        {
+          "caption": "Зеркало и подвесная тумба",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-027.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/4"
+        },
+        {
+          "caption": "Душевая за стеклом",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-028.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/5"
+        },
+        {
+          "caption": "Спальня с подвесным светом",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-030.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/6"
+        },
+        {
+          "caption": "Детская комната",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-032.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/7"
+        },
+        {
+          "caption": "Рабочее место у окна",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-033.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/8"
+        },
+        {
+          "caption": "Подвесное кресло",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-034.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/9"
+        },
+        {
+          "caption": "Вид от обеденного стола",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-166.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/10"
+        },
+        {
+          "caption": "Кухня с тёмными фасадами",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-167.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/11"
+        },
+        {
+          "caption": "Обеденный стол у окна",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-170.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/12"
+        },
+        {
+          "caption": "Облицовка ванной",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-173.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/13"
+        },
+        {
+          "caption": "Раковина и подсветка",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-174.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/14"
+        },
+        {
+          "caption": "Ванна и складная шторка",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-179.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/15"
+        },
+        {
+          "caption": "Отделка ванной комнаты",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-180.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/16"
+        }
+      ]
+    },
+    {
+      "id": "shore",
+      "name": "Белый берег",
+      "status": "Реализовано",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Загородный дом",
+      "credit": "Фотографии интерьера",
+      "description": "Потолочные карнизы и высокие двери проводят из холла к столовой. В спальне тот же масштаб поддерживают высокие портьеры.",
+      "work": "Планировка, отделка и освещение жилых помещений.",
+      "audiences": [
+        "Для дома"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-shore",
+      "images": [
+        {
+          "caption": "Парадная гостиная",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-013.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore"
+        },
+        {
+          "caption": "Зеркальная стена у лестницы",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-014.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore/2"
+        },
+        {
+          "caption": "Спальня у окна",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-015.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore/3"
+        },
+        {
+          "caption": "Проход к окну",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-017.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore/4"
+        },
+        {
+          "caption": "Столовая в голубых тонах",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-018.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore/5"
+        },
+        {
+          "caption": "Кухня с островом",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-020.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore/6"
+        }
+      ]
+    },
+    {
+      "id": "pool",
+      "name": "Бассейн с зелёной стеной",
+      "status": "Реализовано",
+      "category": "Интерьеры",
+      "category_id": "interiors",
+      "kind": "Частная резиденция",
+      "credit": "Реализованный интерьер",
+      "description": "Вдоль борта бассейна расположили вертикальный сад. Листва отражается в воде и на потолке, а у торцевой стены её сменяет отделка из камня.",
+      "work": "Интерьер бассейна и декоративное озеленение.",
+      "audiences": [
+        "Для дома",
+        "Для архитекторов"
+      ],
+      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool",
+      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-pool",
+      "images": [
+        {
+          "caption": "Озеленение вдоль бортика",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-269.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool"
+        },
+        {
+          "caption": "Чаша бассейна и стена с зеленью",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-267.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool/2"
+        },
+        {
+          "caption": "Дорожка у витражного окна",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-268.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool/3"
+        },
+        {
+          "caption": "Комната отдыха при бассейне",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-272.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool/4"
+        },
+        {
+          "caption": "Деревянная отделка комнаты отдыха",
+          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-273.webp",
+          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool/5"
+        }
+      ]
+    },
+    {
       "id": "ilove",
       "name": "ЖК iLove",
       "status": "Концепция",
@@ -259,104 +449,6 @@
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-149.webp",
           "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/alisa/10",
           "label": "Визуализация"
-        }
-      ]
-    },
-    {
-      "id": "saturday",
-      "name": "ЖК «Суббота»",
-      "status": "Реализовано",
-      "category": "Интерьеры",
-      "category_id": "interiors",
-      "kind": "Квартира в Москве",
-      "credit": "Фотографии интерьера",
-      "description": "В гостиной цветные панно продолжают линию дивана. В кухне дерево обрамляет тёмные фасады, а в детской подоконник переходит в рабочий стол.",
-      "work": "Планировка, подбор отделки и мебели.",
-      "audiences": [
-        "Для дома"
-      ],
-      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday",
-      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-saturday",
-      "images": [
-        {
-          "caption": "Гостиная с цветными панно",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-026.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday"
-        },
-        {
-          "caption": "Кухня и обеденная зона",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-025.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/2"
-        },
-        {
-          "caption": "Вид из кухни на гостиную",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-024.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/3"
-        },
-        {
-          "caption": "Зеркало и подвесная тумба",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-027.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/4"
-        },
-        {
-          "caption": "Душевая за стеклом",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-028.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/5"
-        },
-        {
-          "caption": "Спальня с подвесным светом",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-030.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/6"
-        },
-        {
-          "caption": "Детская комната",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-032.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/7"
-        },
-        {
-          "caption": "Рабочее место у окна",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-033.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/8"
-        },
-        {
-          "caption": "Подвесное кресло",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-034.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/9"
-        },
-        {
-          "caption": "Вид от обеденного стола",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-166.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/10"
-        },
-        {
-          "caption": "Кухня с тёмными фасадами",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-167.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/11"
-        },
-        {
-          "caption": "Обеденный стол у окна",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-170.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/12"
-        },
-        {
-          "caption": "Облицовка ванной",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-173.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/13"
-        },
-        {
-          "caption": "Раковина и подсветка",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-174.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/14"
-        },
-        {
-          "caption": "Ванна и складная шторка",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-179.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/15"
-        },
-        {
-          "caption": "Отделка ванной комнаты",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-180.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/saturday/16"
         }
       ]
     },
@@ -1059,50 +1151,6 @@
       ]
     },
     {
-      "id": "pool",
-      "name": "Бассейн с зелёной стеной",
-      "status": "Реализовано",
-      "category": "Интерьеры",
-      "category_id": "interiors",
-      "kind": "Частная резиденция",
-      "credit": "Реализованный интерьер",
-      "description": "Вдоль борта бассейна расположили вертикальный сад. Листва отражается в воде и на потолке, а у торцевой стены её сменяет отделка из камня.",
-      "work": "Интерьер бассейна и декоративное озеленение.",
-      "audiences": [
-        "Для дома",
-        "Для архитекторов"
-      ],
-      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool",
-      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-pool",
-      "images": [
-        {
-          "caption": "Озеленение вдоль бортика",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-269.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool"
-        },
-        {
-          "caption": "Чаша бассейна и стена с зеленью",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-267.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool/2"
-        },
-        {
-          "caption": "Дорожка у витражного окна",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-268.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool/3"
-        },
-        {
-          "caption": "Комната отдыха при бассейне",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-272.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool/4"
-        },
-        {
-          "caption": "Деревянная отделка комнаты отдыха",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-273.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/pool/5"
-        }
-      ]
-    },
-    {
       "id": "razdory",
       "name": "Дом в Раздорах",
       "status": "Концепция",
@@ -1265,54 +1313,6 @@
           "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-058.webp",
           "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/volyn/2",
           "label": "Визуализация · ретушь"
-        }
-      ]
-    },
-    {
-      "id": "shore",
-      "name": "Белый берег",
-      "status": "Реализовано",
-      "category": "Интерьеры",
-      "category_id": "interiors",
-      "kind": "Загородный дом",
-      "credit": "Фотографии интерьера",
-      "description": "Потолочные карнизы и высокие двери проводят из холла к столовой. В спальне тот же масштаб поддерживают высокие портьеры.",
-      "work": "Планировка, отделка и освещение жилых помещений.",
-      "audiences": [
-        "Для дома"
-      ],
-      "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore",
-      "record": "https://step3dlab.github.io/STEP_3D/trifoti-studio/ai.html#work-shore",
-      "images": [
-        {
-          "caption": "Парадная гостиная",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-013.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore"
-        },
-        {
-          "caption": "Зеркальная стена у лестницы",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-014.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore/2"
-        },
-        {
-          "caption": "Спальня у окна",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-015.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore/3"
-        },
-        {
-          "caption": "Проход к окну",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-017.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore/4"
-        },
-        {
-          "caption": "Столовая в голубых тонах",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-018.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore/5"
-        },
-        {
-          "caption": "Кухня с островом",
-          "url": "https://step3dlab.github.io/STEP_3D/trifoti-studio/pick-020.webp",
-          "view": "https://step3dlab.github.io/STEP_3D/trifoti-studio/#project/shore/6"
         }
       ]
     },
