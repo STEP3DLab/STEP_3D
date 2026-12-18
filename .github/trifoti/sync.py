@@ -158,7 +158,6 @@ template=template.replace('↗','<svg aria-hidden="true" width="0.96em" height="
 write('ai.html',template)
 
 
-studio['resources']['bear_3d']=base+'#lab/object'
 outputs['llms.txt']+='\nТолько статус «Реализовано» подтверждает реализацию. Статусы и авторство указаны в portfolio.md и projects.json.\n'
 partner=re.sub('<title>.*?</title>','<title>Для партнёров — ТРИФОТИ</title><meta name="robots" content="noindex">',doc,count=1).replace('<body>','<body class="partners">').replace('<link rel="preload" href="pick-001.webp" as="image" fetchpriority="high">','').replace('id="still" src="pick-001.webp" fetchpriority="high"','id="still" src="pick-001.webp" loading="lazy"')
 write('agents.html',partner)
