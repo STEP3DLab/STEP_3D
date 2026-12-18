@@ -4981,6 +4981,7 @@ function openMarket(id){
  const examples=ids.split(' ').map(key=>{
   const p=byId(key), thumb=featured&&key==='restoration'?'restoration-installed-600.webp':listing(p.photos[0].src);
   const card=`<img loading="lazy" decoding="async" src="${thumb}" alt=""><span>${p.name} ${icon('arrow')}</span>`;
+  if(id==='architecture'&&key==='red7')return `<a class="marketExample" href="red7.html">${card}</a>`;
   return featured&&key==='restoration'?`<a class="marketExample" href="#lab/compare">${card}</a>`:`<button type="button" data-project="${key}">${card}</button>`;
  }).join('');
  xp.innerHTML=`<div class="market${featured?' marketFeatured':''}"><img src="${listing(photo)}" alt=""><div><p class="kicker">${name}</p><h3>${title}</h3><p>${desc}</p><ul>${what.split('|').map(t=>'<li>'+t+'</li>').join('')}</ul>${featured?'':lead}</div></div>
