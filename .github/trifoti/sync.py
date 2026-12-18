@@ -197,6 +197,37 @@ for i,k in enumerate(keys):
  page=case_tpl
  for field,val in data.items():page=page.replace('@@'+field+'@@',escaped(val))
  ld={'@context':'https://schema.org','@type':'CreativeWork','name':name,'description':lead,'url':url,'image':image,'creditText':credit,'publisher':org}
+ process=next_step=case_styles=''
+ if k=='red7':
+  archive='../trifoti/warm/photos/red7/'
+  frames=[
+   (archive+'finishing.webp','Подготовка основания','Мастер обрабатывает круглое основание с пазами.'),
+   (archive+'ring-workshop.webp','Панно после сборки рёбер','Синие и лиловые рёбра на основании в мастерской.'),
+   (cover,'Готовое панно в холле','Кольцо на стене холла RED7.'),
+  ]
+  sequence=''.join(f'<li><figure><a href="{url}" aria-label="Открыть фото: {escaped(title)}"><img src="{url}" alt="{escaped(alt)}" loading="lazy" decoding="async"></a><figcaption>{escaped(title)}</figcaption></figure></li>' for url,title,alt in frames)
+  process=f'''<section class="process" aria-labelledby="process-title">
+<div class="processIntro"><h2 id="process-title">От основания до готового панно</h2><p>Три кадра одного кольца: подготовка основания, панно после сборки и готовая работа в холле RED7.</p></div>
+<ol class="processFrames">{sequence}</ol>
+<p class="processCredit">Фотографии производства: <a href="../trifoti/warm/cases/red7-panels.html">архив проекта RED7</a>.</p>
+</section>
+<section class="story secondPanel" aria-labelledby="second-panel-title"><h2 id="second-panel-title">Второе панно</h2><p>Отдельная работа с медным оттенком. На фотографиях видны панно в интерьере и фактура вблизи.</p></section>
+'''
+  next_step='<section class="story" aria-labelledby="next-step-title"><h2 id="next-step-title">Планируете панно для своего проекта?</h2><p>Для первой оценки достаточно фото или плана места, примерных размеров и срока. Если уже есть развёртка стены или требования к креплению, приложите их.</p></section>\n'
+  case_styles='''.process{padding:clamp(24px,4vw,54px) 0;border-top:1px solid #383838}
+.processIntro{display:grid;grid-template-columns:1fr 1.3fr;gap:5vw;margin-bottom:24px}
+.processFrames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;list-style:none;margin:0;padding:0;counter-reset:frame}
+.processFrames li{counter-increment:frame}
+.processFrames a{display:block;background:#121212}
+.processFrames img{height:clamp(200px,25vw,390px);object-fit:contain;background:transparent}
+.processFrames figcaption{font-size:14px;color:#efefef}
+.processFrames figcaption::before{content:counter(frame,decimal-leading-zero) " / ";color:#bcbcbc}
+.processCredit{font-size:13px;margin-top:16px}
+.processCredit a{text-decoration:underline;text-underline-offset:3px}
+.secondPanel{padding-bottom:0}
+@media(max-width:760px){.processIntro,.processFrames{display:block}.processIntro h2{margin-bottom:15px}.processFrames li+li{margin-top:21px}.processFrames img{height:auto;max-height:460px}.processFrames figcaption{margin-top:7px}}
+'''
+ page=page.replace('@@case_styles@@',case_styles).replace('@@process@@',process).replace('@@next_step@@',next_step).replace('@@story_link@@','Как сделали' if k=='red7' else 'История проекта')
  page=page.replace('@@photos@@',shots).replace('@@schema@@',json.dumps(ld,ensure_ascii=False).replace('</','<\\/'))
  assert '@@' not in page
  assert (root/cover).is_file() and (root/('og-'+k+'.jpg')).is_file()

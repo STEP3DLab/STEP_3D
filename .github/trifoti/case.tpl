@@ -49,7 +49,7 @@ footer{border-top:1px solid #444;padding:27px 0 42px;flex-wrap:wrap;font-size:14
  .hero,.story{display:block}.hero img{height:clamp(267px,77vw,460px)}.hero figcaption{display:none}
  .hero .note{margin-top:24px}.story{padding:24px 0}.story h2{margin-bottom:16px}h1{font-size:clamp(34px,9vw,48px);margin:12px 0 16px}.row{margin-top:17px;gap:14px}.row .cta{width:100%}.photos img{height:auto}.photos{margin-bottom:30px}.end{padding-bottom:32px}
 }
-</style></head>
+@@case_styles@@</style></head>
 <body>
 <header><span class="phonePending">8 495 99999… <small>· звонки пока недоступны</small></span><a class="logo" href="./"><img src="mark.webp" alt="">ТРИФОТИ</a><a class="cta" href="./?case=@@id@@#request-project">Связаться</a></header>
 <main>
@@ -58,14 +58,14 @@ footer{border-top:1px solid #444;padding:27px 0 42px;flex-wrap:wrap;font-size:14
 <div class="hero">
 <figure id="photo-1" class="@@portrait@@"><a href="@@gallery@@"><img src="@@cover@@" alt="@@caption@@" fetchpriority="high"></a><figcaption>@@caption@@</figcaption></figure>
 <div><div class="note">@@place@@ · @@status@@</div><h1>@@name@@</h1><p>@@intro@@</p><div class="note">@@credit@@</div>
-<div class="row"><a href="@@gallery@@" class="cta">@@view@@</a><a href="#story">История проекта</a></div></div>
+<div class="row"><a href="@@gallery@@" class="cta">@@view@@</a><a href="#story">@@story_link@@</a></div></div>
 </div>
 <section id="story" class="story"><h2>Задача</h2><p>@@task@@</p></section>
 <section class="story"><h2>Что сделали</h2><p>@@work@@</p></section>
-<div class="photos">@@photos@@</div>
+@@process@@<div class="photos">@@photos@@</div>
 <section class="story"><h2>Материалы и технология</h2><p>@@tech@@</p></section>
 <section class="story"><h2>Результат</h2><p>@@result@@</p></section>
-<div class="row end"><a class="cta" href="./?case=@@id@@#request-project">Обсудить похожий проект</a><a href="./?case=@@id@@#request-assistant">Составить заявку</a></div>
+@@next_step@@<div class="row end"><a class="cta" href="./?case=@@id@@#request-project">Обсудить похожий проект</a><a href="./?case=@@id@@#request-assistant">Составить заявку</a></div>
 </article></main>
 <footer><a href="./">ТРИФОТИ</a><a href="mailto:@@email@@">Почта ТРИФОТИ</a><span class="phonePending">8 495 99999… <small>· звонки пока недоступны</small></span><a href="@@next@@">Далее · @@nextname@@</a></footer>
 <script>
