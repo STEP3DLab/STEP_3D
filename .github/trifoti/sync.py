@@ -225,7 +225,7 @@ for i,k in enumerate(keys):
 .processCredit{font-size:13px;margin-top:16px}
 .processCredit a{text-decoration:underline;text-underline-offset:3px}
 .secondPanel{padding-bottom:0}
-@media(max-width:760px){.processIntro,.processFrames{display:block}.processIntro h2{margin-bottom:15px}.processFrames li+li{margin-top:21px}.processFrames img{height:auto;max-height:460px}.processFrames figcaption{margin-top:7px}}
+@media(max-width:760px){header{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;padding:0 3vw}header .logo{position:static;transform:none}header .phonePending{font-size:10px;line-height:1.2;white-space:nowrap}header .phonePending small{display:block;font-size:8px}header .cta{justify-self:end}.processIntro,.processFrames{display:block}.processIntro h2{margin-bottom:15px}.processFrames li+li{margin-top:21px}.processFrames img{height:auto;max-height:460px}.processFrames figcaption{margin-top:7px}}
 '''
  page=page.replace('@@case_styles@@',case_styles).replace('@@process@@',process).replace('@@next_step@@',next_step).replace('@@story_link@@','Как сделали' if k=='red7' else 'История проекта')
  page=page.replace('@@photos@@',shots).replace('@@schema@@',json.dumps(ld,ensure_ascii=False).replace('</','<\\/'))
