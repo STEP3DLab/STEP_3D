@@ -25,7 +25,45 @@ export function dist2(p,t){const{a,b,c,ab,ac,n,nn}=t;let shift=dot(sub(p,a),n)/n
 export function analyze(points,mesh,scale,meshScale,tol){if(!(points instanceof Float64Array)||!points.length||points.length%3)fail('Некорректные точки');if(scale!==null&&![1,10,1000].includes(scale))fail('Некорректные единицы');let n=points.length/3,lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity],set=n<=250000?new Set():null,preview=[],stride=Math.max(1,Math.ceil(n/3500));let units=scale?'мм':'исходные единицы',dist=null,ts=null;if(mesh){if(!scale||![1,10,1000].includes(meshScale)||!(Number.isFinite(tol)&&tol>0))fail('Укажите единицы и положительный порог');if(n*mesh.length>MAX_PAIRS)fail('Для этой пары слишком много операций; используйте уменьшенный набор или локальный прототип');ts=mesh.map(t=>triangle(t.map(v=>coord(v*meshScale))));dist=new Float64Array(n)}
  let sum=0,inside=0,max=-1,critical=null;for(let i=0;i<n;i++){let p=[0,1,2].map(k=>coord(points[i*3+k]*(scale??1)));p.forEach((v,k)=>{lo[k]=Math.min(lo[k],v);hi[k]=Math.max(hi[k],v)});if(set)set.add(p.join(','));let dd=null;if(ts){let d=Infinity;for(let t of ts)d=Math.min(d,dist2(p,t));dd=Math.sqrt(d);dist[i]=dd;sum+=d;if(dd<=tol)inside++;if(dd>max){max=dd;critical=[...p,dd]}}if(i%stride===0)preview.push([...p,dd]);}
  let metrics=null;if(dist){dist.sort();metrics={triangles:ts.length,rms:Math.sqrt(sum/n),p95:dist[Math.ceil(.95*n)-1],max,within:inside/n,threshold_mm:tol};if(critical)preview.push(critical)}
- return {schema:'reverse-lab-web-0.1',point_count:n,duplicate_count:set?n-set.size:null,units,minimum:lo,maximum:hi,span:hi.map((x,i)=>x-lo[i]),comparison:metrics,preview,coverage:'UNKNOWN',physical_accuracy:'UNKNOWN',competence:'UNKNOWN'};
+ return {schema:'reverse-lab-web-0.2',point_count:n,duplicate_count:set?n-set.size:null,units,minimum:lo,maximum:hi,span:hi.map((x,i)=>x-lo[i]),comparison:metrics,preview,coverage:'UNKNOWN',physical_accuracy:'UNKNOWN',competence:'UNKNOWN'};
 }
-export function demo(mask=false){let p=[];for(let x=0;x<=40;x++)for(let y=0;y<=20;y++){if(mask&&x>10&&x<30&&y>5&&y<15)continue;p.push(x,y,.1)}let mesh=[[0,0,0,40,0,0,40,20,0],[0,0,0,40,20,0,0,20,0]];return analyze(new Float64Array(p),mesh,1,1,.15)}
+export function demo(mask=false){let p=[],sites=[];for(let x=0;x<=40;x++)for(let y=0;y<=20;y++){sites.push(x,y,0);if(mask&&x>10&&x<30&&y>5&&y<15)continue;p.push(x,y,.1)}let mesh=[[0,0,0,40,0,0,40,20,0],[0,0,0,40,20,0,0,20,0]],scan=new Float64Array(p),r=analyze(scan,mesh,1,1,.15);r.site_coverage=scanCoverage(scan,new Float64Array(sites),.15);return r}
 
+// Diagnostic reference-site visibility; no physical or competence verdict.
+export function scanCoverage(scan,sites,r,budget=30_000_000){
+ const unknown=(reason)=>({status:'UNKNOWN',reason,threshold_mm:r,unique_sites:null,detected:null,missing:null,borderline:null,interval:null,preview:[]});
+ if(!(scan instanceof Float64Array)||!(sites instanceof Float64Array)||scan.length%3||sites.length%3||scan.length>6_000_000||sites.length>300_000||!Number.isSafeInteger(budget)||budget<0||budget>50_000_000)return unknown('Недопустимый размер или бюджет расчёта');
+ if(!(r>=1e-9&&r<=1e9))return unknown('Радиус вне допустимого диапазона 1e-9…1e9 мм');
+ const n=scan.length/3,m=sites.length/3;if(!m)return unknown('Нет эталонных точек');
+ const capacity=count=>{let c=1;while(c<2*count)c*=2;return c};
+ let bits,heads,next,seen;try{bits=new DataView(new ArrayBuffer(8));heads=new Int32Array(capacity(n));next=new Int32Array(n);seen=new Int32Array(capacity(m))}catch(e){if(e instanceof RangeError)return unknown('Недостаточно памяти');throw e}
+ bits.setFloat64(0,r);const exp=(bits.getUint32(0)>>>20)&2047;bits.setUint32(0,(exp+2)<<20);bits.setUint32(4,0);const w=bits.getFloat64(0);
+ // Division by a normal power of two is exact when the result is normal.
+ // The conservative cell width is >2r, so any possible hit (including the review band) is in one of 27 neighbors.
+ for(const xyz of [scan,sites])for(let i=0;i<xyz.length;i++){let x=xyz[i],q=Math.abs(x/w);if(!(q<=2**30)||(x!==0&&q<1e-300))return unknown('Отношение координат к радиусу слишком велико или мало')}
+ const cell=x=>Math.floor(x/w),mix=x=>{x=Math.imul(x^(x>>>16),0x85ebca6b);x=Math.imul(x^(x>>>13),0xc2b2ae35);return x^(x>>>16)};
+ const hash=(a,b,c)=>mix(a^Math.imul(b,0x9e3779b1)^Math.imul(c,0x85ebca77));
+ const hashFloat=x=>{bits.setFloat64(0,x===0?0:x);return mix(bits.getInt32(0)^mix(bits.getInt32(4)))};
+ let left=budget;const gm=heads.length-1,sm=seen.length-1;
+ function gridSlot(a,b,c){for(let p=hash(a,b,c)&gm;;p=(p+1)&gm){if(left--<=0)return -1;let id=heads[p];if(!id)return p;let j=3*(id-1);if(cell(scan[j])===a&&cell(scan[j+1])===b&&cell(scan[j+2])===c)return p}}
+ for(let i=0,k=0;i<n;i++,k+=3){let p=gridSlot(cell(scan[k]),cell(scan[k+1]),cell(scan[k+2]));if(p<0)return unknown('Лимит работы исчерпан');next[i]=heads[p];heads[p]=i+1}
+ // Numerical review band is a heuristic, not a certified uncertainty interval.
+ const lo=r*(1-32*Number.EPSILON),hi=r*(1+32*Number.EPSILON);
+ let unique=0,hits=0,amb=0,miss=0,preview=[],stride=Math.max(1,Math.ceil(m/3500));const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+ for(let i=0,k=0;i<m;i++,k+=3){let x=sites[k],y=sites[k+1],z=sites[k+2],p=hash(hashFloat(x),hashFloat(y),hashFloat(z))&sm;for(;;){if(left--<=0)return unknown('Лимит работы исчерпан');let id=seen[p];if(!id)break;let j=3*(id-1);if(sites[j]===x&&sites[j+1]===y&&sites[j+2]===z)break;p=(p+1)&sm}if(seen[p])continue;seen[p]=i+1;unique++;
+ [x,y,z].forEach((v,j)=>{min[j]=Math.min(min[j],v);max[j]=Math.max(max[j],v)});
+ let hit=false,borderline=false,a=cell(x),b=cell(y),c=cell(z);
+ neighbors:for(let u=a-1;u<=a+1;u++)for(let v=b-1;v<=b+1;v++)for(let t=c-1;t<=c+1;t++){let slot=gridSlot(u,v,t);if(slot<0)return unknown('Лимит работы исчерпан');for(let id=heads[slot];id;id=next[id-1]){if(left--<=0)return unknown('Лимит работы исчерпан');let j=3*(id-1),d=Math.hypot(scan[j]-x,scan[j+1]-y,scan[j+2]-z);if(d<lo){hit=true;break neighbors}if(d<=hi)borderline=true}}
+ const kind=hit?'observed':borderline?'boundary':'missing';if(hit)hits++;else if(borderline)amb++;else miss++;if((unique-1)%stride===0)preview.push([x,y,z,kind]);
+ }
+ return {status:amb?'UNKNOWN':'OK',reason:amb?'Есть точки на численной границе порога':null,threshold_mm:r,unique_sites:unique,duplicate_sites:m-unique,detected:hits,missing:miss,borderline:amb,interval:[hits/unique,(hits+amb)/unique],fraction:amb?null:hits/unique,numerical_review_band_mm:[lo,hi],cell_width_mm:w,work_units:budget-left,preview,minimum:min,maximum:max};
+}
+const scaledPoints=(pts,scale)=>{if(![1,10,1000].includes(scale))fail('Укажите единицы всех облаков');return Float64Array.from(pts,v=>coord(v*scale))};
+export async function analyzeSubmission(v){
+ const sha=async buf=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('');
+ if(v.demo){let r=demo(v.masked);r.source={type:'synthetic',masked:v.masked};return r}
+ if((v.mesh||v.ref)&&v.aligned!==true)fail('Подтвердите совмещение координатных систем');
+ let scan=parseScan(v.scan,v.scanName),r=analyze(scan,v.mesh?parseSTL(v.mesh):null,v.scale,v.meshScale,v.tol);
+ if(v.ref){let sites=parseScan(v.ref,v.refName);r.site_coverage=scanCoverage(scaledPoints(scan,v.scale),scaledPoints(sites,v.refScale),v.radius)}
+ r.source={type:'user_file',scan_sha256:await sha(v.scan),mesh_sha256:v.mesh?await sha(v.mesh):null,reference_sha256:v.ref?await sha(v.ref):null,scan_mm_per_unit:v.scale,mesh_mm_per_unit:v.mesh?v.meshScale:null,reference_mm_per_unit:v.ref?v.refScale:null,reference_independence:'not_verified',prealignment_status:v.mesh||v.ref?'declared_by_user_not_verified':'not_required'};return r;
+}

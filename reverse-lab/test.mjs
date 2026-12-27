@@ -4,3 +4,21 @@ const ply='ply\nformat ascii 1.0\nelement vertex 2\nproperty float x\nproperty f
 for(let le of [true,false]){let h=new Uint8Array(b('ply\nformat binary_'+(le?'little':'big')+'_endian 1.0\nelement vertex 1\nproperty float x\nproperty float y\nproperty float z\nend_header\n'));let u=new Uint8Array(h.length+12);u.set(h);let d=new DataView(u.buffer);[1,2,-3].forEach((x,i)=>d.setFloat32(h.length+4*i,x,le));assert.deepEqual([...parseScan(u.buffer,'a.ply')],[1,2,-3]);}
 let csv=parseScan(b('x,y,z\n0,0,0\n0,0,0\n2,3,4\n'),'p.csv');let r=analyze(csv,null,null,null,.1);assert.equal(r.duplicate_count,1);assert.deepEqual(r.span,[2,3,4]);
 const stl='solid tri\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 4 0 0\nvertex 0 4 0\nendloop\nendfacet\nendsolid tri';let mesh=parseSTL(b(stl));let t=analyze(new Float64Array([1,1,2,5,0,0,-1,-1,0]),mesh,1,1,1.1);assert(Math.abs(t.comparison.max-2)<1e-12);assert.equal(t.comparison.within,1/3);assert.throws(()=>analyze(csv,mesh,null,1,.1));assert.throws(()=>analyze(csv,[[0,0,0,1,1,1,2,2,2]],1,1,.1));console.log('PASS: ASCII/binary PLY, CSV, STL, triangle distances, synthetic mask, validation');
+import {scanCoverage,analyzeSubmission} from './core.mjs';
+let complete=demo(),masked=demo(true);
+assert.equal(complete.site_coverage.detected,861);assert.equal(masked.site_coverage.detected,690);assert.equal(masked.site_coverage.missing,171);assert.equal(masked.site_coverage.unique_sites,861);assert.equal(masked.site_coverage.fraction,690/861);assert.equal(masked.coverage,'UNKNOWN');
+const f=x=>new Float64Array(x);
+const boundary=scanCoverage(f([0,0,0]),f([1,0,0]),1);assert.equal(boundary.status,'UNKNOWN');assert.deepEqual(boundary.interval,[0,1]);assert.equal(boundary.borderline,1);
+for(const d of [1-Number.EPSILON/2,1+Number.EPSILON,1])assert.equal(scanCoverage(f([0,0,0]),f([d,0,0]),1).borderline,1);
+assert.equal(scanCoverage(f([0,0,0,.9,0,0]),f([1,0,0]),1).detected,1); // clear witness overrides borderline
+const dup=scanCoverage(f([0,0,0,0,0,0]),f([0,0,0,-0,0,0,.9,0,0,2,0,0]),1);
+assert.equal(dup.unique_sites,3);assert.equal(dup.duplicate_sites,1);assert.equal(dup.detected,2);
+assert.equal(scanCoverage(f([0,0,0]),f([10,0,0]),1,0).status,'UNKNOWN');assert.equal(scanCoverage(f([NaN,0,0]),f([0,0,0]),1).status,'UNKNOWN');assert.equal(scanCoverage(f([1e12,0,0]),f([0,0,0]),1e-9).status,'UNKNOWN');
+assert.equal(scanCoverage(f([]),f([1,0,0]),1).missing,1);
+for(const x of [-4,-2,0,2,4]){let r=scanCoverage(f([x-.001,0,0]),f([x+.001,0,0]),1);assert.equal(r.detected,1,'signed grid boundary '+x)}
+// Independent oracle: full scan for each deduplicated reference triple, same declared numeric review band.
+let seed=123456789;function rand(){seed=(Math.imul(seed,1664525)+1013904223)|0;return(seed>>>0)/4294967296}
+for(let t=0;t<500;t++){const n=1+(rand()*45|0),m=1+(rand()*30|0),r=.05+rand()*2,scan=f(Array.from({length:3*n},()=>rand()*12-6)),sites=f(Array.from({length:3*m},()=>rand()*12-6));if(t%3===0)sites.set(scan.slice(0,3),0);let q=scanCoverage(scan,sites,r),hits=0,amb=0,seen=new Set();for(let i=0;i<sites.length;i+=3){let xyz=Array.from(sites.slice(i,i+3)),key=xyz.join(',');if(seen.has(key))continue;seen.add(key);let d=Infinity;for(let j=0;j<scan.length;j+=3)d=Math.min(d,Math.hypot(scan[j]-xyz[0],scan[j+1]-xyz[1],scan[j+2]-xyz[2]));if(d<r*(1-32*Number.EPSILON))hits++;else if(d<=r*(1+32*Number.EPSILON))amb++}assert.equal(q.unique_sites,seen.size);assert.equal(q.detected,hits);assert.equal(q.borderline,amb)}
+let clustered=new Float64Array(3000).fill(0);assert.equal(scanCoverage(clustered,f([1.5,0,0]),1,1100).status,'UNKNOWN');assert.equal(scanCoverage(clustered,f([1.5,0,0]),1,1100).interval,null);
+let sub=await analyzeSubmission({scan:b('x,y,z\n0,0,0.0001\n'),scanName:'m.csv',scale:1000,ref:b('x,y,z\n0,0,0\n1,0,0\n'),refName:'r.csv',refScale:1,radius:.15,aligned:true});assert.equal(sub.site_coverage.detected,1);assert.equal(sub.site_coverage.missing,1);assert(sub.source.reference_sha256.length===64);await assert.rejects(()=>analyzeSubmission({scan:b('x,y,z\n0,0,0\n'),scanName:'a.csv',scale:1,ref:b('x,y,z\n0,0,0\n'),refName:'r.csv',refScale:1,radius:.15,aligned:false}));
+console.log('PASS reference-site coverage: 500 brute-force sets, signed boundaries, duplicates, numeric band, scale, budget, 861/690 visibility');
