@@ -1,4 +1,5 @@
-import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint,makeAssignmentPackage,readAssignmentPackage} from './core.mjs?v=160'; import {expertPageView} from './expert-table.mjs?v=160'; import {renderInspection} from './inspection.mjs?v=160'; import {mountBatch} from './batch.mjs?v=160'; import {renderMeasurements} from './measurements-ui.mjs?v=160';
+import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint,makeAssignmentPackage,readAssignmentPackage} from './core.mjs?v=170'; import {expertPageView} from './expert-table.mjs?v=170'; import {renderInspection} from './inspection.mjs?v=170'; import {mountBatch} from './batch.mjs?v=170'; import {renderMeasurements} from './measurements-ui.mjs?v=170'; import {mountDesk} from './desk.mjs?v=170'; import {mountRubricUX} from './rubric-ui.mjs?v=170';
+let desk;
 const el = (id) => document.getElementById(id);
 const formatter = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 4 });
 const fmt = (x) =>
@@ -42,7 +43,6 @@ let expertPage = 1,
   expertPointUid = 0;
 let builtIn = {},
   exampleReady = false,
-  quietRender = false,
   orbitYaw = 0.62,
   orbitPitch = -0.38,
   orbitLayer = 'both',
@@ -53,7 +53,6 @@ function clearExample() {
   markExample(null);
   builtIn = {};
   exampleReady = false;
-  quietRender = false;
   document.querySelector('.main').classList.remove('example-ready');
   el('exampleBanner').hidden = true;
 }
@@ -209,8 +208,10 @@ const text = (id, value) => {
 function state(msg = '', kind = '') {
   el('status').className = 'status' + (kind ? ' ' + kind : '');
   text('status', msg);
+  desk?.status(kind);
 }
 function currentStep(step) {
+  if (desk) return desk.sync();
   for (const a of document.querySelectorAll('[data-step]')) {
     if (a.dataset.step === step) a.setAttribute('aria-current', 'step');
     else a.removeAttribute('aria-current');
@@ -380,6 +381,11 @@ function renderInsight(r) {
     card.dataset.kind = kind;
     head.className = 'insight-head';
     l.textContent = label;
+    if (r.scan_representation === 'stl_sampled_surface' && desk) {
+      const hint = document.createElement('small');
+      hint.textContent = 'В допуске';
+      l.append(hint);
+    }
     v.textContent = value;
     head.append(l, v);
     meter.className = 'meter';
@@ -585,7 +591,7 @@ function renderSourceSurface(r) {
 }
 function render(r, name) {
   r.input_label = name;
-  r.software = { name: 'Reverse Lab', version: '0.16' };
+  r.software = { name: 'Reverse Lab', version: '0.17' };
   r.generated_at = new Date().toISOString();
   if (
     selected('scan')?.name === 'tab-panel.stl' &&
@@ -633,6 +639,7 @@ function render(r, name) {
   covPlane = 'XY';
   text('name', name);
   el('results').hidden = false;
+  desk?.displayResult();
   let data = [
     [surface ? 'Точек выборки' : 'Точек', fmt(surface ? r.sample_count : r.point_count)],
     [
@@ -738,14 +745,14 @@ function render(r, name) {
   text('provenance', JSON.stringify(provenance, null, 2));
   renderCoverage(r.site_coverage);
   renderCriteriaOutcome();
-  state('Анализ завершён.', r.source?.geometry_comparison_blocked ? 'warn' : 'done');
+  if (desk && r.source?.geometry_comparison_blocked)
+    state(
+      'Сравнение остановлено. Совмещение не подтверждено. Показана диагностика исходной геометрии.',
+      'warn'
+    );
+  else state('Анализ завершён.', r.source?.geometry_comparison_blocked ? 'warn' : 'done');
   currentStep('results');
-  if (!quietRender)
-    (exampleReady ? el('exampleBanner') : el('results')).scrollIntoView({
-      behavior: reducedMotion() ? 'auto' : 'smooth',
-      block: 'start',
-    });
-  quietRender = false;
+  desk?.summary();
   if (!surface && r.comparison && r.point_count <= 100000 && lastInput) runExpert();
 }
 function renderCAD(r, name) {
@@ -753,6 +760,7 @@ function renderCAD(r, name) {
   document.querySelector('.main').classList.add('has-result');
   text('name', name);
   el('results').hidden = false;
+  desk?.displayResult();
   el('scanPlotCard').hidden = true;
   text('orbitTitle', '3D · Подготовка эталона');
   text('resultHeading', 'Подготовка задания');
@@ -809,7 +817,7 @@ function renderCAD(r, name) {
     r.mesh_invalid_for_distance ? 'warn' : 'done'
   );
   currentStep('results');
-  el('results').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  desk?.summary();
   runExpert();
 }
 function stop() {
@@ -827,6 +835,7 @@ function busy(msg) {
   el('cancel').disabled = false;
 }
 function clearReport() {
+  desk?.beforeReset();
   el('fixtureInfo').hidden = true;
   el('returnBatch').hidden = true;
 
@@ -847,9 +856,10 @@ function clearReport() {
   el('registrationPanel').hidden = true;
   el('topologyPanel').hidden = true;
   el('sourceSurfacePanel').hidden = true;
+  desk?.sync();
 }
 function createAnalysisWorker() {
-  if (typeof workerSource === 'undefined') return new Worker('./worker.js?v=160');
+  if (typeof workerSource === 'undefined') return new Worker('./worker.js?v=170');
   const url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
   try {
     return new Worker(url);
@@ -963,6 +973,7 @@ function syncFiles() {
           ? 'Проверьте единицы, пороги и совмещение.'
           : 'Без эталона будет выполнена проверка структуры облака.';
   box.append(strong, sub);
+  desk?.preflight();
 }
 function changeInput(step = 'files') {
   stop();
@@ -973,7 +984,10 @@ function changeInput(step = 'files') {
 }
 for (const id of fileIds)
   el(id).addEventListener('change', () => {
-    if (id === 'ref') el('refScale').value = '';
+    if (id === 'ref') {
+      el('refScale').value = '';
+      el('aligned').checked = false;
+    }
     if (exampleReady) {
       exampleReady = false;
       el('exampleBanner').hidden = true;
@@ -994,7 +1008,7 @@ for (const id of selectIds) el(id).addEventListener('change', () => changeInput(
 el('icp').addEventListener('change', () => {
   if (el('icp').checked) {
     el('aligned').checked = false;
-    el('regOptions').open = false;
+    el('regOptions').open = !!el('regFile').files?.length;
   }
   changeInput('settings');
 });
@@ -1057,7 +1071,7 @@ el('newCheck').onclick = () => {
   syncFiles();
   state();
   currentStep('files');
-  el('inputCard').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' });
+  desk?.show('files');
 };
 el('run').onclick = async () => {
   stop();
@@ -1148,9 +1162,15 @@ el('cadOnly').onclick = async () => {
   }
 };
 el('cadStart').onclick = () => {
+  desk?.show('files');
   if (!selected('mesh') || !Number(el('meshScale').value)) {
+    if (desk && !selected('mesh')) {
+      el('mesh').click();
+      return;
+    }
     el('inputCard').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
-    state('Выберите эталон CAD, укажите единицы и нажмите «Подготовить задание по CAD».');
+    if (desk) el('meshScale').focus();
+    state('Укажите единицы эталона и нажмите «Подготовить задание».');
     return;
   }
   el('cadOnly').onclick();
@@ -1194,6 +1214,7 @@ el('cancel').onclick = () => {
 };
 el('download').onclick = () => {
   if (!report) return;
+  desk?.saved();
   const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' })),
     a = document.createElement('a');
   a.href = url;
@@ -1284,7 +1305,7 @@ const examplesData = {
     radius: '3',
   },
 };
-async function loadRealExample(auto = false, key = 'tlessSurface') {
+async function loadRealExample(key = 'tlessSurface') {
   stop();
   clearReport();
   clearExample();
@@ -1299,6 +1320,7 @@ async function loadRealExample(auto = false, key = 'tlessSurface') {
       paths = info.paths;
     const files = await Promise.all(paths.map(exampleFile));
     if (gen !== generation) return;
+    desk?.markSamples(files);
     builtIn = { scan: files[0], mesh: files[1], ref: files[2] };
     el('exampleLicense').hidden = ['icp', 'step'].includes(key);
     markExample(
@@ -1321,8 +1343,6 @@ async function loadRealExample(auto = false, key = 'tlessSurface') {
     );
     el('exampleScanLink').download = files[0].name;
     el('exampleCADLink').download = files[1].name;
-    document.querySelector('.shell').classList.remove('show-examples');
-    el('examplesToggle').setAttribute('aria-expanded', 'false');
     text('exampleTitle', info.title);
     text('exampleDescription', info.description);
     text('exampleSource', info.credit);
@@ -1332,7 +1352,6 @@ async function loadRealExample(auto = false, key = 'tlessSurface') {
     el('exampleMetaLink').href = exampleAsset(info.meta);
     if (typeof embeddedFiles !== 'undefined') el('exampleMetaLink').download = info.meta.split('/').pop();
     exampleReady = true;
-    quietRender = auto;
     el('exampleBanner').hidden = false;
     document.querySelector('.main').classList.add('example-ready');
     el('scale').value = '1';
@@ -1356,11 +1375,11 @@ el('examplesToggle').onclick = () => {
   shell.classList.toggle('show-examples', open);
   el('examplesToggle').setAttribute('aria-expanded', String(open));
 };
-el('icpDemo').onclick = () => loadRealExample(false, 'icp');
-el('stepDemo').onclick = () => loadRealExample(false, 'step');
-el('realDemo').onclick = () => loadRealExample(false, 'giga');
-el('tlessDemo').onclick = () => loadRealExample(false, 'tless');
-el('tlessSurfaceDemo').onclick = () => loadRealExample(false, 'tlessSurface');
+el('icpDemo').onclick = () => loadRealExample('icp');
+el('stepDemo').onclick = () => loadRealExample('step');
+el('realDemo').onclick = () => loadRealExample('giga');
+el('tlessDemo').onclick = () => loadRealExample('tless');
+el('tlessSurfaceDemo').onclick = () => loadRealExample('tlessSurface');
 el('cancelBusy').onclick = () => el('cancel').onclick();
 el('criteriaRerun').onclick = () => el('run').onclick();
 for (const b of document.querySelectorAll('[data-layer]'))
@@ -2144,9 +2163,11 @@ function newRubric() {
   criteriaMsg('Создан изменяемый черновик. Старый протокол не является новым заданием.');
   if (report) delete report.criteria_report;
   el('criteriaOutcome').hidden = true;
+  desk?.summary();
   renderCriteriaDraft();
 }
 function renderCriteriaOutcome() {
+  if (desk) queueMicrotask(() => desk.summary());
   el('criteriaOutcome').hidden = !criteriaFrozen || !report || report.cad_only;
   if (!criteriaFrozen || !report || report.cad_only) return;
   const result = evaluateCriteria(criteriaFrozen.config, report);
@@ -2227,6 +2248,7 @@ function rubricDownload(obj, name) {
   setTimeout(() => URL.revokeObjectURL(u), 1000);
 }
 el('criteriaOpen').onclick = () => {
+  desk?.show('criteria');
   el('criteriaCard').open = true;
   el('criteriaCard').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
 };
@@ -2442,6 +2464,7 @@ el('expertApply').onclick = async () => {
       'expertStatus',
       'CSV привязан. Для облака добавьте критерий наблюдаемости, для двух STL включите контрольные точки.'
     );
+    desk?.show('criteria');
     el('criteriaCard').open = true;
     el('criteriaCard').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
   } catch (e) {
@@ -2546,6 +2569,7 @@ function arrangeResult(r) {
     el('returnBatch').hidden = false;
     el('returnBatch').textContent = 'К ведомости · ' + id;
     el('returnBatch').onclick = () => {
+      desk?.show('batch');
       el('criteriaCard').open = el('batchPanel').open = true;
       (el('jury-' + id) || el('contest')).scrollIntoView({ block: 'center' });
       el('jury-' + id)
@@ -2699,6 +2723,7 @@ function tabDemo() {
   el('radius').value = '0.05';
   el('aligned').checked = true;
   syncFiles();
+  desk?.markSamples(Object.values(builtIn));
   markExample('tinyDemo');
   el('run').onclick();
 }
@@ -2711,8 +2736,10 @@ function closeNavigation() {
 }
 el('tinyDemo').onclick = tabDemo;
 el('batchOpen').onclick = () => {
+  desk?.show('batch');
   el('criteriaCard').open = true;
   el('batchPanel').open = true;
+  if (desk) el('batchPanel').dispatchEvent(new Event('reverse-lab-batch-open'));
   el('batchPanel').scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
 };
 // Standalone training URL. A fresh tab uses only the public fixture,
@@ -2774,17 +2801,21 @@ async function contestDemo() {
 if (typeof window !== 'undefined') {
   let restore = [];
   window.addEventListener('beforeprint', () => {
+    if (el('start').dataset.view === 'batch' && !document.body.classList.contains('printing-contest')) {
+      el('juryPrint')?.dispatchEvent(new Event('reverse-lab-print'));
+    }
     restore = Array.from(
       document.querySelectorAll('#geometryDetails:not([open]),#criteriaOutcome details:not([open])')
     );
     for (const node of restore) node.open = true;
   });
   window.addEventListener('afterprint', () => {
+    document.body.classList.remove('printing-contest');
     for (const node of restore) node.open = false;
     restore = [];
   });
   document.addEventListener('click', (event) => {
-    if (!event.target.closest('#examplesToggle')) closeNavigation();
+    if (event.target.closest('#navigation a,#navigation button,.menu-shade')) closeNavigation();
   });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && el('examplesToggle').getAttribute('aria-expanded') === 'true') {
@@ -2820,6 +2851,7 @@ if (typeof window !== 'undefined') {
   for (const id of ['demo', 'masked', 'regDemo', 'surfaceDemo', 'large']) {
     const runExample = el(id).onclick;
     el(id).onclick = () => {
+      for (const field of [...fileIds, 'regFile']) el(field).value = '';
       runExample();
       markExample(id);
     };
@@ -2860,13 +2892,15 @@ if (typeof window !== 'undefined') {
       syncFiles();
       el('run').onclick();
       batchReviewFile = builtIn.scan;
-      el('status').scrollIntoView({ block: 'center' });
+      if (!desk) el('status').scrollIntoView({ block: 'center' });
     },
     createWorker: createAnalysisWorker,
     evaluateCriteria,
     analyzeSubmission,
     criteriaFingerprint,
   });
+  desk = mountDesk({ selected, getReport: () => report, changeInput, closeNavigation });
+  mountRubricUX({ draft: rubricDraft, validate: normalizeCriteria, selected });
   const demoLink = new URL(location.href);
   demoLink.search = '?start=contest';
   demoLink.hash = '';
@@ -2877,5 +2911,5 @@ if (typeof window !== 'undefined') {
   if (initial === 'contest') contestDemo();
   else if (initial === 'tab') tabDemo();
   else if (initial !== 'empty')
-    loadRealExample(true, Object.hasOwn(examplesData, initial) ? initial : 'tlessSurface');
+    loadRealExample(Object.hasOwn(examplesData, initial) ? initial : 'tlessSurface');
 }

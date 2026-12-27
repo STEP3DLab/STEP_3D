@@ -96,6 +96,7 @@ def exercise(page, base, offline):
     for width in (320,390,800,1024,1440):
         page.set_viewport_size(dict(width=width,height=920))
         check_width(page)
+    page.click('#criteriaOpen')
     page.click('#criteriaUnlock')
     assert not page.is_checked('#batchAligned')
     page.click('#tinyDemo')
@@ -104,19 +105,23 @@ def exercise(page, base, offline):
     page.click('[data-site="1"]')
     assert 'К1' in page.inner_text('#insSite')
     assert len(download(page,'#controlCsv').splitlines()) == 4
+    page.click('#criteriaOpen')
     page.click('#criteriaSurfaceExample')
     page.wait_for_function("document.querySelector('#criteriaRef').value.length===64")
     assert page.is_checked('#includeSites')
     page.click('#criteriaFreeze')
     page.locator('#criteriaUnlock').wait_for()
+    page.click('[data-step="results"]')
     proto = json.loads(download(page, '#criteriaReportExport'))
     assert proto['score'] == 100
     assert proto['surface_sites_status'] == 'MATCH'
     assert proto['surface_sites_summary']['outside'] == 1
+    page.click('#criteriaOpen')
     package = download(page, '#packageExport')
     assert json.loads(package)['files']['ref']['name'] == 'control.csv'
     page.click('#criteriaUnlock')
     page.click('#newCheck')
+    page.click('#criteriaOpen')
     page.set_input_files('#packageImport', {'name':'test.json','mimeType':'application/json','buffer':package})
     page.wait_for_function("document.querySelector('#criteriaStatus').textContent.includes('Пакет проверен')")
     assert page.input_value('#tol') == '0.15'

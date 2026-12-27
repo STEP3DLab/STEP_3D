@@ -30,7 +30,7 @@
         "applicationCategory": "UtilitiesApplication",
         "applicationSubCategory": "Reverse engineering; 3D scan and CAD assessment",
         "operatingSystem": "Web browser",
-        "softwareVersion": "0.16",
+        "softwareVersion": "0.17",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "license": "https://github.com/STEP3DLab/STEP_3D/blob/main/reverse-lab/LICENSE",
@@ -38,11 +38,13 @@
       }
     </script>
     <link rel="icon" href="./reverse-lab-mark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./workspace.css?v=160" />
-    <link rel="stylesheet" href="./inspection.css?v=160" />
-    <link rel="stylesheet" href="./batch.css?v=160" />
-    <link rel="stylesheet" href="./measurements.css?v=160" />
-    <link rel="stylesheet" href="./contest.css?v=160" />
+    <link rel="stylesheet" href="./workspace.css?v=170" />
+    <link rel="stylesheet" href="./inspection.css?v=170" />
+    <link rel="stylesheet" href="./batch.css?v=170" />
+    <link rel="stylesheet" href="./measurements.css?v=170" />
+    <link rel="stylesheet" href="./contest.css?v=170" />
+    <link rel="stylesheet" href="./rubric.css?v=170" />
+    <link rel="stylesheet" href="./studio.css?v=170" />
   </head>
   <body>
     <svg
@@ -89,8 +91,31 @@
       <symbol id="i-print" viewBox="0 0 24 24">
         <path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM17 11h.01" />
       </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><path d="M17 17l4 4M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0"/></symbol>
+      <symbol id="i-panel" viewBox="0 0 24 24"><path d="M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1ZM9 3v18"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M10 6h11M10 12h11M10 18h11M3 6l1 1 2-3M3 12l1 1 2-3M3 18l1 1 2-3"/></symbol>
+      <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4m0 8v4h-5m-8 0H3v-4M2 12h20M8 9l4-2 4 2m0 6-4 2-4-2"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6q-2 0-2 2v14q0 2 2 2h12q2 0 2-2V9ZM14 3v6h6M8 15h8M12 11v7"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M14 5l5 5M4 20l5-1 12-12-5-5L4 14Zm8 0h9"/></symbol>
     </svg>
+    <a class="jump-main" href="#start">К рабочей области</a>
     <header class="topbar">
+      <button id="examplesToggle" type="button" aria-expanded="false" aria-label="Меню" aria-controls="navigation"><svg class="icon" aria-hidden="true"><use href="#i-menu" /></svg></button>
+      <button id="railToggle" type="button" aria-expanded="true" title="Боковая панель" aria-label="Боковая панель" aria-controls="navigation"><svg class="icon" aria-hidden="true"><use href="#i-panel" /></svg></button>
+      <div id="viewTitle" aria-live="polite">Файлы и параметры</div>
+      <div class="top-meta">
+        <span class="local-badge" title="Расчёт в браузере. Загруженные файлы остаются на устройстве"><svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>Файлы на устройстве</span>
+        <button id="openFinder" type="button" class="ghost" aria-label="Поиск действий и примеров" title="Быстрые действия и примеры (Ctrl + K)"><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg><span>Поиск</span><kbd>Ctrl K</kbd></button>
+        <button id="newCheck" title="Начать проверку со своими данными" type="button" class="button"><svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg><span>Свои файлы</span></button>
+      </div>
+    </header>
+    <div class="shell">
+      <aside id="navigation" class="sidebar" aria-label="Навигация по проверке">
+        <div class="brand-row">
       <a class="brand" href="#start">
         <span class="logo">
           <svg
@@ -118,75 +143,21 @@
         </span>
         Reverse Lab
       </a>
-      <span class="version">0.16</span>
-      <div class="top-meta">
-        <span class="local-badge">
-          <span class="dot"></span>
-          Файлы остаются на устройстве
-        </span>
-        <a href="./about.html" class="aboutLink">О платформе</a>
-        <button
-          id="examplesToggle"
-          type="button"
-          class="ghost"
-          aria-expanded="false"
-          aria-controls="navigation"
-        >
-          Меню
-        </button>
-        <button
-          id="newCheck"
-          title="Очистить текущий расчёт и начать с собственных данных"
-          type="button"
-          class="button"
-        >
-          <svg class="icon"><use href="#i-plus" /></svg>
-          Свои файлы
-        </button>
-      </div>
-    </header>
-    <div class="shell">
-      <aside id="navigation" class="sidebar" aria-label="Навигация по проверке">
-        <div>
-          <div class="eyebrow nav-label">Проверка</div>
-          <nav class="step-nav">
-            <a href="#inputCard" data-step="files" aria-current="step">
-              <span class="stepnum">01</span>
-              <span>Данные</span>
-            </a>
-            <a href="#settingsCard" data-step="settings">
-              <span class="stepnum">02</span>
-              <span>Параметры</span>
-            </a>
-            <a href="#results" data-step="results" aria-disabled="true">
-              <span class="stepnum">03</span>
-              <span>Результаты</span>
-            </a>
-          </nav>
+      <span class="version">0.17</span>
+          <button type="button" id="closeMenu" aria-label="Закрыть меню"><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg></button>
         </div>
-        <div>
-          <div class="eyebrow nav-label">Эксперту</div>
-          <nav class="tools" aria-label="Инструменты эксперта">
-            <button id="cadStart" type="button">
-              <svg class="icon"><use href="#i-cube" /></svg>
-              Подготовить эталон
-            </button>
-            <button id="criteriaOpen" type="button">
-              <svg class="icon"><use href="#i-target" /></svg>
-              Критерии задания
-            </button>
-            <button id="batchOpen" type="button">
-              <svg class="icon"><use href="#i-grid" /></svg>
-              Серия и рейтинг
-            </button>
-          </nav>
-        </div>
-        <div>
-          <div class="eyebrow nav-label">Примеры</div>
-          <div class="examples">
+        <nav class="desk-links" aria-label="Рабочие разделы">
+            <a data-desk="files" href="#inputCard" data-step="files"><svg class="icon" aria-hidden="true"><use href="#i-file" /></svg><span>Исходные файлы</span></a>
+            <a data-desk="results" href="#results" data-step="results" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-scan" /></svg><span>Анализ</span></a>
+            <button data-desk="criteria" id="criteriaOpen"><svg class="icon" aria-hidden="true"><use href="#i-list" /></svg><span>Критерии</span></button>
+            <button data-desk="batch" id="batchOpen" title="Серия и конкурсная ведомость"><svg class="icon" aria-hidden="true"><use href="#i-grid" /></svg><span>Серия работ</span></button>
+        </nav>
+        <div class="example-group">
+          <div class="nav-label">Примеры <button id="findDemo" type="button" aria-label="Найти пример"><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg></button></div>
+          <div class="examples" aria-label="Учебные примеры">
             <a class="example" id="contestLink" target="_blank" rel="noopener">
               <svg class="icon"><use href="#i-grid" /></svg>
-              <span><b>Ведомость ↗</b><small>4 учебные работы</small></span>
+              <span><b>Ведомость</b><small>4 учебные работы</small></span>
             </a>
             <button id="icpDemo" class="example" type="button">
               <svg class="icon"><use href="#i-cube" /></svg>
@@ -262,16 +233,19 @@
           </div>
         </div>
         <div class="side-note">
-          <a id="offlineLink" href="./offline.html" download="Reverse-Lab-0.16.html">Скачать офлайн ↓</a>
+          <a href="./about.html" target="_blank" rel="noopener">О платформе</a>
+          <a id="offlineLink" href="./offline.html" download="Reverse-Lab-0.17.html">Офлайн ↓</a>
           <a href="https://github.com/STEP3DLab/STEP_3D/tree/main/reverse-lab" target="_blank" rel="noopener">
-            GitHub ↗
+            GitHub
           </a>
         </div>
       </aside>
-      <main class="main" id="start">
+      <button class="menu-shade" type="button" tabindex="-1" aria-label="Скрыть меню"></button>
+      <main class="main" id="start" data-view="files" tabindex="-1">
         <div class="hero">
-          <h1>Проверка 3D-моделей</h1>
-          <p>Сравните две модели или скан с эталоном. Для подготовки задания загрузите только эталон.</p>
+          <div><h1>Проверка 3D-моделей</h1>
+          <p>Добавьте работу и эталон для сравнения или один файл для диагностики.</p></div>
+          <button id="cadStart" class="ghost" type="button"><svg class="icon" aria-hidden="true"><use href="#i-cube" /></svg>Подготовить эталон</button>
         </div>
         <section class="real-banner" id="exampleBanner" hidden>
           <details>
@@ -309,10 +283,12 @@
               <span class="step-pill">01</span>
               <div>
                 <h2>Исходные данные</h2>
-                <p>Выберите файлы или перетащите их на карточки. Укажите единицы для каждого файла.</p>
+                <p>Перетащите файлы на карточки или выберите их на устройстве.</p>
               </div>
             </div>
+            <button type="button" id="setMM" class="ghost" hidden>Указать мм для всех</button>
           </div>
+          <p id="demoWarning" role="status" hidden></p>
           <div class="file-grid">
             <article class="file-card" data-file="scan">
               <div class="file-card-heading">
@@ -418,8 +394,7 @@
           <div class="help-strip">
             <svg class="icon"><use href="#i-info" /></svg>
             <span>
-              STEP до 16 МБ, одна замкнутая деталь B-rep. Единицы переводятся в мм. Для сложных поверхностей и
-              сборок используйте STL. Другие файлы до 64 МБ.
+              STEP до 16 МБ, одна замкнутая деталь. Для сложных поверхностей и сборок используйте STL. Другие файлы до 64 МБ.
               <a href="#methods" style="text-decoration: underline">Ограничения и форматы</a>
             </span>
           </div>
@@ -430,7 +405,7 @@
               <span class="step-pill">02</span>
               <div>
                 <h2>Параметры сравнения</h2>
-                <p>Пороги в миллиметрах для всех единиц исходных файлов.</p>
+                <p>Все пороги задаются в миллиметрах.</p>
               </div>
             </div>
           </div>
@@ -438,22 +413,22 @@
             <div class="setting">
               <label for="tol">Порог отклонения, мм</label>
               <input id="tol" type="number" min="0.000001" step="any" value="0.15" />
-              <small>Допустимое расстояние до поверхности в каждом направлении.</small>
+              <small>Допустимое расстояние от точки до поверхности.</small>
             </div>
             <div class="setting">
               <label for="radius">Радиус контроля, мм</label>
               <input id="radius" type="number" min="0.000001" step="any" value="0.15" />
               <small
-                >Для облака ищем соседнюю точку. Для пары моделей проверяем близость заданной точки к
-                CAD.</small
+                >Для контрольных точек и проверки покрытия облака.</small
               >
             </div>
           </div>
+          <div class="align-choices">
           <div class="alignment">
             <input type="checkbox" id="aligned" />
             <div>
-              <label for="aligned">Координатные системы уже совмещены</label>
-              <small>Для заранее совмещённых данных. Это не доказательство точности регистрации.</small>
+              <label for="aligned">Уже совмещены</label>
+              <small>Подтверждаю, что файлы в одной системе координат.</small>
             </div>
           </div>
           <div class="alignment icp-option">
@@ -461,10 +436,10 @@
             <div>
               <label for="icp">Совместить автоматически · ICP</label>
               <small
-                >Поворот и перенос без изменения масштаба. Проверьте ориентацию симметричных деталей и
-                неполных сканов.</small
+                >Поворот и перенос без изменения масштаба. Проверьте результат вручную.</small
               >
             </div>
+          </div>
           </div>
           <details class="registration-options" id="regOptions">
             <summary>
@@ -505,12 +480,13 @@
           </details>
         </section>
         <div class="runbar">
-          <div class="run-caption" id="runCaption">
+          <div class="run-caption" id="runCaption" aria-live="polite">
             <b>Добавьте скан</b>
             Выберите собственные файлы или готовый пример.
           </div>
           <div class="run-actions">
-            <button id="cadOnly" class="ghost" type="button">Подготовить задание по CAD</button>
+            <button type="button" class="button" id="fixInput" hidden>Указать</button>
+            <button id="cadOnly" class="ghost" type="button">Подготовить задание</button>
             <button id="cancel" class="ghost" type="button" disabled hidden>Отменить</button>
             <button id="run" class="button" type="button">
               <svg class="icon"><use href="#i-play" /></svg>
@@ -535,93 +511,34 @@
             </div>
             <div class="result-actions">
               <button type="button" class="button" id="returnBatch" hidden>К ведомости</button>
-              <a class="ghost edit-link" href="#settingsCard">Параметры</a>
+              <button id="nextWork" type="button" class="ghost" hidden><svg class="icon" aria-hidden="true"><use href="#i-next" /></svg>Другая работа</button>
+              <a class="ghost edit-link" href="#settingsCard"><svg class="icon" aria-hidden="true"><use href="#i-settings" /></svg>Параметры</a>
               <button id="download" class="ghost" type="button">
                 <svg class="icon"><use href="#i-download" /></svg>
-                Отчёт JSON
+                JSON
               </button>
               <button id="print" class="ghost" type="button">
                 <svg class="icon"><use href="#i-print" /></svg>
-                Печать / PDF
+                PDF / Печать
               </button>
             </div>
           </div>
           <div id="insight" class="insight" hidden></div>
           <div id="metrics" class="metric-grid"></div>
-          <section id="criteriaOutcome" class="sub-panel criteria-outcome" hidden>
-            <div class="criteria-outcome-head">
-              <div>
-                <h3>Протокол по критериям задания</h3>
-                <p id="criteriaOutcomeName"></p>
-              </div>
-              <strong id="criteriaScore"></strong>
-            </div>
-            <p id="criteriaDisposition" class="notice"></p>
-            <details class="details">
-              <summary>Подробные результаты по критериям</summary>
-              <div class="criteria-table-wrap">
-                <table class="criteria-table">
-                  <thead>
-                    <tr>
-                      <th>Критерий</th>
-                      <th>Требование</th>
-                      <th>Измерение</th>
-                      <th>Результат</th>
-                      <th>Баллы</th>
-                    </tr>
-                  </thead>
-                  <tbody id="criteriaOutcomeRows"></tbody>
-                </table>
-              </div>
-            </details>
-            <p id="criteriaHash" class="muted"></p>
-            <button id="criteriaReportExport" class="ghost" type="button">Протокол JSON ↓</button>
-          </section>
-          <section class="registration-result" id="registrationPanel" hidden>
-            <div class="reg-result-head">
-              <h3 id="regTitle">Совмещение по реперам</h3>
-              <span id="regStatus" class="uncertain"></span>
-            </div>
-            <div id="regMetrics" class="metric-grid"></div>
-            <p id="regInterpret" class="muted"></p>
-            <details class="details">
-              <summary id="regDetail">Остатки отдельных реперов</summary>
-              <pre id="regResid"></pre>
-            </details>
-          </section>
-          <p class="print-data" id="printData"></p>
-          <div class="print-review" id="printReview"></div>
-          <section class="control-summary" id="controlSummary" hidden>
-            <div class="plot-header">
-              <h3>Точки эксперта</h3>
-              <button class="ghost" id="controlCsv" type="button">Точки CSV ↓</button>
-            </div>
-            <p id="controlMessage"></p>
-            <details class="details" id="controlDetails">
-              <summary>Расстояния до обеих поверхностей</summary>
-              <div class="expert-table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>На карте</th>
-                      <th>X / Y / Z, мм</th>
-                      <th>До CAD, мм</th>
-                      <th>До работы, мм</th>
-                      <th>Результат</th>
-                    </tr>
-                  </thead>
-                  <tbody id="controlRows"></tbody>
-                </table>
-              </div>
-              <p id="controlNote" class="muted"></p>
-            </details>
-          </section>
+          <div id="watchList" aria-label="Что проверить" hidden></div>
           <nav id="inspectionNav" aria-label="Разделы проверки" hidden>
-            <a href="#inspection" id="toMap">Карта отклонений</a>
-            <a href="#measurementsPanel" id="toDims">Размеры и элементы</a>
+            <button type="button" class="back-to-list" data-fire="returnBatch" hidden>← Ведомость</button>
+            <a href="#inspection" id="toMap">Карта</a>
+            <a href="#primaryOrbit">3D</a>
+            <a href="#registrationPanel">Совмещение</a>
+            <a href="#controlSummary">Контрольные точки</a>
+            <a href="#measurementsPanel" id="toDims">Размеры</a>
+            <a href="#criteriaOutcome">Баллы</a>
+            <a href="#cadInfo">STEP</a>
+            <a href="#geometryDetails">Геометрия</a>
+            <a href="#coveragePanel">Покрытие</a>
             <a href="#reviewPanel" id="toReview">Заключение</a>
           </nav>
-          <div id="cadInfo" hidden></div>
           <section id="inspection" hidden aria-labelledby="insTitle">
             <header class="ins-head">
               <h3 id="insTitle">Карта отклонений</h3>
@@ -742,8 +659,77 @@
               <span class="ins-help">Перетаскивайте для вращения. Сдвиг — двумя пальцами или с Shift.</span>
             </p>
           </section>
-          <section id="measurementsPanel" hidden></section>
           <div id="primaryOrbit"></div>
+          <section class="registration-result" id="registrationPanel" hidden>
+            <div class="reg-result-head">
+              <h3 id="regTitle">Совмещение по реперам</h3>
+              <span id="regStatus" class="uncertain"></span>
+            </div>
+            <div id="regMetrics" class="metric-grid"></div>
+            <p id="regInterpret" class="muted"></p>
+            <details class="details">
+              <summary id="regDetail">Остатки отдельных реперов</summary>
+              <pre id="regResid"></pre>
+            </details>
+          </section>
+          <p class="print-data" id="printData"></p>
+          <div class="print-review" id="printReview"></div>
+          <section class="control-summary" id="controlSummary" hidden>
+            <div class="plot-header">
+              <h3>Точки эксперта</h3>
+              <button class="ghost" id="controlCsv" type="button">Точки CSV ↓</button>
+            </div>
+            <p id="controlMessage"></p>
+            <details class="details" id="controlDetails">
+              <summary>Расстояния до обеих поверхностей</summary>
+              <div class="expert-table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>На карте</th>
+                      <th>X / Y / Z, мм</th>
+                      <th>До CAD, мм</th>
+                      <th>До работы, мм</th>
+                      <th>Результат</th>
+                    </tr>
+                  </thead>
+                  <tbody id="controlRows"></tbody>
+                </table>
+              </div>
+              <p id="controlNote" class="muted"></p>
+            </details>
+          </section>
+          <section id="measurementsPanel" hidden></section>
+          <section id="criteriaOutcome" class="sub-panel criteria-outcome" hidden>
+            <div class="criteria-outcome-head">
+              <div>
+                <h3>Протокол по критериям задания</h3>
+                <p id="criteriaOutcomeName"></p>
+              </div>
+              <strong id="criteriaScore"></strong>
+            </div>
+            <p id="criteriaDisposition" class="notice"></p>
+            <details class="details">
+              <summary>Подробные результаты по критериям</summary>
+              <div class="criteria-table-wrap">
+                <table class="criteria-table">
+                  <thead>
+                    <tr>
+                      <th>Критерий</th>
+                      <th>Требование</th>
+                      <th>Измерение</th>
+                      <th>Результат</th>
+                      <th>Баллы</th>
+                    </tr>
+                  </thead>
+                  <tbody id="criteriaOutcomeRows"></tbody>
+                </table>
+              </div>
+            </details>
+            <p id="criteriaHash" class="muted"></p>
+            <button id="criteriaReportExport" class="ghost" type="button">Протокол JSON ↓</button>
+          </section>
+          <div id="cadInfo" hidden></div>
           <div class="plot-card orbit-card" id="orbitCard">
             <div class="plot-header">
               <h3 id="orbitTitle">3D · Скан и CAD</h3>
@@ -998,16 +984,21 @@
               Запись попадёт в отчёт JSON и печатную форму. Скачайте их до смены данных или нового запуска.
               Индивидуальное заключение не меняет баллы и решение в ведомости.
             </p>
+            <div class="decision-actions">
+              <span id="reportHint" role="status"></span>
+              <button type="button" class="ghost" data-fire="print"><svg class="icon" aria-hidden="true"><use href="#i-print" /></svg>Печать / PDF</button>
+              <button type="button" class="button" data-fire="download"><svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>Скачать отчёт JSON</button>
+            </div>
           </details>
           <details class="details">
             <summary>Технические данные и происхождение файлов</summary>
             <pre id="provenance"></pre>
           </details>
         </section>
-        <details class="panel criteria-panel" id="criteriaCard">
+        <details class="panel criteria-panel" id="criteriaCard" open>
           <summary>
             <svg class="icon"><use href="#i-target" /></svg>
-            Критерии задания и проверка серии
+            Критерии задания
           </summary>
           <div class="criteria-inner">
             <div class="criteria-intro">
@@ -1103,20 +1094,23 @@
               конкурса передайте неизменную конфигурацию организаторам до получения файлов участников.
               Публичный прототип не имеет серверной подписи, личных кабинетов и полномочий официального жюри.
             </p>
-            <details class="batch" id="batchPanel">
-              <summary>
+
+          </div>
+        </details>
+            <details class="batch" id="batchPanel" open>
+              <summary tabindex="-1">
                 Серия работ и конкурсная ведомость
                 <span id="batchCount">До 50 файлов</span>
               </summary>
               <div class="batch-body">
                 <p>
-                  Привяжите эталон CAD и зафиксируйте задание выше. Выберите работы в одних единицах. Каждая
+                  Привяжите эталон CAD и зафиксируйте задание в разделе «Критерии». Выберите работы в одних единицах. Каждая
                   будет проверена на этом устройстве по одной и той же шкале.
                 </p>
                 <p id="trainingSeries" class="training" hidden>
                   <strong>Учебная ведомость</strong> · Четыре версии кронштейна с разной высотой. Откройте код
                   работы, посмотрите карту и вернитесь к ведомости. Отметьте решения по всем строкам.
-                  <a id="cleanContest" target="_blank" rel="noopener">Начать свою серию ↗</a>
+                  <a id="cleanContest" target="_blank" rel="noopener">Начать свою серию</a>
                 </p>
                 <div class="batch-inputs">
                   <label class="ghost batch-picker">
@@ -1203,8 +1197,6 @@
                 </div>
               </div>
             </details>
-          </div>
-        </details>
         <details class="panel methods" id="methods">
           <summary>
             <svg class="icon"><use href="#i-info" /></svg>
@@ -1258,8 +1250,7 @@
         </details>
         <footer class="footer">
           <span>
-            Reverse Lab ·
-            <a href="./about.html">О платформе и применении</a>
+            <a href="./about.html" target="_blank" rel="noopener">О платформе и применении</a>
             ·
             <a
               href="https://github.com/STEP3DLab/STEP_3D/tree/main/reverse-lab"
@@ -1277,11 +1268,34 @@
               MIT
             </a>
           </span>
-          <span>Web 0.16</span>
+          <span>Reverse Lab 0.17</span>
         </footer>
       </main>
     </div>
-    <script type="module" src="./app.mjs?v=160"></script>
+    <nav id="mobileNav" aria-label="Рабочие разделы">
+      <button data-go="files" type="button"><svg class="icon" aria-hidden="true"><use href="#i-file" /></svg>Файлы</button>
+      <button data-go="results" type="button"><svg class="icon" aria-hidden="true"><use href="#i-scan" /></svg>Анализ</button>
+      <button data-go="criteria" type="button"><svg class="icon" aria-hidden="true"><use href="#i-list" /></svg>Критерии</button>
+      <button data-go="batch" type="button"><svg class="icon" aria-hidden="true"><use href="#i-grid" /></svg>Серия</button>
+    </nav>
+    <dialog id="finder" aria-label="Быстрые действия">
+      <div class="find-input"><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg>
+        <input id="findQuery" type="search" aria-label="Найти действие или пример" autocomplete="off" placeholder="Действие или пример…" autofocus />
+        <button id="findClose" aria-label="Закрыть поиск"><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg></button>
+      </div>
+      <div id="findList"></div>
+      <div class="find-hints">↑ ↓ Выбор · Enter Открыть · Esc Закрыть</div>
+    </dialog>
+    <dialog id="replaceDialog" aria-labelledby="replaceTitle">
+      <h2 id="replaceTitle">Заменить текущие данные?</h2>
+      <p>Открытый расчёт и файлы будут сброшены. Задание и ведомость останутся в этой вкладке.</p>
+      <form method="dialog">
+        <button class="ghost" value="cancel" autofocus>Отмена</button>
+        <button class="ghost" id="saveBefore" value="save">Скачать JSON и продолжить</button>
+        <button class="button" value="replace">Продолжить</button>
+      </form>
+    </dialog>
+    <script type="module" src="./app.mjs?v=170"></script>
     <section id="contestPrint"></section>
   </body>
 </html>

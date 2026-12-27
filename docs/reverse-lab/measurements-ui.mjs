@@ -204,6 +204,7 @@ export function renderMeasurements(data) {
     if (row && filter !== 'all' && filter !== row.status) filter = 'all';
     if (row) page = Math.floor(visible().indexOf(row) / size);
     show();
+    panel.dispatchEvent(new CustomEvent('reverse-lab-tolerance'));
     if (row) panel.querySelector('[data-me-id="' + row.id + '"]')?.focus({ preventScroll: true });
   }
   function visible() {

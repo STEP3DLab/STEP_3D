@@ -1,4 +1,4 @@
-import { mountContest } from './contest.mjs?v=160';
+import { mountContest } from './contest.mjs?v=170';
 // Serial local processing. Only the current scan and one set of references stay in memory.
 // Keep the original file names out of the computation and all downloadable results.
 const batchByteLimit = 64 * 1024 * 1024;
@@ -424,12 +424,158 @@ export function mountBatch(services) {
     node.textContent = value;
     return node;
   };
+  // Keep the locked assignment separate from the captured settings of a completed run.
+  const panel = ui('Panel');
+  const body = panel.querySelector('.batch-body');
+  const controls = ui('Start').parentElement;
+  const inputs = body.querySelector('.batch-inputs');
+  const picker = ui('Files').closest('label');
+  const training = document.getElementById('trainingSeries');
+  const setup = text('div', '');
+  setup.id = 'batchSetup';
+  const briefing = text('div', '');
+  briefing.className = 'batch-brief';
+  briefing.innerHTML = `
+    <div><strong id="batchTask"></strong><span id="batchTaskInfo"></span></div>
+    <button id="batchCriteria" type="button" class="ghost">К критериям</button>`;
+  body.querySelector(':scope > p:first-child:not(#trainingSeries)')?.remove();
+  controls.before(setup);
+  setup.append(briefing, inputs);
+  ui('Criteria').onclick = () => document.getElementById('criteriaOpen').click();
+  picker.replaceChildren(ui('Files'));
+  picker.insertAdjacentHTML(
+    'beforeend',
+    `
+    <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
+    <span><b id="batchChoice">Выбрать работы</b><small id="batchTypes">STL, STEP, STP, PLY или CSV</small></span>`
+  );
+  const modes = text('fieldset', '');
+  modes.className = 'batch-modes';
+  modes.append(text('legend', 'Совмещение с эталоном'));
+  for (const [id, label, help] of [
+    ['Aligned', 'Работы уже совмещены', 'Подтверждаю общее положение с CAD. Реперы не используются.'],
+    ['ICP', 'Совместить по ICP', 'Каждое совмещение нужно проверить вручную.'],
+  ]) {
+    const input = ui(id),
+      option = input.closest('label');
+    const copy = text('span', '');
+    copy.append(text('b', label), text('small', help));
+    option.replaceChildren(input, copy);
+    modes.append(option);
+  }
+  setup.append(modes);
+  const help = text('details', '');
+  help.className = 'batch-info';
+  help.append(text('summary', 'Форматы, ограничения и пороги'), ui('Help'));
+  setup.append(help);
+  const toggle = text('button', 'Настройки серии');
+  toggle.type = 'button';
+  toggle.id = 'batchEdit';
+  toggle.className = 'ghost';
+  toggle.setAttribute('aria-controls', setup.id);
+  toggle.hidden = true;
+  controls.prepend(toggle);
+  const outcome = text('div', '');
+  outcome.className = 'batch-outcome';
+  controls.before(outcome);
+  outcome.append(ui('Status'), controls);
+  const protocol = text('div', '');
+  protocol.className = 'batch-protocol';
+  ui('Protocol').before(protocol);
+  protocol.append(ui('Protocol'), ui('Csv').parentElement);
+  const toList = text('button', 'К ведомости ↑');
+  toList.type = 'button';
+  toList.className = 'ghost';
+  toList.hidden = true;
+  ui('Csv').parentElement.append(toList);
+  toList.onclick = () => {
+    const contest = document.getElementById('contest');
+    contest.scrollIntoView({ block: 'start', behavior: 'instant' });
+    document.getElementById('juryFilter')?.focus({ preventScroll: true });
+  };
+  function showSetup(open) {
+    setup.hidden = !open;
+    toggle.hidden = !result?.rows.length || !!controller;
+    toggle.textContent = open ? 'Свернуть настройки' : 'Настройки серии';
+    toggle.setAttribute('aria-expanded', String(open));
+    ui('Start').hidden = !open;
+    ui('Start').textContent = result?.rows.length && !controller ? 'Повторить проверку' : 'Проверить серию';
+    toList.hidden = !result?.rows.length || !!controller;
+  }
+  toggle.onclick = () => {
+    showSetup(setup.hidden);
+    if (!setup.hidden) setup.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    else toggle.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  };
+  function describeTask() {
+    const { frozen, mesh, meshScale } = services.getContext();
+    const bound = frozen?.config.mesh_sha256 && mesh && meshScale === frozen.config.mesh_mm_per_unit;
+    const previous = result?.rows?.length && result.rubric_sha256 !== frozen?.sha;
+    briefing.dataset.ready = String(!!bound && !previous);
+    ui('Task').textContent = previous
+      ? 'Задание изменилось'
+      : bound
+        ? 'Задание зафиксировано'
+        : frozen
+          ? 'Проверьте эталон'
+          : 'Сначала зафиксируйте задание';
+    ui('TaskInfo').textContent = previous
+      ? 'Для просмотра работ восстановите задание этой серии. При повторном запуске серия заменится.'
+      : bound
+        ? [frozen.config.name, frozen.sha.slice(0, 12)].filter(Boolean).join(' · ')
+        : 'Привяжите эталон CAD и зафиксируйте общие критерии для всех работ.';
+  }
+  const lockState = document.getElementById('criteriaLockState');
+  if (lockState)
+    new MutationObserver(describeTask).observe(lockState, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+  panel.addEventListener('toggle', describeTask);
+  panel.addEventListener('reverse-lab-batch-open', describeTask);
+  for (const id of ['mesh', 'meshScale'])
+    document.getElementById(id)?.addEventListener('change', describeTask);
+  describeTask();
+  let selectedFiles = ui('Files').files;
+  let stepOnly = false;
+  function describeSelection() {
+    const files = Array.from(selectedFiles);
+    const formats = files.map(batchFormat);
+    const count = files.length;
+    const counts = new Map();
+    for (const format of formats) counts.set(format, (counts.get(format) || 0) + 1);
+    const wasStep = stepOnly;
+    stepOnly = !!count && formats.every((f) => f === 'STEP' || f === 'STP');
+    if (stepOnly) ui('Scale').value = '1';
+    else if (wasStep) ui('Scale').value = '';
+    ui('Count').textContent = count ? 'Выбрано ' + count : 'До 50 файлов';
+    ui('Choice').textContent = count ? 'Выбрано ' + count + ' · Изменить' : 'Выбрать работы';
+    ui('Types').textContent = count
+      ? [...counts].map(([format, number]) => (format || 'Другой формат') + ' × ' + number).join('  ·  ') +
+        (stepOnly ? '  ·  только мм' : '')
+      : 'STL, STEP, STP, PLY или CSV';
+    const mixed =
+      formats.some((f) => ['STL', 'STEP', 'STP'].includes(f)) &&
+      formats.some((f) => ['CSV', 'PLY'].includes(f));
+    const warning =
+      count > 50
+        ? 'В серии не больше 50 работ. Уменьшите выбор.'
+        : mixed
+          ? 'Разделите модели STL/STEP и облака PLY/CSV на две серии.'
+          : formats.includes(null)
+            ? 'Есть неподдерживаемые форматы. Такие работы получат отметку об ошибке.'
+            : '';
+    picker.dataset.selected = String(count > 0);
+    status(warning, !!warning);
+  }
   function status(message, warning = false) {
     ui('Status').dataset.warning = String(warning);
     ui('Status').textContent = message;
   }
   function setBusy(busy) {
     for (const id of ['Files', 'Aligned', 'ICP', 'Scale', 'Start']) ui(id).disabled = busy;
+    ui('Scale').disabled = busy || stepOnly;
     ui('Cancel').hidden = !busy;
     ui('Clear').hidden = busy || !ui('Files').files.length;
     ui('Progress').hidden = !busy;
@@ -444,9 +590,10 @@ export function mountBatch(services) {
     ui('Names').checked = ui('Aligned').checked = false;
     ui('Rows').replaceChildren();
     ui('Output').hidden = true;
-    const count = ui('Files').files.length;
-    ui('Count').textContent = count ? 'Выбрано ' + count : 'До 50 файлов';
-    status(count ? 'Выбрано работ — ' + count + '. Проверьте единицы и совмещение.' : '');
+    selectedFiles = ui('Files').files;
+    describeSelection();
+    describeTask();
+    showSetup(true);
     setBusy(false);
   }
   function updateName(node, index) {
@@ -607,11 +754,15 @@ export function mountBatch(services) {
       window.confirm('Очистить текущую ведомость и решения? Сохраните JSON, если они понадобятся.')
     );
   }
-  ui('Files').addEventListener('click', (e) => {
-    if (!canDiscard()) e.preventDefault();
-  });
   ui('Files').title = 'Выбрать файлы работ';
-  ui('Files').onchange = reset;
+  ui('Files').onchange = () => {
+    if (!canDiscard()) {
+      ui('Files').files = selectedFiles;
+      return;
+    }
+    if (training) training.hidden = true;
+    reset();
+  };
   ui('Scale').onchange = () => {
     if (!canDiscard()) {
       ui('Scale').value = String(result.scan_mm_per_unit);
@@ -622,6 +773,7 @@ export function mountBatch(services) {
   ui('Names').onchange = () => ui('Rows').querySelectorAll('.batch-filename').forEach(updateName);
   ui('Clear').onclick = () => {
     if (!canDiscard()) return;
+    if (training) training.hidden = true;
     ui('Files').value = '';
     ui('Scale').value = '';
     reset();
@@ -643,6 +795,7 @@ export function mountBatch(services) {
     ui('Output').hidden = true;
     ui('Progress').max = files.length || 1;
     ui('Progress').value = 0;
+    showSetup(true);
     setBusy(true);
     status('Проверяю задание и эталон…');
     try {
@@ -671,10 +824,14 @@ export function mountBatch(services) {
     } finally {
       controller = null;
       setBusy(false);
+      showSetup(!result?.rows.length || !result.complete);
+      describeTask();
       if (result?.rows.length) {
         hasDecisions = mountContest(result, (r) => {
           if (services.getContext().frozen?.sha !== result.rubric_sha256) {
-            status('Для повторного просмотра восстановите и зафиксируйте задание этой серии.', true);
+            showSetup(true);
+            describeTask();
+            ui('Criteria').focus();
             return;
           }
           services.inspect(files[r.index], context, result, r.id);

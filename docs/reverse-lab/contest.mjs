@@ -149,27 +149,67 @@ export function restoreContest(result, saved) {
   }
   return decisions;
 }
+// A worksheet lives only in this tab. The downloadable JSON is its recovery copy.
+let removeContestGuard;
 export function mountContest(result, onOpen) {
+  removeContestGuard?.();
+  removeContestGuard = null;
   const root = document.getElementById('contest');
   root.hidden = !result?.rows.length;
   root.replaceChildren();
   if (root.hidden) return;
   let decisions = {},
-    filter = 'all';
+    lastCode,
+    savedState,
+    savedLabel = '',
+    dirty = false;
+  const history = [];
   const byId = (id) => root.querySelector('#jury' + id);
   const elem = (tag, value = '') => {
     const el = document.createElement(tag);
     el.textContent = value;
     return el;
   };
-  root.innerHTML =
-    '<header><div><h3>Конкурсная ведомость</h3><span id="juryStats"></span></div><b id="juryStage"></b></header>' +
-    '<p>Нажмите на код, чтобы открыть работу. Если есть замечания, укажите обоснование перед зачётом. Принятые работы с равными баллами делят место, например 1, 1, 3.</p>' +
-    '<div class="jury-tools"><label>Конкурс и модуль<input id="juryTitle" maxlength="120" placeholder="Название для печати"></label><label>Эксперт<input id="juryExpert" maxlength="80" placeholder="Код или инициалы"></label></div>' +
-    '<div class="jury-tools"><label>Показать<select id="juryFilter"><option value="all">Все работы</option><option value="pending">На проверке</option><option value="accept">В зачёте</option><option value="exclude">Вне зачёта</option></select></label>' +
-    '<label>Найти по коду<input type="search" id="juryFind" placeholder="A001" maxlength="10"></label></div>' +
-    '<div id="juryList"></div><div class="batch-controls"><button class="button" type="button" id="juryPrint">Печать / PDF</button><button type="button" id="juryCsv" class="ghost">Ведомость CSV</button><button class="ghost" type="button" id="juryJson">Сохранить решения</button><label class="ghost jury-import">Вернуть решения<input type="file" id="juryImport" accept=".json" /></label></div>' +
-    '<p id="juryHint" role="status"></p><p>Сохраните решения перед сменой файлов. Для восстановления повторите ту же серию в том же порядке и загрузите JSON решений. В ведомость войдут введённые вами текстовые поля.</p>';
+  root.innerHTML = `
+    <header>
+      <h3>Конкурсная ведомость</h3><b id="juryStage"></b>
+      <div id="juryStats" role="status"></div>
+    </header>
+    <progress id="juryProgress" aria-label="Принято решений"></progress>
+    <div class="jury-tools">
+      <label>Конкурс и модуль<input id="juryTitle" maxlength="120" placeholder="Для ведомости"></label>
+      <label>Эксперт<input id="juryExpert" maxlength="80" placeholder="Код эксперта"></label>
+      <label>Показать<select id="juryFilter">
+        <option value="all">Все работы</option>
+        <option value="pending">На проверке</option>
+        <option value="accept">В зачёте</option>
+        <option value="exclude">Вне зачёта</option>
+        <option value="review">Есть замечания</option>
+        <option value="blocked">Зачёт недоступен</option>
+      </select></label>
+      <label>Код работы<input type="search" id="juryFind" placeholder="A001" maxlength="10" autocomplete="off"></label>
+      <button type="button" class="ghost" id="juryUndo" disabled>Отменить</button>
+      <button type="button" class="button" id="juryNext" title="Следующая работа без решения">Следующая ↓</button>
+    </div>
+    <div class="jury-meta"><span id="juryFound"></span><span>Нажмите на код, чтобы открыть работу.</span></div>
+    <div class="jury-columns" aria-hidden="true"><span>Место</span><span>Работа</span><span>Баллы</span><span>Проверка</span><span>Комментарий</span><span>Решение</span></div>
+    <div id="juryList" role="region" aria-label="Работы и решения" tabindex="0"></div>
+    <div class="batch-controls">
+      <button class="button" type="button" id="juryJson"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>Сохранить решения</button>
+      <label class="ghost jury-import"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>Вернуть из JSON<input type="file" id="juryImport" accept=".json" /></label>
+      <button type="button" id="juryCsv" class="ghost">Ведомость CSV</button>
+      <button class="ghost" type="button" id="juryPrint"><svg class="icon" aria-hidden="true"><use href="#i-print"></use></svg>Печать / PDF</button>
+      <span id="juryState" role="status"></span>
+    </div>
+    <p id="juryHint" role="status"></p>
+    <details class="jury-help"><summary>Зачёт, места и восстановление решений</summary>
+      <p>Если есть замечания, укажите обоснование перед зачётом. Зачёт недоступен при блокирующих ошибках. Для исключения работы без таких ошибок укажите причину. При равных баллах работы делят место, например 1, 1, 3.</p>
+      <p>Сохраните решения в JSON перед закрытием страницы. Для восстановления повторите всю серию с тем же заданием, настройками и порядком работ. Затем загрузите сохранённый JSON. Ведомость включает введённые вами текстовые поля.</p>
+    </details>`;
+  const list = byId('List'),
+    filter = byId('Filter'),
+    find = byId('Find');
+  const filterLabels = Array.from(filter.options, (option) => option.textContent);
   function sheet() {
     return {
       ...rankContest(result, decisions),
@@ -179,7 +219,101 @@ export function mountContest(result, onOpen) {
       batch: result,
     };
   }
-  function render(focus) {
+  function guard(event) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+  removeContestGuard = () => window.removeEventListener('beforeunload', guard);
+  function trackChanges(savedAs) {
+    const snapshot = JSON.stringify([
+      byId('Title').value.trim(),
+      byId('Expert').value.trim(),
+      result.rows.map(({ id }) => [decisions[id]?.action || 'pending', decisions[id]?.note?.trim() || '']),
+    ]);
+    if (savedAs !== undefined) {
+      savedState = snapshot;
+      savedLabel = savedAs;
+    }
+    const changed = snapshot !== savedState;
+    if (changed !== dirty) {
+      dirty = changed;
+      if (dirty) window.addEventListener('beforeunload', guard);
+      else removeContestGuard();
+    }
+    const state = byId('State');
+    state.textContent = dirty ? 'Есть несохранённые изменения' : savedLabel;
+    state.dataset.dirty = String(dirty);
+  }
+  byId('Title').oninput = byId('Expert').oninput = () => trackChanges();
+  function matches(r, value) {
+    if (value === 'blocked') return !!r.blocks.length;
+    if (value === 'review') return !!r.review.length;
+    return value === 'all' || value === r.decision;
+  }
+  function lookup() {
+    return find.value.toUpperCase().replace(/А/g, 'A').replace(/\s/g, '');
+  }
+  function focusRow(id, field = 'select') {
+    const item = list.querySelector('#jury-' + id);
+    const control = item?.querySelector(field) || list.querySelector('button') || filter;
+    control.focus({ preventScroll: true });
+    const target =
+      item && item.offsetHeight <= Math.min(list.clientHeight, window.innerHeight) ? item : control;
+    target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  }
+  function showAll() {
+    filter.value = 'all';
+    find.value = '';
+    lastCode = null;
+    render();
+  }
+  function pendingAfter(items, code) {
+    const start = items.findIndex((item) => item.id === 'jury-' + code) + 1;
+    return [...items.slice(start), ...items.slice(0, start)].find(
+      (item) => item.dataset.decision === 'pending'
+    );
+  }
+  function updateNext() {
+    const next = pendingAfter(Array.from(list.children), lastCode);
+    byId('Next').disabled = !next;
+    byId('Next').textContent = next ? 'Далее · ' + next.dataset.code + ' ↓' : 'Нет в очереди';
+    byId('Next').title = next
+      ? 'К следующей работе без решения в этом списке'
+      : 'В этом списке нет работ без решения';
+  }
+  list.addEventListener('focusin', (event) => {
+    const row = event.target.closest('article');
+    if (!row || row.dataset.code === lastCode) return;
+    lastCode = row.dataset.code;
+    updateNext();
+  });
+  byId('Next').onclick = () => {
+    const next = pendingAfter(Array.from(list.children), lastCode);
+    if (next) focusRow(next.dataset.code, next.dataset.reason === 'required' ? 'input' : 'select');
+  };
+  function undoLabel() {
+    const undo = byId('Undo'),
+      last = history.at(-1);
+    undo.disabled = !last;
+    undo.textContent = last ? 'Отмена · ' + last.id : 'Отменить';
+    undo.title = last
+      ? 'Вернуть решение «' + contestLabels[last.action] + '» по работе ' + last.id
+      : 'Нет решений для отмены';
+  }
+  byId('Undo').onclick = () => {
+    const previous = history.pop();
+    if (!previous) return;
+    const { id, action, note } = previous;
+    const currentNote = decisions[id].note;
+    decisions[id] = { action, note: currentNote.trim() ? currentNote : note };
+    const row = sheet().rows.find((r) => r.id === id);
+    if (!matches(row, filter.value)) filter.value = 'all';
+    if (!id.includes(lookup())) find.value = '';
+    render();
+    byId('Hint').textContent = id + ' · Восстановлено решение «' + contestLabels[row.decision] + '».';
+    focusRow(id);
+  };
+  function render(focus, invalid = false) {
     const data = sheet();
     byId('Stage').textContent = data.final
       ? 'Итоговая'
@@ -187,42 +321,54 @@ export function mountContest(result, onOpen) {
         ? 'Предварительная'
         : 'Серия не завершена';
     byId('Stage').dataset.final = String(data.final);
-    byId('Stats').textContent =
-      'В зачёте ' +
-      data.approved +
-      ' из ' +
-      data.total +
-      '  ·  На проверке ' +
-      data.pending +
-      '  ·  Вне зачёта ' +
-      data.excluded;
-    const list = byId('List');
-    const old = focus && document.getElementById('jury-' + focus);
-    const neighbour = old?.nextElementSibling?.id || old?.previousElementSibling?.id;
-    const scroll = list.scrollTop;
+    const done = data.approved + data.excluded;
+    byId('Stats').replaceChildren(
+      elem('span', 'Решений ' + done + ' из ' + data.total),
+      elem('span', 'На проверке ' + data.pending),
+      elem('span', 'В зачёте ' + data.approved),
+      elem('span', 'Вне зачёта ' + data.excluded)
+    );
+    byId('Progress').max = data.total;
+    byId('Progress').value = done;
+    Array.from(filter.options).forEach((option, i) => {
+      option.textContent =
+        filterLabels[i] + ' (' + data.rows.filter((r) => matches(r, option.value)).length + ')';
+    });
+    const old = focus && list.querySelector('#jury-' + focus);
+    const next = old && pendingAfter(Array.from(list.children), focus);
+    const neighbour =
+      next?.dataset.code ||
+      old?.nextElementSibling?.dataset.code ||
+      old?.previousElementSibling?.dataset.code;
+    const offset = old ? old.offsetTop - list.scrollTop : 0;
     list.replaceChildren();
-    const search = byId('Find').value.trim().toUpperCase();
-    for (const r of data.rows) {
-      if ((filter !== 'all' && filter !== r.decision) || !r.id.includes(search)) continue;
+    byId('Hint').textContent = '';
+    const search = lookup();
+    const visible = data.rows.filter((r) => matches(r, filter.value) && r.id.includes(search));
+    byId('Found').textContent = 'Показано ' + visible.length + ' из ' + data.processed;
+    for (const r of visible) {
       const item = elem('article');
       item.dataset.decision = r.decision;
+      item.dataset.code = r.id;
+      item.dataset.reason = r.blocks.length ? 'blocked' : r.review.length ? 'required' : 'none';
       item.id = 'jury-' + r.id;
       const place = elem('strong', r.place === null ? '—' : r.place + '.');
+      place.setAttribute('aria-label', r.place ? 'Место ' + r.place : 'Место не присвоено');
       const code = elem('button', r.id);
       code.type = 'button';
       code.className = 'ghost';
       code.disabled = !!result.rows[r.index].error && result.rows[r.index].error !== 'ALIGNMENT';
-      code.setAttribute('aria-label', 'Открыть работу ' + r.id);
+      code.title = code.disabled ? 'Просмотр недоступен' : 'Открыть работу ' + r.id;
+      code.setAttribute('aria-label', code.disabled ? r.id + ' · ' + code.title : code.title);
       code.onclick = () => onOpen(r);
       const points = elem('b', String(contestValue(r)) + ' / 100');
-      const reason = elem(
-        'span',
-        [...r.blocks, ...r.review].join(' · ') ||
-          (r.decision === 'pending' ? 'Проверьте работу' : contestLabels[r.decision])
-      );
-      const controls = elem('div');
+      const reason = elem('span');
+      reason.id = 'jury-reason-' + r.id;
+      if (r.blocks.length) reason.append(elem('b', 'Зачёт недоступен. '));
+      reason.append([...r.blocks, ...r.review].join(' · ') || 'Нет замечаний');
       const choose = elem('select');
       choose.setAttribute('aria-label', 'Решение по ' + r.id);
+      choose.setAttribute('aria-describedby', reason.id);
       for (const key of ['pending', 'accept', 'exclude']) {
         const option = elem('option', contestLabels[key]);
         option.value = key;
@@ -233,62 +379,93 @@ export function mountContest(result, onOpen) {
       const note = elem('input');
       note.type = 'text';
       note.maxLength = 320;
-      note.placeholder = 'Комментарий';
+      note.placeholder = item.dataset.reason === 'required' ? 'Обоснование' : 'Комментарий';
       note.value = decisions[r.id]?.note || '';
       note.setAttribute('aria-label', 'Комментарий к ' + r.id);
-      const decide = () => {
-        const action = choose.value;
-        const needsNote =
-          action === 'accept' ? r.review.length > 0 : action === 'exclude' && !r.blocks.length;
-        if (needsNote && !note.value.trim()) {
-          choose.value = 'pending';
-          decisions[r.id] = { action: 'pending', note: note.value };
-          byId('Hint').textContent = r.id + ' · Обоснуйте решение в комментарии и выберите статус.';
-          if (filter === 'accept' || filter === 'exclude') {
-            filter = 'all';
-            byId('Filter').value = 'all';
-          }
-          note.placeholder = 'Нужно обоснование';
-          render(r.id);
-          byId('List')
-            .querySelector('#jury-' + r.id + ' input')
-            ?.focus();
-          return;
-        }
-        byId('Hint').textContent = '';
+      note.setAttribute('aria-describedby', reason.id);
+      function requireNote(moveFocus = true) {
+        const msg = 'Введите причину и выберите решение.';
+        note.setAttribute('aria-invalid', 'true');
+        note.placeholder = 'Нужно обоснование';
+        reason.querySelector('em')?.remove();
+        const hint = elem('em', msg);
+        hint.setAttribute('role', 'alert');
+        reason.append(hint);
+        choose.value = r.decision;
+        if (moveFocus) focusRow(r.id, 'input');
+      }
+      const needsNote = (action) =>
+        action === 'accept' ? r.review.length > 0 : action === 'exclude' && !r.blocks.length;
+      const decide = (action, missing = false) => {
+        history.push({ id: r.id, action: r.decision, note: decisions[r.id]?.note || '' });
         decisions[r.id] = { action, note: note.value };
-        render(r.id);
+        if (missing && !matches({ ...r, decision: action }, filter.value)) filter.value = 'all';
+        render(r.id, missing);
       };
       note.oninput = () => {
-        const d = (decisions[r.id] ??= { action: 'pending' });
-        d.note = note.value;
-        if (
-          !note.value.trim() &&
-          ((d.action === 'accept' && r.review.length) || (d.action === 'exclude' && !r.blocks.length))
-        )
-          decide();
+        if (!note.value.trim() && needsNote(r.decision)) {
+          decide('pending', true);
+          return;
+        }
+        note.removeAttribute('aria-invalid');
+        reason.querySelector('em')?.remove();
+        (decisions[r.id] ??= { action: 'pending' }).note = note.value;
+        trackChanges();
       };
-      choose.onchange = decide;
-      controls.append(note, choose);
-      item.append(place, code, points, reason, controls);
+      note.onkeydown = (e) => {
+        if (e.key === 'Enter' && !e.isComposing) {
+          e.preventDefault();
+          choose.focus();
+        }
+      };
+      choose.onchange = () => {
+        if (needsNote(choose.value) && !note.value.trim()) requireNote();
+        else decide(choose.value);
+      };
+      item.append(place, code, points, reason, note, choose);
       list.append(item);
+      if (invalid && r.id === focus) requireNote(false);
     }
-    if (!list.children.length) list.append(elem('p', 'Нет работ по этому фильтру.'));
+    if (!visible.length) {
+      const empty = elem('div');
+      empty.className = 'jury-empty';
+      empty.append(
+        elem(
+          'span',
+          filter.value === 'pending' && !data.pending
+            ? 'Все обработанные работы рассмотрены.'
+            : 'Нет работ по этому фильтру.'
+        )
+      );
+      const reset = elem('button', 'Показать все');
+      reset.className = 'ghost';
+      reset.type = 'button';
+      reset.onclick = () => {
+        showAll();
+        filter.focus();
+      };
+      empty.append(reset);
+      list.append(empty);
+    }
     if (focus) {
-      list.scrollTop = scroll;
-      const next =
-        (neighbour && list.querySelector('#' + neighbour + ' select')) ||
-        list.querySelector('#jury-' + focus + ' select') ||
-        list.querySelector('select') ||
-        byId('Filter');
-      next.focus({ preventScroll: true });
-      next.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-    }
+      const active = !invalid && neighbour && list.querySelector('#jury-' + neighbour);
+      const target = active || list.querySelector('#jury-' + focus) || list.querySelector('article');
+      if (target && old) list.scrollTop = target.offsetTop - offset;
+      focusRow(target?.dataset.code, invalid ? 'input' : 'select');
+    } else list.scrollTop = 0;
+    trackChanges();
+    undoLabel();
+    updateNext();
   }
-  byId('Find').oninput = () => render();
-  byId('Filter').onchange = (e) => {
-    filter = e.target.value;
+  find.oninput = filter.onchange = () => {
+    lastCode = null;
     render();
+  };
+  find.onkeydown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      list.querySelector('article button:not(:disabled)')?.focus();
+    }
   };
   function save(csv) {
     const data = sheet();
@@ -304,6 +481,18 @@ export function mountContest(result, onOpen) {
       (csv ? '.csv' : '.json');
     a.href = URL.createObjectURL(file);
     a.click();
+    if (!csv) {
+      // restoreContest skips entries without file hashes and rejects partial series.
+      const missing = data.rows
+        .filter((r) => !r.sha256 && (r.decision !== 'pending' || r.note))
+        .map((r) => r.id);
+      if (data.complete && !missing.length) trackChanges('JSON выгружен');
+      byId('Hint').textContent = !data.complete
+        ? 'Серия прервана. JSON содержит частичные данные, их нельзя загрузить обратно.'
+        : missing.length
+          ? 'JSON выгружен. Решения по работам без хеша нельзя восстановить — ' + missing.join(', ') + '.'
+          : '';
+    }
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   }
   byId('Csv').onclick = () => save(true);
@@ -317,21 +506,22 @@ export function mountContest(result, onOpen) {
       const saved = JSON.parse(await file.text());
       if (!root.contains(e.target)) return;
       const next = restoreContest(result, saved);
-      if (Object.keys(decisions).length && !window.confirm('Заменить текущие решения данными из JSON?'))
-        return;
+      if (dirty && !window.confirm('Заменить текущие решения данными из JSON?')) return;
       decisions = next;
       byId('Title').value = String(saved.title || '').slice(0, 120);
       byId('Expert').value = String(saved.expert || '').slice(0, 80);
+      history.length = 0;
+      trackChanges('Загружено из JSON');
+      showAll();
       byId('Hint').textContent =
         'Решения восстановлены по кодам и хешам. Проверьте авторство перед печатью.' +
         (result.rows.some((r) => !r.scan_sha256) ? ' Работы без хеша оставлены на проверке.' : '');
-      render();
     } catch (error) {
       if (root.contains(e.target))
         byId('Hint').textContent = error instanceof SyntaxError ? 'Неверный формат JSON.' : error.message;
     }
   };
-  byId('Print').onclick = () => {
+  function preparePrint() {
     const out = document.getElementById('contestPrint'),
       data = sheet();
     out.replaceChildren(
@@ -368,12 +558,17 @@ export function mountContest(result, onOpen) {
       elem('h3', 'Эксперт   ' + data.expert + '   ________________________')
     );
     document.body.classList.add('printing-contest');
+  }
+  byId('Print').addEventListener('reverse-lab-print', preparePrint);
+  byId('Print').onclick = () => {
+    preparePrint();
     try {
       window.print();
     } finally {
       document.body.classList.remove('printing-contest');
     }
   };
+  trackChanges('');
   render();
-  return () => Object.keys(decisions).length > 0 || !!byId('Title').value || !!byId('Expert').value;
+  return () => dirty;
 }

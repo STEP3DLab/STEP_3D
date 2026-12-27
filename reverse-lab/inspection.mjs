@@ -1,4 +1,112 @@
-import { heatPoint } from './heatmap.mjs?v=160';
+import { heatPoint } from './heatmap.mjs?v=170';
+// The same section is used inline and in the native dialog. It keeps its
+// camera, selected point, map worker and listeners when it changes parents.
+function inspectionTools(root, get) {
+  if (get('Expand')) return;
+  root.classList.add('ins-workspace');
+  const icon = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
+  function action(id, label, path, caption = '') {
+    const button = document.createElement('button');
+    button.id = 'ins' + id;
+    button.type = 'button';
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.innerHTML = icon(path) + (caption ? '<span>' + caption + '</span>' : '');
+    return button;
+  }
+  const expand = action(
+    'Expand',
+    'Развернуть карту (F)',
+    'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',
+    'Развернуть'
+  );
+  expand.setAttribute('aria-haspopup', 'dialog');
+  expand.setAttribute('aria-expanded', 'false');
+  const head = root.querySelector('.ins-head');
+  const exports = document.createElement('div');
+  exports.className = 'ins-files';
+  const save = get('Save'),
+    csv = get('CSV');
+  save.setAttribute('aria-label', 'Сохранить текущий вид в PNG');
+  csv.setAttribute('aria-label', 'Скачать обе выборки в CSV');
+  save.innerHTML = icon('M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0') + '<span>PNG</span>';
+  csv.innerHTML = icon('M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5') + '<span>CSV</span>';
+  exports.append(save, csv);
+  head.append(exports, expand);
+  const moves = document.createElement('div');
+  moves.className = 'ins-tools';
+  moves.setAttribute('role', 'group');
+  moves.setAttribute('aria-label', 'Управление моделью');
+  moves.append(
+    action('Rotate', 'Вращать модель', 'M4 8a9 9 0 1 1-.7 6M4 3v5h5M12 9v6m-3-3h6'),
+    action(
+      'Pan',
+      'Перемещать модель (Shift и перетаскивание)',
+      'M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4'
+    ),
+    action(
+      'Flip',
+      'Посмотреть с обратной стороны',
+      'M4 12c0-6 16-6 16 0M4 12l-2-3M4 12l3-2M4 14c1 5 16 5 16-2M20 12l2 3M20 12l-3 2M12 2v3M12 19v3'
+    )
+  );
+  get('Minus').parentElement.before(moves);
+  const viewport = document.createElement('div');
+  viewport.className = 'ins-stage';
+  const tip = document.createElement('span');
+  tip.id = 'insTip';
+  tip.hidden = true;
+  tip.setAttribute('aria-hidden', 'true');
+  const canvas = get('Canvas');
+  canvas.before(viewport);
+  viewport.append(canvas, tip);
+  canvas.setAttribute(
+    'aria-label',
+    'Карта отклонений. Стрелки вращают, Shift и стрелки перемещают модель. Клавиши плюс и минус меняют масштаб. Home сбрасывает вид, F разворачивает карту.'
+  );
+  canvas.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown Home F');
+  const help = action(
+    'Help',
+    'Как управлять картой',
+    'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9 9a3 3 0 1 1 4.5 2.6C12.3 12.3 12 13 12 14M12 17h.01'
+  );
+  help.setAttribute('aria-controls', 'insKeys');
+  const keys = document.createElement('div');
+  keys.id = 'insKeys';
+  keys.hidden = true;
+  keys.innerHTML =
+    '<strong>Управление картой</strong><dl><div><dt>Поворот</dt><dd>Перетаскивание или стрелки</dd></div><div><dt>Сдвиг</dt><dd>Два пальца, кнопка сдвига или Shift и стрелки</dd></div><div><dt>Масштаб</dt><dd>Щипок, + и − или колесо после нажатия на карту</dd></div><div><dt>Замер</dt><dd>Нажмите на поверхность</dd></div><div><dt>Точки</dt><dd>Page Up и Page Down</dd></div><div><dt>Вид</dt><dd>Home для сброса, F для разворота, Esc для выхода</dd></div></dl>';
+  const close = action('KeysClose', 'Закрыть подсказку', 'M5 5l14 14M19 5 5 19');
+  keys.prepend(close);
+  viewport.append(keys);
+  const clear = action('ClearProbe', 'Снять замер', 'M5 5l14 14M19 5 5 19');
+  clear.hidden = true;
+  const caption = root.querySelector('.ins-caption');
+  caption.append(clear, help);
+  for (const term of get('Coords').querySelectorAll('dt')) term.append(', мм');
+  const point = root.querySelector('.ins-point');
+  point.prepend(point.querySelector('[aria-live]'));
+  const zoom = action(
+    'Spot',
+    'Приблизить выбранную точку на карте',
+    'M20 11a9 9 0 1 1-18 0 9 9 0 0 1 18 0M18 18l4 4M11 7v8m-4-4h8',
+    'К точке'
+  );
+  root.querySelector('.ins-rank').append(get('Max'), zoom);
+  const outside = root.querySelector('.ins-outside');
+  const limit = get('Limit');
+  outside.querySelector('span').replaceChildren('Вне допуска ', limit);
+  const key = document.createElement('div');
+  key.className = 'ins-legend-head';
+  key.innerHTML = '<span>Отклонение, мм</span><span>Точек</span>';
+  get('Bands').before(key);
+  const notice = root.querySelector('.ins-note .ins-help');
+  notice.id = 'insResolution';
+  notice.hidden = true;
+  notice.classList.remove('ins-help');
+  notice.textContent = '';
+}
+
 // Orthographic inspection of the two deterministic STL samples. Array indices
 // are retained through filtering, projection and sorting for matching CSV IDs.
 const inspectionBands = [
@@ -60,6 +168,7 @@ export function renderInspection(report, geometry, createWorker) {
     return;
   root.hidden = false;
   const get = (name) => root.querySelector('#ins' + name);
+  inspectionTools(root, get);
   const abort = new AbortController();
   const on = (target, type, fn, options) =>
     target.addEventListener(type, fn, { ...options, signal: abort.signal });
@@ -137,9 +246,14 @@ export function renderInspection(report, geometry, createWorker) {
     showLabel = false;
     refit();
   }
+  let printing = false,
+    restoreViewer = false;
   function refit() {
+    if (printing) return;
     const box = canvas.getBoundingClientRect();
     if (!box.width || !box.height) return;
+    const previous = fit;
+    const resized = width > 0;
     width = box.width;
     height = box.height;
     const pixelRatio = Math.min(3, window.devicePixelRatio || 1);
@@ -148,6 +262,10 @@ export function renderInspection(report, geometry, createWorker) {
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     const [x, y] = basis();
     fit = Math.min((width - 42) / extent(x), (height - 42) / extent(y));
+    if (resized && previous > 0) {
+      dx *= fit / previous;
+      dy *= fit / previous;
+    }
     if (group) draw();
   }
   function requestDraw() {
@@ -174,23 +292,147 @@ export function renderInspection(report, geometry, createWorker) {
       .match(/../g)
       .map((h) => parseInt(h, 16))
   );
+  // Move the existing view, including its canvas, to keep the camera and data intact.
+  const viewer = document.createElement('dialog'),
+    placeholder = document.createElement('div');
+  viewer.id = 'insViewer';
+  viewer.setAttribute('aria-labelledby', 'insTitle');
+  document.body.append(viewer);
+  const expand = get('Expand'),
+    tip = get('Tip'),
+    keys = get('Keys');
+  function help(show, focus = true) {
+    keys.hidden = !show;
+    get('Help').setAttribute('aria-expanded', String(show));
+    if (focus) (show ? get('KeysClose') : canvas).focus({ preventScroll: true });
+  }
+  function fullscreen(open, focus = true) {
+    tip.hidden = true;
+    help(false, false);
+    expand.title = open ? 'Свернуть карту (Esc)' : 'Развернуть карту (F)';
+    expand.setAttribute('aria-label', expand.title);
+    expand.querySelector('span').textContent = open ? 'Свернуть' : 'Развернуть';
+    expand
+      .querySelector('path')
+      .setAttribute(
+        'd',
+        open ? 'M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3' : 'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6'
+      );
+    expand.setAttribute('aria-expanded', String(open));
+    if (open) {
+      placeholder.style.height = root.getBoundingClientRect().height + 'px';
+      placeholder.style.margin = getComputedStyle(root).margin;
+      root.before(placeholder);
+      viewer.append(root);
+      viewer.showModal();
+      viewer.scrollTop = 0;
+    } else {
+      viewer.close();
+      placeholder.replaceWith(root);
+    }
+    refit();
+    if (focus) (open ? canvas : expand).focus({ preventScroll: true });
+  }
+  // Keep the last complete image during print layout. A resize would trigger
+  // a new worker request and the report could capture the temporary point view.
+  on(window, 'beforeprint', () => {
+    printing = true;
+    restoreViewer = viewer.open;
+    if (restoreViewer) fullscreen(false, false);
+  });
+  on(window, 'afterprint', () => {
+    printing = false;
+    if (restoreViewer) fullscreen(true);
+    else refit();
+    restoreViewer = false;
+  });
+  on(expand, 'click', () => fullscreen(!viewer.open));
+  on(viewer, 'cancel', (e) => {
+    e.preventDefault();
+    if (!keys.hidden) help(false);
+    else fullscreen(false);
+  });
+  on(get('Help'), 'click', () => help(keys.hidden));
+  on(get('KeysClose'), 'click', () => help(false));
+  on(root, 'keydown', (e) => {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
+    if (e.key === 'Escape' && !keys.hidden) help(false);
+    else if (e.code === 'KeyF' && !e.repeat) fullscreen(!viewer.open);
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+  });
+  help(false, false);
+  let pan = false;
+  function movement(value) {
+    pan = value;
+    get('Pan').setAttribute('aria-pressed', String(pan));
+    get('Rotate').setAttribute('aria-pressed', String(!pan));
+    canvas.dataset.pan = String(pan);
+  }
+  movement(false);
+  on(get('Pan'), 'click', () => movement(true));
+  on(get('Rotate'), 'click', () => movement(false));
+  on(get('Flip'), 'click', () => {
+    // Flip around the vertical screen axis, preserving the point at the centre.
+    dx = -dx;
+    rotate(Math.PI, -2 * pitch);
+  });
+  on(get('Spot'), 'click', () => {
+    scale = Math.max(scale, 2.5);
+    select(rank, true, true, true);
+    canvas.scrollIntoView({ block: 'nearest' });
+  });
+  on(get('ClearProbe'), 'click', () => {
+    clearProbe();
+    requestDraw();
+    canvas.focus({ preventScroll: true });
+  });
+  function clearProbe() {
+    probe = null;
+    get('ClearProbe').hidden = true;
+    get('Probe').title = '';
+    get('Probe').textContent =
+      errorText || (face ? 'Нажмите на поверхность для замера' : 'Нажмите на точку для проверки');
+    get('Probe').removeAttribute('data-state');
+  }
+  function pixelIndex(x, y) {
+    if (x < 0 || y < 0 || x >= width || y >= height) return -1;
+    const { view } = painted;
+    return Math.floor((y / height) * view.height) * view.width + Math.floor((x / width) * view.width);
+  }
+  function hover(e) {
+    tip.hidden = true;
+    if (e.pointerType !== 'mouse' || !face || !painted || painted.key !== queued?.key || !keys.hidden) return;
+    const rect = canvas.getBoundingClientRect(),
+      x = e.clientX - rect.left,
+      y = e.clientY - rect.top;
+    const value = painted.distance[pixelIndex(x, y)];
+    if (!Number.isFinite(value)) return;
+    tip.textContent = 'Δ ' + readDistance(value) + ' мм';
+    tip.dataset.state = value > group.limit ? 'outside' : 'within';
+    tip.hidden = false;
+    const px = x + tip.offsetWidth + 20 > width ? x - tip.offsetWidth - 12 : x + 14;
+    tip.style.left = Math.max(2, px) + 'px';
+    tip.style.top = (y < 44 ? y + 18 : y - 38) + 'px';
+  }
+  on(canvas, 'pointerleave', () => (tip.hidden = true));
+
   function mode(value) {
     face = !!value;
-    probe = null;
+    clearProbe();
+    tip.hidden = true;
     get('Modes').hidden = !geometry;
     get('Face').setAttribute('aria-pressed', String(face));
     get('Dots').setAttribute('aria-pressed', String(!face));
     get('ModeNote').textContent = face
-      ? 'Цвет поверхности показывает расстояние до ближайшей грани второй модели. Статистика и максимум рассчитаны по выборке.'
-      : 'Показаны точки выборки.';
-    get('Probe').textContent =
-      errorText ||
-      (face ? 'Нажмите на поверхность, чтобы измерить расстояние' : 'Нажмите на точку для проверки');
+      ? 'Цвет показывает расстояние до второй модели. Статистика и максимум рассчитаны по выборке.'
+      : 'Точки выборки сгруппированы по расстоянию до второй модели.';
     requestDraw();
   }
   function failed(reason) {
     heatWorker?.terminate();
-    heatWorker = null;
+    heatWorker = pendingKey = queued = null;
     errorText = reason || 'Карта недоступна. Открыта выборка.';
     mode(false);
   }
@@ -213,17 +455,45 @@ export function renderInspection(report, geometry, createWorker) {
       heatWorker.onmessage = ({ data }) => {
         const { key, view } = pendingKey;
         pendingKey = null;
-        if (data.error) {
-          failed(data.error);
+        // A costly intermediate frame can fail after a reset. Its error must
+        // never switch a newer camera position from surface to sample mode.
+        if (!face || queued?.key !== key) {
+          submit();
           return;
         }
-        if (queued?.key === key) {
-          layer.width = view.width;
-          layer.height = view.height;
-          layer.getContext('2d').putImageData(new ImageData(data.pixels, view.width, view.height), 0, 0);
-          painted = { key, view, depth: data.depth, distance: data.distance, count: data.count };
-          requestDraw();
-        } else submit();
+        if (data.error) {
+          // Respect the worker's existing work limits. Retry the same physical
+          // view once at half resolution, retaining the exact per-pixel query.
+          if (
+            !queued.reduced &&
+            view.width * view.height > 100000 &&
+            /^Слишком (сложная поверхность|много перекрывающихся граней)/.test(data.error)
+          ) {
+            queued.reduced = true;
+            queued.view = {
+              ...view,
+              width: Math.ceil(view.width / 2),
+              height: Math.ceil(view.height / 2),
+              k: view.k / 2,
+              cx: view.cx / 2,
+              cy: view.cy / 2,
+            };
+            submit();
+          } else failed(data.error);
+          return;
+        }
+        layer.width = view.width;
+        layer.height = view.height;
+        layer.getContext('2d').putImageData(new ImageData(data.pixels, view.width, view.height), 0, 0);
+        painted = {
+          key,
+          view,
+          depth: data.depth,
+          distance: data.distance,
+          count: data.count,
+          reduced: queued.reduced,
+        };
+        requestDraw();
       };
     }
     pendingKey = { key, view };
@@ -246,12 +516,16 @@ export function renderInspection(report, geometry, createWorker) {
       colors: palette,
     };
     const key = JSON.stringify(view);
-    if (probe?.key !== key) {
-      probe = null;
-      get('Probe').title = '';
-      get('Probe').textContent = 'Нажмите на поверхность для замера';
+    if (probe) {
+      if (probe.yaw !== yaw || probe.pitch !== pitch) clearProbe();
+      else {
+        const pos = (axis) => axis.reduce((sum, n, i) => sum + n * (probe.point[i] - center[i]), 0) * k;
+        probe.x = x0 + pos(axes[0]);
+        probe.y = y0 - pos(axes[1]);
+      }
     }
     if (queued?.key !== key) {
+      tip.hidden = true;
       queued = { view, key };
       clearTimeout(timer);
       timer = setTimeout(submit, 75);
@@ -301,7 +575,7 @@ export function renderInspection(report, geometry, createWorker) {
     a.click();
   });
   function draw() {
-    if (!width || !height) return;
+    if (printing || !width || !height) return;
     const [u, v, w] = basis(),
       k = fit * scale;
     const x0 = width / 2 + dx,
@@ -311,6 +585,13 @@ export function renderInspection(report, geometry, createWorker) {
     const half = Math.max(...spans, 1e-12);
     ctx.clearRect(0, 0, width, height);
     const paintedFace = surface([u, v, w], k, x0, y0);
+    const notice = get('Resolution');
+    notice.hidden = !(paintedFace && painted.reduced);
+    if (!notice.hidden)
+      notice.textContent =
+        'Разрешение карты снижено из-за сложности модели. Шаг сетки на экране ' +
+        format(1 / painted.view.k) +
+        ' мм.';
     get('Save').disabled = face && !paintedFace;
     canvas.dataset.display = paintedFace ? 'surface' : face ? 'rendering' : 'points';
     projected = [];
@@ -328,8 +609,8 @@ export function renderInspection(report, geometry, createWorker) {
       if (index === id) marker = q;
       projected.push(q);
     }
-    projected.sort((a, b) => a.depth - b.depth);
-    if (!paintedFace)
+    if (!paintedFace) {
+      projected.sort((a, b) => a.depth - b.depth);
       for (const p of projected) {
         const depth = Math.max(0, Math.min(1, 0.5 + p.depth / half));
         ctx.globalAlpha = 0.1 + 0.9 * Math.min(1, depth * 1.4) ** 2;
@@ -338,6 +619,7 @@ export function renderInspection(report, geometry, createWorker) {
         ctx.arc(p.x, p.y, radius * (0.68 + 0.66 * depth), 0, 2 * Math.PI);
         ctx.fill();
       }
+    }
     ctx.globalAlpha = 1;
     ctx.font = '600 11px system-ui, sans-serif';
     function scaleBackdrop(x, y, w, h) {
@@ -345,6 +627,11 @@ export function renderInspection(report, geometry, createWorker) {
       ctx.beginPath();
       ctx.roundRect(x, y, w, h, 7);
       ctx.fill();
+    }
+    ctx.save();
+    if (width < 320) {
+      ctx.translate(0, height * 0.25);
+      ctx.scale(0.75, 0.75);
     }
     const ax = 37,
       ay = height - 33;
@@ -360,6 +647,7 @@ export function renderInspection(report, geometry, createWorker) {
       ctx.textAlign = 'center';
       ctx.fillText('XYZ'[i], ax + 26 * u[i], ay + 3 - 26 * v[i]);
     }
+    ctx.restore();
     const units = 74 / k,
       power = 10 ** Math.floor(Math.log10(units));
     const step = (units >= 5 * power ? 5 : units >= 2 * power ? 2 : 1) * power;
@@ -423,7 +711,11 @@ export function renderInspection(report, geometry, createWorker) {
       ctx.fillStyle = inspectionBands[group.band[index]][1];
       ctx.fill();
       if (showLabel) {
-        const label = '№' + (index + 1) + '  ·  ' + get('Distance').textContent;
+        // A projected sample may lie behind the visible surface.
+        const occluded =
+          paintedFace && painted.depth[pixelIndex(marker.x, marker.y)] - marker.depth > 2 / painted.view.k;
+        const label =
+          '№' + (index + 1) + '  ·  ' + get('Distance').textContent + (occluded ? ' · за гранью' : '');
         const size = Math.min(width - 12, Math.ceil(ctx.measureText(label).width) + 18);
         const left = Math.max(6, Math.min(width - size - 6, marker.x - size / 2));
         const top = marker.y < 44 ? marker.y + 15 : marker.y - 39;
@@ -462,9 +754,13 @@ export function renderInspection(report, geometry, createWorker) {
     for (const b of buttons) b.setAttribute('aria-pressed', 'false');
     requestDraw();
   }
-  function select(index, focus = false, label = true) {
+  function readDistance(value) {
+    const text = format(value);
+    return value > group.limit && text === format(group.limit) ? '> ' + precise.format(group.limit) : text;
+  }
+  function select(index, focus = false, label = true, centre = false) {
     site = null;
-    probe = null;
+    if (probe) clearProbe();
     get('Site').hidden = true;
     showLabel = label;
     rank = Math.min(visible - 1, Math.max(0, index));
@@ -474,10 +770,12 @@ export function renderInspection(report, geometry, createWorker) {
     get('Prev').disabled = rank <= 0;
     get('Next').disabled = rank >= visible - 1;
     get('Number').textContent = 'Точка №' + (id + 1);
+    for (const [b, row] of [...get('Bands').children].entries()) {
+      if (group.band[id] === b) row.setAttribute('aria-current', 'true');
+      else row.removeAttribute('aria-current');
+    }
     const outside = point[3] > group.limit;
-    const rounded = format(point[3]);
-    get('Distance').textContent =
-      (outside && rounded === format(group.limit) ? '> ' + precise.format(group.limit) : rounded) + ' мм';
+    get('Distance').textContent = readDistance(point[3]) + ' мм';
     get('Distance').title = point[3].toString() + ' мм';
     get('Distance').style.color = outside ? '#b02148' : '#087565';
     for (let i = 0; i < 3; i++) {
@@ -488,7 +786,7 @@ export function renderInspection(report, geometry, createWorker) {
     if (focus) {
       const [u, v] = basis();
       const pos = (a) => a.reduce((s, n, i) => s + n * (point[i] - center[i]), 0) * fit * scale;
-      if (Math.abs(dx + pos(u)) > width / 2 - 20 || Math.abs(dy - pos(v)) > height / 2 - 20) {
+      if (centre || Math.abs(dx + pos(u)) > width / 2 - 20 || Math.abs(dy - pos(v)) > height / 2 - 20) {
         dx = -pos(u);
         dy = pos(v);
       }
@@ -504,29 +802,31 @@ export function renderInspection(report, geometry, createWorker) {
     get('Forward').setAttribute('aria-pressed', String(i === 0));
     get('Reverse').setAttribute('aria-pressed', String(i === 1));
     get('Limit').textContent = precise.format(group.limit) + ' мм';
+    get('Percent').dataset.state = group.excess ? 'outside' : 'within';
     get('Percent').textContent =
       number.format(Math.round((group.excess * 10000) / group.rows.length) / 100) + ' %';
     get('Count').textContent = number.format(group.excess) + ' из ' + number.format(group.rows.length);
     get('Excess').disabled = !group.excess;
     if (!group.excess) get('Excess').checked = false;
-    get('Context').textContent =
-      group.name +
-      '. ' +
-      (i
-        ? 'Показано расстояние от точек CAD до работы. Проверьте возможные пропуски.'
-        : 'Показано расстояние от точек работы до CAD.') +
-      ' Цвет задан в долях порога. Координаты в мм.';
+    get('Context').textContent = i ? 'CAD → работа. Проверьте возможные пропуски.' : 'Работа → CAD.';
+    get('Bands').setAttribute('role', 'group');
     get('Bands').replaceChildren(
-      ...inspectionBands.map(([label, color], b) => {
-        const row = document.createElement('div'),
+      ...inspectionBands.map(([, color], b) => {
+        const row = document.createElement('button'),
           total = document.createElement('b');
         const count = group.count[b];
-        row.setAttribute('role', 'listitem');
+        row.type = 'button';
+        row.disabled = !count;
+        row.dataset.band = String(b);
+        const boundary = (j) => precise.format(group.limit * j * 0.5);
+        const label =
+          b === 0 ? '≤ ' + boundary(1) : b === 4 ? '> ' + boundary(4) : boundary(b) + '–' + boundary(b + 1);
         row.className = 'ins-band';
         row.title =
           (b ? '> ' + precise.format(group.limit * b * 0.5) : '≥ 0') +
           (b < 4 ? ' и ≤ ' + precise.format(group.limit * (b + 1) * 0.5) : '') +
           ' мм';
+        if (count) row.title += ' · Максимум в диапазоне' + (b < 2 ? ' (показать все точки)' : '');
         row.setAttribute('aria-label', row.title + ', точек ' + count);
         row.style.setProperty('--tone', color);
         row.style.setProperty('--fraction', (100 * count) / group.rows.length + '%');
@@ -537,27 +837,47 @@ export function renderInspection(report, geometry, createWorker) {
     );
     filter();
   }
+  on(get('Bands'), 'click', (e) => {
+    const button = e.target.closest('button[data-band]');
+    if (!button) return;
+    const band = Number(button.dataset.band);
+    const index = group.order.findIndex((id) => group.band[id] === band);
+    if (index < 0) return;
+    if (index >= visible) {
+      get('Excess').checked = false;
+      visible = group.rows.length;
+    }
+    select(index, true);
+    canvas.scrollIntoView({ block: 'nearest' });
+  });
   function pick(clientX, clientY) {
     const box = canvas.getBoundingClientRect(),
       x = clientX - box.left,
       y = clientY - box.top;
-    if (face && painted && painted.key === queued?.key) {
-      const { view, depth, distance, key } = painted;
-      const i = Math.floor((y / height) * view.height) * view.width + Math.floor((x / width) * view.width);
+    if (face) {
+      if (!painted || painted.key !== queued?.key || frame) return;
+      const { view, depth, distance } = painted;
+      const i = pixelIndex(x, y);
       if (Number.isFinite(distance[i])) {
         site = null;
         get('Site').hidden = true;
-        probe = { key, x, y };
+        tip.hidden = true;
+        get('ClearProbe').hidden = false;
+        get('Probe').dataset.state = distance[i] > group.limit ? 'outside' : 'within';
         showLabel = false;
         const p = heatPoint(view, depth[i], i);
+        probe = { x, y, yaw, pitch, point: p };
         get('Probe').textContent =
           'XYZ ' +
           p.map(format).join(' / ') +
           ' мм · Δ ' +
-          format(distance[i]) +
+          readDistance(distance[i]) +
           ' мм · ' +
           (distance[i] <= group.limit ? 'в допуске' : 'вне допуска');
         get('Probe').title = distance[i] + ' мм';
+        requestDraw();
+      } else if (probe) {
+        clearProbe();
         requestDraw();
       }
       return;
@@ -582,13 +902,15 @@ export function renderInspection(report, geometry, createWorker) {
   let dragged = false;
   on(canvas, 'pointerdown', (e) => {
     if (e.button !== 0 || pointers.size >= 2) return;
+    tip.hidden = true;
+    canvas.focus({ preventScroll: true });
     canvas.setPointerCapture(e.pointerId);
     dragged = pointers.size > 0;
     pointers.set(e.pointerId, [e.clientX, e.clientY]);
   });
   on(canvas, 'pointermove', (e) => {
     const prev = pointers.get(e.pointerId);
-    if (!prev) return;
+    if (!prev) return hover(e);
     const x = e.clientX - prev[0],
       y = e.clientY - prev[1];
     if (!dragged && Math.hypot(x, y) < 4) return;
@@ -606,7 +928,7 @@ export function renderInspection(report, geometry, createWorker) {
         );
       dx += x / 2;
       dy += y / 2;
-    } else if (e.shiftKey) {
+    } else if (pan || e.shiftKey) {
       dx += x;
       dy += y;
     } else rotate(-x * 0.01, y * 0.01);
@@ -622,7 +944,7 @@ export function renderInspection(report, geometry, createWorker) {
     canvas,
     'wheel',
     (e) => {
-      if (e.ctrlKey || e.metaKey) return;
+      if (e.ctrlKey || e.metaKey || (!viewer.open && document.activeElement !== canvas)) return;
       e.preventDefault();
       const box = canvas.getBoundingClientRect();
       adjustZoom(
@@ -634,12 +956,20 @@ export function renderInspection(report, geometry, createWorker) {
     { passive: false }
   );
   on(canvas, 'keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
     const move = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] }[
       e.key
     ];
-    if (move) rotate(...move);
-    else if (e.key === 'Home') setView(initial);
+    if (move && e.shiftKey) {
+      dx += move[0] * 220;
+      dy -= move[1] * 220;
+      requestDraw();
+    } else if (move) rotate(...move);
+    else if (e.key === 'PageUp' || e.key === 'PageDown') select(rank + (e.key === 'PageUp' ? -1 : 1), true);
+    else if (e.key === 'Escape' && !viewer.open && keys.hidden && probe) {
+      clearProbe();
+      requestDraw();
+    } else if (e.key === 'Home') get('Reset').click();
     else if (['+', '=', '-'].includes(e.key)) adjustZoom(e.key === '-' ? 0.8 : 1.25);
     else return;
     e.preventDefault();
@@ -648,14 +978,17 @@ export function renderInspection(report, geometry, createWorker) {
   on(get('Forward'), 'click', () => switchTo(0));
   on(get('Reverse'), 'click', () => switchTo(1));
   on(get('Excess'), 'change', filter);
-  on(get('Max'), 'click', () => select(0, true));
+  on(get('Max'), 'click', () => {
+    select(0, true);
+    canvas.scrollIntoView({ block: 'nearest' });
+  });
   on(get('Next'), 'click', () => select(rank + 1, true));
   on(get('Prev'), 'click', () => select(rank - 1, true));
   on(get('Plus'), 'click', () => adjustZoom(1.25));
   on(get('Minus'), 'click', () => adjustZoom(0.8));
   on(get('Reset'), 'click', () => {
     site = null;
-    probe = null;
+    clearProbe();
     get('Site').hidden = true;
     setView(initial);
   });
@@ -697,7 +1030,7 @@ export function renderInspection(report, geometry, createWorker) {
       if (!button) return;
       site = data.control_sites.rows[Number(button.dataset.site) - 1];
       if (!site) return;
-      probe = null;
+      clearProbe();
       get('Site').hidden = false;
       get('SiteValue').textContent =
         'К' +
@@ -706,7 +1039,7 @@ export function renderInspection(report, geometry, createWorker) {
         format(site.reference_mm) +
         ' мм · до работы ' +
         format(site.source_mm) +
-        ' мм. Статистика справа относится к выборке.';
+        ' мм. Статистика относится к выборке.';
       const [u, v] = basis();
       const pos = (axis) => axis.reduce((sum, n, i) => sum + n * (site.xyz[i] - center[i]), 0) * fit * scale;
       dx = -pos(u);
@@ -730,6 +1063,8 @@ export function renderInspection(report, geometry, createWorker) {
   setView(initial);
   switchTo(!report.cad && data.reference_to_source.within < data.source_to_reference.within ? 1 : 0);
   disposeInspection = () => {
+    if (viewer.open) fullscreen(false, false);
+    viewer.remove();
     abort.abort();
     clearTimeout(timer);
     heatWorker?.terminate();
