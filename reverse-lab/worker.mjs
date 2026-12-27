@@ -4,6 +4,10 @@ import { inspectMeshFeatures } from './supplemental.mjs';
 let renderHeat;
 self.onmessage = async ({ data }) => {
   try {
+    if (data.boot) {
+      self.postMessage({ ready: true });
+      return;
+    }
     if (data.inspectFeatures) {
       const features = inspectMeshFeatures(data.meshes, data.threshold, (done, total) =>
         self.postMessage({ progress: { done, total } })

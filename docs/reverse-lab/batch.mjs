@@ -1,4 +1,4 @@
-import { mountContest } from './contest.mjs?v=200';
+import { mountContest } from './contest.mjs?v=210';
 // Serial local processing. Only the current scan and one set of references stay in memory.
 // Keep the original file names out of the computation and all downloadable results.
 const batchByteLimit = 64 * 1024 * 1024;
@@ -21,10 +21,13 @@ async function batchHash(buffer) {
 function batchFormat(file) {
   return file.name.match(/\.(stl|step|stp|csv|ply)$/i)?.[1].toUpperCase() ?? null;
 }
+function batchAbortCheck(signal) {
+  if (signal.aborted) throw signal.reason || new DOMException('Проверка остановлена.', 'AbortError');
+}
 async function batchReference(file, hash, title, signal) {
   batchGuard(file?.size > 0 && file.size <= batchByteLimit, 'Выберите ' + title + ' размером до 64 МБ.');
   const bytes = await file.arrayBuffer();
-  signal.throwIfAborted();
+  batchAbortCheck(signal);
   batchGuard(
     (await batchHash(bytes)) === hash,
     'С зафиксированным заданием не совпадает ' + title + '. Проверьте файл.'
@@ -40,7 +43,7 @@ function batchThreshold(rules, key, current) {
   return result;
 }
 async function batchAnalyze(data, services, signal) {
-  signal.throwIfAborted();
+  batchAbortCheck(signal);
   let worker;
   try {
     worker = services.createWorker?.();
@@ -83,7 +86,7 @@ async function batchAnalyze(data, services, signal) {
   )
     throw Object.assign(new Error(batchErrors.RESOURCE), { code: 'RESOURCE' });
   await new Promise((resolve) => setTimeout(resolve, 20));
-  signal.throwIfAborted();
+  batchAbortCheck(signal);
   return services.analyzeSubmission(data);
 }
 function batchMetrics(value) {
@@ -177,7 +180,7 @@ export async function runBatch(
     (await services.criteriaFingerprint(config)) === sha,
     'Задание изменено. Зафиксируйте критерии еще раз.'
   );
-  signal.throwIfAborted();
+  batchAbortCheck(signal);
   const coverage = surface ? config.surface_sites : config.rules.find((r) => r.metric === 'coverage');
   const source = {
     mesh: await batchReference(mesh, config.mesh_sha256, 'эталон STL', signal),
@@ -217,7 +220,7 @@ export async function runBatch(
   const seen = new Map(),
     seenMesh = new Map();
   for (const [i, file] of files.entries()) {
-    signal.throwIfAborted();
+    batchAbortCheck(signal);
     const id = 'A' + String(i + 1).padStart(3, '0'),
       format = formats[i];
     const row = { id, format, scan_sha256: null, status: 'ERROR', score: null, score_interval: null };
@@ -228,9 +231,9 @@ export async function runBatch(
       else if (file.size < 1 || file.size > batchByteLimit) row.error = 'SIZE';
       else {
         const scan = await file.arrayBuffer();
-        signal.throwIfAborted();
+        batchAbortCheck(signal);
         const hash = (row.scan_sha256 = await batchHash(scan));
-        signal.throwIfAborted();
+        batchAbortCheck(signal);
         if (seen.has(hash)) {
           row.status = 'DUPLICATE';
           row.duplicate_of = seen.get(hash);
@@ -241,7 +244,7 @@ export async function runBatch(
             services,
             signal
           );
-          signal.throwIfAborted();
+          batchAbortCheck(signal);
           if (icp && report.registration?.method === 'rigid_icp') {
             const { status, before_rms_mm, after_rms_mm, iterations, reason } = report.registration;
             row.icp = { status, before_rms_mm, after_rms_mm, iterations, reason };
@@ -279,7 +282,7 @@ export async function runBatch(
         }
       }
     } catch (e) {
-      signal.throwIfAborted();
+      batchAbortCheck(signal);
       row.error = e.code === 'RESOURCE' ? 'RESOURCE' : error;
       // Only show parser diagnostics locally. Native file errors may contain names.
       if (row.error === 'COMPUTE') detail = e.message;
@@ -287,7 +290,7 @@ export async function runBatch(
     output.rows.push(row);
     onProgress(output, detail);
   }
-  signal.throwIfAborted();
+  batchAbortCheck(signal);
   output.complete = true;
   return output;
 }
@@ -577,11 +580,11 @@ export function mountBatch(services) {
     for (const id of ['Files', 'Aligned', 'ICP', 'Scale', 'Start']) ui(id).disabled = busy;
     ui('Scale').disabled = busy || stepOnly;
     ui('Cancel').hidden = !busy;
-    ui('Clear').hidden = busy || !ui('Files').files.length;
+    ui('Clear').hidden = busy || !selectedFiles.length;
     ui('Progress').hidden = !busy;
     ui('Csv').disabled = ui('Json').disabled = busy || !result?.rows.length;
   }
-  function reset() {
+  function reset(files = selectedFiles) {
     hasDecisions = null;
     services.onReset?.();
     mountContest(null);
@@ -590,7 +593,7 @@ export function mountBatch(services) {
     ui('Names').checked = ui('Aligned').checked = false;
     ui('Rows').replaceChildren();
     ui('Output').hidden = true;
-    selectedFiles = ui('Files').files;
+    selectedFiles = files;
     describeSelection();
     describeTask();
     showSetup(true);
@@ -598,7 +601,7 @@ export function mountBatch(services) {
   }
   function updateName(node, index) {
     node.hidden = !ui('Names').checked;
-    node.textContent = node.hidden ? '' : ui('Files').files[index]?.name;
+    node.textContent = node.hidden ? '' : selectedFiles[index]?.name;
   }
   function appendRow(row, index, detail) {
     const tr = document.createElement('tr');
@@ -757,11 +760,12 @@ export function mountBatch(services) {
   ui('Files').title = 'Выбрать файлы работ';
   ui('Files').onchange = () => {
     if (!canDiscard()) {
-      ui('Files').files = selectedFiles;
+      if (Array.isArray(selectedFiles)) ui('Files').value = '';
+      else ui('Files').files = selectedFiles;
       return;
     }
     if (training) training.hidden = true;
-    reset();
+    reset(ui('Files').files);
   };
   ui('Scale').onchange = () => {
     if (!canDiscard()) {
@@ -776,7 +780,7 @@ export function mountBatch(services) {
     if (training) training.hidden = true;
     ui('Files').value = '';
     ui('Scale').value = '';
-    reset();
+    reset(ui('Files').files);
   };
   ui('Csv').onclick = () => save(true);
   ui('Json').onclick = () => save(false);
@@ -787,7 +791,7 @@ export function mountBatch(services) {
     mountContest(null);
     hasDecisions = null;
     controller = new AbortController();
-    const files = Array.from(ui('Files').files);
+    const files = Array.from(selectedFiles);
     const context = services.getContext();
     const signal = controller.signal;
     result = null;
@@ -843,4 +847,6 @@ export function mountBatch(services) {
       }
     }
   };
+  // Some embedded browsers cannot construct a FileList from in-memory examples.
+  return (files) => reset(files);
 }

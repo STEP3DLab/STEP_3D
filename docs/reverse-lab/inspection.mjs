@@ -1,4 +1,4 @@
-import { heatPoint } from './heatmap.mjs?v=200';
+import { heatPoint } from './heatmap.mjs?v=210';
 // The same section is used inline and in the native dialog. It keeps its
 // camera, selected point, map worker and listeners when it changes parents.
 function inspectionTools(root, get) {

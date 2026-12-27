@@ -25,7 +25,7 @@ def exercise(page):
     page.select_option('#criteriaMeshScale', '10')
     assert 'Единицы файлов отличаются' in page.inner_text('.rb-hint')
     page.select_option('#criteriaMeshScale', old_units)
-    tolerance = rules.nth(1).locator('input[type=number]').last
+    tolerance = rules.nth(1).locator('input[data-rule-number=distance_threshold_mm]')
     old_tolerance = tolerance.input_value()
     tolerance.fill('0.175')
     assert 'разные пороги' in page.inner_text('.rb-hint')
@@ -63,7 +63,7 @@ def exercise(page):
     rules.first.locator('input[type=checkbox]').check()
     assert page.locator('.rb-critical').count() == 2
 
-    limit = rules.nth(1).locator('input[type=number]').first
+    limit = rules.nth(1).locator('input[data-rule-number=limit]')
     limit.fill('101')
     assert limit.get_attribute('aria-invalid') == 'true'
     page.click('#rubricFix')
@@ -93,9 +93,9 @@ def exercise(page):
     assert 'нужен скан' in page.inner_text('.rb-hint')
     rules.last.locator('.remove').click()
     page.click('#rubricBalance')
-    assert weights.evaluate_all('fields=>fields.map(field=>field.valueAsNumber)') == [34, 33, 33]
+    assert weights.evaluate_all('fields=>fields.map(field=>Number(field.value))') == [34, 33, 33]
     page.click('#rubricBalance')
-    assert weights.evaluate_all('fields=>fields.map(field=>field.valueAsNumber)') == [30, 20, 30]
+    assert weights.evaluate_all('fields=>fields.map(field=>Number(field.value))') == [30, 20, 30]
     assert not errors, errors
 
 

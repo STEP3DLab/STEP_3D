@@ -916,7 +916,7 @@ input[type='file'] {
   font-size: 12px;
 }
 .expert-options input,
-.assignment-sites input[type='number'] {
+.assignment-sites #sitesRadius {
   width: 100px;
 }
 .expert-options label input,

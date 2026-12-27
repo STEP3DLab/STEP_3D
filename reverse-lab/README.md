@@ -12,7 +12,15 @@ For skills competitions, technical colleges, training centers, engineering teams
 
 [О платформе / About Reverse Lab](https://step3dlab.github.io/STEP_3D/reverse-lab/about.html)
 
-## Рабочее место эксперта · 0.20
+## Рабочее место эксперта · 0.21
+
+[Открыть проверку](https://step3dlab.github.io/STEP_3D/reverse-lab/?v=210) · [Карта без загрузки моделей](https://step3dlab.github.io/STEP_3D/reverse-lab/?start=tab&v=210) · [Полная автономная версия](https://step3dlab.github.io/STEP_3D/reverse-lab/offline.html?v=210)
+
+- Основная страница сразу открывает выбор файлов. Для пробы нажмите «Карта отклонений» или «Ведомость на 4 работы». Тяжёлый [пример T-LESS](https://step3dlab.github.io/STEP_3D/reverse-lab/?start=tlessSurface) загружается по запросу.
+- Для двух моделей выберите «Загрузить пару», проверьте порядок и единицы файлов. Если устройство разрешает выбрать только один файл, воспользуйтесь отдельными карточками работы и эталона. Укажите способ совмещения. Итоговый отчёт откроется автоматически.
+- Введите порог как 0,05 или 0.05. Если проверяли работы в более ранних версиях с запятой, сверьте фактический порог в отчёте с заданием. При расхождении повторите проверку серии по одной шкале.
+- Если при запуске браузер не смог загрузить приложение или стили, на экране запуска появится ссылка на автономную версию. Предварительно скачанный HTML откройте в браузере с включённым JavaScript и Web Crypto. Для прокрутки страницы на низком сенсорном экране проведите по полосе справа от карты.
+
 
 [Учебная ведомость на четыре работы](https://step3dlab.github.io/STEP_3D/reverse-lab/?start=contest) · [Кронштейн с автосовмещением](https://step3dlab.github.io/STEP_3D/reverse-lab/?start=icp) · [Отверстия на пластине STEP](https://step3dlab.github.io/STEP_3D/reverse-lab/?start=step)
 
@@ -103,16 +111,20 @@ For skills competitions, technical colleges, training centers, engineering teams
 
 
 ## Run
-Open the [public application](https://step3dlab.github.io/STEP_3D/reverse-lab/). The T-LESS mesh example opens automatically. Choose «Свои файлы» for STL/STL or PLY/CSV + STL, or add control-point data independently. Use a static HTTP server for local development (e.g. `python -m http.server 8000` from this folder). No API key, account or backend is needed; uploaded files are processed on the user's device.
+Open the [public application](https://step3dlab.github.io/STEP_3D/reverse-lab/). The file picker opens without downloading demo models. Select the T-LESS example from the menu, load your own models, or add control points independently. Use a static HTTP server for local development (e.g. `python -m http.server 8000` from this folder). No API key, account or backend is needed; uploaded files are processed on the user's device.
 
 ## Development / reproducible build
-The view-only module `expert-table.mjs` has no geometry or scoring dependencies. Browser entry `app.mjs` uses ES modules; `core.mjs` owns the diagnostic algorithms. Run `python build-offline.py` from this directory to generate the classic worker and standalone HTML from the same public source and demo data. The build is deterministic, checks expected source transformations, and does not send files to a server. The map lives in `inspection.mjs` and the serial local queue in `batch.mjs`. Both modules work without external libraries. Keep the two deployed directories `reverse-lab/` and `docs/reverse-lab/` identical. Rebuild and commit both `worker.js` and `offline.html` after source changes.
+The view-only module `expert-table.mjs` has no geometry or scoring dependencies. Browser entry `app.mjs` uses ES modules; `core.mjs` owns the diagnostic algorithms. Run `python build-offline.py` from this directory to generate the classic app.js and app.css bundles, worker and standalone HTML from the same public source and demo data. The build is deterministic, checks expected source transformations, and does not send files to a server. The map lives in `inspection.mjs` and the serial local queue in `batch.mjs`. Both modules work without external libraries. Keep the two deployed directories `reverse-lab/` and `docs/reverse-lab/` identical. Rebuild and commit `app.js`, `app.css`, `worker.js` and `offline.html` after source changes.
 
 ```sh
 python3 build-offline.py
 for suite in test*.mjs test*.cjs; do node "$suite" || exit 1; done
 # Optional end-to-end checks with Playwright for Python and Chromium installed
 python3 test-browser.py
+python3 test-startup.py
+python3 test-decimal-ux.py
+python3 test-pair-interrupt.py
+python3 test-touch-scroll.py
 python3 test-contest.py
 python3 test-measurements.py
 python3 test-desk.py

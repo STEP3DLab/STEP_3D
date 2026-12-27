@@ -1,3 +1,15 @@
+if (!Object.hasOwn) Object.defineProperty(Object, 'hasOwn', {
+  configurable:true, writable:true,
+  value:function (o,k) {return Object.prototype.hasOwnProperty.call(o,k);}
+});
+if (!Array.prototype.at) Object.defineProperty(Array.prototype, 'at', {
+  configurable:true, writable:true,
+  value:function (index) {
+    var i=Math.trunc(Number(index)) || 0;
+    if (i<0) i+=this.length;
+    return i<0 || i>=this.length ? undefined : this[i];
+  }
+});
 // ISO 10303-21 reader for single analytic B-reps. Coordinates and all lengths
 // returned here are in mm. Never skip a face, infer a unit or repair geometry.
 function isStepBuffer(buffer) {
@@ -5180,6 +5192,10 @@ function inspectMeshFeatures(meshes, threshold, progress = () => {}) {
 let renderHeat;
 self.onmessage = async ({ data }) => {
   try {
+    if (data.boot) {
+      self.postMessage({ ready: true });
+      return;
+    }
     if (data.inspectFeatures) {
       const features = inspectMeshFeatures(data.meshes, data.threshold, (done, total) =>
         self.postMessage({ progress: { done, total } })

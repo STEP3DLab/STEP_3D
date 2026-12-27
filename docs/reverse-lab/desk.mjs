@@ -1,5 +1,12 @@
 // UI state lives in this tab. The report and the frozen rubric remain authoritative.
-export function mountDesk({ selected, getReport, changeInput, closeNavigation }) {
+export function mountDesk({
+  selected,
+  pickedWithoutTransfer,
+  getReport,
+  changeInput,
+  closeNavigation,
+  decimalValue,
+}) {
   const $ = (id) => document.getElementById(id);
   const all = (selector) => Array.from(document.querySelectorAll(selector));
   const main = $('start'),
@@ -79,6 +86,7 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
       }
     }
     const empty = !selected('scan') && !selected('mesh') && !selected('ref') && !getReport();
+    $('quickExamples').hidden = !empty || !!$('regFile').files?.length || waiting;
     const label =
       empty && view === 'files'
         ? 'Выбрать работу'
@@ -158,6 +166,10 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
   const fix = $('fixInput'),
     caption = $('runCaption');
   function preflight() {
+    const validDistance = (field) => {
+      const n = decimalValue(field);
+      return n >= 1e-6 && n <= 1e6;
+    };
     const scan = selected('scan'),
       mesh = selected('mesh'),
       ref = selected('ref'),
@@ -237,13 +249,18 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
           'Выберите единицы для CSV или PLY.',
           'Выбрать единицы',
         ];
-      else if (scan && mesh && !(Number($('tol').value) > 0))
-        issue = ['tol', 'Проверьте порог отклонения', 'Введите положительное число в мм.', 'Указать порог'];
-      else if (scan && ref && !(Number($('radius').value) > 0))
+      else if (scan && mesh && !validDistance($('tol')))
+        issue = [
+          'tol',
+          'Проверьте порог отклонения',
+          'От 0,000001 до 1 000 000 мм. Например, 0,15.',
+          'Указать порог',
+        ];
+      else if (scan && ref && !validDistance($('radius')))
         issue = [
           'radius',
           'Проверьте радиус контроля',
-          'Введите положительное число в мм.',
+          'От 0,000001 до 1 000 000 мм. Например, 0,15.',
           'Указать радиус',
         ];
       else if (scan && reg && ($('aligned').checked || $('icp').checked))
@@ -253,7 +270,11 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
           'Удалите CSV реперов или снимите флажок совмещения.',
           'Проверить реперы',
         ];
-      else if (scan && reg && (!($('regTol').value >= 1e-6 && $('regTol').value <= 1e6) || reg.size > 262144))
+      else if (
+        scan &&
+        reg &&
+        (!(decimalValue($('regTol')) >= 1e-6 && decimalValue($('regTol')) <= 1e6) || reg.size > 262144)
+      )
         issue = [
           'regTol',
           'Проверьте файл и порог реперов',
@@ -302,7 +323,7 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
       else jump(field, true);
     };
   }
-  for (const node of all('#settingsCard input[type=number]')) node.addEventListener('input', preflight);
+  for (const node of all('#settingsCard input[inputmode=decimal]')) node.addEventListener('input', preflight);
   for (const item of all('.align-choices .alignment'))
     item.onclick = (e) => {
       if (!e.target.closest('label,input')) item.querySelector('input').click();
@@ -587,7 +608,9 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
         $('scan').click();
         return;
       }
-      const own = ['mesh', 'scan', 'ref', 'regFile'].some((id) => $(id).files?.length);
+      const own = ['mesh', 'scan', 'ref', 'regFile'].some(
+        (id) => $(id).files?.length || pickedWithoutTransfer.has(selected(id))
+      );
       if (!dirty && (!own || button.id === 'nextWork')) return;
       e.stopImmediatePropagation();
       e.preventDefault();
@@ -638,8 +661,15 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
     if (kind !== 'busy') main.classList.remove('loading-series');
     if (kind === 'busy' && !waiting) follow = true;
     waiting = kind === 'busy';
+    const feedback = $('status').parentElement;
+    feedback.hidden = !$('status').textContent || kind === 'done';
+    feedback.dataset.running = String(waiting);
+    $('cancelBusy').hidden = !waiting;
     sync();
-    if (kind === 'warn' && !getReport()) $('status').scrollIntoView({ block: 'center' });
+    if (kind === 'warn' && !getReport()) {
+      if (main.dataset.view !== 'files' && follow) show('files');
+      $('status').scrollIntoView({ block: 'center' });
+    }
     main.setAttribute('aria-busy', String(kind === 'busy'));
   }
   // Palette commands call existing controls, preserving all validation and confirmation handlers.

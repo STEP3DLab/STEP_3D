@@ -1,5 +1,5 @@
 // UI conveniences do not modify measurement, ranking or comparison data.
-export function mountWorkbench({ desk, selected, getReport, applyPair }) {
+export function mountWorkbench({ desk, selected, getReport, applyPair, decimalValue }) {
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, content) => {
     const node = document.createElement(tag);
@@ -172,9 +172,10 @@ export function mountWorkbench({ desk, selected, getReport, applyPair }) {
     input.value = '';
   });
   function ready() {
-    const tol = $('pairTol').valueAsNumber;
+    const tol = decimalValue($('pairTol'));
     const ok = Number.isFinite(tol) && tol >= 1e-6 && tol <= 1e6;
-    $('pairTol').setCustomValidity(ok ? '' : 'Укажите порог от 0,000001 до 1 000 000 мм.');
+    $('pairTol').setAttribute('aria-invalid', String(!ok));
+    $('pairLimitError').hidden = ok;
     $('pairRun').disabled = !(
       ok &&
       pair.length === 2 &&
@@ -224,10 +225,6 @@ export function mountWorkbench({ desk, selected, getReport, applyPair }) {
     drawRoles();
   };
   dialog.addEventListener('input', ready);
-  $('pairTol').oninput = () => {
-    ready();
-    $('pairTol').setAttribute('aria-invalid', String(!$('pairTol').checkValidity()));
-  };
   function stage(files) {
     if (!files.length) return;
     const invalid =
@@ -247,7 +244,6 @@ export function mountWorkbench({ desk, selected, getReport, applyPair }) {
     if (!invalid) {
       pair = mesh(files[1]) ? files : files.reverse();
       unitValues = pair.map((f) => (step(f) ? '1' : ''));
-      $('pairTol').removeAttribute('aria-invalid');
       $('pairTol').value = source.hidden && $('tol').value ? $('tol').value : '0.15';
       $('pairAligned').checked = $('pairIcp').checked = $('pairReplace').checked = false;
       needsConsent =

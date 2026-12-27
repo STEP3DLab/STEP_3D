@@ -936,3 +936,29 @@
     display: none !important;
   }
 }
+
+/* A short touch viewport can be entirely filled by the drag/pinch surface.
+   Reserve a native page-scroll target outside the canvas and its divider. */
+@media screen and (any-pointer: coarse) and (max-height: 600px) {
+  #inspection .ins-stage {
+    --scroll-strip: 40px;
+    margin-right: var(--scroll-strip);
+  }
+  #inspection .ins-stage::before {
+    content: 'Прокрутка';
+    position: absolute;
+    inset: 0 calc(-1 * var(--scroll-strip)) 0 auto;
+    width: var(--scroll-strip);
+    display: grid;
+    place-items: center;
+    writing-mode: vertical-rl;
+    border-left: 1px solid var(--ins-rule);
+    color: var(--ins-sub);
+    font-size: 12px;
+    font-weight: 600;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+    background: white;
+  }
+}

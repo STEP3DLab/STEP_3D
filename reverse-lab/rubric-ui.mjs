@@ -1,6 +1,6 @@
 // Progressive enhancement of the assignment editor. All scoring and freezing
 // still use the original rubric and its canonical validation function.
-export function mountRubricUX({ draft, validate, selected }) {
+export function mountRubricUX({ draft, validate, selected, decimalValue }) {
   const get = (id) => document.getElementById(id);
   const card = get('criteriaCard');
   if (!card || card.dataset.editor) return;
@@ -218,13 +218,13 @@ export function mountRubricUX({ draft, validate, selected }) {
     field.focus({ preventScroll: true });
   }
   function numberValid(field, min, max, int) {
-    const value = field.valueAsNumber;
+    const value = decimalValue(field);
     return Number.isFinite(value) && value >= min && value <= max && (!int || Number.isInteger(value));
   }
   function rowFields(row) {
-    const list = row.querySelectorAll('input[type="number"]');
+    const list = row.querySelectorAll('input[data-rule-number]');
     return {
-      title: row.querySelector('input[type="text"]'),
+      title: row.querySelector('input[type="text"]:not([data-rule-number])'),
       metric: row.querySelector('select'),
       limit: list[0],
       weight: list[1],
@@ -239,7 +239,7 @@ export function mountRubricUX({ draft, validate, selected }) {
     const label = (field, text) => {
       if (!field) return;
       field.setAttribute('aria-label', text + ' · критерий ' + (i + 1));
-      field.title = field.type === 'text' ? field.value : text;
+      field.title = field === fields.title ? field.value : text;
     };
     const limitText = fields.limit.closest('label').firstElementChild.textContent;
     label(fields.title, 'Название');
@@ -301,7 +301,7 @@ export function mountRubricUX({ draft, validate, selected }) {
       const f = rowFields(row),
         tr = body.insertRow();
       const parts = f.limit.closest('label').firstElementChild.textContent.split(' ');
-      const fmt = (x) => Number(x.value).toLocaleString('ru-RU', { maximumSignificantDigits: 15 });
+      const fmt = (x) => decimalValue(x).toLocaleString('ru-RU', { maximumSignificantDigits: 15 });
       const targets = [
         f.title.value,
         f.metric.selectedOptions[0].textContent,
@@ -539,7 +539,7 @@ export function mountRubricUX({ draft, validate, selected }) {
   add.addEventListener('click', () => {
     edited = true;
     closeReplacement();
-    const title = rows.lastElementChild?.querySelector('input[type=text]');
+    const title = rows.lastElementChild?.querySelector('input[type=text]:not([data-rule-number])');
     if (title) {
       focusField(title);
       title.select();
@@ -563,7 +563,11 @@ export function mountRubricUX({ draft, validate, selected }) {
       closeReplacement();
       const i = Number(e.target.closest('.criteria-rule')?.dataset.rb) - 1;
       restoreFocus = () =>
-        focusField((rows.children[i] || rows.lastElementChild)?.querySelector('input[type=text]') || add);
+        focusField(
+          (rows.children[i] || rows.lastElementChild)?.querySelector(
+            'input[type=text]:not([data-rule-number])'
+          ) || add
+        );
     },
     true
   );

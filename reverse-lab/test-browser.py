@@ -37,6 +37,10 @@ def exercise(page, base, offline):
     if offline:
         page.context.set_offline(True)
     page.goto(base)
+    page.wait_for_selector('#quickExamples')
+    assert page.get_attribute('#start', 'data-view') == 'files'
+    assert page.is_hidden('#results') and not page.is_visible('#cancelBusy')
+    page.click('#tlessSurfaceDemo')
     ready(page)
     assert '60,69' in page.inner_text('#insight')
     assert '78,78' in page.inner_text('#insight')
@@ -64,7 +68,7 @@ def exercise(page, base, offline):
     page.click('#criteriaOpen')
     page.click('#criteriaSurfaceExample')
     page.wait_for_function("document.querySelector('#criteriaMesh').value.length===64")
-    limit = page.locator('.criteria-rule').nth(3).locator('input[type=number]').first
+    limit = page.locator('.criteria-rule').nth(3).locator('input[data-rule-number=limit]')
     limit.fill('')
     page.click('#criteriaFreeze')
     assert page.inner_text('#criteriaLockState') == 'Черновик'

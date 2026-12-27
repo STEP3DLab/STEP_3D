@@ -492,6 +492,7 @@
     height: 17px;
   }
   #pairWarning,
+  #pairLimitError,
   #pairHint.pair-invalid {
     padding: 8px 12px;
     border-radius: 8px;
@@ -1147,4 +1148,88 @@
   #sampleSlot details:not([open]) .sample-short:not(:empty) {
     display: none;
   }
+}
+
+/* The first screen needs no demo download or computation. */
+#quickExamples {
+  margin: 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 5px 10px;
+  flex-wrap: wrap;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: #eaf3fa;
+  color: #35556e;
+  font-size: 13px;
+}
+#quickExamples span {
+  margin-right: auto;
+}
+#quickExamples :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 8px;
+  min-height: 36px;
+  color: #124e7b;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+}
+#quickExamples :is(a, button):hover {
+  background: #fff;
+}
+#quickExamples .icon {
+  width: 17px;
+  height: 17px;
+}
+@media (max-width: 720px) {
+  #quickExamples {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 6px;
+    padding: 7px;
+  }
+  #quickExamples span {
+    grid-column: 1/-1;
+    margin: 0 auto;
+    font-size: 12px;
+  }
+  #quickExamples :is(a, button) {
+    background: white;
+    padding: 4px;
+    min-height: 44px;
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  #quickExamples .icon {
+    display: none;
+  }
+}
+#start[data-view='files']:not(.loading-series) > .feedback[data-running='true'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  order: -5;
+  position: static;
+  transform: none;
+  width: 100%;
+  max-width: 100%;
+  border-radius: 12px;
+  padding: 6px 12px;
+  box-shadow: none;
+  background: #fff;
+  border: 1px solid #c8dcd9;
+}
+#start .feedback #cancelBusy {
+  flex-shrink: 0;
+  min-height: 42px;
 }

@@ -1,4 +1,4 @@
-import { triangle, buildTriangleBVH, nearestTriangle } from './core.mjs?v=200';
+import { triangle, buildTriangleBVH, nearestTriangle } from './core.mjs?v=210';
 
 // Unsigned distances in mm from a finite, deterministic set to the other
 // tessellation. This is neither a bound on all deviations nor a score.

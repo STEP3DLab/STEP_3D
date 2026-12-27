@@ -30,7 +30,7 @@
         "applicationCategory": "UtilitiesApplication",
         "applicationSubCategory": "Reverse engineering; 3D scan and CAD assessment",
         "operatingSystem": "Web browser",
-        "softwareVersion": "0.20",
+        "softwareVersion": "0.21",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "license": "https://github.com/STEP3DLab/STEP_3D/blob/main/reverse-lab/LICENSE",
@@ -38,20 +38,84 @@
       }
     </script>
     <link rel="icon" href="./reverse-lab-mark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./workspace.css?v=200" />
-    <link rel="stylesheet" href="./inspection.css?v=200" />
-    <link rel="stylesheet" href="./batch.css?v=200" />
-    <link rel="stylesheet" href="./measurements.css?v=200" />
-    <link rel="stylesheet" href="./contest.css?v=200" />
-    <link rel="stylesheet" href="./rubric.css?v=200" />
-    <link rel="stylesheet" href="./studio.css?v=200" />
-    <link rel="stylesheet" href="./print-ui.css?v=200" />
-    <link rel="stylesheet" href="./verdict-ui.css?v=200" />
-    <link rel="stylesheet" href="./workbench.css?v=200" />
-    <link rel="stylesheet" href="./distribution.css?v=200" />
-    <link rel="stylesheet" href="./feature-ui.css?v=200" />
+    <link rel="stylesheet" href="./app.css?v=210" />
+    <style>
+      #rlLaunch ~ * { visibility: hidden !important }
+      #rlLaunch {
+        position: fixed; inset: 0; z-index: 9999; display: grid; align-items: center;
+        overflow: auto; padding: 18px; background: #f2f6f9; color: #132d46;
+        font: 15px/1.5 system-ui, sans-serif;
+      }
+      #rlLaunch > div {
+        box-sizing: border-box; width: min(460px, 100%); background: white; padding: 24px;
+        margin: auto; border: 1px solid #d8e2eb; border-radius: 16px;
+      }
+      #rlLaunch strong { color: #007763 }
+      #rlLaunch h1 { margin: 14px 0 8px; font-size: 22px; line-height: 1.25 }
+      #rlLaunch p { margin: 0 0 12px; color: #4a6378 }
+      #rlLaunch a {
+        display: inline-block; margin: 4px; padding: 10px 12px; border-radius: 10px;
+        background: #007763; color: white; text-decoration: none; font-weight: 600;
+      }
+      #rlLaunch a[hidden] { display: none }
+      #rlLaunch a + a { background: #e6f4f0; color: #075f53 }
+    </style>
   </head>
   <body>
+    <section id="rlLaunch" role="status" aria-live="polite">
+      <div>
+        <strong>Reverse Lab</strong>
+        <h1 id="rlLaunchTitle">Открываем рабочее место…</h1>
+        <p id="rlLaunchNote">Если экран не меняется, откройте ссылку в обычном браузере с включённым JavaScript.</p>
+        <a id="rlLaunchRetry" href="">Обновить</a>
+        <a id="rlLaunchBackup" href="./offline.html">Автономная версия</a>
+        <noscript><p>Для локальной проверки моделей необходимо включить JavaScript.</p></noscript>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var panel = document.getElementById('rlLaunch');
+        var retry = document.getElementById('rlLaunchRetry');
+        var backup = document.getElementById('rlLaunchBackup');
+        var title = document.getElementById('rlLaunchTitle');
+        var note = document.getElementById('rlLaunchNote');
+        retry.href = location.href;
+        if (backup.origin === location.origin) {
+          backup.search = location.search;
+          backup.hash = location.hash;
+        }
+        var slow = setTimeout(function () {
+          show('slow', 'Загрузка занимает больше времени', 'Можно подождать, обновить страницу или открыть другую версию.');
+        }, 12000);
+        function show(phase, heading, hint) {
+          clearTimeout(slow);
+          panel.dataset.phase = phase;
+          title.textContent = heading;
+          note.textContent = hint;
+        }
+        function failed() {
+          show('failed', 'Не удалось запустить Reverse Lab',
+            'Проверьте соединение и обновите страницу. При повторном сбое откройте ссылку в Chrome, Safari, Firefox или Edge.');
+        }
+        function insecure() {
+          show('crypto', 'Браузер не поддерживает проверку файлов',
+            'Не удалось получить доступ к Web Crypto. Откройте сайт по HTTPS в обычном браузере.');
+          retry.href = 'https://step3dlab.github.io/STEP_3D/reverse-lab/';
+          retry.textContent = 'Открыть по HTTPS';
+          backup.hidden = true;
+        }
+        window.addEventListener('reverse-lab-load-error', failed);
+        window.addEventListener('error', failed);
+        window.addEventListener('reverse-lab-no-crypto', insecure);
+        window.addEventListener('reverse-lab-ready', function () {
+          clearTimeout(slow);
+          window.removeEventListener('error', failed);
+          window.removeEventListener('reverse-lab-load-error', failed);
+          window.removeEventListener('reverse-lab-no-crypto', insecure);
+          panel.remove();
+        }, { once: true });
+      })();
+    </script>
     <svg
       xmlns="http://www.w3.org/2000/svg"
       width="0"
@@ -151,7 +215,7 @@
         </span>
         Reverse Lab
       </a>
-      <span class="version">0.20</span>
+      <span class="version">0.21</span>
           <button type="button" id="closeMenu" aria-label="Закрыть меню"><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg></button>
         </div>
         <nav class="desk-links" aria-label="Рабочие разделы">
@@ -242,7 +306,7 @@
         </div>
         <div class="side-note">
           <a href="./about.html" target="_blank" rel="noopener">О платформе</a>
-          <a id="offlineLink" href="./offline.html" download="Reverse-Lab-0.20.html">Офлайн ↓</a>
+          <a id="offlineLink" href="./offline.html" download="Reverse-Lab-0.21.html">Офлайн ↓</a>
           <a href="https://github.com/STEP3DLab/STEP_3D/tree/main/reverse-lab" target="_blank" rel="noopener">
             GitHub
           </a>
@@ -296,6 +360,11 @@
               </div>
             </div>
             <button type="button" id="setMM" class="ghost" hidden>Указать мм для всех</button>
+          </div>
+          <div id="quickExamples" hidden>
+            <span>Попробуйте без своих файлов</span>
+            <button type="button" data-fire="tinyDemo"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>Карта отклонений</button>
+            <a href="?start=contest" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Ведомость на 4 работы</a>
           </div>
           <p id="demoWarning" role="status" hidden></p>
           <div class="file-grid">
@@ -421,12 +490,12 @@
           <div class="settings-grid">
             <div class="setting">
               <label for="tol">Порог отклонения, мм</label>
-              <input id="tol" type="number" min="0.000001" step="any" value="0.15" />
+              <input id="tol" type="text" inputmode="decimal" autocomplete="off" value="0.15" />
               <small>Допустимое расстояние от точки до поверхности.</small>
             </div>
             <div class="setting">
               <label for="radius">Радиус контроля, мм</label>
-              <input id="radius" type="number" min="0.000001" step="any" value="0.15" />
+              <input id="radius" type="text" inputmode="decimal" autocomplete="off" value="0.15" />
               <small
                 >Для контрольных точек и проверки покрытия облака.</small
               >
@@ -475,7 +544,7 @@
                 </div>
                 <div class="setting">
                   <label for="regTol">Порог проверки реперов, мм</label>
-                  <input id="regTol" type="number" min="0.000001" step="any" value="0.1" />
+                  <input id="regTol" type="text" inputmode="decimal" autocomplete="off" value="0.1" />
                   <small
                     >Если расчётные или проверочные остатки превышают порог, сравнение не запускается.</small
                   >
@@ -503,7 +572,7 @@
             </button>
           </div>
         </div>
-        <div class="feedback">
+        <div class="feedback" hidden>
           <div id="status" class="status" role="status" aria-live="polite"></div>
           <button id="cancelBusy" class="ghost" type="button">Остановить</button>
         </div>
@@ -784,7 +853,7 @@
                 </label>
                 <label>
                   Радиус, мм
-                  <input id="expertRadius" type="number" value="3" min="0.000001" step="any" />
+                  <input id="expertRadius" type="text" inputmode="decimal" autocomplete="off" value="3" />
                 </label>
                 <button class="button" id="expertRun" type="button">Рассчитать точки</button>
                 <button class="ghost" id="expertUndo" type="button" hidden>Удалить последнюю</button>
@@ -1095,7 +1164,7 @@
               </label>
               <label>
                 Радиус привязки к CAD, мм
-                <input id="sitesRadius" type="number" step="any" min="0.000001" value="0.15" />
+                <input id="sitesRadius" type="text" inputmode="decimal" autocomplete="off" value="0.15" />
               </label>
               <p class="muted">
                 Загрузите точки или назначьте их на эталоне. Прикреплённые точки проверяются отдельно и не
@@ -1289,7 +1358,7 @@
               MIT
             </a>
           </span>
-          <span>Reverse Lab 0.20</span>
+          <span>Reverse Lab 0.21</span>
         </footer>
       </main>
     </div>
@@ -1318,7 +1387,8 @@
           <div><label for="pairUnitB">Эталон CAD</label><strong id="pairNameB"></strong><select id="pairUnitB" aria-label="Единицы эталона"></select></div>
         </div>
         <button id="pairMm" type="button">Оба файла в миллиметрах</button>
-        <label id="pairLimit">Порог отклонения, мм <input type="number" id="pairTol" value="0.15" min="0.000001" step="any" /></label>
+        <label id="pairLimit">Порог отклонения, мм <input type="text" inputmode="decimal" autocomplete="off" id="pairTol" value="0.15" aria-describedby="pairLimitError" /></label>
+        <p id="pairLimitError" role="alert" hidden>Введите порог от 0,000001 до 1 000 000 мм. Например, 0,15.</p>
         <fieldset id="pairModes"><legend>Как совместить модели</legend>
           <label><input id="pairAligned" type="radio" name="pairMode" value="aligned">Подтверждаю общую систему координат</label>
           <label><input id="pairIcp" type="radio" name="pairMode" value="icp">Автоматически по геометрии · ICP</label>
@@ -1337,7 +1407,7 @@
         <button class="button" value="replace">Продолжить</button>
       </form>
     </dialog>
-    <script type="module" src="./app.mjs?v=200"></script>
     <section id="contestPrint"></section>
+    <script defer src="./app.js?v=210" onerror="window.dispatchEvent(new Event('reverse-lab-load-error'))"></script>
   </body>
 </html>

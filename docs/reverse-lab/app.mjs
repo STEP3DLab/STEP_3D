@@ -1,5 +1,14 @@
-import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint,makeAssignmentPackage,readAssignmentPackage} from './core.mjs?v=200'; import {expertPageView} from './expert-table.mjs?v=200'; import {renderInspection} from './inspection.mjs?v=200'; import {mountBatch} from './batch.mjs?v=200'; import {renderMeasurements} from './measurements-ui.mjs?v=200'; import {mountDesk} from './desk.mjs?v=200'; import {mountRubricUX} from './rubric-ui.mjs?v=200'; import {mountPrintUX} from './print-ui.mjs?v=200'; import {mountVerdictTools} from './verdict-ui.mjs?v=200'; import {mountWorkbench} from './workbench.mjs?v=200'; import {renderDistribution} from './distribution.mjs?v=200'; import {renderFeatureCheck} from './feature-ui.mjs?v=200';
+import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint,makeAssignmentPackage,readAssignmentPackage} from './core.mjs?v=210'; import {expertPageView} from './expert-table.mjs?v=210'; import {renderInspection} from './inspection.mjs?v=210'; import {mountBatch} from './batch.mjs?v=210'; import {renderMeasurements} from './measurements-ui.mjs?v=210'; import {mountDesk} from './desk.mjs?v=210'; import {mountRubricUX} from './rubric-ui.mjs?v=210'; import {mountPrintUX} from './print-ui.mjs?v=210'; import {mountVerdictTools} from './verdict-ui.mjs?v=210'; import {mountWorkbench} from './workbench.mjs?v=210'; import {renderDistribution} from './distribution.mjs?v=210'; import {renderFeatureCheck} from './feature-ui.mjs?v=210';
 let desk;
+// Chromium can discard a decimal comma during keyboard input in type=number,
+// silently turning 0,05 into 005. Keep the text until it passes a strict parse.
+function decimalValue(field) {
+  const raw = String(field.value).trim().replace(',', '.');
+  if (!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:e[+-]?[0-9]+)?$/i.test(raw)) return NaN;
+  const value = Number(raw);
+  if (!Number.isFinite(value) || (value === 0 && /[1-9]/.test(raw.split(/e/i)[0]))) return NaN;
+  return value;
+}
 const el = (id) => document.getElementById(id);
 const formatter = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 4 });
 const fmt = (x) =>
@@ -416,7 +425,10 @@ function renderInsight(r) {
         preciseDistance(metrics.max) +
         ' мм';
       const item = bar(label, percent(metrics.within), metrics.within, foot, kind);
-      item.setAttribute('aria-label', label + '. В допуске по выборке ' + percent(metrics.within) + '. ' + foot);
+      item.setAttribute(
+        'aria-label',
+        label + '. В допуске по выборке ' + percent(metrics.within) + '. ' + foot
+      );
       items.push(item);
     }
     root.hidden = !items.length;
@@ -592,7 +604,7 @@ function renderSourceSurface(r) {
 }
 function render(r, name) {
   r.input_label = name;
-  r.software = { name: 'Reverse Lab', version: '0.20' };
+  r.software = { name: 'Reverse Lab', version: '0.21' };
   r.generated_at = new Date().toISOString();
   if (
     selected('scan')?.name === 'tab-panel.stl' &&
@@ -864,13 +876,92 @@ function clearReport() {
   desk?.sync();
 }
 function createAnalysisWorker() {
-  if (typeof workerSource === 'undefined') return new Worker('./worker.js?v=200');
-  const url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
-  try {
-    return new Worker(url);
-  } finally {
-    URL.revokeObjectURL(url);
+  // Start from the exact code shipped in this build. If the browser disallows
+  // blob workers, try the same-origin script before using local fallbacks.
+  const path = './worker.js?v=210';
+  if (typeof workerSource === 'undefined') return new Worker(path);
+  const external = typeof embeddedFiles === 'undefined' && location.protocol !== 'file:';
+  let active,
+    timer,
+    objectURL,
+    ready = false,
+    closed = false,
+    remote = false;
+  const waiting = [];
+  function release() {
+    clearTimeout(timer);
+    if (objectURL) URL.revokeObjectURL(objectURL);
+    objectURL = null;
   }
+  function stopCurrent() {
+    release();
+    active?.terminate();
+    active = null;
+  }
+  const proxy = {
+    terminate() {
+      closed = true;
+      waiting.length = 0;
+      stopCurrent();
+    },
+    postMessage(data) {
+      if (closed) return;
+      if (!ready) waiting.push(data);
+      else active.postMessage(data);
+    },
+  };
+  function fail() {
+    if (closed) return;
+    stopCurrent();
+    if (!remote && external && !ready) {
+      try {
+        start(true);
+        return;
+      } catch {
+        stopCurrent();
+      }
+    }
+    proxy.terminate();
+    proxy.onerror?.(new Event('error', { cancelable: true }));
+  }
+  function start(useScript) {
+    remote = useScript;
+    if (!remote) objectURL = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
+    const current = (active = new Worker(remote ? path : objectURL));
+    current.onerror = current.onmessageerror = (event) => {
+      event.preventDefault();
+      if (current === active) fail();
+    };
+    current.onmessage = (event) => {
+      if (current !== active || closed) return;
+      if (!ready) {
+        if (!event.data?.ready) return fail();
+        release();
+        ready = true;
+        try {
+          while (waiting.length) current.postMessage(waiting.shift());
+        } catch {
+          fail();
+        }
+      } else proxy.onmessage?.(event);
+    };
+    // Only the handshake times out. Large models may legitimately take longer.
+    timer = setTimeout(fail, 8000);
+    current.postMessage({ boot: true });
+  }
+  try {
+    start(false);
+  } catch (error) {
+    stopCurrent();
+    if (!external) throw error;
+    try {
+      start(true);
+    } catch (err) {
+      stopCurrent();
+      throw err;
+    }
+  }
+  return proxy;
 }
 function exampleAsset(path) {
   return typeof embeddedFiles === 'undefined'
@@ -879,11 +970,25 @@ function exampleAsset(path) {
 }
 async function exampleFile(path) {
   const name = path.split('/').pop();
-  if (typeof embeddedFiles !== 'undefined')
-    return new File([Uint8Array.from(atob(embeddedFiles[path]), (c) => c.charCodeAt(0))], name);
-  const res = await fetch(path, { credentials: 'same-origin' });
-  if (!res.ok) throw Error('Не удалось загрузить тестовую деталь (' + res.status + ').');
-  return new File([await res.arrayBuffer()], name);
+  const local = typeof embeddedFiles !== 'undefined' ? embeddedFiles :
+    typeof trainingFiles !== 'undefined' ? trainingFiles : null;
+  if (local?.[path])
+    return new File([Uint8Array.from(atob(local[path]), (c) => c.charCodeAt(0))], name);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 25000);
+  try {
+    const res = await fetch(path, { credentials: 'same-origin', signal: controller.signal });
+    if (!res.ok) throw Error();
+    const bytes = await res.arrayBuffer();
+    if (!bytes.byteLength) throw Error();
+    return new File([bytes], name);
+  } catch {
+    throw Error(
+      'Не удалось загрузить пример. Проверьте соединение или откройте «Карту отклонений» без загрузки файлов.'
+    );
+  } finally {
+    clearTimeout(timer);
+  }
 }
 function begin(data, name) {
   stop();
@@ -909,7 +1014,14 @@ function begin(data, name) {
     stop();
     if (e.data.error) {
       state(e.data.error, 'warn');
-    } else render(e.data.report, name);
+    } else {
+      try {
+        render(e.data.report, name);
+      } catch (error) {
+        clearReport();
+        state('Не удалось отобразить результат. ' + error.message, 'warn');
+      }
+    }
   };
   w.onerror = (e) => {
     e.preventDefault();
@@ -918,7 +1030,13 @@ function begin(data, name) {
     worker = null;
     fallback(data, name, generation);
   };
-  w.postMessage(data);
+  try {
+    w.postMessage(data);
+  } catch {
+    w.terminate();
+    worker = null;
+    fallback(data, name, generation);
+  }
 }
 let batchMesh, batchUnits, batchReviewFile;
 function detachJury() {
@@ -993,15 +1111,27 @@ function syncFiles() {
 }
 // The user has reviewed both names and units in the pair dialog. Apply them
 // together so no data or registration from the previous report survives.
+const pickedWithoutTransfer = new WeakSet();
+function assignFiles(input, files) {
+  try {
+    const transfer = new DataTransfer();
+    for (const file of files) transfer.items.add(file);
+    input.files = transfer.files;
+    return input.files?.length === files.length;
+  } catch {
+    return false;
+  }
+}
 function applyPair(pair, units, tolerance, icp) {
   stop();
   clearReport();
   clearExample();
   for (const id of [...fileIds, 'regFile']) el(id).value = '';
   for (const [i, id] of ['scan', 'mesh'].entries()) {
-    const transfer = new DataTransfer();
-    transfer.items.add(pair[i]);
-    el(id).files = transfer.files;
+    if (!assignFiles(el(id), [pair[i]])) {
+      builtIn[id] = pair[i];
+      pickedWithoutTransfer.add(pair[i]);
+    }
   }
   el('refScale').value = '';
   el('scale').value = units[0];
@@ -1013,6 +1143,7 @@ function applyPair(pair, units, tolerance, icp) {
   el('radius').value = '0.15';
   el('regTol').value = '0.1';
   syncFiles();
+  state();
   desk.show('files');
   el('run').onclick();
 }
@@ -1125,12 +1256,12 @@ el('run').onclick = async (fromQueue) => {
     mesh = selected('mesh'),
     ref = selected('ref'),
     reg = el('regFile').files[0],
-    regTol = Number(el('regTol').value),
+    regTol = decimalValue(el('regTol')),
     scale = el('scale').value ? Number(el('scale').value) : null,
     meshScale = Number(el('meshScale').value),
     refScale = Number(el('refScale').value),
-    tol = Number(el('tol').value),
-    radius = Number(el('radius').value),
+    tol = decimalValue(el('tol')),
+    radius = decimalValue(el('radius')),
     aligned = el('aligned').checked,
     icp = el('icp').checked;
   try {
@@ -1501,7 +1632,7 @@ function resetExpert(r) {
   el('expertCount').value = '250';
   el('expertRadius').value = String(
     r.cad_only
-      ? Number(el('radius').value) || 0.15
+      ? decimalValue(el('radius')) || 0.15
       : (r.site_coverage?.threshold_mm ?? Math.max(r.comparison?.threshold_mm ?? 0.15, 0.15))
   );
   refreshExpert();
@@ -1795,7 +1926,7 @@ async function runExpert() {
   showExpertRows();
   drawOrbit();
   const serial = expertSerial,
-    radius = Number(el('expertRadius').value),
+    radius = decimalValue(el('expertRadius')),
     count = Number(el('expertCount').value);
   if (!(radius >= 1e-9 && radius <= 1e9) || (expertMode === 'manual' && !expertPicks.length)) {
     text('expertStatus', 'Укажите радиус и контрольные точки.');
@@ -1915,7 +2046,7 @@ function blankRule(metric = 'rms') {
     weight: 25,
     critical: false,
     distance_threshold_mm: 1,
-    radius_mm: Number(el('radius').value) || 3,
+    radius_mm: decimalValue(el('radius')) || 3,
     ...(metricSpecs[metric].surface
       ? { surface_method: 'bidirectional-surface-sampling-v1', surface_samples: 4096 }
       : {}),
@@ -1972,16 +2103,17 @@ function renderCriteriaDraft() {
     row.className = 'criteria-rule';
     function input(key, type = 'text') {
       let x = document.createElement('input');
-      x.type = type;
+      x.type = 'text';
       x.value = r[key] ?? '';
       x.disabled = locked;
       if (type === 'number') {
-        x.min = '0';
-        x.step = 'any';
+        x.inputMode = key === 'weight' ? 'numeric' : 'decimal';
+        x.autocomplete = 'off';
+        x.dataset.ruleNumber = key;
       } else x.maxLength = 120;
       x.setAttribute('aria-label', key + ' ' + (i + 1));
       x.addEventListener('input', () => {
-        r[key] = type === 'number' ? (x.value.trim() === '' ? null : Number(x.value)) : x.value;
+        r[key] = type === 'number' ? (x.value.trim() === '' ? null : decimalValue(x)) : x.value;
         syncCriteriaSum();
       });
       return x;
@@ -2022,14 +2154,11 @@ function renderCriteriaDraft() {
         delete r.surface_method;
         delete r.surface_samples;
       }
-      if (metricSpecs[r.metric].reference) r.radius_mm = Number(el('radius').value) || 3;
+      if (metricSpecs[r.metric].reference) r.radius_mm = decimalValue(el('radius')) || 3;
       renderCriteriaDraft();
     });
     const lim = input('limit', 'number'),
       w = input('weight', 'number');
-    w.min = '1';
-    w.max = '100';
-    w.step = '1';
     row.append(
       make('Название', label),
       make('Метрика', sel),
@@ -2074,7 +2203,7 @@ function rubricDraft() {
         surface_sites: {
           reference_sha256: el('criteriaRef').value,
           reference_mm_per_unit: Number(el('criteriaRefScale').value),
-          radius_mm: Number(el('sitesRadius').value),
+          radius_mm: decimalValue(el('sitesRadius')),
         },
       }
     : {};
@@ -2158,7 +2287,7 @@ function setSurfaceRubric() {
   if (isRubricBusy()) return;
   el('includeSites').checked = !!selected('ref');
   el('criteriaName').value = 'Демонстрационное задание · две модели';
-  const t = Number(el('tol').value) || 1;
+  const t = decimalValue(el('tol')) || 1;
   criteriaDraft = [
     { ...blankRule('surface_forward_rms'), limit: 1.5, weight: 25 },
     { ...blankRule('surface_forward_within'), limit: 80, weight: 25, distance_threshold_mm: t },
@@ -2796,6 +2925,7 @@ el('batchOpen').onclick = () => {
 };
 // Standalone training URL. A fresh tab uses only the public fixture,
 // freezes the example rubric and runs the same queue as uploaded entries.
+let useTrainingFiles;
 async function contestDemo() {
   const gen = generation;
   try {
@@ -2803,7 +2933,7 @@ async function contestDemo() {
     const mesh = await exampleFile('./example/icp-cad.stl');
     const reference = await mesh.arrayBuffer();
     if (gen !== generation) return;
-    const queue = new DataTransfer();
+    const queue = [];
     for (const [i, factor] of [1.01, 1.002, 1.025, 0.999].entries()) {
       const buf = reference.slice(0),
         d = new DataView(buf);
@@ -2812,7 +2942,7 @@ async function contestDemo() {
           const index = 84 + 50 * f + 12 + 12 * v + 8;
           d.setFloat32(index, d.getFloat32(index, true) * factor, true);
         }
-      queue.items.add(new File([buf], 'training-' + (i + 1) + '.stl'));
+      queue.push(new File([buf], 'training-' + (i + 1) + '.stl'));
     }
     builtIn = { mesh };
     el('meshScale').value = '1';
@@ -2836,8 +2966,8 @@ async function contestDemo() {
     if (!criteriaFrozen) throw Error('Проверьте критерии.');
     stop();
     state();
-    el('batchFiles').files = queue.files;
-    el('batchFiles').dispatchEvent(new Event('change'));
+    if (assignFiles(el('batchFiles'), queue)) el('batchFiles').dispatchEvent(new Event('change'));
+    else useTrainingFiles(queue);
     el('batchScale').value = '1';
     el('batchAligned').checked = true;
     el('trainingSeries').hidden = false;
@@ -2908,15 +3038,15 @@ if (typeof window !== 'undefined') {
       markExample(id);
     };
   }
-  mountBatch({
+  useTrainingFiles = mountBatch({
     getContext: () => ({
       frozen: criteriaFrozen,
       mesh: selected('mesh'),
       ref: selected('ref'),
       meshScale: Number(el('meshScale').value),
       refScale: Number(el('refScale').value),
-      tol: Number(el('tol').value),
-      radius: Number(el('radius').value),
+      tol: decimalValue(el('tol')),
+      radius: decimalValue(el('radius')),
     }),
     onReset() {
       detachJury();
@@ -2952,11 +3082,18 @@ if (typeof window !== 'undefined') {
     analyzeSubmission,
     criteriaFingerprint,
   });
-  desk = mountDesk({ selected, getReport: () => report, changeInput, closeNavigation });
+  desk = mountDesk({
+    selected,
+    pickedWithoutTransfer,
+    getReport: () => report,
+    changeInput,
+    closeNavigation,
+    decimalValue,
+  });
   mountPrintUX({ getReport: () => report });
   mountVerdictTools({ getReport: () => report });
-  mountWorkbench({ desk, selected, getReport: () => report, applyPair });
-  mountRubricUX({ draft: rubricDraft, validate: normalizeCriteria, selected });
+  mountWorkbench({ desk, selected, getReport: () => report, applyPair, decimalValue });
+  mountRubricUX({ draft: rubricDraft, validate: normalizeCriteria, selected, decimalValue });
   const demoLink = new URL(location.href);
   demoLink.search = '?start=contest';
   demoLink.hash = '';
@@ -2966,6 +3103,5 @@ if (typeof window !== 'undefined') {
   const initial = new URLSearchParams(location.search).get('start');
   if (initial === 'contest') contestDemo();
   else if (initial === 'tab') tabDemo();
-  else if (initial !== 'empty')
-    loadRealExample(Object.hasOwn(examplesData, initial) ? initial : 'tlessSurface');
+  else if (Object.hasOwn(examplesData, initial)) loadRealExample(initial);
 }
