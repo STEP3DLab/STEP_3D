@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="title">
+<title id="title">Reverse Lab — космический сканер</title>
+<style>
+.invader{animation:float 5.6s ease-in-out infinite;transform-origin:24px 24px}
+.eyes{animation:scan 5.6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.1px)}}
+@keyframes scan{0%,100%{opacity:1}50%{opacity:.68}}
+@media(prefers-reduced-motion:reduce){.invader,.eyes{animation:none}}
+</style>
+<rect width="48" height="48" rx="12" fill="#18273e"/>
+<g class="invader">
+<path fill="#f3f6ff" d="M13 11h4V7h3v7h8V7h3v4h4v5h5v15h-5v5h-5v4h-5v-6h-2v6h-5v-4h-5v-5H8V16h5z"/>
+<path fill="#18273e" d="M14 19h20v10H14z"/>
+<g class="eyes" fill="#6fe1c2"><rect x="17" y="21" width="5" height="4" rx=".7"/><rect x="26" y="21" width="5" height="4" rx=".7"/><path d="M22 27h4v1h-4z"/></g>
+<path d="M10 22v5m28-5v5" stroke="#6fe1c2" stroke-width="2" stroke-linecap="round"/>
+</g></svg>
