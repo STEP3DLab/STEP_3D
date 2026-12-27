@@ -1,0 +1,3 @@
+import {analyze,parseScan,parseSTL,demo} from './core.mjs';
+const sha=async buf=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('');
+self.onmessage=async e=>{try{let v=e.data,r=v.demo?demo(v.masked):analyze(parseScan(v.scan,v.scanName),v.mesh?parseSTL(v.mesh):null,v.scale,v.meshScale,v.tol);r.source=v.demo?{type:'synthetic',masked:v.masked}:{type:'user_file',scan_sha256:await sha(v.scan),mesh_sha256:v.mesh?await sha(v.mesh):null,scan_mm_per_unit:v.scale,mesh_mm_per_unit:v.mesh?v.meshScale:null,prealignment_status:v.mesh?'declared_by_user_not_verified':'not_required'};self.postMessage({report:r})}catch(err){self.postMessage({error:err.message})}};
