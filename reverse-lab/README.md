@@ -1,5 +1,16 @@
-# Reverse Lab
+# Reverse Lab — open-source 3D scan and CAD assessment
 [MIT-licensed](LICENSE) browser-first platform for reverse-engineering tasks and transparent expert assessment in skills competitions. This is an independent project, not an official WorldSkills or «Профессионалы» marking system.
+
+## Для кого / Use cases
+
+Reverse Lab — открытая платформа автоматизированной диагностики 3D-сканов и CAD/STL в реверсивном инжиниринге. Она помогает экспертам конкурсов профессионального мастерства (по подходам WorldSkills и чемпионата «Профессионалы») формировать критерии, сравнивать геометрию, проверять выбранные контрольные точки, выявлять дефекты сетки и сохранять воспроизводимый протокол.
+
+- Образование: реверсивный инжиниринг, инженерный дизайн (САПР), цифровая метрология, аддитивные технологии, учебные и независимые конкурсные задания.
+- Предприятия: предварительный геометрический контроль и диагностика 3D-данных, документирование отклонений, подготовка экспертного заключения. Не замена аттестованного метрологического контроля.
+
+For skills competitions, technical colleges, training centers, engineering teams and industrial quality departments: automated 3D point-cloud and STL/CAD comparison, geometric deviation analysis, reference-site visibility, mesh topology diagnostics and configurable expert assessment. Not affiliated with or certified by WorldSkills or «Профессионалы», and not an official scoring or metrology system.
+
+[О платформе / About Reverse Lab](https://step3dlab.github.io/STEP_3D/reverse-lab/about.html)
 
 ## Run
 Open the [public application](https://step3dlab.github.io/STEP_3D/reverse-lab/). The real TU Wien example opens automatically. Choose «Свои файлы» for PLY/CSV + STL or add control-point data independently. Use a static HTTP server for local development (e.g. `python -m http.server 8000` from this folder). No API key, account or backend is needed; uploaded files are processed on the user's device.
