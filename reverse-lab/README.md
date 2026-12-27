@@ -56,3 +56,9 @@ Reverse Lab's original application code and associated software documentation ar
 
 ## Limitations
 Visibility at a point is not area coverage; nearby measurements can be on a different face. Closest-point distances do not certify measurement uncertainty, signed surface error, CAD design intent or competence. Demo poses are estimated; no independent metrological validation was performed. No STEP support in the browser yet.
+
+## Separate STL contest criteria (v0.14)
+
+Choose **Пример · две STL** or add explicit `surface_forward_*` / `surface_reverse_*` metrics. Forward is submission → reference; reverse is reference → submission. RMS, P95, sampled maximum and percentage within the fixed threshold are independent. Rules bind the exact reference STL SHA-256, units, method `bidirectional-surface-sampling-v1` and 4096 samples per direction; the within rule also binds its tolerance in millimetres. An old point-cloud rubric is never silently converted. Missing or incompatible evidence is UNKNOWN, not zero. Critical rules remain separate from total points. The existing numerical threshold convention is inclusive, diagnostic only; no continuous Hausdorff bound, physical visibility or formal metrological conformity is inferred. The included sample rubric is illustrative, not an official competition scheme. Freeze before participant analysis and export an assignment package if needed.
+
+A tiny edge-connected 0.5 mm² tab on a 10,000 mm² open panel is the explicit adversarial fixture: 4,096 area-stratified samples can miss a 1 mm tab entirely. Reordering identical STL facets can change which points are sampled. Both cases are tested in `test-small-feature.mjs`. A 100% sampled score is not continuous or critical-region conformance; the report retains `critical_region_evidence: NOT_EVALUATED`, `final_conformity: UNKNOWN` and requires separate expert review.

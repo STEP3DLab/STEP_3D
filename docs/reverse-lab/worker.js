@@ -239,6 +239,14 @@ async function analyzeSubmission(v){
 
 // Config is data only. No executable expressions, weights must add to 100.
 // All numerical criteria use stated diagnostics, not physical conformity.
+// Only this frozen sampled diagnostic algorithm is admissible for STL scoring.
+const SURFACE_METHOD='bidirectional-surface-sampling-v1', SURFACE_COUNT=4096;
+const surfaceMetric={};
+for(const [direction,path,title] of [['forward','source_to_reference','Работа → эталон'],['reverse','reference_to_source','Эталон → работа']]){
+ for(const [suffix,field,label] of [['rms','rms','RMS'],['p95','p95','P95'],['max_sampled','max','Максимум выборки'],['within','within','Доля выборки в пороге']]){
+  const percent=field==='within';surfaceMetric['surface_'+direction+'_'+suffix]={label:'STL · '+title+' · '+label+', '+(percent?'%':'мм'),op:percent?'min':'max',unit:percent?'%':'мм',min:0,...(percent?{max:100,setting:'distance_threshold_mm'}:{}),surface:true,path,field};
+ }
+}
 const criteriaMetrics={
  rms:{label:'RMS расстояния скан→CAD, мм',op:'max',unit:'мм',min:0},
  p95:{label:'P95 расстояния скан→CAD, мм',op:'max',unit:'мм',min:0},
@@ -247,7 +255,8 @@ const criteriaMetrics={
  point_count:{label:'Количество измеренных точек',op:'min',unit:'шт.',min:0},
  duplicates:{label:'Количество повторных точек',op:'max',unit:'шт.',min:0},
  registration:{label:'Максимальный контрольный остаток реперов, мм',op:'max',unit:'мм',min:0},
- coverage:{label:'Наблюдаемость загруженных эталонных точек, %',op:'min',unit:'%',min:0,max:100,setting:'radius_mm',reference:true}
+ coverage:{label:'Наблюдаемость загруженных эталонных точек, %',op:'min',unit:'%',min:0,max:100,setting:'radius_mm',reference:true},
+ ...surfaceMetric
 };
 function getCriteriaMetrics(){return criteriaMetrics}
 function normalizeCriteria(c){
@@ -256,12 +265,13 @@ function normalizeCriteria(c){
   if(!r||!Object.hasOwn(criteriaMetrics,r.metric)||typeof r.id!=='string'||!/^[A-Za-z0-9_-]{1,40}$/.test(r.id)||ids.has(r.id)||typeof r.label!=='string'||!r.label.trim()||r.label.length>120||!Number.isFinite(r.weight)||!Number.isInteger(r.weight)||r.weight<1||r.weight>100||typeof r.critical!=='boolean'||!Number.isFinite(r.limit))fail('Некорректный критерий '+(i+1));ids.add(r.id);const spec=criteriaMetrics[r.metric];if(r.limit<spec.min||r.limit>(spec.max??1e12))fail('Недопустимый порог критерия '+(i+1));
   const result={id:r.id,label:r.label.trim(),metric:r.metric,limit:r.limit,weight:r.weight,critical:r.critical};
   if(spec.setting){if(!Number.isFinite(r[spec.setting])||r[spec.setting]<=0||r[spec.setting]>1e9)fail('Укажите радиус/порог для критерия '+(i+1));result[spec.setting]=r[spec.setting]}
+  if(spec.surface){if(r.surface_method!==SURFACE_METHOD||r.surface_samples!==SURFACE_COUNT)fail('Критерий STL требует фиксированный метод и 4096 выборок на направление');result.surface_method=SURFACE_METHOD;result.surface_samples=SURFACE_COUNT}
   if(spec.reference){if(typeof r.reference_sha256!=='string'||!/^([a-f0-9]{64})$/.test(r.reference_sha256))fail('Для наблюдаемости требуется SHA-256 заранее выбранного эталона');result.reference_sha256=r.reference_sha256;if(![1,10,1000].includes(r.reference_mm_per_unit))fail('Укажите единицы контрольного эталона');result.reference_mm_per_unit=r.reference_mm_per_unit}
   return result
  });
  if(rules.reduce((a,r)=>a+r.weight,0)!==100)fail('Сумма весов должна быть ровно 100');
  let mesh_sha256=c.mesh_sha256??null;if(mesh_sha256!==null&&(typeof mesh_sha256!=='string'||!/^[a-f0-9]{64}$/.test(mesh_sha256)))fail('Неверный SHA-256 эталонного STL');
- if(rules.some(r=>['rms','p95','max','within'].includes(r.metric))&&(!mesh_sha256||![1,10,1000].includes(c.mesh_mm_per_unit)))fail('Для критериев сравнения требуется привязка к эталонному STL и его единицам');
+ if(rules.some(r=>['rms','p95','max','within'].includes(r.metric)||criteriaMetrics[r.metric].surface)&&(!mesh_sha256||![1,10,1000].includes(c.mesh_mm_per_unit)))fail('Для критериев сравнения требуется привязка к эталонному STL и его единицам');
  let mesh_mm_per_unit=mesh_sha256?c.mesh_mm_per_unit:null;if(mesh_sha256&&![1,10,1000].includes(mesh_mm_per_unit))fail('Неверные единицы эталонного STL');const refs=rules.filter(r=>r.metric==='coverage');if(refs.some(r=>r.reference_sha256!==refs[0].reference_sha256||r.reference_mm_per_unit!==refs[0].reference_mm_per_unit))fail('Один контрольный файл и его единицы на задание');return{schema:c.schema,name:c.name.trim(),mesh_sha256,mesh_mm_per_unit,rules}
 }
 async function criteriaFingerprint(config){const c=normalizeCriteria(config);const b=new TextEncoder().encode(JSON.stringify(c));return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('')}
@@ -271,7 +281,16 @@ function evaluateCriteria(config,report){
  const sourceOK=!c.mesh_sha256||(report?.source?.mesh_sha256===c.mesh_sha256&&report?.source?.mesh_mm_per_unit===c.mesh_mm_per_unit);
  for(const rule of c.rules){
   const k=rule.metric,spec=criteriaMetrics[k];let lo=null,hi=null,reason='Нет необходимых данных';
-  if(report?.scan_representation==='stl_sampled_surface')reason='Это сеточная выборка STL, а не измеренное облако; критерий требует отдельной схемы оценки поверхности';
+  if(spec.surface){
+   const sc=report?.surface_comparison, v=sc?.[spec.path];
+   if(report?.scan_representation!=='stl_sampled_surface'||report?.schema!=='reverse-lab-surface-comparison-1')reason='Критерий требует сравнения двух сеток STL';
+   else if(!sourceOK)reason='Эталон STL или его единицы не соответствуют заданию';
+   else if(report.source?.geometry_comparison_blocked!==false||![1,10,1000].includes(report.source?.scan_mm_per_unit)||!report.source?.scan_sha256||!/^[a-f0-9]{64}$/.test(report.source.scan_sha256))reason='Совмещение или единицы STL не подтверждены';
+   else if(sc?.method_id!==rule.surface_method||sc?.sample_count_per_direction!==rule.surface_samples||report.sample_count!==rule.surface_samples||sc?.source_sampling?.count!==rule.surface_samples||sc?.reference_sampling?.count!==rule.surface_samples)reason='Метод или число выборок не совпадает с заданием';
+   else if(!v||v.method!=='bounded_triangle_bvh'||v.numerical_certification!=='not_verified')reason='Нет диагностического результата для этого направления';
+   else if(k.endsWith('_within')&&v.threshold_mm!==rule.distance_threshold_mm)reason='Порог сравнения не совпадает с заданием';
+   else if(Number.isFinite(v[spec.field])&&v[spec.field]>=0&&(spec.field!=='within'||v[spec.field]<=1))lo=hi=spec.field==='within'?100*v[spec.field]:v[spec.field];
+  }else if(report?.scan_representation==='stl_sampled_surface')reason='Это сеточная выборка STL, а не измеренное облако; выберите критерий STL';
   else if(k==='point_count'&&Number.isFinite(report?.point_count))lo=hi=report.point_count;
   else if(k==='duplicates'&&Number.isFinite(report?.duplicate_count))lo=hi=report.duplicate_count;
   else if(k==='registration'&&Number.isFinite(report?.registration?.check?.max))lo=hi=report.registration.check.max;
@@ -292,7 +311,7 @@ function evaluateCriteria(config,report){
   if(rule.critical&&status==='FAIL')criticalFail=true;if(rule.critical&&status==='UNKNOWN')criticalUnknown=true;
   rows.push({...rule,op:spec.op,unit:spec.unit,status,interval:lo===null?null:[lo,hi],reason,points:status==='PASS'?[rule.weight,rule.weight]:status==='FAIL'?[0,0]:[0,rule.weight]})
  }
- return{schema:'reverse-lab-rubric-report-1',rubric:c,score_interval:[min,max],score:unknown?null:min,unknown,critical_fail:criticalFail,critical_unknown:criticalUnknown,disposition:criticalFail?'CRITICAL_FAIL':criticalUnknown||unknown?'REVIEW_REQUIRED':'DIAGNOSTIC_COMPLETE',rows,physical_accuracy:'UNKNOWN',competence:'UNKNOWN',note:'Диагностическая проверка критериев задания; не официальный итог конкурса. Независимость, подлинность и момент фиксации задания требуют организационного контроля.'}
+ return{schema:'reverse-lab-rubric-report-1',rubric:c,score_interval:[min,max],score:unknown?null:min,unknown,critical_fail:criticalFail,critical_unknown:criticalUnknown,disposition:criticalFail?'CRITICAL_FAIL':criticalUnknown||unknown||report?.scan_representation==='stl_sampled_surface'?'REVIEW_REQUIRED':'DIAGNOSTIC_COMPLETE',rows,physical_accuracy:'UNKNOWN',competence:'UNKNOWN',...(report?.scan_representation==='stl_sampled_surface'?{critical_region_evidence:'NOT_EVALUATED',final_conformity:'UNKNOWN'}:{}),note:'Диагностическая проверка критериев задания; не официальный итог конкурса. Независимость, подлинность и момент фиксации задания требуют организационного контроля.'+(report?.scan_representation==='stl_sampled_surface'?' Баллы выборок не доказывают соответствие критических участков; их нужно отдельно проверить.':'')}
 }
 
 // Portable, self-contained expert assignment. No participant data is admitted.
@@ -415,13 +434,13 @@ async function analyzeSurfaceSubmission(v){
  let src=scaleMesh(raw,v.scale),tgt=target?scaleMesh(target,v.meshScale):null,reg=null,blocked=false;
  for(const t of src)triangle(t);if(tgt)for(const t of tgt)triangle(t);
  if(v.registration){reg=fitLandmarks(parseLandmarks(v.registration),v.regTol);blocked=reg.report.status!=='OK';if(!blocked)src=src.map(t=>[...reg.apply(t.slice(0,3)),...reg.apply(t.slice(3,6)),...reg.apply(t.slice(6,9))].map(meshCoord))}
- const count=4096,A=surfaceSamples(src,count),B=tgt&&!blocked?surfaceSamples(tgt,count):null;
+ const count=SURFACE_COUNT,A=surfaceSamples(src,count),B=tgt&&!blocked?surfaceSamples(tgt,count):null;
  const r=analyze(A.points,B?tgt:null,1,1,v.tol),reverse=B?analyze(B.points,src,1,1,v.tol):null;
  // Use true vertex bbox rather than sample bbox for geometry extents.
  let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(const t of src)for(let j=0;j<9;j++){let k=j%3;lo[k]=Math.min(lo[k],t[j]);hi[k]=Math.max(hi[k],t[j])}r.minimum=lo;r.maximum=hi;r.span=hi.map((x,i)=>x-lo[i]);
  const desc=({points,...meta})=>meta;
  r.schema='reverse-lab-surface-comparison-1';r.scan_representation='stl_sampled_surface';r.point_count=null;r.duplicate_count=null;r.sample_count=count;r.source_topology=srcTopo;r.mesh_topology=tgtTopo;
- r.surface_comparison={method:'bidirectional sampled distance between tessellated surfaces; unsigned',sample_count_per_direction:count,source_sampling:desc(A),reference_sampling:B?desc(B):null,source_to_reference:r.comparison,reference_to_source:reverse?.comparison??null,continuous_hausdorff:'NOT_ESTABLISHED',physical_visibility:'UNKNOWN',cad_tessellation_error:'UNKNOWN',bounds:'No covering-radius or numerical certification; sampled statistics are not conformance bounds.'};
+ r.surface_comparison={method_id:SURFACE_METHOD,method:'bidirectional sampled distance between tessellated surfaces; unsigned',sample_count_per_direction:count,source_sampling:desc(A),reference_sampling:B?desc(B):null,source_to_reference:r.comparison,reference_to_source:reverse?.comparison??null,continuous_hausdorff:'NOT_ESTABLISHED',critical_region_evidence:'NOT_EVALUATED',physical_visibility:'UNKNOWN',cad_tessellation_error:'UNKNOWN',bounds:'No covering-radius or numerical certification; sampled statistics are not conformance bounds.'};
  if(r.comparison)r.comparison={...r.comparison,method:'sampled_surface_to_reference_BVH'};
  r.registration=reg?.report??null;
  r.source={type:v.surfaceDemo?'synthetic_surface_example':'user_file',scan_representation:'STL reconstructed surface, deterministic samples; not raw scan measurements',scan_sha256:await sha(v.scan),mesh_sha256:await sha(v.mesh),reference_sha256:await sha(v.ref),registration_sha256:await sha(v.registration),scan_mm_per_unit:v.scale,mesh_mm_per_unit:tgt?v.meshScale:null,reference_mm_per_unit:v.ref?v.refScale:null,reference_independence:'not_verified',reference_sites_status:v.ref?'NOT_EVALUATED_FOR_MESH':'NOT_SUPPLIED',prealignment_status:reg?(blocked?'landmark_diagnostic_blocked':'landmark_diagnostic_within_threshold'):tgt?'declared_by_user_not_verified':'not_required',geometry_comparison_blocked:blocked};

@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {normalizeCriteria,criteriaFingerprint,evaluateCriteria,surfaceDemo,analyzeSubmission,makeAssignmentPackage,readAssignmentPackage} from './core.mjs';
+const legacy={schema:'reverse-lab-rubric-1',name:'Legacy',mesh_sha256:'a'.repeat(64),mesh_mm_per_unit:1,rules:[{id:'P',label:'Old',metric:'rms',limit:1,weight:100,critical:false}]};
+assert.equal(await criteriaFingerprint(legacy),'19642476c23c054d3c9dd3bc9319a3a5cea376e8188f6178985732bb57b3dce4');
+const demo=await surfaceDemo(),method='bidirectional-surface-sampling-v1';
+const rule=(metric,limit,weight,critical=false)=>({id:metric,label:metric,metric,limit,weight,critical,surface_method:method,surface_samples:4096,...(metric.endsWith('_within')?{distance_threshold_mm:1}:{})});
+const cfg={schema:'reverse-lab-rubric-1',name:'Two meshes',mesh_sha256:demo.source.mesh_sha256,mesh_mm_per_unit:1,rules:[rule('surface_forward_within',80,50),rule('surface_reverse_within',80,50,true)]};
+let x=evaluateCriteria(cfg,demo);assert.equal(x.score,50);assert.equal(x.critical_fail,true);assert.deepEqual(x.rows.map(r=>r.status),['PASS','FAIL']);assert.equal(x.physical_accuracy,'UNKNOWN');
+for(const change of [r=>r.scan_representation='raw',r=>r.schema='old',r=>r.source.mesh_sha256='a'.repeat(64),r=>r.source.mesh_mm_per_unit=10,r=>r.source.scan_mm_per_unit=null,r=>r.source.geometry_comparison_blocked=true,r=>r.surface_comparison.method_id='other',r=>r.surface_comparison.sample_count_per_direction=4095,r=>r.surface_comparison.reference_sampling.count=1,r=>r.sample_count=1]){let bad=structuredClone(demo);change(bad);let y=evaluateCriteria(cfg,bad);assert.deepEqual(y.score_interval,[0,100]);assert.equal(y.critical_unknown,true);assert.equal(y.score,null)}
+for(const change of [r=>r.surface_comparison.reference_to_source=null,r=>r.surface_comparison.reference_to_source.threshold_mm=2,r=>r.surface_comparison.reference_to_source.within=1.1,r=>r.surface_comparison.reference_to_source.within=NaN]){let bad=structuredClone(demo);change(bad);let y=evaluateCriteria(cfg,bad);assert.deepEqual(y.score_interval,[50,100]);assert.equal(y.critical_unknown,true)}
+assert.throws(()=>normalizeCriteria({...cfg,rules:cfg.rules.map(r=>({...r,surface_samples:5000}))}));assert.throws(()=>normalizeCriteria({...cfg,mesh_sha256:null}));assert.throws(()=>normalizeCriteria({...cfg,rules:cfg.rules.map(r=>({...r,surface_method:'new'}))}));
+const mixed={...cfg,rules:[rule('surface_forward_within',80,50),{id:'raw',label:'Raw',metric:'rms',limit:1,weight:50,critical:false}]};assert.deepEqual(evaluateCriteria(mixed,demo).score_interval,[50,100]);
+const ab=p=>Uint8Array.from(fs.readFileSync('example/'+p)).buffer;
+let raw=await analyzeSubmission({scan:ab('gigabot-scan.ply'),scanName:'gigabot-scan.ply',mesh:ab('gigabot-cad.stl'),scale:1,meshScale:1,tol:1,aligned:true});assert.deepEqual(evaluateCriteria({...cfg,mesh_sha256:raw.source.mesh_sha256},raw).score_interval,[0,100]);
+let mesh=ab('tless19-cad.stl'),real=await analyzeSubmission({scan:ab('tless19-reconstructed.stl'),scanName:'tless19-reconstructed.stl',mesh,scale:1,meshScale:1,tol:1,aligned:true});
+const realCfg={...cfg,mesh_sha256:real.source.mesh_sha256,rules:[rule('surface_forward_rms',1.5,25),rule('surface_forward_within',80,25),rule('surface_reverse_rms',1.5,25),rule('surface_reverse_within',80,25,true)]};let re=evaluateCriteria(realCfg,real);assert.equal(re.score,25);assert.equal(re.critical_fail,true);
+const fp=await criteriaFingerprint(realCfg),pack=await makeAssignmentPackage(realCfg,fp,{mesh:{buffer:mesh,name:'reference.stl'}});const back=await readAssignmentPackage(JSON.stringify(pack));assert.equal(await criteriaFingerprint(back.config),fp);
+console.log('PASS surface rubric: old hash preserved; real T-LESS 25/100 illustrative, partial mesh 50/100, method/count/hash/units/tolerance/domain/invalid evidence and critical gates, portable assignment');
