@@ -1,5 +1,5 @@
 # Reverse Lab
-Browser-first platform for reverse-engineering tasks and transparent expert assessment in skills competitions. This is an independent project, not an official WorldSkills or «Профессионалы» marking system.
+[MIT-licensed](LICENSE) browser-first platform for reverse-engineering tasks and transparent expert assessment in skills competitions. This is an independent project, not an official WorldSkills or «Профессионалы» marking system.
 
 ## Run
 Open the [public application](https://step3dlab.github.io/STEP_3D/reverse-lab/). The real TU Wien example opens automatically. Choose «Свои файлы» for PLY/CSV + STL or add control-point data independently. Use a static HTTP server for local development (e.g. `python -m http.server 8000` from this folder). No API key, account or backend is needed; uploaded files are processed on the user's device.
@@ -20,7 +20,10 @@ CAD-only assignment setup before participant scans, reusable expert-owned projec
 ## Data attribution
 - GigaBot N46 v1, TU Wien: Osman Bodur, Tanmay Badhan, Sri Sai Malik Karthikeya Varma Bhupathiraju, Yigit Salih Emecen, Friedrich Bleicher. [DOI 10.48436/7qe6e-wmw04](https://researchdata.tuwien.ac.at/records/7qe6e-wmw04), CC BY 4.0. Converted finite, cropped real point map using published estimated pose; supplied STL unchanged; CAD face centroids derived separately. See [provenance](example/gigabot-source.json).
 - T-LESS: T. Hodaň, P. Haluza, Š. Obdržálek, J. Matas, M. Lourakis, X. Zabulis, WACV 2017, [dataset](https://cmp.felk.cvut.cz/t-less/), CC BY 4.0. Reconstructed RGB-D mesh vertices converted to PLY and source CAD triangulation converted to STL. See [provenance](example/source.json).
-- Data license: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The source code's open-source license is pending owner selection; the data license does not apply to application code or any other repository content.
+- Data license: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [example data attribution and scope](example/README.md).
+
+## License
+Reverse Lab's original application code and associated software documentation are released under the [MIT License](LICENSE), SPDX: MIT. This license applies only to original Reverse Lab software in this directory (and the identical deployed mirror), not to third-party demo files, brand assets, trademarks, private research materials, or other projects in the repository. The demo datasets retain CC BY 4.0 attribution and license conditions. No trademark license is granted.
 
 ## Limitations
 Visibility at a point is not area coverage; nearby measurements can be on a different face. Closest-point distances do not certify measurement uncertainty, signed surface error, CAD design intent or competence. Demo poses are estimated; no independent metrological validation was performed. No STEP support in the browser yet.
