@@ -1,4 +1,4 @@
-import {analyzeSubmission} from './core.mjs?v=060';
+import {analyzeSubmission} from './core.mjs?v=061';
 const el=id=>document.getElementById(id);
 const fmt=x=>x==null?'—':new Intl.NumberFormat('ru-RU',{maximumFractionDigits:4}).format(x);
 const fmtResidual=n=>n>0&&n<.0001?'<0,0001':fmt(n);
@@ -14,7 +14,7 @@ const selected=id=>el(id).files?.[0]??builtIn[id];
 function clearExample(){builtIn={};exampleReady=false;quietRender=false;document.querySelector('.main').classList.remove('example-ready');el('exampleBanner').hidden=true}
 function drawOrbit(){
  if(!report)return;
- const canvas=el('orbitPlot'),ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,mesh=report.mesh_preview??[],pts=report.preview,hasMesh=mesh.length>0;
+ const canvas=el('orbitPlot');if(typeof matchMedia==='function'){const mobile=matchMedia('(max-width:620px)').matches;const cw=mobile?600:820,ch=mobile?450:360;if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}}const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,mesh=report.mesh_preview??[],pts=report.preview,hasMesh=mesh.length>0;
  el('orbitCard').hidden=!pts.length; if(!pts.length)return;
  if(!hasMesh&&orbitLayer==='cad')orbitLayer='scan';
  for(const b of document.querySelectorAll('[data-layer]')){b.disabled=b.dataset.layer==='cad'&&!hasMesh;b.setAttribute('aria-pressed',String(b.dataset.layer===orbitLayer))}
@@ -112,7 +112,7 @@ function render(r,name){
 function stop(){generation++;if(worker)worker.terminate();worker=null;el('run').disabled=false;el('cancel').disabled=true}
 function busy(msg){state(msg,'busy');el('run').disabled=true;el('cancel').disabled=false}
 function clearReport(){report=null;document.querySelector('.main').classList.remove('has-result');el('results').hidden=true;el('coveragePanel').hidden=true;el('registrationPanel').hidden=true}
-function begin(data,name){stop();clearReport();busy('Идёт расчёт на устройстве…');let w;try{w=new Worker('./worker.js?v=060')}catch(e){fallback(data,name,generation);return}worker=w;w.onmessage=e=>{if(worker!==w)return;stop();if(e.data.error){state(e.data.error,'warn')}else render(e.data.report,name)};w.onerror=e=>{e.preventDefault();if(worker!==w)return;w.terminate();worker=null;fallback(data,name,generation)};w.postMessage(data)}
+function begin(data,name){stop();clearReport();busy('Идёт расчёт на устройстве…');let w;try{w=new Worker('./worker.js?v=061')}catch(e){fallback(data,name,generation);return}worker=w;w.onmessage=e=>{if(worker!==w)return;stop();if(e.data.error){state(e.data.error,'warn')}else render(e.data.report,name)};w.onerror=e=>{e.preventDefault();if(worker!==w)return;w.terminate();worker=null;fallback(data,name,generation)};w.postMessage(data)}
 function syncFiles(){
  let n=0;
  for(const id of fileIds){const f=selected(id),card=document.querySelector('[data-file="'+id+'"]'),nm=document.querySelector('[data-name="'+id+'"]'),btn=document.querySelector('[data-clear="'+id+'"]'),upload=document.querySelector('[data-upload-text="'+id+'"]');if(f)n++;card.classList.toggle('selected',!!f);nm.textContent=f?f.name+' · '+bytes(f.size):'Файл не выбран';nm.classList.toggle('loaded',!!f);btn.hidden=!f;upload.textContent=f?'Заменить файл':initialText[id]}
@@ -136,7 +136,7 @@ el('print').onclick=()=>window.print();
 async function fallback(data,name,gen){if(gen!==generation)return;busy('Расчёт в основном потоке…');await new Promise(r=>setTimeout(r,30));if(gen!==generation)return;try{if(!data.demo&&(data.scan.byteLength>16*1024*1024||(data.mesh&&data.mesh.byteLength>8*1024*1024)||(data.ref&&data.ref.byteLength>8*1024*1024)))throw Error('Фоновый вычислитель недоступен. Для крупных файлов откройте сайт в обычном браузере.');const r=await analyzeSubmission(data);if(gen!==generation)return;stop();render(r,name)}catch(e){if(gen!==generation)return;stop();state(e.message,'warn')}}
 syncFiles();currentStep('files');
 const examplesData={
- giga:{paths:['./example/gigabot-scan.ply','./example/gigabot-cad.stl','./example/gigabot-sites.ply'],title:'Тестовая деталь · GigaBot N46',description:'Реальная деталь высотой 100 мм, напечатанная из пластика. Ensenso N46: 1 829 измеренных точек после удаления NaN и пространственной обрезки лотка. CAD STL · 512 треугольников; контрольные точки — их центры, не независимые измерения. Совмещение по оценке авторов, без дополнительной подгонки.',source:'https://researchdata.tuwien.ac.at/records/7qe6e-wmw04',credit:'Источник · Bodur et al., TU Wien',meta:'./example/gigabot-source.json',tol:'1',radius:'3'},
+ giga:{paths:['./example/gigabot-scan.ply','./example/gigabot-cad.stl','./example/gigabot-sites.ply'],title:'Тестовая деталь · GigaBot N46',description:'Реальная пластмассовая деталь высотой 100 мм. Ensenso N46 · 1 829 точек после пространственной обрезки, CAD STL · 512 треугольников. Совмещение по оценке авторов; центры граней CAD не являются независимыми измерениями.',source:'https://researchdata.tuwien.ac.at/records/7qe6e-wmw04',credit:'Источник · Bodur et al., TU Wien',meta:'./example/gigabot-source.json',tol:'1',radius:'3'},
  tless:{paths:['./example/tless19-scan.ply','./example/tless19-cad.stl'],title:'Промышленная деталь · T-LESS №19',description:'11 654 вершины реконструкции по реальным RGB-D измерениям Primesense; CAD из того же набора, 4 692 треугольника. Сопоставление в опубликованных системах координат, без подгонки. Не исходный сырой скан и не метрологический эталон.',source:'https://cmp.felk.cvut.cz/t-less/',credit:'Источник · Hodaň et al., WACV 2017',meta:'./example/source.json',tol:'1',radius:'3'}
 };
 async function loadRealExample(auto=false,key='giga'){
@@ -146,9 +146,10 @@ async function loadRealExample(auto=false,key='giga'){
   const info=examplesData[key],paths=info.paths;
   const files=await Promise.all(paths.map(async path=>{const r=await fetch(path,{credentials:'same-origin'});if(!r.ok)throw Error('Не удалось загрузить тестовую деталь ('+r.status+').');return new File([await r.arrayBuffer()],path.split('/').pop())}));
   if(gen!==generation)return;
-  builtIn={scan:files[0],mesh:files[1],ref:files[2]};text('exampleTitle',info.title);text('exampleDescription',info.description);text('exampleSource',info.credit);el('exampleSource').href=info.source;el('exampleScanLink').href=paths[0];el('exampleCADLink').href=paths[1];el('exampleMetaLink').href=info.meta;exampleReady=true;quietRender=auto;el('exampleBanner').hidden=false;document.querySelector('.main').classList.add('example-ready');el('scale').value='1';el('meshScale').value='1';el('tol').value=info.tol;el('radius').value=info.radius;el('refScale').value=files[2]?'1':'';el('aligned').checked=true;syncFiles();el('run').onclick();
+  builtIn={scan:files[0],mesh:files[1],ref:files[2]};document.querySelector('.shell').classList.remove('show-examples');el('examplesToggle').setAttribute('aria-expanded','false');text('exampleTitle',info.title);text('exampleDescription',info.description);text('exampleSource',info.credit);el('exampleSource').href=info.source;el('exampleScanLink').href=paths[0];el('exampleCADLink').href=paths[1];el('exampleMetaLink').href=info.meta;exampleReady=true;quietRender=auto;el('exampleBanner').hidden=false;document.querySelector('.main').classList.add('example-ready');el('scale').value='1';el('meshScale').value='1';el('tol').value=info.tol;el('radius').value=info.radius;el('refScale').value=files[2]?'1':'';el('aligned').checked=true;syncFiles();el('run').onclick();
  }catch(e){if(gen!==generation)return;stop();state(e.message+' Можно выбрать свои файлы.','warn')}
 }
+el('examplesToggle').onclick=()=>{const shell=document.querySelector('.shell'),open=el('examplesToggle').getAttribute('aria-expanded')!=='true';shell.classList.toggle('show-examples',open);el('examplesToggle').setAttribute('aria-expanded',String(open))};
 el('realDemo').onclick=()=>loadRealExample(false,'giga');el('tlessDemo').onclick=()=>loadRealExample(false,'tless');
 el('ownFiles').onclick=()=>el('newCheck').onclick();
 for(const b of document.querySelectorAll('[data-layer]'))b.onclick=()=>{orbitLayer=b.dataset.layer;drawOrbit()};
