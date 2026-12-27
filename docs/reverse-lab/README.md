@@ -1,0 +1,23 @@
+# Reverse Lab
+Browser-first platform for reverse-engineering tasks and transparent expert assessment in skills competitions. This is an independent project, not an official WorldSkills or «Профессионалы» marking system.
+
+## Run
+Open the [public application](https://step3dlab.github.io/STEP_3D/reverse-lab/). The real TU Wien example opens automatically. Choose «Свои файлы» for PLY/CSV + STL or add control-point data independently. Use a static HTTP server for local development (e.g. `python -m http.server 8000` from this folder). No API key, account or backend is needed; uploaded files are processed on the user's device.
+
+## Current functionality
+- Diagnostic scan intake, explicit units, unsigned scan-to-STL distances (RMS, P95, maximum and threshold fraction).
+- Proper rigid landmark registration with separate check correspondence points.
+- Distinct control-point visibility: uploaded sites, automatic deterministic area-stratified sampling of all supplied STL triangles, or manual expert picks on the displayed CAD facets. Each selected site has coordinates, triangle ID/barycentric coordinates, nearest scan point distance within the declared radius, and observed/missing/boundary status. Manual points can be named, removed and exported.
+- Orthographic interactive 3D inspection, separate scan/CAD/overlay, source hashes and JSON/CSV/print reports.
+- Resource limits, explicit missing evidence, diagnostic rather than certified physical accuracy or final competition grade.
+
+## Roadmap
+Expert-owned assignment templates and locked criteria, units and tolerance settings; weighted and critical criteria; independent evidence, reproducible protocol and transparent expert overrides; topology and true STEP/B-Rep checks; parameter-rebuild tests; batch comparison of anonymized submissions. Public development aims to support practical skill-assessment workflows.
+
+## Data attribution
+- GigaBot N46 v1, TU Wien: Osman Bodur, Tanmay Badhan, Sri Sai Malik Karthikeya Varma Bhupathiraju, Yigit Salih Emecen, Friedrich Bleicher. [DOI 10.48436/7qe6e-wmw04](https://researchdata.tuwien.ac.at/records/7qe6e-wmw04), CC BY 4.0. Converted finite, cropped real point map using published estimated pose; supplied STL unchanged; CAD face centroids derived separately. See [provenance](example/gigabot-source.json).
+- T-LESS: T. Hodaň, P. Haluza, Š. Obdržálek, J. Matas, M. Lourakis, X. Zabulis, WACV 2017, [dataset](https://cmp.felk.cvut.cz/t-less/), CC BY 4.0. Reconstructed RGB-D mesh vertices converted to PLY and source CAD triangulation converted to STL. See [provenance](example/source.json).
+- Data license: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The source code's open-source license is pending owner selection; the data license does not apply to application code or any other repository content.
+
+## Limitations
+Visibility at a point is not area coverage; nearby measurements can be on a different face. Closest-point distances do not certify measurement uncertainty, signed surface error, CAD design intent or competence. Demo poses are estimated; no independent metrological validation was performed. No STEP support in the browser yet.
