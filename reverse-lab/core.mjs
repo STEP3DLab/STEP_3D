@@ -1,4 +1,4 @@
-const MAX_BYTES=64*1024*1024,MAX_POINTS=2_000_000,MAX_TRI=100_000,MAX_PAIRS=10_000_000;
+const MAX_BYTES=64*1024*1024,MAX_POINTS=2_000_000,MAX_TRI=100_000,MAX_PAIRS=25_000_000,MAX_NODES=20_000_000;
 const dec=new TextDecoder('utf-8',{fatal:true});
 const TYPES={char:[1,'getInt8',-128,127],int8:[1,'getInt8',-128,127],uchar:[1,'getUint8',0,255],uint8:[1,'getUint8',0,255],short:[2,'getInt16',-32768,32767],int16:[2,'getInt16',-32768,32767],ushort:[2,'getUint16',0,65535],uint16:[2,'getUint16',0,65535],int:[4,'getInt32',-2147483648,2147483647],int32:[4,'getInt32',-2147483648,2147483647],uint:[4,'getUint32',0,4294967295],uint32:[4,'getUint32',0,4294967295],float:[4,'getFloat32'],float32:[4,'getFloat32'],double:[8,'getFloat64'],float64:[8,'getFloat64']};
 const fail=m=>{throw Error(m)};
@@ -15,20 +15,55 @@ export function parseScan(buf,name){
  else{let stride=props.reduce((s,p)=>s+TYPES[p.type][0],0);if(end+stride*n!==buf.byteLength)fail('Размер бинарного PLY не соответствует заголовку');let d=new DataView(buf),le=fmt==='binary_little_endian',pos=end;for(let i=0;i<n;i++)for(let j=0;j<props.length;j++){let [sz,method]=TYPES[props[j].type],v=d[method](pos,le);pos+=sz;if(!Number.isFinite(v))fail('Некорректное свойство PLY');let k=idx.indexOf(j);if(k>=0)out[3*i+k]=coord(v)}}
  return out;
 }
-export function parseSTL(buf){checkBuffer(buf);let d=new DataView(buf),n=buf.byteLength>=84?d.getUint32(80,true):0;if(n>0&&84+n*50===buf.byteLength){if(n>MAX_TRI)fail('Слишком много треугольников STL');let out=[];for(let i=0;i<n;i++){let a=[];for(let k=0;k<9;k++)a.push(coord(d.getFloat32(84+50*i+12+4*k,true)));out.push(a)}return out}
- let s=dec.decode(buf).trim(),re=/\bvertex\s+(\S+)\s+(\S+)\s+(\S+)/g,verts=[];if(!/^solid(?:\s|$)/i.test(s)||!/endsolid(?:\s|$)/i.test(s))fail('Неверный STL');for(let m of s.matchAll(re)){verts.push(...m.slice(1).map(x=>coord(number(x))));if(verts.length>9*MAX_TRI)fail('Слишком много треугольников STL')}if(!verts.length||verts.length%9)fail('Неверные вершины STL');let out=[];for(let i=0;i<verts.length;i+=9)out.push(verts.slice(i,i+9));return out;
+export function parseSTL(buf){
+ checkBuffer(buf);const dv=new DataView(buf),n=buf.byteLength>=84?dv.getUint32(80,true):0;
+ if(n>0&&84+n*50===buf.byteLength){
+  if(n>MAX_TRI)fail('Слишком много треугольников STL');const out=[];
+  for(let i=0;i<n;i++){let a=[],p=84+50*i;for(let k=0;k<12;k++){let v=coord(dv.getFloat32(p+4*k,true));if(k>=3)a.push(v)}out.push(a)}return out;
+ }
+ const rows=lines(dec.decode(buf)).map(l=>l.trim()).filter(Boolean),out=[];
+ if(!/^solid(?:\s|$)/i.test(rows[0]??'')||!/^endsolid(?:\s|$)/i.test(rows.at(-1)??''))fail('Неверный STL');
+ if(rows.length<9||(rows.length-2)%7!==0)fail('Некорректная структура ASCII STL');
+ const triple=(line,keyword)=>{let t=line.split(/\s+/);if(t.length!==keyword.length+3||keyword.some((v,i)=>t[i].toLowerCase()!==v))fail('Некорректная строка ASCII STL');return t.slice(keyword.length).map(x=>coord(number(x)))};
+ for(let i=1;i<rows.length-1;i+=7){triple(rows[i],['facet','normal']);if(!/^outer\s+loop$/i.test(rows[i+1])||!/^endloop$/i.test(rows[i+5])||!/^endfacet$/i.test(rows[i+6]))fail('Некорректная грань ASCII STL');out.push([0,1,2].flatMap(k=>triple(rows[i+2+k],['vertex'])));if(out.length>MAX_TRI)fail('Слишком много треугольников STL')}
+ return out;
 }
 const sub=(a,b)=>a.map((v,i)=>v-b[i]);const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];const add=(a,b,t)=>a.map((v,i)=>v+t*b[i]);const sq=(a,b)=>dot(sub(a,b),sub(a,b));
-function triangle(t){let [a,b,c]=[t.slice(0,3),t.slice(3,6),t.slice(6,9)],ab=sub(b,a),ac=sub(c,a),n=cross(ab,ac),nn=dot(n,n);if(!(nn>1e-20*dot(ab,ab)*dot(ac,ac)))fail('Вырожденный треугольник STL');return{a,b,c,ab,ac,n,nn}}
+export function triangle(t){let [a,b,c]=[t.slice(0,3),t.slice(3,6),t.slice(6,9)],ab=sub(b,a),ac=sub(c,a),n=cross(ab,ac),nn=dot(n,n);if(!(nn>1e-16*dot(ab,ab)*dot(ac,ac))||Math.min(dot(ab,ab),dot(ac,ac),sq(b,c))<1e-24)fail('Вырожденный или плохо обусловленный треугольник STL');return{a,b,c,ab,ac,n,nn}}
 const seg=(p,a,b)=>{let d=sub(b,a),t=Math.max(0,Math.min(1,dot(sub(p,a),d)/dot(d,d)));return sq(p,add(a,d,t))};
 export function dist2(p,t){const{a,b,c,ab,ac,n,nn}=t;let shift=dot(sub(p,a),n)/nn,q=add(p,n,-shift);if(dot(cross(ab,sub(q,a)),n)>=0&&dot(cross(sub(c,b),sub(q,b)),n)>=0&&dot(cross(sub(a,c),sub(q,c)),n)>=0)return shift*shift*nn;return Math.min(seg(p,a,b),seg(p,b,c),seg(p,c,a))}
-export function analyze(points,mesh,scale,meshScale,tol){if(!(points instanceof Float64Array)||!points.length||points.length%3)fail('Некорректные точки');if(scale!==null&&![1,10,1000].includes(scale))fail('Некорректные единицы');let n=points.length/3,lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity],set=n<=250000?new Set():null,preview=[],stride=Math.max(1,Math.ceil(n/3500));let units=scale?'мм':'исходные единицы',dist=null,ts=null;if(mesh){if(!scale||![1,10,1000].includes(meshScale)||!(Number.isFinite(tol)&&tol>0))fail('Укажите единицы и положительный порог');if(n*mesh.length>MAX_PAIRS)fail('Для этой пары слишком много операций; используйте уменьшенный набор или локальный прототип');ts=mesh.map(t=>triangle(t.map(v=>coord(v*meshScale))));dist=new Float64Array(n)}
- let sum=0,inside=0,max=-1,critical=null;for(let i=0;i<n;i++){let p=[0,1,2].map(k=>coord(points[i*3+k]*(scale??1)));p.forEach((v,k)=>{lo[k]=Math.min(lo[k],v);hi[k]=Math.max(hi[k],v)});if(set)set.add(p.join(','));let dd=null;if(ts){let d=Infinity;for(let t of ts)d=Math.min(d,dist2(p,t));dd=Math.sqrt(d);dist[i]=dd;sum+=d;if(dd<=tol)inside++;if(dd>max){max=dd;critical=[...p,dd]}}if(i%stride===0)preview.push([...p,dd]);}
- let metrics=null;if(dist){dist.sort();metrics={triangles:ts.length,rms:Math.sqrt(sum/n),p95:dist[Math.ceil(.95*n)-1],max,within:inside/n,threshold_mm:tol};if(critical)preview.push(critical)}
- return {schema:'reverse-lab-web-0.2',point_count:n,duplicate_count:set?n-set.size:null,units,minimum:lo,maximum:hi,span:hi.map((x,i)=>x-lo[i]),comparison:metrics,preview,coverage:'UNKNOWN',physical_accuracy:'UNKNOWN',competence:'UNKNOWN'};
+// Outward-rounded BVH pruning bounds for exact binary64 input coordinates.
+// Leaf distances are floating-point diagnostics, not certified enclosures.
+const bvhBits=new DataView(new ArrayBuffer(8));
+export function nextDownNN(x){if(x===0)return 0;bvhBits.setFloat64(0,x);let lo=bvhBits.getUint32(4),hi=bvhBits.getUint32(0);bvhBits.setUint32(4,(lo-1)>>>0);if(lo===0)bvhBits.setUint32(0,hi-1);return bvhBits.getFloat64(0)}
+export function nextUpNN(x){bvhBits.setFloat64(0,x===0?0:x);let lo=bvhBits.getUint32(4),hi=bvhBits.getUint32(0);bvhBits.setUint32(4,(lo+1)>>>0);if(lo===0xffffffff)bvhBits.setUint32(0,hi+1);return bvhBits.getFloat64(0)}
+export function boxLower2(p,{lo,hi}){let sum=0;for(let k=0;k<3;k++){let x=p[k];if(x>=lo[k]&&x<=hi[k])continue;let d=nextDownNN(x<lo[k]?lo[k]-x:x-hi[k]);sum=nextDownNN(sum+nextDownNN(d*d))}return sum}
+export function vertexUpper2(p,v){let sum=0;for(let k=0;k<3;k++){let x=p[k],y=v[k];if(x===y)continue;let d=nextUpNN(Math.abs(x-y));sum=nextUpNN(sum+nextUpNN(d*d))}return sum}
+function meshCoord(x){if(!Number.isFinite(x)||Math.abs(x)>1e6)fail('Для сравнения STL координаты после перевода должны быть в пределах ±1 000 000 мм');return x}
+export function buildTriangleBVH(ts){
+ const center=(t,k)=>(t.a[k]+t.b[k]+t.c[k])/3;
+ function build(items){let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let t of items)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],t.a[k],t.b[k],t.c[k]);hi[k]=Math.max(hi[k],t.a[k],t.b[k],t.c[k])}
+ if(items.length<=4)return{lo,hi,ts:items};let axis=0;for(let k=1;k<3;k++)if(hi[k]-lo[k]>hi[axis]-lo[axis])axis=k;
+ items.sort((a,b)=>center(a,axis)-center(b,axis));let m=items.length>>1;return{lo,hi,axis,split:center(items[m],axis),left:build(items.slice(0,m)),right:build(items.slice(m))}}
+ if(!ts.length||ts.length>MAX_TRI)fail('STL должен содержать 1–100 000 треугольников');return build(ts.slice());
+}
+export function nearestTriangle(root,p,work={nodes:0,pairs:0,pruned:0},maxNodes=MAX_NODES,maxPairs=MAX_PAIRS){
+ let stack=[root],best=Infinity,upper=Infinity;
+ while(stack.length){if(work.nodes>=maxNodes)fail('Исчерпан лимит обхода дерева STL; частичный результат не используется');let node=stack.pop();work.nodes++;
+ // Strict greater-than preserves ties; slight extra review slack only widens traversal.
+ if(boxLower2(p,node)>upper) {work.pruned++;continue}
+ if(node.ts){for(let t of node.ts){if(work.pairs>=maxPairs)fail('Исчерпан лимит проверок треугольников STL; частичный результат не используется');work.pairs++;let d=dist2(p,t);if(!Number.isFinite(d)||d<0)fail('Численно неустойчивое расстояние STL');best=Math.min(best,d);upper=Math.min(upper,vertexUpper2(p,t.a),vertexUpper2(p,t.b),vertexUpper2(p,t.c))}}
+ else if(p[node.axis]<node.split)stack.push(node.right,node.left);else stack.push(node.left,node.right);
+ }return best;
+}
+export function analyze(points,mesh,scale,meshScale,tol){if(!(points instanceof Float64Array)||!points.length||points.length%3)fail('Некорректные точки');if(scale!==null&&![1,10,1000].includes(scale))fail('Некорректные единицы');let n=points.length/3,lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity],set=n<=250000?new Set():null,preview=[],stride=Math.max(1,Math.ceil(n/3500));let units=scale?'мм':'исходные единицы',dist=null,ts=null,tree=null,work={nodes:0,pairs:0,pruned:0};if(mesh){if(!scale||![1,10,1000].includes(meshScale)||!(Number.isFinite(tol)&&tol>0))fail('Укажите единицы и положительный порог');ts=mesh.map(t=>triangle(t.map(v=>meshCoord(v*meshScale))));tree=buildTriangleBVH(ts);dist=new Float64Array(n)}
+ let sum=0,inside=0,max=-1,critical=null;for(let i=0;i<n;i++){let p=[0,1,2].map(k=>coord(points[i*3+k]*(scale??1)));p.forEach((v,k)=>{lo[k]=Math.min(lo[k],v);hi[k]=Math.max(hi[k],v)});if(set)set.add(p.join(','));let dd=null;if(ts){p.forEach(meshCoord);let d=nearestTriangle(tree,p,work);dd=Math.sqrt(d);dist[i]=dd;sum+=d;if(dd<=tol)inside++;if(dd>max){max=dd;critical=[...p,dd]}}if(i%stride===0)preview.push([...p,dd]);}
+ let metrics=null;if(dist){dist.sort();metrics={triangles:ts.length,rms:Math.sqrt(sum/n),p95:dist[Math.ceil(.95*n)-1],max,within:inside/n,threshold_mm:tol,method:'bounded_triangle_bvh',evaluated_pairs:work.pairs,possible_pairs:n*ts.length,node_visits:work.nodes,pruned_subtrees:work.pruned,numerical_certification:'not_verified'};if(critical)preview.push(critical)}
+ return {schema:'reverse-lab-web-0.3',point_count:n,duplicate_count:set?n-set.size:null,units,minimum:lo,maximum:hi,span:hi.map((x,i)=>x-lo[i]),comparison:metrics,preview,coverage:'UNKNOWN',physical_accuracy:'UNKNOWN',competence:'UNKNOWN'};
 }
 export function demo(mask=false){let p=[],sites=[];for(let x=0;x<=40;x++)for(let y=0;y<=20;y++){sites.push(x,y,0);if(mask&&x>10&&x<30&&y>5&&y<15)continue;p.push(x,y,.1)}let mesh=[[0,0,0,40,0,0,40,20,0],[0,0,0,40,20,0,0,20,0]],scan=new Float64Array(p),r=analyze(scan,mesh,1,1,.15);r.site_coverage=scanCoverage(scan,new Float64Array(sites),.15);return r}
 
+export function largeDemo(){const mesh=[];for(let i=0;i<50;i++)for(let j=0;j<50;j++)mesh.push([i,j,0,i+1,j,0,i+1,j+1,0],[i,j,0,i+1,j+1,0,i,j+1,0]);const p=new Float64Array(20000*3);let s=8721;const rand=()=>((s=(Math.imul(s,1664525)+1013904223)|0)>>>0)/4294967296;for(let i=0;i<20000;i++){p[3*i]=rand()*50;p[3*i+1]=rand()*50;p[3*i+2]=rand()*.4-.2}return analyze(p,mesh,1,1,.1)}
 // Diagnostic reference-site visibility; no physical or competence verdict.
 export function scanCoverage(scan,sites,r,budget=30_000_000){
  const unknown=(reason)=>({status:'UNKNOWN',reason,threshold_mm:r,unique_sites:null,detected:null,missing:null,borderline:null,interval:null,preview:[]});
@@ -61,7 +96,7 @@ export function scanCoverage(scan,sites,r,budget=30_000_000){
 const scaledPoints=(pts,scale)=>{if(![1,10,1000].includes(scale))fail('Укажите единицы всех облаков');return Float64Array.from(pts,v=>coord(v*scale))};
 export async function analyzeSubmission(v){
  const sha=async buf=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('');
- if(v.demo){let r=demo(v.masked);r.source={type:'synthetic',masked:v.masked};return r}
+ if(v.demo){let r=v.large?largeDemo():demo(v.masked);r.source={type:'synthetic',masked:!!v.masked,large:!!v.large};return r}
  if((v.mesh||v.ref)&&v.aligned!==true)fail('Подтвердите совмещение координатных систем');
  let scan=parseScan(v.scan,v.scanName),r=analyze(scan,v.mesh?parseSTL(v.mesh):null,v.scale,v.meshScale,v.tol);
  if(v.ref){let sites=parseScan(v.ref,v.refName);r.site_coverage=scanCoverage(scaledPoints(scan,v.scale),scaledPoints(sites,v.refScale),v.radius)}
