@@ -222,6 +222,8 @@ async function analyzeExpertPoints(v){
 
 async function analyzeSubmission(v){
  if(v.cadOnly)return prepareCAD(v);
+ if(v.surfaceDemo)return surfaceDemo();
+ if(/\.stl$/i.test(v.scanName??'')){if(v.expert)fail('Для STL-сетки физическая наблюдаемость контрольных точек не рассчитывается');return analyzeSurfaceSubmission(v)}
  if(v.expert)return analyzeExpertPoints(v);
  const sha=async buf=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('');
  if(v.demo){if(v.registered)return registeredDemo();let r=v.large?largeDemo():demo(v.masked);r.source={type:'synthetic',masked:!!v.masked,large:!!v.large};return r}
@@ -269,7 +271,8 @@ function evaluateCriteria(config,report){
  const sourceOK=!c.mesh_sha256||(report?.source?.mesh_sha256===c.mesh_sha256&&report?.source?.mesh_mm_per_unit===c.mesh_mm_per_unit);
  for(const rule of c.rules){
   const k=rule.metric,spec=criteriaMetrics[k];let lo=null,hi=null,reason='Нет необходимых данных';
-  if(k==='point_count'&&Number.isFinite(report?.point_count))lo=hi=report.point_count;
+  if(report?.scan_representation==='stl_sampled_surface')reason='Это сеточная выборка STL, а не измеренное облако; критерий требует отдельной схемы оценки поверхности';
+  else if(k==='point_count'&&Number.isFinite(report?.point_count))lo=hi=report.point_count;
   else if(k==='duplicates'&&Number.isFinite(report?.duplicate_count))lo=hi=report.duplicate_count;
   else if(k==='registration'&&Number.isFinite(report?.registration?.check?.max))lo=hi=report.registration.check.max;
   else if(['rms','p95','max','within'].includes(k)){
@@ -386,6 +389,50 @@ function diagnoseSTL(mesh){
  }
  const components=p=>p.reduce((n,x)=>n+(x<0?1:0),0);
  return{schema:'reverse-lab-stl-diagnostic-1',method:'exact raw-coordinate weld; unoriented duplicate/degenerate removal before incidence; binary64 exact collinearity',triangles:mesh.length,unique_valid_faces:valid.length,unique_vertices:vertices.length,active_vertices:active,edges:edges.size,duplicate_faces:duplicate,degenerate_faces:degenerate,ill_conditioned_faces_raw:ill,boundary_edges:boundary,nonmanifold_edges:nonmanifold,orientation_conflicts:orientation,nonmanifold_vertices:vertexBad,edge_components:components(parent),vertex_components:components(pointParent),closed_oriented_edge_and_link_conditions:!!valid.length&&!duplicate&&!degenerate&&!boundary&&!nonmanifold&&!orientation&&!vertexBad,example_indices_one_based:true,examples_raw_coordinates:evidence,solid_validity:'UNKNOWN',self_intersections:'NOT_TESTED'};
+}
+
+// Surface sampling is not a measurement, a completeness proof or continuous Hausdorff.
+function surfaceSamples(mesh,count=4096){
+ if(!Array.isArray(mesh)||!mesh.length||mesh.length>MAX_TRI||!Number.isInteger(count)||count<10||count>5000)fail('Выборка STL: 10–5000 точек, до 100 000 граней');
+ let area=0,cum=[];for(const f of mesh){const t=triangle(f),a=.5*Math.sqrt(t.nn);if(!Number.isFinite(a)||a<=0)fail('Недопустимая площадь грани');area+=a;cum.push(area)}
+ if(!Number.isFinite(area)||area<=0)fail('Недопустимая площадь STL');
+ let out=new Float64Array(count*3),facets=new Set(),j=0;
+ for(let i=0;i<count;i++){
+  const p=(i+.5)*(area/count);while(j<cum.length-1&&cum[j]<p)j++;facets.add(j);
+  const a=mesh[j],h=Math.sqrt((i+.5)*.6180339887498949%1),g=(i+.5)*.7548776662466927%1,w=[1-h,h*(1-g),h*g];
+  for(let k=0;k<3;k++)out[i*3+k]=meshCoord(w[0]*a[k]+w[1]*a[k+3]+w[2]*a[k+6])
+ }
+ return {points:out,count,area_mm2:area,sampled_facets:facets.size,total_facets:mesh.length,method:'deterministic equal-area CDF strata, low-discrepancy barycentric samples'}
+}
+function surfaceTopologyOK(t){return !t.duplicate_faces&&!t.degenerate_faces}
+async function analyzeSurfaceSubmission(v){
+ if(![1,10,1000].includes(v.scale)||v.mesh&&![1,10,1000].includes(v.meshScale))fail('Для STL укажите единицы исходной и эталонной поверхности');
+ if(v.mesh&&!v.aligned&&!v.registration)fail('Подтвердите совмещение координатных систем');
+ if(v.registration&&v.aligned)fail('Выберите один способ совмещения');
+ const raw=parseSTL(v.scan),target=v.mesh?parseSTL(v.mesh):null,srcTopo=diagnoseSTL(raw),tgtTopo=target?diagnoseSTL(target):null;
+ if(!surfaceTopologyOK(srcTopo)||tgtTopo&&!surfaceTopologyOK(tgtTopo))fail('STL содержит повторные или вырожденные грани. Для диагностики откройте его как эталон CAD.');
+ const sha=async buf=>buf?packageHash(buf):null,scaleMesh=(m,s)=>m.map(t=>t.map(x=>meshCoord(x*s)));
+ let src=scaleMesh(raw,v.scale),tgt=target?scaleMesh(target,v.meshScale):null,reg=null,blocked=false;
+ for(const t of src)triangle(t);if(tgt)for(const t of tgt)triangle(t);
+ if(v.registration){reg=fitLandmarks(parseLandmarks(v.registration),v.regTol);blocked=reg.report.status!=='OK';if(!blocked)src=src.map(t=>[...reg.apply(t.slice(0,3)),...reg.apply(t.slice(3,6)),...reg.apply(t.slice(6,9))].map(meshCoord))}
+ const count=4096,A=surfaceSamples(src,count),B=tgt&&!blocked?surfaceSamples(tgt,count):null;
+ const r=analyze(A.points,B?tgt:null,1,1,v.tol),reverse=B?analyze(B.points,src,1,1,v.tol):null;
+ // Use true vertex bbox rather than sample bbox for geometry extents.
+ let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(const t of src)for(let j=0;j<9;j++){let k=j%3;lo[k]=Math.min(lo[k],t[j]);hi[k]=Math.max(hi[k],t[j])}r.minimum=lo;r.maximum=hi;r.span=hi.map((x,i)=>x-lo[i]);
+ const desc=({points,...meta})=>meta;
+ r.schema='reverse-lab-surface-comparison-1';r.scan_representation='stl_sampled_surface';r.point_count=null;r.duplicate_count=null;r.sample_count=count;r.source_topology=srcTopo;r.mesh_topology=tgtTopo;
+ r.surface_comparison={method:'bidirectional sampled distance between tessellated surfaces; unsigned',sample_count_per_direction:count,source_sampling:desc(A),reference_sampling:B?desc(B):null,source_to_reference:r.comparison,reference_to_source:reverse?.comparison??null,continuous_hausdorff:'NOT_ESTABLISHED',physical_visibility:'UNKNOWN',cad_tessellation_error:'UNKNOWN',bounds:'No covering-radius or numerical certification; sampled statistics are not conformance bounds.'};
+ if(r.comparison)r.comparison={...r.comparison,method:'sampled_surface_to_reference_BVH'};
+ r.registration=reg?.report??null;
+ r.source={type:v.surfaceDemo?'synthetic_surface_example':'user_file',scan_representation:'STL reconstructed surface, deterministic samples; not raw scan measurements',scan_sha256:await sha(v.scan),mesh_sha256:await sha(v.mesh),reference_sha256:await sha(v.ref),registration_sha256:await sha(v.registration),scan_mm_per_unit:v.scale,mesh_mm_per_unit:tgt?v.meshScale:null,reference_mm_per_unit:v.ref?v.refScale:null,reference_independence:'not_verified',reference_sites_status:v.ref?'NOT_EVALUATED_FOR_MESH':'NOT_SUPPLIED',prealignment_status:reg?(blocked?'landmark_diagnostic_blocked':'landmark_diagnostic_within_threshold'):tgt?'declared_by_user_not_verified':'not_required',geometry_comparison_blocked:blocked};
+ if(!v.registration&&v.aligned&&v.scale===1&&v.meshScale===1&&r.source.scan_sha256==='36aacc4dbcc813b6821004b2cdca6600073ae4cfe239159b9b6b0399827f1b4a'&&r.source.mesh_sha256==='bc0881ba4d7fe0e907d6476b3dcab133e74f12261f5c564e17d94f675b9c685c'){r.source.type='public_benchmark';r.source.dataset='T-LESS, object 19, reconstructed surface';r.source.dataset_url='https://cmp.felk.cvut.cz/t-less/';r.source.license='CC BY 4.0';r.source.prealignment_status='published model frames; physical registration not verified'}
+ return r
+}
+// Public synthetic demonstration, no external or private data. Source left half, reference whole plane.
+async function surfaceDemo(){
+ const stl=(mesh)=>{let b=new ArrayBuffer(84+50*mesh.length),d=new DataView(b);d.setUint32(80,mesh.length,true);mesh.forEach((t,i)=>t.forEach((x,j)=>d.setFloat32(84+50*i+12+4*j,x,true)));return b};
+ const src=[[0,0,0,20,0,0,20,20,0],[0,0,0,20,20,0,0,20,0]],tgt=[[0,0,0,40,0,0,40,20,0],[0,0,0,40,20,0,0,20,0]];
+ return analyzeSurfaceSubmission({scan:stl(src),scanName:'synthetic-source.stl',mesh:stl(tgt),scale:1,meshScale:1,tol:1,aligned:true,surfaceDemo:true})
 }
 
 self.onmessage=async e=>{try{self.postMessage({report:await analyzeSubmission(e.data)})}catch(err){self.postMessage({error:err.message})}};

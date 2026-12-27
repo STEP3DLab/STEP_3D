@@ -1,0 +1,15 @@
+{
+  "source": "T-LESS, Object 19, reconstructed Primesense surface",
+  "authors": "Tomáš Hodaň, Pavel Haluza, Štěpán Obdržálek, Jiří Matas, Manolis Lourakis, Xenophon Zabulis",
+  "dataset_url": "https://cmp.felk.cvut.cz/t-less/",
+  "license": "CC BY 4.0",
+  "original_archive_member": "models_reconst/obj_000019.ply",
+  "original_sha256": "653f87a6af74f0d70fa1f8378f671a5ac0d6f298fb16692b8d44463b9a2163ea",
+  "original_vertices": 11654,
+  "original_triangles": 23304,
+  "conversion": "ASCII PLY to binary STL, all original indexed triangles, original coordinates converted to float32 per source PLY vertex type; normals not copied; no smoothing, decimation or alignment fitted. STL duplicates vertex records by format.",
+  "source_stl_sha256": "36aacc4dbcc813b6821004b2cdca6600073ae4cfe239159b9b6b0399827f1b4a",
+  "reference_stl_sha256": "bc0881ba4d7fe0e907d6476b3dcab133e74f12261f5c564e17d94f675b9c685c",
+  "units": "mm; published model frames, physical registration accuracy not verified",
+  "limitations": "Reconstructed mesh, not raw measurements. Sampled surface-to-surface distances, no physical accuracy or observation."
+}
