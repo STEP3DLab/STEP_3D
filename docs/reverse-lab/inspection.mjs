@@ -1,3 +1,4 @@
+import { heatPoint } from './heatmap.mjs?v=160';
 // Orthographic inspection of the two deterministic STL samples. Array indices
 // are retained through filtering, projection and sorting for matching CSV IDs.
 const inspectionBands = [
@@ -43,7 +44,7 @@ export function inspectionCSV(data) {
 }
 
 let disposeInspection;
-export function renderInspection(report) {
+export function renderInspection(report, geometry, createWorker) {
   disposeInspection?.();
   disposeInspection = null;
   const root = document.getElementById('inspection');
@@ -60,7 +61,8 @@ export function renderInspection(report) {
   root.hidden = false;
   const get = (name) => root.querySelector('#ins' + name);
   const abort = new AbortController();
-  const on = (target, type, fn, options) => target.addEventListener(type, fn, { ...options, signal: abort.signal });
+  const on = (target, type, fn, options) =>
+    target.addEventListener(type, fn, { ...options, signal: abort.signal });
   const number = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 4 });
   const precise = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 6 });
   const format = (x) => (Math.abs(x) > 0 && Math.abs(x) < 0.001 ? precise.format(x) : number.format(x));
@@ -81,7 +83,12 @@ export function renderInspection(report) {
   const spans = low.map((x, i) => high[i] - x);
   const shortest = spans.indexOf(Math.min(...spans));
   const initial = spans[shortest] < Math.max(...spans) * 0.03 ? ['YZ', 'XZ', 'XY'][shortest] : '3D';
-  const views = { '3D': [2.1, 0.34], XY: [0, Math.PI / 2], XZ: [0, 0], YZ: [Math.PI / 2, 0] };
+  const views = {
+    '3D': report.cad ? [-0.32, 1.05] : [2.1, 0.34],
+    XY: [0, Math.PI / 2],
+    XZ: [0, 0],
+    YZ: [Math.PI / 2, 0],
+  };
   const canvas = get('Canvas'),
     ctx = canvas.getContext('2d');
   const buttons = root.querySelectorAll('[data-ins-view]');
@@ -150,6 +157,149 @@ export function renderInspection(report) {
         draw();
       });
   }
+  // During rotation keep the interactive point view. Request one frame at a
+  // time and discard obsolete responses after a move, zoom or direction change.
+  let face = !!geometry,
+    heatWorker,
+    pendingKey,
+    queued,
+    painted,
+    timer,
+    errorText = '',
+    probe;
+  const layer = document.createElement('canvas');
+  const palette = inspectionBands.map(([, color]) =>
+    color
+      .slice(1)
+      .match(/../g)
+      .map((h) => parseInt(h, 16))
+  );
+  function mode(value) {
+    face = !!value;
+    probe = null;
+    get('Modes').hidden = !geometry;
+    get('Face').setAttribute('aria-pressed', String(face));
+    get('Dots').setAttribute('aria-pressed', String(!face));
+    get('ModeNote').textContent = face
+      ? 'Цвет поверхности показывает расстояние до ближайшей грани второй модели. Статистика и максимум рассчитаны по выборке.'
+      : 'Показаны точки выборки.';
+    get('Probe').textContent =
+      errorText ||
+      (face ? 'Нажмите на поверхность, чтобы измерить расстояние' : 'Нажмите на точку для проверки');
+    requestDraw();
+  }
+  function failed(reason) {
+    heatWorker?.terminate();
+    heatWorker = null;
+    errorText = reason || 'Карта недоступна. Открыта выборка.';
+    mode(false);
+  }
+  function submit() {
+    if (!face || pendingKey || !queued || abort.signal.aborted) return;
+    const { view, key } = queued;
+    let meshes;
+    if (!heatWorker) {
+      try {
+        heatWorker = createWorker();
+      } catch {
+        failed();
+        return;
+      }
+      meshes = geometry;
+      heatWorker.onerror = (e) => {
+        e.preventDefault();
+        failed();
+      };
+      heatWorker.onmessage = ({ data }) => {
+        const { key, view } = pendingKey;
+        pendingKey = null;
+        if (data.error) {
+          failed(data.error);
+          return;
+        }
+        if (queued?.key === key) {
+          layer.width = view.width;
+          layer.height = view.height;
+          layer.getContext('2d').putImageData(new ImageData(data.pixels, view.width, view.height), 0, 0);
+          painted = { key, view, depth: data.depth, distance: data.distance, count: data.count };
+          requestDraw();
+        } else submit();
+      };
+    }
+    pendingKey = { key, view };
+    heatWorker.postMessage({ heat: view, meshes });
+  }
+  function surface(axes, k, x0, y0) {
+    if (!face) return false;
+    const ratio = Math.min(1.5, Math.sqrt(600000 / (width * height)), window.devicePixelRatio || 1);
+    const view = {
+      axes,
+      center,
+      k: k * ratio,
+      cx: x0 * ratio,
+      cy: y0 * ratio,
+      width: Math.max(1, Math.round(width * ratio)),
+      height: Math.max(1, Math.round(height * ratio)),
+      group: groups.indexOf(group),
+      limit: group.limit,
+      onlyExcess: get('Excess').checked,
+      colors: palette,
+    };
+    const key = JSON.stringify(view);
+    if (probe?.key !== key) {
+      probe = null;
+      get('Probe').title = '';
+      get('Probe').textContent = 'Нажмите на поверхность для замера';
+    }
+    if (queued?.key !== key) {
+      queued = { view, key };
+      clearTimeout(timer);
+      timer = setTimeout(submit, 75);
+    }
+    if (painted?.key !== key) return false;
+    ctx.drawImage(layer, 0, 0, width, height);
+    return true;
+  }
+  on(get('Face'), 'click', () => {
+    errorText = '';
+    queued = null;
+    mode(true);
+  });
+  on(get('Dots'), 'click', () => mode(false));
+  on(get('Save'), 'click', () => {
+    const snap = document.createElement('canvas');
+    const W = (snap.width = Math.max(960, canvas.width)),
+      H = Math.round((W * height) / width);
+    snap.height = H + 148;
+    const c = snap.getContext('2d');
+    c.fillStyle = '#fff';
+    c.fillRect(0, 0, W, snap.height);
+    c.drawImage(canvas, 0, 65, W, H);
+    c.fillStyle = '#102942';
+    c.font = '600 24px system-ui';
+    c.fillText('Reverse Lab   /   ' + group.name + '   ·   Порог ' + format(group.limit) + ' мм', 24, 39);
+    c.font = '18px system-ui';
+    inspectionBands.forEach(([label, color], i) => {
+      const x = 24 + (i * (W - 48)) / 5;
+      c.fillStyle = color;
+      c.fillRect(x, H + 81, 24, 16);
+      c.fillStyle = '#102942';
+      c.fillText(label, x + 34, H + 97);
+    });
+    c.font = '16px system-ui';
+    c.fillText(
+      (face ? 'Видимая поверхность' : 'Выборка') +
+        '   ·   ' +
+        (probe ? get('Probe').textContent : 'Вне порога в выборке ' + get('Count').textContent),
+      24,
+      H + 130,
+      W - 48
+    );
+    const a = document.createElement('a');
+    a.download = 'reverse-lab-' + (group === groups[0] ? 'work' : 'cad') + '.png';
+    a.href = snap.toDataURL();
+    a.click();
+  });
   function draw() {
     if (!width || !height) return;
     const [u, v, w] = basis(),
@@ -160,6 +310,9 @@ export function renderInspection(report) {
     const radius = Math.max(1.7, Math.min(5, Math.min(width, height) * 0.009 * Math.sqrt(scale)));
     const half = Math.max(...spans, 1e-12);
     ctx.clearRect(0, 0, width, height);
+    const paintedFace = surface([u, v, w], k, x0, y0);
+    get('Save').disabled = face && !paintedFace;
+    canvas.dataset.display = paintedFace ? 'surface' : face ? 'rendering' : 'points';
     projected = [];
     let marker;
     for (let i = 0; i < visible; i++) {
@@ -176,18 +329,26 @@ export function renderInspection(report) {
       projected.push(q);
     }
     projected.sort((a, b) => a.depth - b.depth);
-    for (const p of projected) {
-      const depth = Math.max(0, Math.min(1, 0.5 + p.depth / half));
-      ctx.globalAlpha = 0.1 + 0.9 * Math.min(1, depth * 1.4) ** 2;
-      ctx.fillStyle = inspectionBands[group.band[p.id]][1];
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, radius * (0.68 + 0.66 * depth), 0, 2 * Math.PI);
-      ctx.fill();
-    }
+    if (!paintedFace)
+      for (const p of projected) {
+        const depth = Math.max(0, Math.min(1, 0.5 + p.depth / half));
+        ctx.globalAlpha = 0.1 + 0.9 * Math.min(1, depth * 1.4) ** 2;
+        ctx.fillStyle = inspectionBands[group.band[p.id]][1];
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, radius * (0.68 + 0.66 * depth), 0, 2 * Math.PI);
+        ctx.fill();
+      }
     ctx.globalAlpha = 1;
     ctx.font = '600 11px system-ui, sans-serif';
+    function scaleBackdrop(x, y, w, h) {
+      ctx.fillStyle = 'rgba(255,255,255,.82)';
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 7);
+      ctx.fill();
+    }
     const ax = 37,
       ay = height - 33;
+    scaleBackdrop(6, height - 64, 62, 61);
     for (let i = 0; i < 3; i++) {
       if (Math.hypot(u[i], v[i]) < 0.15) continue;
       ctx.strokeStyle = ctx.fillStyle = ['#b52f44', '#087565', '#175dba'][i];
@@ -203,6 +364,7 @@ export function renderInspection(report) {
       power = 10 ** Math.floor(Math.log10(units));
     const step = (units >= 5 * power ? 5 : units >= 2 * power ? 2 : 1) * power;
     const edge = width - 15;
+    scaleBackdrop(edge - Math.max(58, step * k) - 9, height - 42, Math.max(58, step * k) + 17, 37);
     ctx.strokeStyle = ctx.fillStyle = '#365570';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
@@ -224,15 +386,30 @@ export function renderInspection(report) {
       ctx.lineTo(x, y + 10);
       ctx.lineTo(x - 10, y);
       ctx.closePath();
-      ctx.fillStyle = site.status === 'within' ? '#087565' : site.status === 'outside' ? '#b02148' : '#9a5707';
+      ctx.fillStyle =
+        site.status === 'within' ? '#087565' : site.status === 'outside' ? '#b02148' : '#9a5707';
       ctx.fill();
       ctx.strokeStyle = 'white';
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.fillStyle = '#102942';
       ctx.textAlign = 'left';
-      ctx.fillText('К' + site.id, x + 12, y + 4);
-    } else if (marker) {
+      const label = site.label || 'К' + site.id,
+        len = ctx.measureText(label).width + 14;
+      const left = x + len + 14 > width ? x - len - 14 : x + 14;
+      scaleBackdrop(left, y - 12, len, 24);
+      ctx.fillStyle = '#102942';
+      ctx.fillText(label, left + 7, y + 4);
+    } else if (paintedFace && probe) {
+      ctx.beginPath();
+      ctx.arc(probe.x, probe.y, 7, 0, Math.PI * 2);
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.strokeStyle = '#102942';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else if (marker && (!paintedFace || showLabel)) {
       ctx.beginPath();
       ctx.arc(marker.x, marker.y, 9, 0, 2 * Math.PI);
       ctx.strokeStyle = 'white';
@@ -260,11 +437,16 @@ export function renderInspection(report) {
     get('Zoom').textContent = Math.round(scale * 100) + '%';
     get('Minus').disabled = scale <= 0.25;
     get('Plus').disabled = scale >= 12;
-    get('Visible').textContent =
-      (get('Excess').checked ? 'Превышения в кадре ' : 'В кадре ') +
-      number.format(projected.length) +
-      ' из ' +
-      number.format(visible);
+    get('Visible').textContent = face
+      ? paintedFace
+        ? painted.count
+          ? 'Карта · ' + (group === groups[0] ? 'работа' : 'эталон')
+          : 'Нет видимых точек'
+        : 'Строим карту…'
+      : (get('Excess').checked ? 'Превышения в кадре ' : 'В кадре ') +
+        number.format(projected.length) +
+        ' из ' +
+        number.format(visible);
   }
 
   function adjustZoom(factor, x = 0, y = 0) {
@@ -282,6 +464,7 @@ export function renderInspection(report) {
   }
   function select(index, focus = false, label = true) {
     site = null;
+    probe = null;
     get('Site').hidden = true;
     showLabel = label;
     rank = Math.min(visible - 1, Math.max(0, index));
@@ -321,7 +504,8 @@ export function renderInspection(report) {
     get('Forward').setAttribute('aria-pressed', String(i === 0));
     get('Reverse').setAttribute('aria-pressed', String(i === 1));
     get('Limit').textContent = precise.format(group.limit) + ' мм';
-    get('Percent').textContent = number.format(Math.round((group.excess * 10000) / group.rows.length) / 100) + ' %';
+    get('Percent').textContent =
+      number.format(Math.round((group.excess * 10000) / group.rows.length) / 100) + ' %';
     get('Count').textContent = number.format(group.excess) + ' из ' + number.format(group.rows.length);
     get('Excess').disabled = !group.excess;
     if (!group.excess) get('Excess').checked = false;
@@ -357,6 +541,27 @@ export function renderInspection(report) {
     const box = canvas.getBoundingClientRect(),
       x = clientX - box.left,
       y = clientY - box.top;
+    if (face && painted && painted.key === queued?.key) {
+      const { view, depth, distance, key } = painted;
+      const i = Math.floor((y / height) * view.height) * view.width + Math.floor((x / width) * view.width);
+      if (Number.isFinite(distance[i])) {
+        site = null;
+        get('Site').hidden = true;
+        probe = { key, x, y };
+        showLabel = false;
+        const p = heatPoint(view, depth[i], i);
+        get('Probe').textContent =
+          'XYZ ' +
+          p.map(format).join(' / ') +
+          ' мм · Δ ' +
+          format(distance[i]) +
+          ' мм · ' +
+          (distance[i] <= group.limit ? 'в допуске' : 'вне допуска');
+        get('Probe').title = distance[i] + ' мм';
+        requestDraw();
+      }
+      return;
+    }
     let nearest,
       distance = 12;
     for (const q of projected) {
@@ -411,7 +616,8 @@ export function renderInspection(report) {
   on(canvas, 'pointerup', (e) => {
     if (pointers.delete(e.pointerId) && !dragged) pick(e.clientX, e.clientY);
   });
-  for (const type of ['pointercancel', 'lostpointercapture']) on(canvas, type, (e) => pointers.delete(e.pointerId));
+  for (const type of ['pointercancel', 'lostpointercapture'])
+    on(canvas, type, (e) => pointers.delete(e.pointerId));
   on(
     canvas,
     'wheel',
@@ -429,7 +635,9 @@ export function renderInspection(report) {
   );
   on(canvas, 'keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const move = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] }[e.key];
+    const move = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] }[
+      e.key
+    ];
     if (move) rotate(...move);
     else if (e.key === 'Home') setView(initial);
     else if (['+', '=', '-'].includes(e.key)) adjustZoom(e.key === '-' ? 0.8 : 1.25);
@@ -447,10 +655,41 @@ export function renderInspection(report) {
   on(get('Minus'), 'click', () => adjustZoom(0.8));
   on(get('Reset'), 'click', () => {
     site = null;
+    probe = null;
     get('Site').hidden = true;
     setView(initial);
   });
   on(get('ClearSite'), 'click', () => select(rank, true));
+  on(window, 'reverse-lab-focus', ({ detail }) => {
+    if (!detail?.center?.every(Number.isFinite) || !detail.normal?.every(Number.isFinite)) return;
+    if (geometry) mode(true);
+    get('Excess').checked = false;
+    switchTo(0);
+    const [nx, ny, nz] = detail.normal;
+    const a = Math.hypot(nx, ny);
+    yaw = a < 1e-8 ? 0 : Math.atan2(nx, -ny);
+    pitch = Math.atan2(nz, a) * 0.88;
+    for (const b of buttons) b.setAttribute('aria-pressed', 'false');
+    dx = dy = 0;
+    scale = 1;
+    refit();
+    const [u, v] = basis();
+    scale = Math.min(12, Math.max(1, Math.min(width, height) / Math.max(1e-10, 4.2 * fit * detail.radius)));
+    const pos = (axis) =>
+      axis.reduce((sum, n, i) => sum + n * (detail.center[i] - center[i]), 0) * fit * scale;
+    dx = -pos(u);
+    dy = pos(v);
+    site = { xyz: detail.center, label: detail.label, status: 'review' };
+    get('Site').hidden = false;
+    get('SiteValue').textContent =
+      detail.label +
+      ' · центр в мм ' +
+      site.xyz.map(format).join(' / ') +
+      '. Метка показывает положение элемента.';
+    requestDraw();
+    root.scrollIntoView({ block: 'start' });
+    canvas.focus({ preventScroll: true });
+  });
   const controls = document.getElementById('controlRows');
   if (controls && data.control_sites)
     on(controls, 'click', (e) => {
@@ -458,6 +697,7 @@ export function renderInspection(report) {
       if (!button) return;
       site = data.control_sites.rows[Number(button.dataset.site) - 1];
       if (!site) return;
+      probe = null;
       get('Site').hidden = false;
       get('SiteValue').textContent =
         'К' +
@@ -486,10 +726,13 @@ export function renderInspection(report) {
   observer?.observe(canvas);
   if (!observer) on(window, 'resize', refit);
   get('Excess').checked = false;
+  mode(face);
   setView(initial);
-  switchTo(data.reference_to_source.within < data.source_to_reference.within ? 1 : 0);
+  switchTo(!report.cad && data.reference_to_source.within < data.source_to_reference.within ? 1 : 0);
   disposeInspection = () => {
     abort.abort();
+    clearTimeout(timer);
+    heatWorker?.terminate();
     observer?.disconnect();
     cancelAnimationFrame(frame);
     ctx.clearRect(0, 0, width, height);

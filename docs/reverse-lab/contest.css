@@ -1,0 +1,293 @@
+/* Compact expert controls and a separate, printable jury document. */
+#inspectionNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 14px 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+#inspectionNav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #9fc4bd;
+}
+#inspectionNav a:hover {
+  color: var(--ink);
+}
+#cadInfo {
+  padding: 10px 14px;
+  background: #eff5fa;
+  color: #26435a;
+  font-size: 13px;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+#cadInfo small {
+  display: block;
+  color: var(--sub);
+  margin-top: 5px;
+  font-size: 12px;
+}
+#inspection .ins-head {
+  gap: 8px;
+}
+#inspection #insCSV {
+  margin-left: 0;
+}
+#inspection #insSave {
+  margin-left: auto;
+}
+#inspection #insProbe {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  display: block;
+}
+#inspection #insCanvas {
+  min-height: clamp(335px, 36vw, 500px);
+}
+#inspectionNav a:focus-visible,
+#contest :focus-visible {
+  outline: 3px solid #3882db;
+  outline-offset: 2px;
+}
+#contest {
+  container: jury / inline-size;
+  border-top: 1px solid var(--line);
+  margin: 18px 0 28px;
+  padding-top: 18px;
+}
+#contest header,
+.jury-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+#juryStats {
+  display: block;
+  margin-top: 6px;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+#juryStage {
+  border-radius: 8px;
+  background: #fff2d6;
+  color: #81500d;
+  padding: 6px 10px;
+}
+#juryStage[data-final='true'] {
+  background: var(--soft);
+  color: var(--green);
+}
+.jury-tools {
+  margin: 10px 0;
+}
+.jury-tools label {
+  flex: 1 1 190px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sub);
+}
+#contest input:not([type='file']),
+#contest select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px;
+  border: 1px solid #c6d3dc;
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  font-size: 13px;
+}
+#contest label :is(input, select) {
+  margin-top: 4px;
+}
+#juryList {
+  border-block: 1px solid var(--line);
+  margin: 16px 0;
+  max-height: 62vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#juryList article {
+  display: grid;
+  grid-template-columns: 30px 66px 85px minmax(125px, 1fr) minmax(295px, 1.25fr);
+  gap: 10px;
+  align-items: center;
+  padding: 11px 8px;
+  font-variant-numeric: tabular-nums;
+}
+#juryList article + article {
+  border-top: 1px solid var(--line);
+}
+#juryList article:focus-within {
+  background: #f1f7fc;
+}
+#juryList article > span {
+  line-height: 1.45;
+  color: #84500b;
+  font-size: 12px;
+}
+#juryList article > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 143px;
+  gap: 7px;
+}
+#juryList article > strong {
+  font-size: 16px;
+  color: var(--green);
+}
+#juryList article[data-decision='accept'] select {
+  background: #e8f6f2;
+  color: #075b50;
+  border-color: #afd8c9;
+  font-weight: 600;
+}
+#juryList article[data-decision='exclude'] select {
+  background: #f8eaea;
+  color: #972d30;
+}
+#juryList button {
+  padding-inline: 6px;
+  color: var(--green);
+}
+#juryList button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+#juryHint:not(:empty) {
+  font-weight: 600;
+  color: #824909;
+  background: #fff5de;
+  padding: 8px;
+  border-radius: 7px;
+}
+.jury-import {
+  position: relative;
+  overflow: hidden;
+}
+.jury-import:focus-within {
+  outline: 2px solid #3882db;
+}
+.jury-import input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+#contestPrint {
+  display: none;
+}
+@container jury (max-width:700px) {
+  #juryList article {
+    grid-template-columns: 28px 65px auto;
+    padding: 10px 3px;
+  }
+  #juryList article > span,
+  #juryList article > div {
+    grid-column: 1/-1;
+  }
+  #juryList article > div {
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  }
+}
+@container inspection (max-width:920px) {
+  #inspection .ins-head h3 {
+    width: 100%;
+  }
+}
+@container inspection (max-width:580px) {
+  #inspection #insCanvas {
+    min-height: clamp(230px, 82cqi, 360px);
+  }
+  #inspection .ins-head {
+    display: flex;
+  }
+  #inspection #insSave {
+    margin: 0;
+  }
+  #inspection :is(#insCSV, #insSave) {
+    flex: auto;
+  }
+  #inspection #insProbe {
+    font-size: 11px;
+  }
+}
+@media print {
+  #inspectionNav,
+  #inspection #insSave,
+  #inspection #insProbe {
+    display: none;
+  }
+  #inspection #insCanvas {
+    min-height: 280px;
+  }
+  body.printing-contest > *:not(#contestPrint) {
+    display: none !important;
+  }
+  body.printing-contest #contestPrint {
+    display: block;
+    color: #111;
+    overflow-wrap: anywhere;
+    font-size: 10pt;
+  }
+  #contestPrint h1 {
+    font-size: 17pt;
+  }
+  #contestPrint h2,
+  #contestPrint h3 {
+    font-size: 13pt;
+    margin: 12pt 0;
+  }
+  #contestPrint p {
+    margin: 5pt 0;
+    font-size: 9pt;
+  }
+  #contestPrint table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 12pt 0;
+  }
+  #contestPrint :is(td, th) {
+    border: 1px solid #adb8c0;
+    padding: 5pt;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  #contestPrint :is(td, th):not(:last-child) {
+    white-space: nowrap;
+  }
+  #contestPrint tr {
+    break-inside: avoid;
+  }
+  #contestPrint th {
+    background: #edf4f6;
+  }
+}
+
+#contestLink {
+  cursor: pointer;
+  text-decoration: none;
+}
+#trainingSeries {
+  background: #e8f6f2;
+  color: #144d46;
+  padding: 12px;
+  border-radius: 8px;
+}
+#trainingSeries a {
+  color: var(--green);
+  font-weight: 600;
+  white-space: normal;
+}

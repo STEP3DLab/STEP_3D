@@ -12,25 +12,39 @@ For skills competitions, technical colleges, training centers, engineering teams
 
 [О платформе / About Reverse Lab](https://step3dlab.github.io/STEP_3D/reverse-lab/about.html)
 
-## Быстрый старт · 0.15
+## Рабочее место эксперта · 0.16
 
-[Сравнение двух STL](https://step3dlab.github.io/STEP_3D/reverse-lab/) · [Свои файлы](https://step3dlab.github.io/STEP_3D/reverse-lab/?start=empty) · [Пример с пропущенным выступом](https://step3dlab.github.io/STEP_3D/reverse-lab/?start=tab) · [Скан GigaBot](https://step3dlab.github.io/STEP_3D/reverse-lab/?start=giga)
+[Учебная ведомость на четыре работы](https://step3dlab.github.io/STEP_3D/reverse-lab/?start=contest) · [Кронштейн с автосовмещением](https://step3dlab.github.io/STEP_3D/reverse-lab/?start=icp) · [Отверстия на пластине STEP](https://step3dlab.github.io/STEP_3D/reverse-lab/?start=step)
 
-- Для сравнения пары STL загрузите работу и эталон, укажите единицы, задайте порог в миллиметрах. Подтвердите совпадение систем координат или укажите реперы. При отсутствии эталона доступна диагностика одной сетки.
-- Два направления отвечают на разные вопросы. «Работа → CAD» показывает, насколько выборка на работе близка к эталону. «CAD → работа» помогает увидеть пропуски на работе. В каждой выборке 4 096 точек. Числа рядом со шкалами обозначают долю точек в допуске. Цвет на карте зависит от отношения расстояния к порогу.
-- Для проверки конкретной детали откройте «Подготовить эталон», укажите точки вручную на гранях CAD или доверьте распределение программе. Нажмите «Привязать точки к заданию». Можно также загрузить собственный файл CSV с заголовком `x,y,z` или PLY в системе координат CAD.
-- При сравнении STL программа вычисляет расстояние от каждой такой точки до обеих сеток. Если расстояние до CAD превышает радиус контроля, точку нужно проверить. Для остальных программа сравнивает расстояние до работы с порогом. Нажмите на номер в таблице, чтобы увидеть положение точки на карте. Контрольные точки не меняют баллы выборки.
-- В примере «Пропущенный выступ» обе выборки дают 100 % при допуске 0,15 мм. У работы отсутствует выступ площадью 0,5 мм². Точка №1 показывает 1 мм до работы и 0 мм до CAD. Это ограничение дискретной выборки. Проверка отдельной точки также не гарантирует соответствие окружающей поверхности.
+### До конкурса
 
-### Как проверить серию работ
+1. Откройте «Свои файлы» и выберите эталон STL или STEP/STP. При импорте STEP программа читает единицы и переводит координаты в миллиметры. Для STL единицы выбирает эксперт.
+2. Установите порог и при необходимости назначьте контрольные точки. Проверьте детали, образмерьте критические зоны в САПР и согласуйте метод совмещения. Функциональные базы могут требовать реперов или исходных координат.
+3. Откройте «Критерии задания», выберите шаблон, уточните пороги и распределите 100 баллов. Привяжите эталон и зафиксируйте задание. Сохраните пакет, если он помещается в лимиты. Проведите пробный прогон на нескольких заранее проверенных моделях.
+4. Для проверки без интернета сохраните автономный HTML и откройте его до начала конкурса. Проверьте версию на всех рабочих местах. Все вычисления выполняются на устройстве.
 
-1. Загрузите эталон STL и укажите единицы. В «Критериях задания» выберите шаблон для облака или пары STL. Заполните все пороги, распределите 100 баллов и укажите критические условия.
-2. Если в задании для STL есть контрольные точки, включите их в задание и задайте радиус привязки. Привяжите выбранные файлы и зафиксируйте задание. Для передачи другому эксперту скачайте пакет задания. При повторном импорте проверьте настройки и зафиксируйте их снова.
-3. Откройте «Серия работ». Выберите до 50 уже совмещённых работ на один эталон, укажите общие единицы и подтвердите совмещение. Работы STL и облака PLY/CSV проверяются отдельными сериями. Совмещение по реперам доступно в одиночной проверке.
-4. Нажмите «Проверить серию». Программа обрабатывает файлы последовательно. Точные копии получают ссылку на первую работу, ошибки отдельного файла не останавливают серию. После остановки можно выгрузить обработанную часть с пометкой о незавершённой серии.
-5. Сохраните CSV или JSON. В них есть коды работ по порядку выбора и SHA-256, без имён файлов и геометрии. Сопоставление кода с именем доступно на экране до очистки. В режиме одной работы «Заключение эксперта» добавляет код, решение и комментарий в полный отчёт JSON и печать. Полный индивидуальный отчёт содержит имена файлов, координаты и геометрию. Сохраняйте его до смены данных.
+### На площадке
 
-Для работы без сети скачайте [автономную версию](https://step3dlab.github.io/STEP_3D/reverse-lab/offline.html) через меню приложения. Примеры, стили и вычислительный модуль встроены. Не открывайте исходный `index.html` через file://. Для исходников используйте локальный HTTP-сервер.
+- Откройте «Серия и рейтинг». В одной очереди до 50 работ. Для сеток и облаков используйте отдельные серии. STEP совмещается с STL в одной серии при единицах STL в мм.
+- Задайте исходное совмещение или ICP для всей серии. По коду работы открывается индивидуальная проверка с теми же порогами, исходными файлами и способом регистрации. Выберите строку измерения и «Показать на карте», чтобы найти отверстие, радиус или плоскость. Индивидуальное заключение входит в отчёт, решение о зачёте выставляется в ведомости.
+- Проверьте исходные результаты и внесите решения. Если есть предупреждения по размерам, контролям, совпадению сеток, точности триангуляции или ICP, укажите обоснование. При исключении работы без блокирующего условия также нужен комментарий. Критический провал, неизвестный балл, ошибка файла, неподтверждённое совмещение и точная копия блокируют зачёт. При несогласии с блокировкой проверьте исходные файлы и регламент.
+- Статус «Итоговая» появляется только после полной серии и решений по всем строкам при наличии зачтённых работ. Рейтинг сортирует по убыванию баллов, при равенстве места делятся по схеме 1, 1, 3. При остановке серии места не присваиваются. Это правило приложения, применимость к регламенту определяет жюри.
+- Выгрузите CSV ведомости и распечатайте её. Сохраните JSON решений до закрытия страницы. Для восстановления заново проверьте те же файлы в том же порядке с тем же заданием и импортируйте решения. Баллы берутся из повторного расчёта. Строки без хеша остаются на проверке. Подлинность автора решения контролирует организатор. Имена файлов в общей выгрузке отсутствуют, введённые экспертом поля сохраняются. Полный индивидуальный JSON может содержать геометрию и имена файлов.
+
+### Точность и ограничения
+
+| Проверка | Как читать результат |
+| --- | --- |
+| ICP | Жёсткое преобразование без масштаба и отражения. Поиск исходной ориентации, уточнение по расстояниям до граней и проверка на отложенной части той же работы. Неоднозначность, малая доля перекрытия и недостаток независимых направлений могут остановить проверку. Успешная сходимость не гарантирует верные базы. |
+| STEP | До 16 МБ, один замкнутый B-rep или поддерживаемое фасеточное тело. Плоскости, цилиндры, конусы, отдельные сферические и тороидальные элементы с поддерживаемыми границами. Для сборок, произвольных сплайнов и сложных обрезок экспортируйте STL с известной точностью. Ограничение сетки составляет 100 тысяч треугольников. Номинальная хорда дуг 0,001 мм не является гарантией для всей модели. В пакет включается исходный файл до 8 МБ. |
+| Цветовая карта | Для каждого видимого пикселя просматривается ближайшая грань второй модели. При повороте отображается быстрая выборка до окончания расчёта. Нажатие показывает координаты и абсолютное расстояние. Для обратной стороны измените ракурс. PNG сохраняет выбранную проекцию с легендой. |
+| Размеры | Сравниваются габариты, внутренние окружности, внешние радиусы, положения осей, длины стенок, межосевые расстояния и участки плоскостей по сетке. Круглый контур не доказывает сквозной проход. При неустойчивом соответствии или грубой дискретизации нужна проверка. У облака доступны размахи наблюдаемых точек. Изменённые после расчёта допуски отмечаются в индивидуальном отчёте. |
+| Баллы | В обе стороны используется по 4 096 фиксированных выборочных точек. Максимум выборки не ограничивает максимум по всей поверхности. Карта, отдельные размеры и контрольные точки помогают проверке и не изменяют замороженные баллы. При одинаковых координатах треугольников с разным порядком или заголовком приложение предупреждает эксперта. Совпадение геометрии само по себе не доказывает заимствование. |
+
+На контрольной пластине 80 × 60 × 10 мм отсутствует отверстие Ø8 в точке (29, 19) и центральный диаметр увеличен с 24 до 25 мм. В тесте `test-step.mjs` сопоставлены 8 192 расстояния с аналитическим расчётом. Максимальное расхождение на этой паре 0,000995 мм, классификация при пороге 0,15 мм совпала во всех случаях. В `test-step.py` 16 тел сравниваются с Open CASCADE. Эти результаты характеризуют контрольные примеры. Для конкретного конкурса нужна проверка на эталонах организатора.
+
+В учебной серии четыре варианта кронштейна получены умножением координаты Z на 1,01, 1,002, 1,025 и 0,999. Варианты, условия измерения и решения эксперта остаются разделены. Цель упражнения — проверить одинаковые места, переход к карте и восстановление решений до начала конкурса.
+
 
 ## Run
 Open the [public application](https://step3dlab.github.io/STEP_3D/reverse-lab/). The T-LESS mesh example opens automatically. Choose «Свои файлы» for STL/STL or PLY/CSV + STL, or add control-point data independently. Use a static HTTP server for local development (e.g. `python -m http.server 8000` from this folder). No API key, account or backend is needed; uploaded files are processed on the user's device.
@@ -43,6 +57,10 @@ python3 build-offline.py
 for suite in test*.mjs test*.cjs; do node "$suite" || exit 1; done
 # Optional end-to-end checks with Playwright for Python and Chromium installed
 python3 test-browser.py
+python3 test-contest.py
+python3 test-measurements.py
+# Additional independent solid checks require CadQuery 2.7
+python3 test-step.py
 ```
 
 The optional browser suite starts only a local HTTP server and also exercises the standalone application with network access disabled. Set CHROMIUM_PATH to use a specific local executable. Run the JS suites with modern Node.js (tested with Node 24).
@@ -77,18 +95,20 @@ Upload the participant/reconstructed STL in the scan slot and an optional refere
 Work with all 8,192 directed sample rows in the interactive map, export full precision CSV, or review up to 1,000 supplied points independently of the global samples. The optional rubric object `surface_sites` binds `reference_sha256`, `reference_mm_per_unit` and `radius_mm`. Its status is separate from the sampled score. A positive match verifies the inputs only. Each site is compared to the work at the active distance tolerance recorded in the report. Point evidence is distinct from area conformity. The optional binding does not change legacy rubric hashes. The local queue processes up to 50 aligned files in order against one frozen rubric and checks hashes and units. Exported batch results contain anonymous work codes and content hashes, which can still be matched to the original files.
 
 ## Roadmap
-Independent validation of registration and measurement uncertainty, region-based checks, STEP/B-Rep and parameter-rebuild tests.
+Independent validation of registration and measurement uncertainty, region-based checks, expanded spline and assembly support, and parameter-rebuild tests.
 
 ## Data attribution
+- Original bracket and plate teaching fixtures are distributed with the software under the MIT license. The `icp-source.json` and `plate-source.json` files specify the deliberate errors.
+- The STEP triangulation in `step.mjs` incorporates [Mapbox Earcut 3.0.2](https://github.com/mapbox/earcut/tree/v3.0.2) under the ISC license. Its copyright and full license text remain in that source and both generated bundles.
 - GigaBot N46 v1, TU Wien: Osman Bodur, Tanmay Badhan, Sri Sai Malik Karthikeya Varma Bhupathiraju, Yigit Salih Emecen, Friedrich Bleicher. [DOI 10.48436/7qe6e-wmw04](https://researchdata.tuwien.ac.at/records/7qe6e-wmw04), CC BY 4.0. Converted finite, cropped real point map using published estimated pose; supplied STL unchanged; CAD face centroids derived separately. See [provenance](example/gigabot-source.json).
 - T-LESS: T. Hodaň, P. Haluza, Š. Obdržálek, J. Matas, M. Lourakis, X. Zabulis, WACV 2017, [dataset](https://cmp.felk.cvut.cz/t-less/), CC BY 4.0. Reconstructed RGB-D mesh vertices converted to PLY and source CAD triangulation converted to STL. See [provenance](example/source.json).
 - Data license: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [example data attribution and scope](example/README.md).
 
 ## License
-Reverse Lab's original application code and associated software documentation are released under the [MIT License](LICENSE), SPDX: MIT. This license applies only to original Reverse Lab software in this directory (and the identical deployed mirror), not to third-party demo files, brand assets, trademarks, private research materials, or other projects in the repository. The demo datasets retain CC BY 4.0 attribution and license conditions. No trademark license is granted.
+Reverse Lab's original application code and associated software documentation are released under the [MIT License](LICENSE), SPDX: MIT. This license applies only to original Reverse Lab software in this directory (and the identical deployed mirror), not to third-party demo files, brand assets, trademarks, private research materials, or other projects in the repository. The third-party demo datasets retain CC BY 4.0 attribution and license conditions. No trademark license is granted.
 
 ## Limitations
-Visibility at a point is not area coverage; nearby measurements can be on a different face. Closest-point distances do not certify measurement uncertainty, signed surface error, CAD design intent or competence. Demo poses are estimated; no independent metrological validation was performed. No STEP support in the browser yet.
+Visibility at a point is not area coverage; nearby measurements can be on a different face. Closest-point distances do not certify measurement uncertainty, signed surface error, CAD design intent or competence. Demo poses are estimated; no independent metrological validation was performed. STEP import is limited to the supported single-solid analytic subset described above.
 
 ## Separate STL contest criteria (v0.14)
 

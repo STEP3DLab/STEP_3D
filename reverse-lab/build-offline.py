@@ -16,26 +16,30 @@ def replace_once(text, old, new, n=1):
         raise ValueError(f"Expected {n} occurrence(s) of {old[:80]!r}")
     return text.replace(old, new)
 
-core = strip_exports(read("core.mjs"))
+def module(name):
+    source = re.sub(r"^import .*?$", "", read(name + ".mjs"), flags=re.M)
+    return strip_exports(source)
+
+core = "\n".join(module(name) for name in ("step", "icp", "measurements", "core", "heatmap"))
 view = strip_exports(read("expert-table.mjs"))
-worker = core + "\n" + read("worker.mjs").split("\n", 1)[1]
+worker = core + "\n" + module("worker")
 write("worker.js", worker)
 html = read("index.html")
 version = re.search(r'<script type="module" src="\./app\.mjs\?v=([0-9]+)"></script>',html).group(1)
 app = read("app.mjs").split("\n", 1)[1]
-for name in ("workspace", "inspection", "batch"):
+for name in ("workspace", "inspection", "batch", "measurements", "contest"):
     pattern = rf'<link\s+rel="stylesheet"\s+href="\./{name}\.css\?v={version}"\s*/?>'
     tag = re.search(pattern, html)
     if not tag:
         raise ValueError(f"Missing stylesheet {name}")
     html = replace_once(html, tag.group(), "<style>\n" + read(name + ".css") + "\n</style>")
-for name in ("inspection", "batch"):
-    view += "\n" + strip_exports(read(name + ".mjs"))
+for name in ("inspection", "contest", "batch", "measurements-ui"):
+    view += "\n" + module(name)
 if not all(key in app for key in ("workerSource", "embeddedFiles", f"worker.js?v={version}")):
     raise ValueError("Offline hooks and worker version must match index.html")
 html = html.replace('href="./reverse-lab-mark.svg"', 'href="data:image/svg+xml;base64,' +
                     base64.b64encode((ROOT/"reverse-lab-mark.svg").read_bytes()).decode() + '"')
-assets={f"./example/{p.name}":base64.b64encode(p.read_bytes()).decode("ascii") for p in sorted((ROOT/"example").iterdir()) if p.suffix in {".json",".ply",".stl"}}
+assets={f"./example/{p.name}":base64.b64encode(p.read_bytes()).decode("ascii") for p in sorted((ROOT/"example").iterdir()) if p.suffix in {".json",".ply",".stl",".step"}}
 emit=lambda obj:json.dumps(obj,ensure_ascii=False).replace("</script","<\\/script")
 script = "const workerSource="+emit(worker)+";\nconst embeddedFiles="+emit(assets)+";\n"+core+"\n"+view+"\n"+app
 html=replace_once(html,f'<script type="module" src="./app.mjs?v={version}"></script>',"<script>\n"+script+"\n</script>")

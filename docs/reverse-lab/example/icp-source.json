@@ -1,0 +1,50 @@
+{
+  "source": "Reverse Lab · synthetic asymmetric mounting bracket, two deliberately changed dimensions",
+  "license": "MIT",
+  "units": "mm",
+  "cad_dimensions_mm": [
+    74,
+    43,
+    20
+  ],
+  "work_dimensions_in_cad_frame_mm": [
+    74,
+    43,
+    20.4
+  ],
+  "small_bore_diameter_mm": {
+    "cad": 8,
+    "work": 8.7
+  },
+  "large_bore_diameter_mm": 14,
+  "boss_radius_mm": 14,
+  "facets_per_circle": 48,
+  "work_from_cad": {
+    "rotation": [
+      [
+        0.38705874883622304,
+        -0.9196919328852564,
+        0.06597176316514991
+      ],
+      [
+        0.7935880396557846,
+        0.29584776098139265,
+        -0.531687996514484
+      ],
+      [
+        0.4694715627858908,
+        0.2581488929050013,
+        0.8443669823171058
+      ]
+    ],
+    "translation_mm": [
+      35,
+      -18,
+      80
+    ],
+    "order": "Extrinsic XYZ Euler angles 17, -28, 64 degrees then translation. Applied after dimensional changes."
+  },
+  "limitations": "Illustrative synthetic exercise. Distances are measured on triangles with float32 vertices, not ideal circles. Inverse rigid alignment does not remove either dimensional change.",
+  "cad_sha256": "b675b3e14eb939e2840e8e3faf44d3fb9d0bb97d6d55f58545ecee6d0e3defb4",
+  "work_sha256": "1ec903b4f713b4b6cac7ed09f954bc9c73d7dc48e624c9a4211ffdae6afdce1c"
+}

@@ -1,16 +1,19 @@
-import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint,makeAssignmentPackage,readAssignmentPackage} from './core.mjs?v=150'; import {expertPageView} from './expert-table.mjs?v=150'; import {renderInspection} from './inspection.mjs?v=150'; import {mountBatch} from './batch.mjs?v=150';
-
+import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint,makeAssignmentPackage,readAssignmentPackage} from './core.mjs?v=160'; import {expertPageView} from './expert-table.mjs?v=160'; import {renderInspection} from './inspection.mjs?v=160'; import {mountBatch} from './batch.mjs?v=160'; import {renderMeasurements} from './measurements-ui.mjs?v=160';
 const el = (id) => document.getElementById(id);
 const formatter = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 4 });
 const fmt = (x) =>
-  x == null ? '—' : x !== 0 && Math.abs(x) < 0.0001 ? x.toExponential(3).replace('.', ',') : formatter.format(x);
+  x == null
+    ? '—'
+    : x !== 0 && Math.abs(x) < 0.0001
+      ? x.toExponential(3).replace('.', ',')
+      : formatter.format(x);
 const percent = (x) => fmt(Math.round(x * 10000) / 100) + ' %';
 const preciseDistance = (x) => (x > 0 && x < 0.0001 ? '<0,0001' : fmt(x));
 
 const fmtResidual = (n) => (n > 0 && n < 0.0001 ? '<0,0001' : fmt(n));
 const bytes = (n) => (n < 1024 ? n + ' Б' : n < 1048576 ? fmt(n / 1024) + ' КБ' : fmt(n / 1048576) + ' МБ');
 const fileIds = ['scan', 'mesh', 'ref'];
-const initialText = { scan: 'Выбрать работу', mesh: 'Выбрать STL', ref: 'Выбрать точки' };
+const initialText = { scan: 'Выбрать работу', mesh: 'Выбрать эталон', ref: 'Выбрать точки' };
 const selectIds = ['scale', 'meshScale', 'refScale', 'tol', 'radius', 'aligned'];
 const planes = { XY: [0, 1], XZ: [0, 2], YZ: [1, 2] };
 const reducedMotion = () =>
@@ -46,6 +49,7 @@ let builtIn = {},
   orbitDrag = null;
 const selected = (id) => el(id).files?.[0] ?? builtIn[id];
 function clearExample() {
+  el('icp').checked = false;
   markExample(null);
   builtIn = {};
   exampleReady = false;
@@ -459,6 +463,30 @@ function renderRegistration(reg) {
   if (!reg) return;
   const ok = reg.status === 'OK',
     s = el('regStatus');
+  const icp = reg.method === 'rigid_icp';
+  text('regTitle', icp ? 'Автосовмещение ICP' : 'Совмещение по реперам');
+  text('regDetail', icp ? 'Преобразование и параметры расчёта' : 'Остатки отдельных реперов');
+  if (icp) {
+    s.className = ok ? 'reg-ok' : 'uncertain';
+    s.textContent = ok ? 'Проверьте ориентацию' : 'Сравнение остановлено';
+    metrics('regMetrics', [
+      ['RMS до', fmtResidual(reg.before_rms_mm) + ' мм'],
+      ['RMS после', fmtResidual(reg.after_rms_mm) + ' мм'],
+      ['Итераций', fmt(reg.iterations)],
+      [
+        'В пределах ' + fmt(reg.capture_mm) + ' мм',
+        Number.isFinite(reg.inlier_fraction) ? percent(reg.inlier_fraction) : '—',
+      ],
+    ]);
+    text(
+      'regInterpret',
+      [reg.reason, 'RMS по отложенным точкам. Для симметричных деталей проверьте положение отверстий и баз.']
+        .filter(Boolean)
+        .join(' ')
+    );
+    text('regResid', JSON.stringify(reg, null, 2));
+    return;
+  }
   s.textContent = ok ? 'В пределах порога' : reg.status === 'FAIL' ? 'Вне порога' : 'На границе порога';
   s.className = ok ? 'reg-ok' : 'uncertain';
   metrics('regMetrics', [
@@ -490,7 +518,7 @@ function renderTopology(r) {
   el('topologyPanel').hidden = !t;
   if (!t) return;
   metrics('topologyMetrics', [
-    ['Граней STL', fmt(t.triangles)],
+    ['Граней сетки', fmt(t.triangles)],
     ['Повторных граней', fmt(t.duplicate_faces)],
     ['Вырожденных граней', fmt(t.degenerate_faces)],
     ['Открытых ребер', fmt(t.boundary_edges)],
@@ -507,7 +535,7 @@ function renderTopology(r) {
   );
   text(
     'topologyNote',
-    'Диагностика эталонной сетки STL, не работа участника. Точное совпадение исходных координат, без ремонта; при подсчете ребер исключены повторные и вырожденные грани. Самопересечения и валидность твердого тела не проверены.' +
+    'Диагностика эталонной сетки, не работа участника. Точное совпадение исходных координат, без ремонта; при подсчете ребер исключены повторные и вырожденные грани. Самопересечения и валидность твердого тела не проверены.' +
       (r.mesh_invalid_for_distance
         ? ' ' +
           fmt(r.mesh_invalid_for_distance) +
@@ -523,7 +551,7 @@ function renderSourceSurface(r) {
   const t = r.source_topology,
     back = x.reference_to_source;
   metrics('sourceSurfaceMetrics', [
-    ['Граней исходной STL', fmt(t.triangles)],
+    ['Граней работы', fmt(t.triangles)],
     ['Открытых ребер', fmt(t.boundary_edges)],
     ['Неманифолдных ребер / вершин', fmt(t.nonmanifold_edges) + ' / ' + fmt(t.nonmanifold_vertices)],
     ['Конфликтов ориентации', fmt(t.orientation_conflicts)],
@@ -557,7 +585,7 @@ function renderSourceSurface(r) {
 }
 function render(r, name) {
   r.input_label = name;
-  r.software = { name: 'Reverse Lab', version: '0.15' };
+  r.software = { name: 'Reverse Lab', version: '0.16' };
   r.generated_at = new Date().toISOString();
   if (
     selected('scan')?.name === 'tab-panel.stl' &&
@@ -584,9 +612,20 @@ function render(r, name) {
   }
   const surface = r.scan_representation === 'stl_sampled_surface';
   el('scanPlotCard').hidden = false;
-  text('orbitTitle', surface ? '3D · Выборка STL и эталон' : '3D · Скан и CAD');
-  text('scanPlotTitle', surface ? 'Проекция выборки STL' : 'Проекция скана');
-  text('resultHeading', surface ? (r.comparison ? 'Сравнение двух STL' : 'Диагностика STL') : 'Проверка скана');
+  text('orbitTitle', surface ? '3D · Выборка и эталон' : '3D · Скан и CAD');
+  text('scanPlotTitle', surface ? 'Проекция выборки' : 'Проекция скана');
+  text(
+    'resultHeading',
+    surface
+      ? r.comparison
+        ? r.cad || r.work_cad
+          ? 'Сравнение моделей'
+          : 'Сравнение двух STL'
+        : r.work_cad
+          ? 'Диагностика STEP'
+          : 'Диагностика STL'
+      : 'Проверка скана'
+  );
   text('resultEyebrow', '03 · Отчёт');
   report = r;
   document.querySelector('.main').classList.add('has-result');
@@ -597,7 +636,7 @@ function render(r, name) {
   let data = [
     [surface ? 'Точек выборки' : 'Точек', fmt(surface ? r.sample_count : r.point_count)],
     [
-      surface ? 'Треугольников исходной STL' : 'Дубликатов',
+      surface ? 'Треугольников работы' : 'Дубликатов',
       fmt(surface ? r.source_topology.triangles : r.duplicate_count),
     ],
     ['Габарит X', fmt(r.span[0]) + ' ' + r.units],
@@ -630,18 +669,18 @@ function render(r, name) {
       ? (r.source?.geometry_comparison_blocked
           ? 'Совмещение не подтверждено; сравнение не выполнялось.'
           : r.comparison
-            ? 'Две направленные выборки по поверхности STL. Большая обратная ошибка может выявить геометрический пропуск, даже если исходная сетка близка к эталону. Ни один показатель не представляет наблюдаемость физического скана.'
-            : 'Диагностика исходной STL без эталона. Для сравнения загрузите вторую поверхность.') +
+            ? 'Две направленные выборки по поверхности сетки. Большая обратная ошибка может выявить геометрический пропуск, даже если исходная сетка близка к эталону. Ни один показатель не представляет наблюдаемость физического скана.'
+            : 'Диагностика сетки работы без эталона. Для сравнения загрузите вторую поверхность.') +
           ' Сеточные данные не оцениваются по критериям измеренного облака.'
       : r.source?.dataset === 'GigaBot N46 v1'
-        ? 'Суммарные отклонения измеренных точек от CAD STL после опубликованного оценочного совмещения. ' +
+        ? 'Суммарные отклонения измеренных точек от CAD после опубликованного оценочного совмещения. ' +
           (r.source.reference_independence?.startsWith('CAD triangle centroids')
             ? 'Контрольные точки — центры граней CAD, не независимый эталон и не процент всей поверхности.'
             : 'Наблюдаемость относится к выбранному контрольному набору, не ко всей площади поверхности.')
         : r.source?.geometry_comparison_blocked
-          ? 'Сравнение остановлено: остатки реперов не подтверждают совмещение. Диагностические сведения относятся к исходному скану.'
+          ? 'Сравнение остановлено. Совмещение не подтверждено. Диагностические сведения относятся к исходному скану.'
           : r.comparison
-            ? 'Односторонние расстояния до STL. Это диагностический показатель, не метрологически сертифицированный результат. Пропуски проверяются отдельно по эталонным точкам.'
+            ? 'Односторонние расстояния до CAD. Это диагностический показатель, не метрологически сертифицированный результат. Пропуски проверяются отдельно по эталонным точкам.'
             : 'Проверены структура и координаты скана. Без поверхности сравнения нельзя оценить отклонения от CAD.'
   );
   const c = r.comparison;
@@ -655,7 +694,7 @@ function render(r, name) {
       r.units +
       '). ' +
       (surface
-        ? 'Площадь исходной STL: ' +
+        ? 'Площадь сетки работы: ' +
           fmt(r.surface_comparison.source_sampling.area_mm2) +
           ' мм²; ' +
           fmt(r.sample_count) +
@@ -746,7 +785,7 @@ function renderCAD(r, name) {
       r.minimum.map(fmt).join(' / ') +
       ' … ' +
       r.maximum.map(fmt).join(' / ') +
-      ' мм. SHA-256 STL: ' +
+      ' мм. SHA-256 CAD: ' +
       r.source.mesh_sha256
   );
   text(
@@ -789,6 +828,7 @@ function busy(msg) {
 }
 function clearReport() {
   el('fixtureInfo').hidden = true;
+  el('returnBatch').hidden = true;
 
   if (typeof renderInspection === 'function') renderInspection(null);
   resetReview();
@@ -809,7 +849,7 @@ function clearReport() {
   el('sourceSurfacePanel').hidden = true;
 }
 function createAnalysisWorker() {
-  if (typeof workerSource === 'undefined') return new Worker('./worker.js?v=150');
+  if (typeof workerSource === 'undefined') return new Worker('./worker.js?v=160');
   const url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
   try {
     return new Worker(url);
@@ -833,6 +873,7 @@ async function exampleFile(path) {
 function begin(data, name) {
   stop();
   clearReport();
+  if (!data.cadOnly) data.includeMap = true;
   lastInput = data;
   if (!data.cadOnly) criteriaRunSeq = ++criteriaSeq;
   busy('Идёт расчёт на устройстве…');
@@ -860,10 +901,19 @@ function begin(data, name) {
   };
   w.postMessage(data);
 }
-let batchMesh, batchUnits;
+let batchMesh, batchUnits, batchReviewFile;
 function syncFiles() {
+  for (const [id, unit] of [
+    ['mesh', 'meshScale'],
+    ['scan', 'scale'],
+  ]) {
+    const auto = /\.(step|stp)$/i.test(selected(id)?.name ?? '');
+    el(unit).disabled = auto;
+    if (auto) el(unit).value = '1';
+    el(unit).title = auto ? 'Единицы прочитаны из STEP. Пересчёт в мм.' : '';
+  }
   if (batchMesh !== selected('mesh') || batchUnits !== el('meshScale').value) {
-    el('batchAligned').checked = false;
+    el('batchAligned').checked = el('batchICP').checked = false;
     batchMesh = selected('mesh');
     batchUnits = el('meshScale').value;
   }
@@ -898,7 +948,7 @@ function syncFiles() {
     ref = selected('ref');
   strong.textContent =
     !scan && mesh
-      ? 'Готов эталон STL'
+      ? 'Готов эталон CAD'
       : !scan
         ? 'Добавьте работу участника'
         : n === 1
@@ -941,9 +991,19 @@ for (const id of fileIds)
     changeInput();
   });
 for (const id of selectIds) el(id).addEventListener('change', () => changeInput('settings'));
+el('icp').addEventListener('change', () => {
+  if (el('icp').checked) {
+    el('aligned').checked = false;
+    el('regOptions').open = false;
+  }
+  changeInput('settings');
+});
+el('aligned').addEventListener('input', () => {
+  if (el('aligned').checked) el('icp').checked = false;
+});
 el('regTol').addEventListener('change', () => changeInput('settings'));
 el('regFile').addEventListener('change', () => {
-  if (el('regFile').files?.[0]) el('aligned').checked = false;
+  if (el('regFile').files?.[0]) el('aligned').checked = el('icp').checked = false;
   changeInput('settings');
 });
 el('regClear').onclick = () => {
@@ -1013,17 +1073,25 @@ el('run').onclick = async () => {
     refScale = Number(el('refScale').value),
     tol = Number(el('tol').value),
     radius = Number(el('radius').value),
-    aligned = el('aligned').checked;
+    aligned = el('aligned').checked,
+    icp = el('icp').checked;
   try {
-    if (!scan) throw Error('Выберите работу участника в формате STL, PLY или CSV.');
-    if (/\.stl$/i.test(scan.name) && ref && !mesh) throw Error('Для проверки точек на STL добавьте эталон CAD.');
-    if (/\.stl$/i.test(scan.name) && !scale) throw Error('Укажите единицы исходной STL.');
+    if (!scan) throw Error('Выберите работу в формате STL, STEP, PLY или CSV.');
+    if (icp && !mesh) throw Error('Для ICP загрузите эталон CAD.');
+    if ([scan, mesh].some((f) => f && /\.(step|stp)$/i.test(f.name) && f.size > 16 * 1048576))
+      throw Error('Размер STEP не должен превышать 16 МБ.');
+    if (icp && reg) throw Error('Для ICP удалите файл реперов или снимите флажок ICP.');
+    if (/\.(stl|step|stp)$/i.test(scan.name) && ref && !mesh)
+      throw Error('Для проверки точек на модели добавьте эталон CAD.');
+    if (/\.(stl|step|stp)$/i.test(scan.name) && !scale) throw Error('Укажите единицы исходной STL.');
     if ([scan, mesh, ref].some((f) => f && f.size > 67108864)) throw Error('Ограничение 64 МБ на файл.');
-    if ((mesh || ref) && ((!aligned && !reg) || !scale)) throw Error('Подтвердите совмещение и единицы скана.');
+    if ((mesh || ref) && ((!aligned && !reg && !icp) || !scale))
+      throw Error('Подтвердите совмещение и единицы скана.');
     if (reg && aligned) throw Error('Выберите один способ совмещения: реперы или готовое совмещение.');
     if (reg && (!scale || reg.size > 262144 || !(regTol >= 1e-6 && regTol <= 1e6)))
       throw Error('Реперы: укажите единицы скана, порог от 0,000001 до 1 000 000 мм и файл до 256 КБ.');
-    if (mesh && (!meshScale || !Number.isFinite(tol) || tol <= 0)) throw Error('Укажите единицы STL и порог.');
+    if (mesh && (!meshScale || !Number.isFinite(tol) || tol <= 0))
+      throw Error('Укажите единицы CAD и порог.');
     if (ref && (!refScale || !Number.isFinite(radius) || radius <= 0))
       throw Error('Укажите единицы эталонных точек и радиус.');
     busy('Читаю файлы…');
@@ -1045,10 +1113,14 @@ el('run').onclick = async () => {
         refScale,
         radius,
         registration: g,
+        icp,
         regTol,
         aligned,
       },
-      scan.name + (mesh ? ' + ' + mesh.name : '') + (ref ? ' + ' + ref.name : '') + (reg ? ' + ' + reg.name : '')
+      scan.name +
+        (mesh ? ' + ' + mesh.name : '') +
+        (ref ? ' + ' + ref.name : '') +
+        (reg ? ' + ' + reg.name : '')
     );
   } catch (e) {
     if (gen !== generation) return;
@@ -1063,9 +1135,9 @@ el('cadOnly').onclick = async () => {
     mesh = selected('mesh'),
     meshScale = Number(el('meshScale').value);
   try {
-    if (!mesh || ![1, 10, 1000].includes(meshScale)) throw Error('Выберите эталонный STL и его единицы.');
+    if (!mesh || ![1, 10, 1000].includes(meshScale)) throw Error('Выберите эталон CAD и его единицы.');
     if (mesh.size > 67108864) throw Error('Ограничение 64 МБ на файл.');
-    busy('Читаю эталонный STL…');
+    busy('Читаю эталон CAD…');
     const m = await mesh.arrayBuffer();
     if (gen !== generation) return;
     begin({ cadOnly: true, mesh: m, meshScale }, 'Эталон · ' + mesh.name + ' (без анализа скана)');
@@ -1078,7 +1150,7 @@ el('cadOnly').onclick = async () => {
 el('cadStart').onclick = () => {
   if (!selected('mesh') || !Number(el('meshScale').value)) {
     el('inputCard').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
-    state('Выберите эталон STL, укажите единицы и нажмите «Подготовить задание по STL».');
+    state('Выберите эталон CAD, укажите единицы и нажмите «Подготовить задание по CAD».');
     return;
   }
   el('cadOnly').onclick();
@@ -1096,7 +1168,10 @@ el('masked').onclick = () => {
 el('large').onclick = () => {
   clearExample();
   syncFiles();
-  begin({ demo: true, large: true }, 'Синтетический пример · 20 000 точек · 5 000 треугольников · порог 0,1 мм');
+  begin(
+    { demo: true, large: true },
+    'Синтетический пример · 20 000 точек · 5 000 треугольников · порог 0,1 мм'
+  );
 };
 el('regDemo').onclick = () => {
   clearExample();
@@ -1153,6 +1228,28 @@ async function fallback(data, name, gen) {
 syncFiles();
 currentStep('files');
 const examplesData = {
+  icp: {
+    title: 'Кронштейн · автосовмещение ICP',
+    paths: ['./example/icp-work.stl', './example/icp-cad.stl'],
+    description:
+      'Работа повёрнута и смещена. Проверьте отверстие Ø8,7 вместо Ø8 мм и высоту 20,4 вместо 20 мм.',
+    source: './about.html',
+    credit: 'Учебный пример Reverse Lab',
+    meta: './example/icp-source.json',
+    tol: 0.15,
+    radius: 0.15,
+  },
+  step: {
+    title: 'Пластина с отверстиями · STEP',
+    paths: ['./example/plate-work.step', './example/plate.step'],
+    description:
+      'В работе пропущено отверстие Ø8 мм, центральное увеличено с Ø24 до Ø25 мм. Сравните оба направления и проверьте размеры.',
+    source: './about.html',
+    credit: 'Учебный пример Reverse Lab',
+    meta: './example/plate-source.json',
+    tol: 0.15,
+    radius: 0.15,
+  },
   giga: {
     paths: ['./example/gigabot-scan.ply', './example/gigabot-cad.stl', './example/gigabot-sites.ply'],
     title: 'Тестовая деталь · GigaBot N46',
@@ -1203,8 +1300,25 @@ async function loadRealExample(auto = false, key = 'tlessSurface') {
     const files = await Promise.all(paths.map(exampleFile));
     if (gen !== generation) return;
     builtIn = { scan: files[0], mesh: files[1], ref: files[2] };
-    markExample({ giga: 'realDemo', tlessSurface: 'tlessSurfaceDemo', tless: 'tlessDemo' }[key]);
-    text('exampleScanLink', key === 'tlessSurface' ? 'Работа STL ↓' : 'Облако PLY ↓');
+    el('exampleLicense').hidden = ['icp', 'step'].includes(key);
+    markExample(
+      {
+        icp: 'icpDemo',
+        step: 'stepDemo',
+        giga: 'realDemo',
+        tlessSurface: 'tlessSurfaceDemo',
+        tless: 'tlessDemo',
+      }[key]
+    );
+    text('exampleCADLink', key === 'step' ? 'Эталон STEP ↓' : 'Эталон STL ↓');
+    text(
+      'exampleScanLink',
+      key === 'step'
+        ? 'Работа STEP ↓'
+        : ['tlessSurface', 'icp'].includes(key)
+          ? 'Работа STL ↓'
+          : 'Облако PLY ↓'
+    );
     el('exampleScanLink').download = files[0].name;
     el('exampleCADLink').download = files[1].name;
     document.querySelector('.shell').classList.remove('show-examples');
@@ -1226,7 +1340,8 @@ async function loadRealExample(auto = false, key = 'tlessSurface') {
     el('tol').value = info.tol;
     el('radius').value = info.radius;
     el('refScale').value = files[2] ? '1' : '';
-    el('aligned').checked = true;
+    el('icp').checked = key === 'icp';
+    el('aligned').checked = key !== 'icp';
     syncFiles();
     el('run').onclick();
   } catch (e) {
@@ -1241,6 +1356,8 @@ el('examplesToggle').onclick = () => {
   shell.classList.toggle('show-examples', open);
   el('examplesToggle').setAttribute('aria-expanded', String(open));
 };
+el('icpDemo').onclick = () => loadRealExample(false, 'icp');
+el('stepDemo').onclick = () => loadRealExample(false, 'step');
 el('realDemo').onclick = () => loadRealExample(false, 'giga');
 el('tlessDemo').onclick = () => loadRealExample(false, 'tless');
 el('tlessSurfaceDemo').onclick = () => loadRealExample(false, 'tlessSurface');
@@ -1272,7 +1389,11 @@ orbitCanvas.addEventListener('pointermove', (e) => {
   }
 });
 orbitCanvas.addEventListener('pointerup', (e) => {
-  if (orbitDrag && Math.hypot(e.clientX - orbitDrag[2], e.clientY - orbitDrag[3]) < 5 && expertMode === 'manual')
+  if (
+    orbitDrag &&
+    Math.hypot(e.clientX - orbitDrag[2], e.clientY - orbitDrag[3]) < 5 &&
+    expertMode === 'manual'
+  )
     pickPoint(e);
   orbitDrag = null;
 });
@@ -1338,10 +1459,11 @@ function refreshExpert() {
       ? 'Щёлкните по грани CAD, чтобы поставить точку. Перетаскивание и стрелки вращают модель. ' +
           expertPicks.length +
           '/100 точек. ' +
-          ((report?.mesh_triangles ?? report?.comparison?.triangles ?? 0) > (report?.mesh_preview?.length ?? 0)
-            ? 'Доступны только отображаемые грани; автоматический режим использует всю STL.'
+          ((report?.mesh_triangles ?? report?.comparison?.triangles ?? 0) >
+          (report?.mesh_preview?.length ?? 0)
+            ? 'Доступны только отображаемые грани; автоматический режим использует всю сетку.'
             : '')
-      : 'Точки автоматически распределяются по площади всей STL, независимо от ошибок. Можно изменить количество и радиус.'
+      : 'Точки автоматически распределяются по площади всей сетки, независимо от ошибок. Можно изменить количество и радиус.'
   );
 }
 function resetExpertTable() {
@@ -1363,7 +1485,8 @@ function invalidateExpert() {
   drawOrbit();
 }
 function changeExpertMode(mode) {
-  if (report?.scan_representation === 'stl_sampled_surface' || (!report?.comparison && !report?.cad_only)) return;
+  if (report?.scan_representation === 'stl_sampled_surface' || (!report?.comparison && !report?.cad_only))
+    return;
   expertMode = mode;
   expertPicks = [];
   expertLabels = [];
@@ -1465,7 +1588,9 @@ function showExpertRows() {
       el('expertStats').append(e);
     }
   }
-  let rows = manual ? expertPicks.map((p, i) => ({ xyz: p.xyz, ...r?.rows?.[i], id: i + 1 })) : (r?.rows ?? []);
+  let rows = manual
+    ? expertPicks.map((p, i) => ({ xyz: p.xyz, ...r?.rows?.[i], id: i + 1 }))
+    : (r?.rows ?? []);
   const view = expertPageView(rows, expertFilter, expertPage, 20);
   expertPage = view.page;
   el('expertFilter').value = view.filter;
@@ -1581,7 +1706,9 @@ function expertDone(r, serial) {
     r.unique_sites == null
       ? 'Расчёт недоступен: ' + r.reason
       : r.cad_only
-        ? 'Назначено ' + fmt(r.unique_sites) + ' контрольных точек. Привяжите их к заданию для проверки работы.'
+        ? 'Назначено ' +
+          fmt(r.unique_sites) +
+          ' контрольных точек. Привяжите их к заданию для проверки работы.'
         : 'Проверено ' + fmt(r.unique_sites) + ' контрольных точек.'
   );
   refreshExpert();
@@ -1846,7 +1973,9 @@ function renderCriteriaDraft() {
       make('Вес', w)
     );
     if (spec.setting)
-      row.append(make(spec.setting === 'radius_mm' ? 'Радиус, мм' : 'Порог, мм', input(spec.setting, 'number')));
+      row.append(
+        make(spec.setting === 'radius_mm' ? 'Радиус, мм' : 'Порог, мм', input(spec.setting, 'number'))
+      );
     else {
       let empty = document.createElement('span');
       row.append(empty);
@@ -1909,7 +2038,7 @@ async function bindCriteria() {
   if (!mesh && !ref) {
     el('criteriaMesh').value = '';
     el('criteriaRef').value = '';
-    criteriaMsg('Выберите эталонный STL или контрольные точки.');
+    criteriaMsg('Выберите эталон CAD или контрольные точки.');
     return;
   }
   try {
@@ -1950,7 +2079,12 @@ function setExampleRubric() {
   criteriaDraft = [
     { ...blankRule('rms'), limit: 1.5, weight: 30 },
     { ...blankRule('p95'), limit: 2, weight: 20 },
-    { ...blankRule('within'), limit: 80, weight: 30, distance_threshold_mm: report?.comparison?.threshold_mm ?? 1 },
+    {
+      ...blankRule('within'),
+      limit: 80,
+      weight: 30,
+      distance_threshold_mm: report?.comparison?.threshold_mm ?? 1,
+    },
     { ...blankRule('max'), limit: 3, weight: 20, critical: true },
   ];
   renderCriteriaDraft();
@@ -1959,13 +2093,19 @@ function setExampleRubric() {
 function setSurfaceRubric() {
   if (isRubricBusy()) return;
   el('includeSites').checked = !!selected('ref');
-  el('criteriaName').value = 'Демонстрационное задание: две сетки STL';
+  el('criteriaName').value = 'Демонстрационное задание · две модели';
   const t = Number(el('tol').value) || 1;
   criteriaDraft = [
     { ...blankRule('surface_forward_rms'), limit: 1.5, weight: 25 },
     { ...blankRule('surface_forward_within'), limit: 80, weight: 25, distance_threshold_mm: t },
     { ...blankRule('surface_reverse_rms'), limit: 1.5, weight: 25 },
-    { ...blankRule('surface_reverse_within'), limit: 80, weight: 25, distance_threshold_mm: t, critical: true },
+    {
+      ...blankRule('surface_reverse_within'),
+      limit: 80,
+      weight: 25,
+      distance_threshold_mm: t,
+      critical: true,
+    },
   ];
   renderCriteriaDraft();
   bindCriteria();
@@ -1978,7 +2118,7 @@ async function freezeCriteria() {
     const sha = await criteriaFingerprint(config);
     if (JSON.stringify(config) !== JSON.stringify(normalizeCriteria(rubricDraft())))
       throw Error('Критерии изменились. Повторите фиксацию.');
-    el('batchAligned').checked = false;
+    el('batchAligned').checked = el('batchICP').checked = false;
     criteriaFrozen = { config, sha, freezeSeq: criteriaSeq };
     el('criteriaName').value = config.name;
     criteriaDraft = config.rules.map((r) => ({ ...r }));
@@ -1999,7 +2139,7 @@ async function freezeCriteria() {
   }
 }
 function newRubric() {
-  el('batchAligned').checked = false;
+  el('batchAligned').checked = el('batchICP').checked = false;
   criteriaFrozen = null;
   criteriaMsg('Создан изменяемый черновик. Старый протокол не является новым заданием.');
   if (report) delete report.criteria_report;
@@ -2025,7 +2165,7 @@ function renderCriteriaOutcome() {
     : result.unknown
       ? 'Есть критерии без достаточных данных. Требуется экспертная проверка.'
       : result.critical_region_evidence
-        ? 'Баллы рассчитаны по выбранным метрикам STL.'
+        ? 'Баллы рассчитаны по выбранным метрикам поверхностей.'
         : 'Все критерии диагностически определены.';
   if (!result.fixed_before_analysis)
     state = 'Демонстрационный протокол: критерии зафиксированы после текущей проверки. ' + state;
@@ -2033,8 +2173,11 @@ function renderCriteriaOutcome() {
   text(
     'criteriaDisposition',
     state +
+      (result.registration_review ? ' Проверьте совмещение ICP по базам.' : '') +
       sites +
-      (result.critical_region_evidence ? ' Оценка выборки не подтверждает соответствие всей поверхности.' : '') +
+      (result.critical_region_evidence
+        ? ' Оценка выборки не подтверждает соответствие всей поверхности.'
+        : '') +
       ' Итог утверждает эксперт.'
   );
   const root = el('criteriaOutcomeRows');
@@ -2051,14 +2194,20 @@ function renderCriteriaOutcome() {
     td((r.op === 'max' ? '≤ ' : '≥ ') + fmt(r.limit) + ' ' + r.unit);
     td(
       r.interval
-        ? (r.interval[0] === r.interval[1] ? fmt(r.interval[0]) : r.interval.map(fmt).join('–')) + ' ' + r.unit
+        ? (r.interval[0] === r.interval[1] ? fmt(r.interval[0]) : r.interval.map(fmt).join('–')) +
+            ' ' +
+            r.unit
         : '—'
     );
     td(
       r.status === 'PASS' ? 'Выполнен' : r.status === 'FAIL' ? 'Не выполнен' : 'Не определён · ' + r.reason,
       r.status
     );
-    td(r.points[0] === r.points[1] ? fmt(r.points[0]) + ' / ' + r.weight : r.points.join('–') + ' / ' + r.weight);
+    td(
+      r.points[0] === r.points[1]
+        ? fmt(r.points[0]) + ' / ' + r.weight
+        : r.points.join('–') + ' / ' + r.weight
+    );
     root.append(row);
   }
   text(
@@ -2157,7 +2306,9 @@ async function exportPackage() {
     ]) {
       if (!needed) continue;
       if (!f || f.size > limit)
-        throw Error('Нужен связанный эталон в допустимом размере. Можно экспортировать только критерии JSON.');
+        throw Error(
+          'Нужен связанный эталон в допустимом размере. Можно экспортировать только критерии JSON.'
+        );
       files[kind] = { name: f.name, buffer: await f.arrayBuffer() };
     }
     const bundle = await makeAssignmentPackage(frozen.config, frozen.sha, files);
@@ -2319,14 +2470,57 @@ function arrangeResult(r) {
     if (paired) el('geometryMetrics').append(el('metrics'));
     else el('insight').after(el('metrics'));
   }
-  if (typeof renderInspection === 'function') renderInspection(r);
+  const geometry = r.map_geometry;
+  delete r.map_geometry;
+  if (typeof renderInspection === 'function') renderInspection(r, geometry, createAnalysisWorker);
+  if (typeof renderMeasurements === 'function') renderMeasurements(r.measurements);
+  el('toMap').hidden = !paired;
+  el('toDims').hidden = !r.measurements?.rows?.length;
+  el('inspectionNav').hidden = !paired && el('toDims').hidden;
+  el('toReview').onclick = () => (el('reviewPanel').open = true);
+  const cadInfo = el('cadInfo');
+  cadInfo.replaceChildren();
+  cadInfo.hidden = !(r.work_cad || r.cad);
+  for (const [label, cad] of [
+    ['Работа', r.work_cad],
+    ['Эталон', r.cad],
+  ]) {
+    if (!cad) continue;
+    const line = document.createElement('p');
+    line.textContent =
+      label +
+      ' · STEP' +
+      ' · ' +
+      cad.size_mm.map(fmt).join(' × ') +
+      ' мм · граней ' +
+      fmt(cad.faces) +
+      ' · плоских ' +
+      fmt(cad.planes) +
+      ' · цилиндрических ' +
+      fmt(cad.cylinders) +
+      ' · радиусы, мм ' +
+      (cad.radii_mm?.slice(0, 12).map(fmt).join(' / ') || '—');
+    cadInfo.append(line);
+  }
+  if (r.work_cad || r.cad) {
+    const note = document.createElement('small');
+    const chord = Math.max(r.work_cad?.chord_mm ?? 0, r.cad?.chord_mm ?? 0);
+    note.textContent =
+      'Расстояния по триангуляции. Заданный допуск хорды ' +
+      fmt(chord) +
+      ' мм. Единицы STEP приведены к мм.' +
+      (r.comparison?.threshold_mm <= 2 * chord
+        ? ' Порог близок к погрешности триангуляции. Проверьте в САПР.'
+        : '');
+    cadInfo.append(note);
+  }
   renderControls(sc?.control_sites);
   if (paired) {
     const count = fmt(sc.sample_count_per_direction);
     const title = exampleReady || r.source?.type?.startsWith('synthetic_') ? '' : r.input_label + ' · ';
     text(
       'name',
-      title + 'В допуске до ' + fmt(r.comparison.threshold_mm) + ' мм · по ' + count + ' точек на каждой сетке'
+      title + 'Порог ' + fmt(r.comparison.threshold_mm) + ' мм · по ' + count + ' точек на каждой сетке'
     );
   }
   text('sourceName', r.source?.dataset ?? (r.cad_only ? 'Подготовка эталона' : ''));
@@ -2345,6 +2539,20 @@ function arrangeResult(r) {
       .join('\n')
   );
   el('reviewPanel').hidden = !!r.cad_only;
+  if (batchReviewFile && selected('scan') === batchReviewFile && !r.cad_only) {
+    const id = batchReviewFile.name.split('.')[0];
+    el('reviewCode').value = id;
+    updateReview();
+    el('returnBatch').hidden = false;
+    el('returnBatch').textContent = 'К ведомости · ' + id;
+    el('returnBatch').onclick = () => {
+      el('criteriaCard').open = el('batchPanel').open = true;
+      (el('jury-' + id) || el('contest')).scrollIntoView({ block: 'center' });
+      el('jury-' + id)
+        ?.querySelector('select')
+        ?.focus({ preventScroll: true });
+    };
+  }
 }
 function renderControls(sites) {
   const box = el('controlSummary');
@@ -2352,7 +2560,9 @@ function renderControls(sites) {
   if (!sites) return;
   const flagged = sites.outside + sites.off_reference;
   box.classList.toggle('attention', flagged > 0);
-  const worst = sites.rows.filter((row) => row.status === 'outside').sort((a, b) => b.source_mm - a.source_mm)[0];
+  const worst = sites.rows
+    .filter((row) => row.status === 'outside')
+    .sort((a, b) => b.source_mm - a.source_mm)[0];
   let message = 'В допуске ' + fmt(sites.within) + ' из ' + fmt(sites.count) + '.';
   if (worst)
     message +=
@@ -2375,7 +2585,9 @@ function renderControls(sites) {
   el('controlDetails').open = flagged > 0 && sites.count <= 5;
   const labels = { outside: 'Вне допуска', within: 'В допуске', off_reference: 'Вне радиуса CAD' };
   const order = { outside: 0, off_reference: 1, within: 2 };
-  const rows = sites.rows.slice().sort((a, b) => order[a.status] - order[b.status] || b.source_mm - a.source_mm);
+  const rows = sites.rows
+    .slice()
+    .sort((a, b) => order[a.status] - order[b.status] || b.source_mm - a.source_mm);
   el('controlRows').replaceChildren(
     ...rows.map((p) => {
       const tr = document.createElement('tr');
@@ -2409,9 +2621,15 @@ el('controlCsv').onclick = () => {
     [
       'id,x_mm,y_mm,z_mm,reference_mm,source_mm,threshold_mm,reference_radius_mm,status',
       ...sites.rows.map((p) =>
-        [p.id, ...p.xyz, p.reference_mm, p.source_mm, sites.threshold_mm, sites.reference_radius_mm, p.status].join(
-          ','
-        )
+        [
+          p.id,
+          ...p.xyz,
+          p.reference_mm,
+          p.source_mm,
+          sites.threshold_mm,
+          sites.reference_radius_mm,
+          p.status,
+        ].join(',')
       ),
     ].join('\r\n') + '\r\n';
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -2449,7 +2667,8 @@ function updateReview() {
       .join('\n')
   );
 }
-for (const id of ['reviewCode', 'reviewDecision', 'reviewNote']) el(id).addEventListener('input', updateReview);
+for (const id of ['reviewCode', 'reviewDecision', 'reviewNote'])
+  el(id).addEventListener('input', updateReview);
 
 // Reproduce an unsampled 0.5 mm² tab with real STL and CSV inputs.
 function tabDemo() {
@@ -2496,6 +2715,62 @@ el('batchOpen').onclick = () => {
   el('batchPanel').open = true;
   el('batchPanel').scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
 };
+// Standalone training URL. A fresh tab uses only the public fixture,
+// freezes the example rubric and runs the same queue as uploaded entries.
+async function contestDemo() {
+  const gen = generation;
+  try {
+    busy('Готовлю учебную серию…');
+    const mesh = await exampleFile('./example/icp-cad.stl');
+    const reference = await mesh.arrayBuffer();
+    if (gen !== generation) return;
+    const queue = new DataTransfer();
+    for (const [i, factor] of [1.01, 1.002, 1.025, 0.999].entries()) {
+      const buf = reference.slice(0),
+        d = new DataView(buf);
+      for (let f = 0; f < d.getUint32(80, true); f++)
+        for (let v = 0; v < 3; v++) {
+          const index = 84 + 50 * f + 12 + 12 * v + 8;
+          d.setFloat32(index, d.getFloat32(index, true) * factor, true);
+        }
+      queue.items.add(new File([buf], 'training-' + (i + 1) + '.stl'));
+    }
+    builtIn = { mesh };
+    el('meshScale').value = '1';
+    el('tol').value = '0.15';
+    syncFiles();
+    el('criteriaName').value = 'Учебная серия · кронштейн';
+    criteriaDraft = [
+      'surface_forward_rms',
+      'surface_forward_within',
+      'surface_reverse_rms',
+      'surface_reverse_within',
+    ].map((metric) => ({
+      ...blankRule(metric),
+      limit: metric.endsWith('_rms') ? 0.12 : 96,
+      distance_threshold_mm: 0.15,
+    }));
+    renderCriteriaDraft();
+    if (!(await bindCriteria()) || gen !== generation) throw Error('Не удалось привязать учебную модель.');
+    await freezeCriteria();
+    if (gen !== generation) return;
+    if (!criteriaFrozen) throw Error('Проверьте критерии.');
+    stop();
+    state();
+    el('batchFiles').files = queue.files;
+    el('batchFiles').dispatchEvent(new Event('change'));
+    el('batchScale').value = '1';
+    el('batchAligned').checked = true;
+    el('trainingSeries').hidden = false;
+    el('batchOpen').onclick();
+    await el('batchStart').onclick();
+  } catch (e) {
+    if (gen === generation) {
+      stop();
+      state(e.message, 'warn');
+    }
+  }
+}
 if (typeof window !== 'undefined') {
   let restore = [];
   window.addEventListener('beforeprint', () => {
@@ -2531,7 +2806,10 @@ if (typeof window !== 'undefined') {
       e.preventDefault();
       card.classList.remove('drag');
       const files = e.dataTransfer.files;
-      if (files.length !== 1 || !input.accept.split(',').some((ext) => files[0].name.toLowerCase().endsWith(ext))) {
+      if (
+        files.length !== 1 ||
+        !input.accept.split(',').some((ext) => files[0].name.toLowerCase().endsWith(ext))
+      ) {
         state('Перетащите один файл подходящего формата (' + input.accept + ').', 'warn');
         return;
       }
@@ -2556,13 +2834,48 @@ if (typeof window !== 'undefined') {
       tol: Number(el('tol').value),
       radius: Number(el('radius').value),
     }),
+    onReset() {
+      batchReviewFile = null;
+      el('returnBatch').hidden = true;
+    },
+    inspect(file, ctx, series, id) {
+      clearExample();
+      stop();
+      clearReport();
+      for (const field of fileIds) el(field).value = '';
+      const format = file.name.split('.').at(-1).toLowerCase();
+      builtIn = {
+        scan: new File([file], id + '.' + format),
+        mesh: ctx.mesh,
+        ref: series.reference_sha256 ? ctx.ref : null,
+      };
+      el('scale').value = String(series.scan_mm_per_unit);
+      el('meshScale').value = String(series.mesh_mm_per_unit);
+      el('refScale').value = String(series.reference_mm_per_unit ?? '');
+      el('tol').value = String(series.distance_threshold_mm);
+      el('radius').value = String(series.radius_mm ?? 0.15);
+      el('regFile').value = '';
+      el('icp').checked = series.alignment === 'icp_requires_review';
+      el('aligned').checked = !el('icp').checked;
+      syncFiles();
+      el('run').onclick();
+      batchReviewFile = builtIn.scan;
+      el('status').scrollIntoView({ block: 'center' });
+    },
     createWorker: createAnalysisWorker,
     evaluateCriteria,
     analyzeSubmission,
     criteriaFingerprint,
   });
+  const demoLink = new URL(location.href);
+  demoLink.search = '?start=contest';
+  demoLink.hash = '';
+  el('contestLink').href = demoLink.href;
+  demoLink.search = '?start=empty';
+  el('cleanContest').href = demoLink.href;
   const initial = new URLSearchParams(location.search).get('start');
-  if (initial === 'tab') tabDemo();
+  if (initial === 'contest') contestDemo();
+  else if (initial === 'tab') tabDemo();
   else if (initial !== 'empty')
     loadRealExample(true, Object.hasOwn(examplesData, initial) ? initial : 'tlessSurface');
 }

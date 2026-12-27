@@ -30,7 +30,7 @@
         "applicationCategory": "UtilitiesApplication",
         "applicationSubCategory": "Reverse engineering; 3D scan and CAD assessment",
         "operatingSystem": "Web browser",
-        "softwareVersion": "0.15",
+        "softwareVersion": "0.16",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "license": "https://github.com/STEP3DLab/STEP_3D/blob/main/reverse-lab/LICENSE",
@@ -38,12 +38,20 @@
       }
     </script>
     <link rel="icon" href="./reverse-lab-mark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./workspace.css?v=150" />
-    <link rel="stylesheet" href="./inspection.css?v=150" />
-    <link rel="stylesheet" href="./batch.css?v=150" />
+    <link rel="stylesheet" href="./workspace.css?v=160" />
+    <link rel="stylesheet" href="./inspection.css?v=160" />
+    <link rel="stylesheet" href="./batch.css?v=160" />
+    <link rel="stylesheet" href="./measurements.css?v=160" />
+    <link rel="stylesheet" href="./contest.css?v=160" />
   </head>
   <body>
-    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position: absolute" aria-hidden="true">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="0"
+      height="0"
+      style="position: absolute"
+      aria-hidden="true"
+    >
       <symbol id="i-cube" viewBox="0 0 24 24">
         <path d="M12 2.8 21 8v8l-9 5.2L3 16V8zM3 8l9 5 9-5M12 13v8M7.5 5.4 16.5 10.6" />
       </symbol>
@@ -94,7 +102,10 @@
           >
             <rect width="48" height="48" rx="12" fill="#18273e" />
             <g class="invader">
-              <path fill="#f3f6ff" d="M13 11h4V7h3v7h8V7h3v4h4v5h5v15h-5v5h-5v4h-5v-6h-2v6h-5v-4h-5v-5H8V16h5z" />
+              <path
+                fill="#f3f6ff"
+                d="M13 11h4V7h3v7h8V7h3v4h4v5h5v15h-5v5h-5v4h-5v-6h-2v6h-5v-4h-5v-5H8V16h5z"
+              />
               <path fill="#18273e" d="M14 19h20v10H14z" />
               <g class="eyes" fill="#6fe1c2">
                 <rect x="17" y="21" width="5" height="4" rx=".7" />
@@ -107,14 +118,20 @@
         </span>
         Reverse Lab
       </a>
-      <span class="version">0.15</span>
+      <span class="version">0.16</span>
       <div class="top-meta">
         <span class="local-badge">
           <span class="dot"></span>
           Файлы остаются на устройстве
         </span>
         <a href="./about.html" class="aboutLink">О платформе</a>
-        <button id="examplesToggle" type="button" class="ghost" aria-expanded="false" aria-controls="navigation">
+        <button
+          id="examplesToggle"
+          type="button"
+          class="ghost"
+          aria-expanded="false"
+          aria-controls="navigation"
+        >
           Меню
         </button>
         <button
@@ -160,13 +177,25 @@
             </button>
             <button id="batchOpen" type="button">
               <svg class="icon"><use href="#i-grid" /></svg>
-              Серия работ
+              Серия и рейтинг
             </button>
           </nav>
         </div>
         <div>
           <div class="eyebrow nav-label">Примеры</div>
           <div class="examples">
+            <a class="example" id="contestLink" target="_blank" rel="noopener">
+              <svg class="icon"><use href="#i-grid" /></svg>
+              <span><b>Ведомость ↗</b><small>4 учебные работы</small></span>
+            </a>
+            <button id="icpDemo" class="example" type="button">
+              <svg class="icon"><use href="#i-cube" /></svg>
+              <span><b>Кронштейн · ICP</b><small>Поворот и смещение</small></span>
+            </button>
+            <button id="stepDemo" class="example" type="button">
+              <svg class="icon"><use href="#i-target" /></svg>
+              <span><b>Пластина · STEP</b><small>Проверка отверстий</small></span>
+            </button>
             <button id="tlessSurfaceDemo" class="example" type="button">
               <svg class="icon"><use href="#i-cube" /></svg>
               <span>
@@ -233,7 +262,7 @@
           </div>
         </div>
         <div class="side-note">
-          <a id="offlineLink" href="./offline.html" download="Reverse-Lab-0.15.html">Скачать офлайн ↓</a>
+          <a id="offlineLink" href="./offline.html" download="Reverse-Lab-0.16.html">Скачать офлайн ↓</a>
           <a href="https://github.com/STEP3DLab/STEP_3D/tree/main/reverse-lab" target="_blank" rel="noopener">
             GitHub ↗
           </a>
@@ -242,7 +271,7 @@
       <main class="main" id="start">
         <div class="hero">
           <h1>Проверка 3D-моделей</h1>
-          <p>Сравните две STL или облако точек с CAD. Для подготовки задания достаточно эталонной модели.</p>
+          <p>Сравните две модели или скан с эталоном. Для подготовки задания загрузите только эталон.</p>
         </div>
         <section class="real-banner" id="exampleBanner" hidden>
           <details>
@@ -261,7 +290,13 @@
               >
                 Источник
               </a>
-              <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
+              <a
+                id="exampleLicense"
+                href="https://creativecommons.org/licenses/by/4.0/"
+                target="_blank"
+                rel="noopener"
+                >CC BY 4.0</a
+              >
               <a id="exampleScanLink" download>Скан ↓</a>
               <a id="exampleCADLink" download>Эталон STL ↓</a>
               <a id="exampleMetaLink" target="_blank" rel="noopener">Подготовка данных</a>
@@ -289,15 +324,15 @@
                   <small>Скан или модель</small>
                 </div>
               </div>
-              <p class="file-meta">PLY / CSV · до 2 млн точек; STL · до 100 тыс. граней</p>
+              <p class="file-meta">STL / STEP / STP или облако PLY / CSV</p>
               <label class="file-upload" for="scan">
                 <svg class="icon"><use href="#i-upload" /></svg>
                 <span data-upload-text="scan">Выбрать скан</span>
                 <input
                   id="scan"
                   type="file"
-                  accept=".ply,.csv,.stl"
-                  aria-label="Скан или модель участника · PLY / CSV / STL"
+                  accept=".ply,.csv,.stl,.step,.stp"
+                  aria-label="Скан или модель участника · PLY / CSV / STL / STEP"
                 />
               </label>
               <div class="file-details">
@@ -324,11 +359,16 @@
                   <small>Для задания и сравнения</small>
                 </div>
               </div>
-              <p class="file-meta">STL · до 100 тыс. граней</p>
+              <p class="file-meta">STL / STEP / STP · до 100 тыс. треугольников</p>
               <label class="file-upload" for="mesh">
                 <svg class="icon"><use href="#i-upload" /></svg>
-                <span data-upload-text="mesh">Выбрать STL</span>
-                <input id="mesh" type="file" accept=".stl" aria-label="Поверхность сравнения · STL" />
+                <span data-upload-text="mesh">Выбрать эталон</span>
+                <input
+                  id="mesh"
+                  type="file"
+                  accept=".stl,.step,.stp"
+                  aria-label="Поверхность сравнения · STL / STEP"
+                />
               </label>
               <div class="file-details">
                 <span class="file-name" data-name="mesh">Файл не выбран</span>
@@ -354,7 +394,7 @@
                   <small>Необязательно</small>
                 </div>
               </div>
-              <p class="file-meta">CSV / PLY · до 1 000 для STL или 100 тыс. для облака</p>
+              <p class="file-meta">CSV / PLY · до 1 000 для моделей или 100 тыс. для облака</p>
               <label class="file-upload" for="ref">
                 <svg class="icon"><use href="#i-upload" /></svg>
                 <span data-upload-text="ref">Выбрать эталон</span>
@@ -378,7 +418,8 @@
           <div class="help-strip">
             <svg class="icon"><use href="#i-info" /></svg>
             <span>
-              До 64 МБ на файл. STL — треугольная поверхность, а не параметрический CAD.
+              STEP до 16 МБ, одна замкнутая деталь B-rep. Единицы переводятся в мм. Для сложных поверхностей и
+              сборок используйте STL. Другие файлы до 64 МБ.
               <a href="#methods" style="text-decoration: underline">Ограничения и форматы</a>
             </span>
           </div>
@@ -402,7 +443,10 @@
             <div class="setting">
               <label for="radius">Радиус контроля, мм</label>
               <input id="radius" type="number" min="0.000001" step="any" value="0.15" />
-              <small>Для облака ищем соседнюю точку. Для пары STL проверяем близость заданной точки к CAD.</small>
+              <small
+                >Для облака ищем соседнюю точку. Для пары моделей проверяем близость заданной точки к
+                CAD.</small
+              >
             </div>
           </div>
           <div class="alignment">
@@ -412,6 +456,16 @@
               <small>Для заранее совмещённых данных. Это не доказательство точности регистрации.</small>
             </div>
           </div>
+          <div class="alignment icp-option">
+            <input id="icp" type="checkbox" />
+            <div>
+              <label for="icp">Совместить автоматически · ICP</label>
+              <small
+                >Поворот и перенос без изменения масштаба. Проверьте ориентацию симметричных деталей и
+                неполных сканов.</small
+              >
+            </div>
+          </div>
           <details class="registration-options" id="regOptions">
             <summary>
               <svg class="icon"><use href="#i-target" /></svg>
@@ -419,8 +473,8 @@
             </summary>
             <div class="reg-contents">
               <p class="muted">
-                Укажите соответствия в двух системах координат, в миллиметрах. Минимум 4 некомпланарных точки для
-                расчёта и 2 отдельные для проверки. Масштаб не подгоняется.
+                Укажите соответствия в двух системах координат, в миллиметрах. Минимум 4 некомпланарных точки
+                для расчёта и 2 отдельные для проверки. Масштаб не подгоняется.
               </p>
               <div class="settings-grid">
                 <div class="setting">
@@ -438,7 +492,9 @@
                 <div class="setting">
                   <label for="regTol">Порог проверки реперов, мм</label>
                   <input id="regTol" type="number" min="0.000001" step="any" value="0.1" />
-                  <small>Если расчётные или проверочные остатки превышают порог, сравнение не запускается.</small>
+                  <small
+                    >Если расчётные или проверочные остатки превышают порог, сравнение не запускается.</small
+                  >
                 </div>
               </div>
               <p class="reg-template">
@@ -454,7 +510,7 @@
             Выберите собственные файлы или готовый пример.
           </div>
           <div class="run-actions">
-            <button id="cadOnly" class="ghost" type="button">Подготовить задание по STL</button>
+            <button id="cadOnly" class="ghost" type="button">Подготовить задание по CAD</button>
             <button id="cancel" class="ghost" type="button" disabled hidden>Отменить</button>
             <button id="run" class="button" type="button">
               <svg class="icon"><use href="#i-play" /></svg>
@@ -478,6 +534,7 @@
               <p id="name" class="file-caption"></p>
             </div>
             <div class="result-actions">
+              <button type="button" class="button" id="returnBatch" hidden>К ведомости</button>
               <a class="ghost edit-link" href="#settingsCard">Параметры</a>
               <button id="download" class="ghost" type="button">
                 <svg class="icon"><use href="#i-download" /></svg>
@@ -522,13 +579,13 @@
           </section>
           <section class="registration-result" id="registrationPanel" hidden>
             <div class="reg-result-head">
-              <h3>Совмещение по реперам</h3>
+              <h3 id="regTitle">Совмещение по реперам</h3>
               <span id="regStatus" class="uncertain"></span>
             </div>
             <div id="regMetrics" class="metric-grid"></div>
             <p id="regInterpret" class="muted"></p>
             <details class="details">
-              <summary>Остатки отдельных реперов</summary>
+              <summary id="regDetail">Остатки отдельных реперов</summary>
               <pre id="regResid"></pre>
             </details>
           </section>
@@ -559,6 +616,12 @@
               <p id="controlNote" class="muted"></p>
             </details>
           </section>
+          <nav id="inspectionNav" aria-label="Разделы проверки" hidden>
+            <a href="#inspection" id="toMap">Карта отклонений</a>
+            <a href="#measurementsPanel" id="toDims">Размеры и элементы</a>
+            <a href="#reviewPanel" id="toReview">Заключение</a>
+          </nav>
+          <div id="cadInfo" hidden></div>
           <section id="inspection" hidden aria-labelledby="insTitle">
             <header class="ins-head">
               <h3 id="insTitle">Карта отклонений</h3>
@@ -566,8 +629,15 @@
                 <button type="button" id="insForward">Работа → CAD</button>
                 <button type="button" id="insReverse">CAD → работа</button>
               </div>
+              <div id="insModes" class="ins-switch" role="group" aria-label="Вид карты">
+                <button type="button" id="insFace">Поверхность</button
+                ><button type="button" id="insDots">Точки</button>
+              </div>
+              <button type="button" id="insSave" title="Снимок карты с легендой">PNG</button>
               <button type="button" id="insCSV" title="Оба направления целиком, независимо от фильтра">
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4" /></svg>
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4" />
+                </svg>
                 Обе выборки CSV
               </button>
             </header>
@@ -594,7 +664,9 @@
                       aria-label="Вернуть исходный вид и масштаб"
                       title="Сбросить вид"
                     >
-                      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v5h5M3 8a7 7 0 1 1 1 6" /></svg>
+                      <svg viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="M3 3v5h5M3 8a7 7 0 1 1 1 6" />
+                      </svg>
                     </button>
                   </div>
                 </div>
@@ -605,14 +677,14 @@
                 ></canvas>
                 <div class="ins-caption">
                   <span id="insVisible"></span>
-                  <span class="ins-help">Нажмите на точку для проверки</span>
+                  <span id="insProbe" class="ins-help" role="status">Нажмите на точку для проверки</span>
                 </div>
               </div>
               <aside class="ins-side" aria-label="Анализ выборки">
                 <div class="ins-stats">
                   <div class="ins-outside">
                     <span>
-                      Вне порога
+                      Вне порога в выборке
                       <b id="insLimit"></b>
                     </span>
                     <strong id="insPercent"></strong>
@@ -631,7 +703,9 @@
                 </div>
                 <div class="ins-point">
                   <div class="ins-rank">
-                    <button type="button" id="insMax" title="Перейти к наибольшему отклонению">Максимум</button>
+                    <button type="button" id="insMax" title="Перейти к наибольшему отклонению">
+                      Максимум
+                    </button>
                     <button type="button" id="insPrev" aria-label="Предыдущая точка по убыванию отклонения">
                       ‹
                     </button>
@@ -664,10 +738,11 @@
               </aside>
             </div>
             <p class="ins-note">
-              <span id="insContext"></span>
+              <span id="insModeNote"></span> <span id="insContext"></span>
               <span class="ins-help">Перетаскивайте для вращения. Сдвиг — двумя пальцами или с Shift.</span>
             </p>
           </section>
+          <section id="measurementsPanel" hidden></section>
           <div id="primaryOrbit"></div>
           <div class="plot-card orbit-card" id="orbitCard">
             <div class="plot-header">
@@ -736,7 +811,9 @@
               <div class="expert-result-title">
                 <h4 id="expertResultTitle">Результаты по назначенным точкам</h4>
                 <div class="criteria-actions">
-                  <button id="expertApply" class="button" type="button" hidden>Привязать точки к заданию</button>
+                  <button id="expertApply" class="button" type="button" hidden>
+                    Привязать точки к заданию
+                  </button>
                   <button id="expertSitesExport" class="ghost" type="button">Точки для задания ↓</button>
                   <button id="expertExport" class="ghost" type="button">Результаты CSV ↓</button>
                 </div>
@@ -779,7 +856,9 @@
                 </div>
                 <div class="expert-table-wrap">
                   <table class="expert-table">
-                    <caption class="sr-only">Контрольные точки текущей страницы</caption>
+                    <caption class="sr-only">
+                      Контрольные точки текущей страницы
+                    </caption>
                     <thead>
                       <tr>
                         <th>Точка</th>
@@ -797,9 +876,9 @@
                 </p>
               </details>
               <p class="muted" id="expertDistanceNote">
-                Расстояние до ближайшей измеренной точки внутри радиуса, а не нормальное отклонение поверхности.
-                Отсутствие точки в радиусе может означать пропуск скана, не ошибку CAD. Не является метрологической
-                аттестацией.
+                Расстояние до ближайшей измеренной точки внутри радиуса, а не нормальное отклонение
+                поверхности. Отсутствие точки в радиусе может означать пропуск скана, не ошибку CAD. Не
+                является метрологической аттестацией.
               </p>
             </div>
           </div>
@@ -812,12 +891,12 @@
             <section class="registration-result" id="sourceSurfacePanel" hidden>
               <div class="reg-result-head"><h3>Диагностика сетки участника</h3></div>
               <div id="sourceSurfaceMetrics" class="metric-grid"></div>
-              <h4 id="reverseTitle">Обратное сравнение · эталон → исходная STL</h4>
+              <h4 id="reverseTitle">Обратное сравнение · эталон → работа</h4>
               <div id="reverseMetrics" class="metric-grid"></div>
               <p class="muted" id="sourceSurfaceNote"></p>
             </section>
             <section class="registration-result" id="topologyPanel" hidden>
-              <div class="reg-result-head"><h3>Топология эталона STL</h3></div>
+              <div class="reg-result-head"><h3>Топология эталонной сетки</h3></div>
               <p id="topologyStatus"></p>
               <div id="topologyMetrics" class="metric-grid"></div>
               <p id="topologyNote" class="muted"></p>
@@ -869,7 +948,12 @@
                     <button type="button" data-cov-plane="YZ" aria-pressed="false">YZ</button>
                   </div>
                 </div>
-                <canvas width="720" height="390" id="coveragePlot" aria-label="Проекция эталонных точек"></canvas>
+                <canvas
+                  width="720"
+                  height="390"
+                  id="coveragePlot"
+                  aria-label="Проекция эталонных точек"
+                ></canvas>
                 <p class="legend" id="coverageLegend"></p>
               </div>
               <div class="report-card">
@@ -878,8 +962,8 @@
                 <p>Доля относится к уникальным заданным точкам, а не площади поверхности.</p>
                 <p class="coverage-warning">
                   <strong>Тонкие детали:</strong>
-                  соседняя точка может относиться к другой стороне. Близость не доказывает наблюдаемость конкретной
-                  грани. Независимость контрольного набора требует отдельного подтверждения.
+                  соседняя точка может относиться к другой стороне. Близость не доказывает наблюдаемость
+                  конкретной грани. Независимость контрольного набора требует отдельного подтверждения.
                 </p>
               </div>
             </div>
@@ -912,7 +996,7 @@
             </div>
             <p class="muted">
               Запись попадёт в отчёт JSON и печатную форму. Скачайте их до смены данных или нового запуска.
-              Заключение не меняет расчёт баллов.
+              Индивидуальное заключение не меняет баллы и решение в ведомости.
             </p>
           </details>
           <details class="details">
@@ -930,8 +1014,8 @@
               <div>
                 <h2>Настройка задания</h2>
                 <p>
-                  Выберите шаблон или добавьте свои правила. Привяжите эталон, настройте пороги и распределите 100
-                  баллов. Зафиксируйте задание до проверки работ. Примеры не являются официальными шкалами
+                  Выберите шаблон или добавьте свои правила. Привяжите эталон, настройте пороги и распределите
+                  100 баллов. Зафиксируйте задание до проверки работ. Примеры не являются официальными шкалами
                   чемпионатов.
                 </p>
               </div>
@@ -943,7 +1027,7 @@
                 <input id="criteriaName" maxlength="120" value="Проверка скана и CAD" />
               </label>
               <label>
-                SHA-256 эталонного STL
+                SHA-256 эталона CAD
                 <input id="criteriaMesh" readonly placeholder="Привяжите модель" />
               </label>
               <label>
@@ -951,7 +1035,7 @@
                 <input id="criteriaRef" readonly placeholder="Необязательно" />
               </label>
               <label>
-                Единицы STL
+                Единицы эталона
                 <select id="criteriaMeshScale">
                   <option value="">Не заданы</option>
                   <option value="1">мм</option>
@@ -972,7 +1056,7 @@
             <div class="criteria-actions">
               <button id="criteriaBind" class="ghost" type="button">Привязать выбранные файлы</button>
               <button id="criteriaExample" class="ghost" type="button">Пример · облако</button>
-              <button id="criteriaSurfaceExample" class="ghost" type="button">Пример · две STL</button>
+              <button id="criteriaSurfaceExample" class="ghost" type="button">Пример · две модели</button>
               <label class="ghost criteria-import">
                 Импорт JSON
                 <input id="criteriaImport" type="file" accept=".json,application/json" />
@@ -987,22 +1071,22 @@
               </label>
             </div>
             <p class="muted">
-              Пакет содержит зафиксированные критерии и точные копии связанных STL (до 8 МБ) и контрольных точек (до
-              2 МБ). Скан участника не включается. При открытии прежние файлы проверки очищаются; всё проверяется по
-              SHA-256. Для импорта создайте черновик.
+              Пакет содержит зафиксированные критерии и точные копии связанных STL или STEP (до 8 МБ) и
+              контрольных точек (до 2 МБ). Скан участника не включается. При открытии прежние файлы проверки
+              очищаются; всё проверяется по SHA-256. Для импорта создайте черновик.
             </p>
             <div class="assignment-sites">
               <label>
                 <input id="includeSites" type="checkbox" />
-                Включить контрольные точки в задание для двух STL
+                Включить контрольные точки в задание для пары моделей
               </label>
               <label>
                 Радиус привязки к CAD, мм
                 <input id="sitesRadius" type="number" step="any" min="0.000001" value="0.15" />
               </label>
               <p class="muted">
-                Загрузите точки или назначьте их на эталоне. Прикреплённые точки проверяются отдельно и не меняют
-                баллы выборки.
+                Загрузите точки или назначьте их на эталоне. Прикреплённые точки проверяются отдельно и не
+                меняют баллы выборки.
               </p>
             </div>
             <div id="criteriaRows"></div>
@@ -1015,19 +1099,24 @@
             </div>
             <p id="criteriaStatus" role="status" aria-live="polite"></p>
             <p class="muted">
-              Фиксация создаёт хеш конфигурации и блокирует редактирование в этой сессии. Для реального конкурса
-              передайте неизменную конфигурацию организаторам до получения файлов участников. Публичный прототип не
-              имеет серверной подписи, личных кабинетов и полномочий официального жюри.
+              Фиксация создаёт хеш конфигурации и блокирует редактирование в этой сессии. Для реального
+              конкурса передайте неизменную конфигурацию организаторам до получения файлов участников.
+              Публичный прототип не имеет серверной подписи, личных кабинетов и полномочий официального жюри.
             </p>
             <details class="batch" id="batchPanel">
               <summary>
-                Проверка серии работ
+                Серия работ и конкурсная ведомость
                 <span id="batchCount">До 50 файлов</span>
               </summary>
               <div class="batch-body">
                 <p>
-                  Привяжите эталон STL и зафиксируйте задание выше. Выберите работы в одних единицах. Каждая будет
-                  проверена на этом устройстве по одной и той же шкале.
+                  Привяжите эталон CAD и зафиксируйте задание выше. Выберите работы в одних единицах. Каждая
+                  будет проверена на этом устройстве по одной и той же шкале.
+                </p>
+                <p id="trainingSeries" class="training" hidden>
+                  <strong>Учебная ведомость</strong> · Четыре версии кронштейна с разной высотой. Откройте код
+                  работы, посмотрите карту и вернитесь к ведомости. Отметьте решения по всем строкам.
+                  <a id="cleanContest" target="_blank" rel="noopener">Начать свою серию ↗</a>
                 </p>
                 <div class="batch-inputs">
                   <label class="ghost batch-picker">
@@ -1036,7 +1125,7 @@
                       id="batchFiles"
                       type="file"
                       multiple
-                      accept=".stl,.ply,.csv"
+                      accept=".stl,.step,.stp,.ply,.csv"
                       aria-describedby="batchHelp"
                     />
                   </label>
@@ -1051,22 +1140,34 @@
                   </label>
                 </div>
                 <p id="batchHelp" class="batch-note">
-                  Одна серия — сетки STL или облака PLY/CSV. До 64 МБ на файл. Порог и радиус берутся из задания.
-                  Если их несколько, используется выбранное в настройках значение. Другие пороги останутся без
-                  оценки.
+                  Проверяйте модели STL/STEP и облака PLY/CSV отдельными сериями. Для STEP укажите мм. STEP до
+                  16 МБ, остальные до 64 МБ. Порог и радиус берутся из задания. Если их несколько,
+                  используется выбранное в настройках значение. Другие пороги останутся без оценки.
                 </p>
                 <label class="batch-check">
                   <input id="batchAligned" type="checkbox" />
                   Подтверждаю, что все работы уже совмещены с эталоном. Реперы для серии не используются.
+                </label>
+                <label class="batch-check">
+                  <input id="batchICP" type="checkbox" />Совместить каждую работу по ICP. Требуется контроль
+                  эксперта.
                 </label>
                 <div class="batch-controls">
                   <button id="batchStart" class="button" type="button">Проверить серию</button>
                   <button id="batchCancel" class="ghost" type="button" hidden>Остановить</button>
                   <button id="batchClear" class="ghost" type="button" hidden>Очистить серию</button>
                 </div>
-                <progress id="batchProgress" aria-label="Обработано работ" max="1" value="0" hidden></progress>
+                <progress
+                  id="batchProgress"
+                  aria-label="Обработано работ"
+                  max="1"
+                  value="0"
+                  hidden
+                ></progress>
                 <p id="batchStatus" role="status" aria-live="polite"></p>
                 <div id="batchOutput" hidden>
+                  <div id="contest" hidden></div>
+                  <h3 id="batchProtocol">Протоколы по кодам работ</h3>
                   <p class="batch-note" id="batchSettings"></p>
                   <label class="batch-check">
                     <input id="batchNames" type="checkbox" />
@@ -1087,17 +1188,17 @@
                     </table>
                   </div>
                   <p class="batch-note">
-                    Для STL слева показано направление от работы к CAD, справа — от CAD к работе. При нехватке
-                    данных указан диапазон баллов. Точные копии ранее проверенных работ пропускаются. Контрольные
-                    точки STL показаны отдельно от баллов. Итог утверждает эксперт.
+                    Для пары моделей слева показано направление от работы к CAD, справа — от CAD к работе. При
+                    нехватке данных указан диапазон баллов. Точные копии ранее проверенных работ пропускаются.
+                    Контрольные точки модели показаны отдельно от баллов. Итог утверждает эксперт.
                   </p>
                   <div class="batch-controls">
                     <button id="batchCsv" class="ghost" type="button" disabled>Сводка CSV</button>
                     <button id="batchJson" class="ghost" type="button" disabled>Протокол JSON</button>
                   </div>
                   <p class="batch-note">
-                    Экспорт содержит коды работ и SHA-256 файлов. Имена файлов, тексты задания и геометрия в него не
-                    входят.
+                    Экспорт содержит коды работ и SHA-256 файлов. Имена файлов, тексты задания и геометрия в
+                    него не входят.
                   </p>
                 </div>
               </div>
@@ -1114,15 +1215,20 @@
               <b>Доступно</b>
               <ul>
                 <li>
-                  PLY ASCII или binary; CSV с координатами x,y,z; STL участника и CAD. Для двух сеток проверяются по
-                  4 096 точек в каждую сторону. RMS — среднеквадратичное расстояние. P95 — 95-й процентиль. Максимум
-                  относится только к выборке.
+                  Модели STL, STEP и STP. Облака PLY или CSV со столбцами x,y,z. Для пары моделей программа
+                  проверяет по 4 096 точек в каждом направлении.
                 </li>
-                <li>Диагностика скана: количество, диапазоны, дубликаты малых наборов.</li>
-                <li>STL при совмещении: RMS, P95, максимум и доля внутри выбранного порога.</li>
                 <li>
-                  Для облака проверяется наблюдаемость точек. Для двух STL заданы отдельные расстояния от каждой
-                  точки до обеих сеток.
+                  RMS показывает среднеквадратичное расстояние, P95 — 95-й процентиль. Максимум относится к
+                  выборке. Замер на цветовой карте показывает расстояние от видимой грани до второй модели.
+                </li>
+                <li>
+                  Для облака проверяются координаты точек, близость к CAD и наблюдаемость контрольных точек.
+                  Для пары моделей доступны размеры и элементы.
+                </li>
+                <li>
+                  Выберите готовое совмещение, CSV с реперами или ICP. При ICP программа меняет только
+                  ориентацию и положение работы. Проверьте базы, особенно у симметричных деталей.
                 </li>
               </ul>
             </div>
@@ -1130,16 +1236,21 @@
               <b>Ограничения</b>
               <ul>
                 <li>
-                  64 МБ на файл; для STL координаты после перевода ±1 млн мм. Максимум 25 млн проверок
-                  треугольников, 20 млн посещений узлов. При превышении лимита результат не выдаётся.
+                  STEP до 16 МБ, остальные файлы до 64 МБ. До 100 000 треугольников, до 2 млн точек скана. Для
+                  расчёта расстояний допускается до 25 млн проверок треугольников и 20 млн посещений узлов за
+                  направление.
                 </li>
                 <li>
-                  Для STEP сначала экспортируйте STL в своей САПР. Мелкие элементы могут не попасть в выборку.
-                  Назначайте отдельные контрольные точки. Совмещение доступно по указанным вручную соответствиям;
-                  автоматический поиск соответствий не предусмотрен.
+                  Импорт STEP рассчитан на одну замкнутую деталь с поддерживаемыми аналитическими гранями. Для
+                  сборок и сплайнов экспортируйте STL. Расчёт ведётся по триангуляции в мм.
                 </li>
                 <li>
-                  Метрики не являются физической оценкой, оценкой всей поверхности или сертификатом компетенции.
+                  Мелкие элементы могут не попасть в выборку. Назначайте отдельные контрольные точки. Проверка
+                  контура отверстия не подтверждает сквозной проход.
+                </li>
+                <li>
+                  Итоговые места утверждает жюри. Метрики служат для диагностики и не подтверждают
+                  метрологическую точность.
                 </li>
               </ul>
             </div>
@@ -1150,7 +1261,11 @@
             Reverse Lab ·
             <a href="./about.html">О платформе и применении</a>
             ·
-            <a href="https://github.com/STEP3DLab/STEP_3D/tree/main/reverse-lab" target="_blank" rel="noopener">
+            <a
+              href="https://github.com/STEP3DLab/STEP_3D/tree/main/reverse-lab"
+              target="_blank"
+              rel="noopener"
+            >
               Открытый код
             </a>
             ·
@@ -1162,10 +1277,11 @@
               MIT
             </a>
           </span>
-          <span>Web 0.15</span>
+          <span>Web 0.16</span>
         </footer>
       </main>
     </div>
-    <script type="module" src="./app.mjs?v=150"></script>
+    <script type="module" src="./app.mjs?v=160"></script>
+    <section id="contestPrint"></section>
   </body>
 </html>

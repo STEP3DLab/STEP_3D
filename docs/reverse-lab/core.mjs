@@ -1,3 +1,7 @@
+import { fitICP } from './icp.mjs?v=160';
+import { measureFeatures } from './measurements.mjs?v=160';
+import { isStepBuffer, parseStep } from './step.mjs?v=160';
+
 const MAX_BYTES = 64 * 1024 * 1024,
   MAX_POINTS = 2_000_000,
   MAX_TRI = 100_000,
@@ -53,7 +57,8 @@ export function parseScan(buf, name) {
       .map((s) => s.trim().toLowerCase());
     if (new Set(headers).size !== headers.length) fail('Дублированные колонки CSV');
     let idx = ['x', 'y', 'z'].map((k) => headers.indexOf(k));
-    if (idx.includes(-1) || !raw.length || raw.length > MAX_POINTS) fail('CSV: требуются x,y,z, до 2 млн строк');
+    if (idx.includes(-1) || !raw.length || raw.length > MAX_POINTS)
+      fail('CSV: требуются x,y,z, до 2 млн строк');
     let out = new Float64Array(raw.length * 3);
     raw.forEach((s, i) => {
       let a = s.split(',');
@@ -149,8 +154,15 @@ export function parseScan(buf, name) {
   }
   return out;
 }
-export function parseSTL(buf) {
+export function parseSTL(buf, scale = 1) {
   checkBuffer(buf);
+  if (isStepBuffer(buf)) {
+    if (scale !== 1) fail('STEP содержит собственные единицы. Используйте миллиметры после импорта.');
+    const { mesh, cad } = parseStep(buf);
+    if (!mesh.length || mesh.length > MAX_TRI) fail('Для STEP требуется от 1 до 100 000 треугольников.');
+    mesh.cad = cad;
+    return mesh;
+  }
   const dv = new DataView(buf),
     n = buf.byteLength >= 84 ? dv.getUint32(80, true) : 0;
   if (n > 0 && 84 + n * 50 === buf.byteLength) {
@@ -171,7 +183,8 @@ export function parseSTL(buf) {
       .map((l) => l.trim())
       .filter(Boolean),
     out = [];
-  if (!/^solid(?:\s|$)/i.test(rows[0] ?? '') || !/^endsolid(?:\s|$)/i.test(rows.at(-1) ?? '')) fail('Неверный STL');
+  if (!/^solid(?:\s|$)/i.test(rows[0] ?? '') || !/^endsolid(?:\s|$)/i.test(rows.at(-1) ?? ''))
+    fail('Неверный STL');
   if (rows.length < 9 || (rows.length - 2) % 7 !== 0) fail('Некорректная структура ASCII STL');
   const triple = (line, keyword) => {
     let t = line.split(/\s+/);
@@ -181,7 +194,11 @@ export function parseSTL(buf) {
   };
   for (let i = 1; i < rows.length - 1; i += 7) {
     triple(rows[i], ['facet', 'normal']);
-    if (!/^outer\s+loop$/i.test(rows[i + 1]) || !/^endloop$/i.test(rows[i + 5]) || !/^endfacet$/i.test(rows[i + 6]))
+    if (
+      !/^outer\s+loop$/i.test(rows[i + 1]) ||
+      !/^endloop$/i.test(rows[i + 5]) ||
+      !/^endfacet$/i.test(rows[i + 6])
+    )
       fail('Некорректная грань ASCII STL');
     out.push([0, 1, 2].flatMap((k) => triple(rows[i + 2 + k], ['vertex'])));
     if (out.length > MAX_TRI) fail('Слишком много треугольников STL');
@@ -419,7 +436,9 @@ function analyzePoints(points, mesh, scale, meshScale, tol, detail) {
     comparison: metrics,
     preview,
     mesh_preview_indices: mesh ? mesh.map((_, i) => i).filter((i) => i % meshStride === 0) : [],
-    mesh_preview: mesh ? mesh.filter((_, i) => i % meshStride === 0).map((t) => t.map((v) => v * meshScale)) : [],
+    mesh_preview: mesh
+      ? mesh.filter((_, i) => i % meshStride === 0).map((t) => t.map((v) => v * meshScale))
+      : [],
     coverage: 'UNKNOWN',
     physical_accuracy: 'UNKNOWN',
     competence: 'UNKNOWN',
@@ -607,7 +626,8 @@ export function scanCoverage(scan, sites, r, budget = 30_000_000, detail = false
     else if (borderline) amb++;
     else miss++;
     if ((unique - 1) % stride === 0) preview.push([x, y, z, kind]);
-    if (detail) rows.push({ xyz: [x, y, z], status: kind, distance_mm: Number.isFinite(nearest) ? nearest : null });
+    if (detail)
+      rows.push({ xyz: [x, y, z], status: kind, distance_mm: Number.isFinite(nearest) ? nearest : null });
   }
   return {
     status: amb ? 'UNKNOWN' : 'OK',
@@ -648,7 +668,12 @@ export function parseLandmarks(buf) {
   const ids = new Set();
   return rows.map((line) => {
     const a = line.split(',').map((x) => x.trim());
-    if (a.length !== 8 || !/^[A-Za-z0-9_-]{1,48}$/.test(a[0]) || ids.has(a[0]) || !['fit', 'check'].includes(a[1]))
+    if (
+      a.length !== 8 ||
+      !/^[A-Za-z0-9_-]{1,48}$/.test(a[0]) ||
+      ids.has(a[0]) ||
+      !['fit', 'check'].includes(a[1])
+    )
       fail('Некорректный или повторный ID репера, либо набор fit/check');
     ids.add(a[0]);
     const p = a.slice(2).map((s) => meshCoord(number(s)));
@@ -705,7 +730,8 @@ export function fitLandmarks(rows, tol) {
   )
     fail('Некорректные реперы или порог (1e-6…1e6 мм)');
   const ids = new Set(),
-    point = (p) => Array.isArray(p) && p.length === 3 && p.every((x) => Number.isFinite(x) && Math.abs(x) <= 1e6);
+    point = (p) =>
+      Array.isArray(p) && p.length === 3 && p.every((x) => Number.isFinite(x) && Math.abs(x) <= 1e6);
   for (const r of rows) {
     if (
       !r ||
@@ -726,7 +752,8 @@ export function fitLandmarks(rows, tol) {
   for (const k of ['s', 't'])
     for (let i = 0; i < rows.length; i++)
       for (let j = 0; j < i; j++)
-        if (norm(sub(rows[i][k], rows[j][k])) <= 1e-6) fail('Совпадающие или слишком близкие реперы в одном кадре');
+        if (norm(sub(rows[i][k], rows[j][k])) <= 1e-6)
+          fail('Совпадающие или слишком близкие реперы в одном кадре');
   function prepare(P) {
     const origin = P[0],
       n = P.length,
@@ -796,7 +823,8 @@ export function fitLandmarks(rows, tol) {
     check = calc(h),
     largest = Math.max(fit.max, check.max);
   let maxCoord = 1;
-  for (const r of rows) for (const p of [r.s, r.t]) for (const x of p) maxCoord = Math.max(maxCoord, Math.abs(x));
+  for (const r of rows)
+    for (const p of [r.s, r.t]) for (const x of p) maxCoord = Math.max(maxCoord, Math.abs(x));
   const review = Math.max(1e-8, 256 * Number.EPSILON * maxCoord),
     status = largest > tol + review ? 'FAIL' : largest < tol - review ? 'OK' : 'UNKNOWN';
   // t for report; centered calculation used for all points to limit cancellation.
@@ -910,7 +938,11 @@ export function automaticControlPoints(mesh, count) {
       ac = [a[6] - a[0], a[7] - a[1], a[8] - a[2]],
       area =
         0.5 *
-        Math.hypot(ab[1] * ac[2] - ab[2] * ac[1], ab[2] * ac[0] - ab[0] * ac[2], ab[0] * ac[1] - ab[1] * ac[0]);
+        Math.hypot(
+          ab[1] * ac[2] - ab[2] * ac[1],
+          ab[2] * ac[0] - ab[0] * ac[2],
+          ab[0] * ac[1] - ab[1] * ac[0]
+        );
     if (!(area > 0 && Number.isFinite(area))) fail('Нулевая/некорректная площадь грани');
     total += area;
     cum.push(total);
@@ -991,8 +1023,9 @@ function expertDemoGeometry(v) {
 }
 // Prepare a reference model without reading any participant scan. This is not a measurement.
 export async function prepareCAD(v) {
-  if (!v.mesh || ![1, 10, 1000].includes(v.meshScale)) fail('Для подготовки задания выберите STL и его единицы');
-  const raw = parseSTL(v.mesh),
+  if (!v.mesh || ![1, 10, 1000].includes(v.meshScale))
+    fail('Для подготовки задания выберите STL и его единицы');
+  const raw = parseSTL(v.mesh, v.meshScale),
     mesh = raw.map((t) => t.map((x) => meshCoord(x * v.meshScale))),
     min = [Infinity, Infinity, Infinity],
     max = [-Infinity, -Infinity, -Infinity];
@@ -1044,6 +1077,7 @@ export async function prepareCAD(v) {
   return {
     schema: 'reverse-lab-cad-preparation-1',
     cad_only: true,
+    cad: raw.cad,
     mesh_triangles: mesh.length,
     mesh_topology: diagnoseSTL(raw),
     mesh_invalid_for_distance: invalid,
@@ -1071,6 +1105,11 @@ export async function prepareCAD(v) {
     },
   };
 }
+function checkRegistrationChoice(v) {
+  if ([v.registration, v.aligned, v.icp].filter(Boolean).length > 1) fail('Выберите один способ совмещения');
+  if (v.icp && (!v.mesh || ![1, 10, 1000].includes(v.meshScale) || !(v.tol > 0 && Number.isFinite(v.tol))))
+    fail('Для ICP нужны эталон, единицы и порог');
+}
 export async function analyzeExpertPoints(v) {
   let scan,
     mesh,
@@ -1078,14 +1117,16 @@ export async function analyzeExpertPoints(v) {
   if (v.demo) {
     ({ scan, mesh } = expertDemoGeometry(v));
   } else {
-    if (!v.mesh || (!v.aligned && !v.registration) || !scale || !v.meshScale)
+    if (!v.mesh || (!v.aligned && !v.registration && !v.icp) || !scale || !v.meshScale)
       fail('Для контрольных точек нужен совмещённый скан и CAD');
-    if (v.registration && v.aligned) fail('Выберите один способ совмещения');
+    checkRegistrationChoice(v);
     scan = parseScan(v.scan, v.scanName);
-    mesh = parseSTL(v.mesh).map((t) => t.map((x) => meshCoord(x * v.meshScale)));
+    mesh = parseSTL(v.mesh, v.meshScale).map((t) => t.map((x) => meshCoord(x * v.meshScale)));
     for (const t of mesh) triangle(t);
-    if (v.registration) {
-      const reg = fitLandmarks(parseLandmarks(v.registration), v.regTol);
+    if (v.registration || v.icp) {
+      const reg = v.icp
+        ? fitICP(scan, mesh, scale, 1, v.tol)
+        : fitLandmarks(parseLandmarks(v.registration), v.regTol);
       if (reg.report.status !== 'OK') fail('Совмещение не подтверждено');
       scan = transformScan(scan, scale, reg.apply);
       scale = 1;
@@ -1116,7 +1157,7 @@ export async function analyzeExpertPoints(v) {
 export async function analyzeSubmission(v) {
   if (v.cadOnly) return prepareCAD(v);
   if (v.surfaceDemo) return surfaceDemo();
-  if (/\.stl$/i.test(v.scanName ?? '')) {
+  if (/\.(stl|step|stp)$/i.test(v.scanName ?? '')) {
     if (v.expert) fail('Для STL-сетки физическая наблюдаемость контрольных точек не рассчитывается');
     return analyzeSurfaceSubmission(v);
   }
@@ -1131,26 +1172,38 @@ export async function analyzeSubmission(v) {
     r.source = { type: 'synthetic', masked: !!v.masked, large: !!v.large };
     return r;
   }
-  if ((v.mesh || v.ref) && v.aligned !== true && !v.registration)
+  if ((v.mesh || v.ref) && v.aligned !== true && !v.registration && !v.icp)
     fail('Подтвердите совмещение координатных систем');
-  if (v.registration && v.aligned) fail('Выберите один способ совмещения');
+  checkRegistrationChoice(v);
   let scan = parseScan(v.scan, v.scanName),
     reg = null,
     calcScan = scan,
     scale = v.scale,
     blocked = false;
-  if (v.registration) {
+  const mesh = v.mesh ? parseSTL(v.mesh, v.meshScale) : null;
+  if (v.registration || v.icp) {
     if (![1, 10, 1000].includes(scale)) fail('Укажите единицы скана');
-    reg = fitLandmarks(parseLandmarks(v.registration), v.regTol);
+    reg = v.icp
+      ? fitICP(scan, mesh, scale, v.meshScale, v.tol)
+      : fitLandmarks(parseLandmarks(v.registration), v.regTol);
     blocked = reg.report.status !== 'OK';
     if (!blocked) {
       calcScan = transformScan(scan, scale, reg.apply);
       scale = 1;
     }
   }
-  const mesh = v.mesh ? parseSTL(v.mesh) : null;
   let r = analyze(calcScan, blocked ? null : mesh, scale, v.meshScale, v.tol);
-  if (mesh) r.mesh_topology = diagnoseSTL(mesh);
+  if (mesh) {
+    r.mesh_topology = diagnoseSTL(mesh);
+    r.cad = mesh.cad;
+    if (!blocked)
+      r.measurements = measureFeatures(
+        null,
+        mesh.map((t) => t.map((x) => x * v.meshScale)),
+        v.tol,
+        r.span
+      );
+  }
   if (v.ref && !blocked) {
     let sites = parseScan(v.ref, v.refName);
     r.site_coverage = scanCoverage(scaledPoints(calcScan, scale), scaledPoints(sites, v.refScale), v.radius);
@@ -1166,13 +1219,17 @@ export async function analyzeSubmission(v) {
     mesh_mm_per_unit: v.mesh ? v.meshScale : null,
     reference_mm_per_unit: v.ref ? v.refScale : null,
     reference_independence: 'not_verified',
-    prealignment_status: reg
+    prealignment_status: v.icp
       ? blocked
-        ? 'landmark_diagnostic_blocked'
-        : 'landmark_diagnostic_within_threshold'
-      : v.mesh || v.ref
-        ? 'declared_by_user_not_verified'
-        : 'not_required',
+        ? 'icp_blocked'
+        : 'icp_requires_review'
+      : reg
+        ? blocked
+          ? 'landmark_diagnostic_blocked'
+          : 'landmark_diagnostic_within_threshold'
+        : v.mesh || v.ref
+          ? 'declared_by_user_not_verified'
+          : 'not_required',
     geometry_comparison_blocked: blocked,
   };
   if (
@@ -1180,13 +1237,15 @@ export async function analyzeSubmission(v) {
     r.source.mesh_sha256 === 'bc0881ba4d7fe0e907d6476b3dcab133e74f12261f5c564e17d94f675b9c685c' &&
     v.scale === 1 &&
     v.meshScale === 1 &&
-    !v.registration
+    !v.registration &&
+    !v.icp
   ) {
     r.source.type = 'public_benchmark';
     r.source.dataset = 'T-LESS, object 19';
     r.source.dataset_url = 'https://cmp.felk.cvut.cz/t-less/';
     r.source.license = 'CC BY 4.0';
-    r.source.scan_representation = 'all vertices of reconstructed Primesense RGB-D mesh, not raw range points';
+    r.source.scan_representation =
+      'all vertices of reconstructed Primesense RGB-D mesh, not raw range points';
     r.source.prealignment_status = 'published model frames; physical registration not verified';
   }
   if (
@@ -1194,19 +1253,23 @@ export async function analyzeSubmission(v) {
     r.source.mesh_sha256 === 'e45c2016ce9b3cc923398164f916414ca7262b2e713ff1ca1cf5d4a895c5923a' &&
     v.scale === 1 &&
     v.meshScale === 1 &&
-    !v.registration
+    !v.registration &&
+    !v.icp
   ) {
     r.source.type = 'public_benchmark';
     r.source.dataset = 'GigaBot N46 v1';
     r.source.dataset_url = 'https://researchdata.tuwien.ac.at/records/7qe6e-wmw04';
     r.source.license = 'CC BY 4.0';
-    r.source.scan_representation = 'real stereo depth points, finite and fixed crop, no distance-based removal';
-    r.source.prealignment_status = 'publisher estimated T_camera_object inverted; physical accuracy not verified';
+    r.source.scan_representation =
+      'real stereo depth points, finite and fixed crop, no distance-based removal';
+    r.source.prealignment_status =
+      'publisher estimated T_camera_object inverted; physical accuracy not verified';
     if (
       r.source.reference_sha256 === 'f224d7fd990404856e8dcc10342c2e2cbdbafb785e0d66489e114d226e42ff22' &&
       v.refScale === 1
     )
-      r.source.reference_independence = 'CAD triangle centroids; not independent measurements; unequal face areas';
+      r.source.reference_independence =
+        'CAD triangle centroids; not independent measurements; unequal face areas';
   }
   return r;
 }
@@ -1358,7 +1421,9 @@ export function normalizeCriteria(c) {
   if (mesh_sha256 !== null && (typeof mesh_sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(mesh_sha256)))
     fail('Неверный SHA-256 эталонного STL');
   if (
-    rules.some((r) => ['rms', 'p95', 'max', 'within'].includes(r.metric) || criteriaMetrics[r.metric].surface) &&
+    rules.some(
+      (r) => ['rms', 'p95', 'max', 'within'].includes(r.metric) || criteriaMetrics[r.metric].surface
+    ) &&
     (!mesh_sha256 || ![1, 10, 1000].includes(c.mesh_mm_per_unit))
   )
     fail('Для критериев сравнения требуется привязка к эталонному STL и его единицам');
@@ -1376,7 +1441,8 @@ export function normalizeCriteria(c) {
   if (
     refs.some(
       (r) =>
-        r.reference_sha256 !== refs[0].reference_sha256 || r.reference_mm_per_unit !== refs[0].reference_mm_per_unit
+        r.reference_sha256 !== refs[0].reference_sha256 ||
+        r.reference_mm_per_unit !== refs[0].reference_mm_per_unit
     )
   )
     fail('Один контрольный файл и его единицы на задание');
@@ -1404,12 +1470,17 @@ function surfaceSiteBinding(binding, report, sourceOK) {
       'NOT_EVALUATED',
       'Для проверки привязанных точек нужны совмещённые STL работы и заданного эталона.'
     );
-  if (!s.reference_sha256) return status('MISSING', 'В задании есть контрольные точки. Файл точек не загружен.');
+  if (!s.reference_sha256)
+    return status('MISSING', 'В задании есть контрольные точки. Файл точек не загружен.');
   if (s.reference_sha256 !== binding.reference_sha256)
     return status('FILE_MISMATCH', 'Загружен другой файл контрольных точек STL.');
   if (s.reference_mm_per_unit !== binding.reference_mm_per_unit)
     return status('UNIT_MISMATCH', 'Единицы контрольных точек STL отличаются от задания.');
-  if (s.reference_sites_status !== 'POINT_DISTANCES_ONLY' || !sites?.count || sites.rows?.length !== sites.count)
+  if (
+    s.reference_sites_status !== 'POINT_DISTANCES_ONLY' ||
+    !sites?.count ||
+    sites.rows?.length !== sites.count
+  )
     return status('NOT_EVALUATED', 'Расстояния до поверхностей в контрольных точках не рассчитаны.');
   if (sites.reference_radius_mm !== binding.radius_mm)
     return status('RADIUS_MISMATCH', 'Радиус привязки точек к CAD отличается от задания.');
@@ -1438,14 +1509,17 @@ export function evaluateCriteria(config, report) {
     unknown = 0;
   const sourceOK =
     !c.mesh_sha256 ||
-    (report?.source?.mesh_sha256 === c.mesh_sha256 && report?.source?.mesh_mm_per_unit === c.mesh_mm_per_unit);
+    (report?.source?.mesh_sha256 === c.mesh_sha256 &&
+      report?.source?.mesh_mm_per_unit === c.mesh_mm_per_unit);
   for (const rule of c.rules) {
     const k = rule.metric,
       spec = criteriaMetrics[k];
     let lo = null,
       hi = null,
       reason = 'Нет необходимых данных';
-    if (spec.surface) {
+    if (report?.registration?.method === 'rigid_icp' && report.source?.geometry_comparison_blocked)
+      reason = 'Автоматическое совмещение не подтверждено';
+    else if (spec.surface) {
       const sc = report?.surface_comparison,
         v = sc?.[spec.path];
       if (
@@ -1548,9 +1622,13 @@ export function evaluateCriteria(config, report) {
     unknown,
     critical_fail: criticalFail,
     critical_unknown: criticalUnknown,
+    registration_review: report?.registration?.method === 'rigid_icp',
     disposition: criticalFail
       ? 'CRITICAL_FAIL'
-      : criticalUnknown || unknown || report?.scan_representation === 'stl_sampled_surface'
+      : criticalUnknown ||
+          unknown ||
+          report?.registration?.method === 'rigid_icp' ||
+          report?.scan_representation === 'stl_sampled_surface'
         ? 'REVIEW_REQUIRED'
         : 'DIAGNOSTIC_COMPLETE',
     rows,
@@ -1588,7 +1666,8 @@ async function packageHash(buffer) {
 function packageEncode(buffer) {
   const bytes = new Uint8Array(buffer);
   let chunks = [];
-  for (let i = 0; i < bytes.length; i += 16384) chunks.push(String.fromCharCode(...bytes.subarray(i, i + 16384)));
+  for (let i = 0; i < bytes.length; i += 16384)
+    chunks.push(String.fromCharCode(...bytes.subarray(i, i + 16384)));
   return btoa(chunks.join(''));
 }
 function packageDecode(data, limit) {
@@ -1613,12 +1692,16 @@ function packageSpec(config) {
     mesh: config.mesh_sha256
       ? { hash: config.mesh_sha256, scale: config.mesh_mm_per_unit, limit: PACKAGE_STL_LIMIT }
       : null,
-    ref: ref ? { hash: ref.reference_sha256, scale: ref.reference_mm_per_unit, limit: PACKAGE_REF_LIMIT } : null,
+    ref: ref
+      ? { hash: ref.reference_sha256, scale: ref.reference_mm_per_unit, limit: PACKAGE_REF_LIMIT }
+      : null,
   };
 }
 function verifyPackageGeometry(buffer, name, scale, kind, siteBinding) {
   if (kind === 'mesh') {
-    for (const t of parseSTL(buffer)) {
+    if (isStepBuffer(buffer) !== (name === 'reference.step'))
+      fail('Формат эталона не совпадает с содержимым');
+    for (const t of parseSTL(buffer, scale)) {
       const mm = t.map((x) => x * scale);
       if (mm.some((x) => Math.abs(x) > 1e6)) fail('Координаты STL вне диапазона');
       triangle(mm);
@@ -1645,10 +1728,12 @@ export async function makeAssignmentPackage(config, sha, files) {
     const f = files?.[kind],
       buffer = f?.buffer;
     if (!(buffer instanceof ArrayBuffer) || !buffer.byteLength || buffer.byteLength > s.limit)
-      fail(kind === 'mesh' ? 'Нужен связанный STL до 8 МБ' : 'Нужен связанный CSV/PLY до 2 МБ');
+      fail(kind === 'mesh' ? 'Нужен связанный STL или STEP до 8 МБ' : 'Нужен связанный CSV/PLY до 2 МБ');
     const name =
       kind === 'mesh'
-        ? 'reference.stl'
+        ? isStepBuffer(buffer)
+          ? 'reference.step'
+          : 'reference.stl'
         : /\.csv$/i.test(f.name)
           ? 'control.csv'
           : /\.ply$/i.test(f.name)
@@ -1704,7 +1789,9 @@ export async function readAssignmentPackage(raw) {
       !Number.isInteger(f.bytes) ||
       f.bytes < 1 ||
       f.bytes > s.limit ||
-      !(kind === 'mesh' ? f.name === 'reference.stl' : ['control.csv', 'control.ply'].includes(f.name))
+      !(kind === 'mesh'
+        ? ['reference.stl', 'reference.step'].includes(f.name)
+        : ['control.csv', 'control.ply'].includes(f.name))
     )
       fail('Метаданные эталона не совпадают с заданием');
     const buffer = packageDecode(f.data, s.limit);
@@ -1719,7 +1806,8 @@ export async function readAssignmentPackage(raw) {
 // Topology of the supplied triangle soup, without geometric repair.
 // Exact welding in RAW input coordinates, not rounded/scaled coordinates.
 export function diagnoseSTL(mesh) {
-  if (!Array.isArray(mesh) || !mesh.length || mesh.length > MAX_TRI) fail('Требуется 1–100 000 треугольников');
+  if (!Array.isArray(mesh) || !mesh.length || mesh.length > MAX_TRI)
+    fail('Требуется 1–100 000 треугольников');
   const ids = new Map(),
     vertices = [],
     seen = new Map(),
@@ -1800,7 +1888,9 @@ export function diagnoseSTL(mesh) {
       c = vertex(t, 6),
       key = [a, b, c].sort((x, y) => x - y).join(','),
       prev = seen.get(key);
-    let bad = prev ? prev.bad : a === b || b === c || a === c || collinear(vertices[a], vertices[b], vertices[c]);
+    let bad = prev
+      ? prev.bad
+      : a === b || b === c || a === c || collinear(vertices[a], vertices[b], vertices[c]);
     if (bad) {
       degenerate++;
       sample('degenerate_faces', i + 1);
@@ -2003,13 +2093,28 @@ function describeSurfaceSites(sites, toSource, toReference, tol, radius) {
   }
   return result;
 }
+// File identity is separate from mesh equivalence. Ignore STL headers,
+// winding, normal vectors and facet order. This signal only requests review.
+async function meshSignature(mesh) {
+  function compare(a, b) {
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i];
+    return 0;
+  }
+  const facets = mesh
+    .map((t) => [t.slice(0, 3), t.slice(3, 6), t.slice(6, 9)].sort(compare).flat())
+    .sort(compare);
+  const bytes = new DataView(new ArrayBuffer(facets.length * 72));
+  for (let i = 0; i < facets.length; i++)
+    for (let j = 0; j < 9; j++) bytes.setFloat64((i * 9 + j) * 8, facets[i][j] || 0, true);
+  return packageHash(bytes.buffer);
+}
 export async function analyzeSurfaceSubmission(v) {
   if (![1, 10, 1000].includes(v.scale) || (v.mesh && ![1, 10, 1000].includes(v.meshScale)))
     fail('Для STL укажите единицы исходной и эталонной поверхности');
-  if (v.mesh && !v.aligned && !v.registration) fail('Подтвердите совмещение координатных систем');
-  if (v.registration && v.aligned) fail('Выберите один способ совмещения');
-  const raw = parseSTL(v.scan),
-    target = v.mesh ? parseSTL(v.mesh) : null,
+  if (v.mesh && !v.aligned && !v.registration && !v.icp) fail('Подтвердите совмещение координатных систем');
+  checkRegistrationChoice(v);
+  const raw = parseSTL(v.scan, v.scale),
+    target = v.mesh ? parseSTL(v.mesh, v.meshScale) : null,
     srcTopo = diagnoseSTL(raw),
     tgtTopo = target ? diagnoseSTL(target) : null;
   if (!surfaceTopologyOK(srcTopo) || (tgtTopo && !surfaceTopologyOK(tgtTopo)))
@@ -2020,10 +2125,12 @@ export async function analyzeSurfaceSubmission(v) {
     tgt = target ? scaleMesh(target, v.meshScale) : null,
     reg = null,
     blocked = false;
+  const geometrySignature = v.compareGeometry ? await meshSignature(src) : null;
+  const targetSignature = v.compareGeometry && tgt ? await meshSignature(tgt) : null;
   for (const t of src) triangle(t);
   if (tgt) for (const t of tgt) triangle(t);
-  if (v.registration) {
-    reg = fitLandmarks(parseLandmarks(v.registration), v.regTol);
+  if (v.registration || v.icp) {
+    reg = v.icp ? fitICP(src, tgt, 1, 1, v.tol) : fitLandmarks(parseLandmarks(v.registration), v.regTol);
     blocked = reg.report.status !== 'OK';
     if (!blocked)
       src = src.map((t) =>
@@ -2059,6 +2166,21 @@ export async function analyzeSurfaceSubmission(v) {
   r.point_count = null;
   r.duplicate_count = null;
   r.sample_count = count;
+  r.cad = target?.cad;
+  r.work_cad = raw.cad;
+  if (!blocked) r.measurements = measureFeatures(src, tgt, v.tol);
+  if (B) {
+    if (v.includeMap)
+      r.map_geometry = [src, tgt].map((m) => {
+        const packed = new Float64Array(m.length * 9);
+        for (let i = 0; i < m.length; i++) packed.set(m[i], 9 * i);
+        return packed;
+      });
+  }
+  if (geometrySignature) {
+    r.mesh_signature = geometrySignature;
+    r.same_mesh_as_reference = geometrySignature === targetSignature;
+  }
   r.source_topology = srcTopo;
   r.mesh_topology = tgtTopo;
   r.surface_comparison = {
@@ -2083,7 +2205,9 @@ export async function analyzeSurfaceSubmission(v) {
   r.registration = reg?.report ?? null;
   r.source = {
     type: v.surfaceDemo ? 'synthetic_surface_example' : 'user_file',
-    scan_representation: 'STL reconstructed surface, deterministic samples; not raw scan measurements',
+    scan_representation: raw.cad
+      ? 'STEP B-rep tessellation, deterministic samples; not raw scan measurements'
+      : 'STL reconstructed surface, deterministic samples; not raw scan measurements',
     scan_sha256: await sha(v.scan),
     mesh_sha256: await sha(v.mesh),
     reference_sha256: await sha(v.ref),
@@ -2092,14 +2216,22 @@ export async function analyzeSurfaceSubmission(v) {
     mesh_mm_per_unit: tgt ? v.meshScale : null,
     reference_mm_per_unit: v.ref ? v.refScale : null,
     reference_independence: 'not_verified',
-    reference_sites_status: controls ? 'POINT_DISTANCES_ONLY' : v.ref ? 'NOT_EVALUATED_FOR_MESH' : 'NOT_SUPPLIED',
-    prealignment_status: reg
+    reference_sites_status: controls
+      ? 'POINT_DISTANCES_ONLY'
+      : v.ref
+        ? 'NOT_EVALUATED_FOR_MESH'
+        : 'NOT_SUPPLIED',
+    prealignment_status: v.icp
       ? blocked
-        ? 'landmark_diagnostic_blocked'
-        : 'landmark_diagnostic_within_threshold'
-      : tgt
-        ? 'declared_by_user_not_verified'
-        : 'not_required',
+        ? 'icp_blocked'
+        : 'icp_requires_review'
+      : reg
+        ? blocked
+          ? 'landmark_diagnostic_blocked'
+          : 'landmark_diagnostic_within_threshold'
+        : tgt
+          ? 'declared_by_user_not_verified'
+          : 'not_required',
     geometry_comparison_blocked: blocked,
   };
   if (
@@ -2144,5 +2276,6 @@ export async function surfaceDemo() {
     tol: 1,
     aligned: true,
     surfaceDemo: true,
+    includeMap: true,
   });
 }

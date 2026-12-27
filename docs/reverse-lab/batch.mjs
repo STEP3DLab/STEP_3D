@@ -1,8 +1,10 @@
+import { mountContest } from './contest.mjs?v=160';
 // Serial local processing. Only the current scan and one set of references stay in memory.
 // Keep the original file names out of the computation and all downloadable results.
 const batchByteLimit = 64 * 1024 * 1024;
 const batchErrors = {
-  FORMAT: 'Нужен файл STL, CSV или PLY.',
+  FORMAT: 'Нужен файл STL, STEP, CSV или PLY.',
+  ALIGNMENT: 'ICP не подтверждён. Проверьте совмещение отдельно.',
   SIZE: 'Файл пуст или больше 64 МБ.',
   READ: 'Не удалось прочитать файл.',
   COMPUTE: 'Проверьте геометрию, формат и размер файла.',
@@ -17,7 +19,7 @@ async function batchHash(buffer) {
   return Array.from(digest, (x) => x.toString(16).padStart(2, '0')).join('');
 }
 function batchFormat(file) {
-  return file.name.match(/\.(stl|csv|ply)$/i)?.[1].toUpperCase() ?? null;
+  return file.name.match(/\.(stl|step|stp|csv|ply)$/i)?.[1].toUpperCase() ?? null;
 }
 async function batchReference(file, hash, title, signal) {
   batchGuard(file?.size > 0 && file.size <= batchByteLimit, 'Выберите ' + title + ' размером до 64 МБ.');
@@ -157,13 +159,16 @@ export async function runBatch(
   const { config, sha } = JSON.parse(JSON.stringify(frozen));
   batchGuard(files.length > 0 && files.length <= 50, 'Выберите от 1 до 50 работ.');
   const formats = files.map(batchFormat);
-  const surface = formats.includes('STL');
+  const hasStep = formats.some((f) => f === 'STEP' || f === 'STP');
+  const surface = formats.includes('STL') || hasStep;
+  batchGuard(!hasStep || scale === 1, 'Для STEP выберите мм. Сетки в других единицах проверяйте отдельно.');
+  const icp = input.icp === true;
   batchGuard(
     !(surface && formats.some((f) => f === 'PLY' || f === 'CSV')),
     'Проверяйте сетки STL и облака PLY/CSV отдельными сериями.'
   );
   batchGuard([1, 10, 1000].includes(scale), 'Укажите общие единицы работ.');
-  batchGuard(aligned === true, 'Подтвердите совмещение всех работ с эталоном.');
+  batchGuard((aligned === true) !== icp, 'Подтвердите совмещение работ или выберите ICP.');
   batchGuard(
     config.mesh_sha256 && meshScale === config.mesh_mm_per_unit,
     'Привяжите эталон STL и проверьте его единицы.'
@@ -178,7 +183,9 @@ export async function runBatch(
     mesh: await batchReference(mesh, config.mesh_sha256, 'эталон STL', signal),
     meshScale,
     scale,
-    aligned: true,
+    aligned: !icp,
+    icp,
+    compareGeometry: surface,
     tol: batchThreshold(config.rules, 'distance_threshold_mm', tol),
   };
   if (coverage) {
@@ -197,7 +204,7 @@ export async function runBatch(
     complete: false,
     rubric_sha256: sha,
     fixed_before_analysis: true,
-    alignment: 'declared_by_user_not_verified',
+    alignment: icp ? 'icp_requires_review' : 'declared_by_user_not_verified',
     mesh_sha256: config.mesh_sha256,
     mesh_mm_per_unit: meshScale,
     reference_sha256: source.ref ? coverage.reference_sha256 : null,
@@ -207,7 +214,8 @@ export async function runBatch(
     radius_mm: source.radius ?? null,
     rows: [],
   };
-  const seen = new Map();
+  const seen = new Map(),
+    seenMesh = new Map();
   for (const [i, file] of files.entries()) {
     signal.throwIfAborted();
     const id = 'A' + String(i + 1).padStart(3, '0'),
@@ -234,6 +242,14 @@ export async function runBatch(
             signal
           );
           signal.throwIfAborted();
+          if (icp && report.registration?.method === 'rigid_icp') {
+            const { status, before_rms_mm, after_rms_mm, iterations, reason } = report.registration;
+            row.icp = { status, before_rms_mm, after_rms_mm, iterations, reason };
+            if (status !== 'OK') {
+              error = 'ALIGNMENT';
+              throw Error(batchErrors.ALIGNMENT);
+            }
+          }
           error = 'INTEGRITY';
           const s = report.source;
           batchGuard(
@@ -242,6 +258,7 @@ export async function runBatch(
               s.mesh_sha256 === config.mesh_sha256 &&
               s.mesh_mm_per_unit === meshScale &&
               !s.registration_sha256 &&
+              (icp ? row.icp?.status === 'OK' : !report.registration) &&
               s.geometry_comparison_blocked === false &&
               (!source.ref ||
                 (s.reference_sha256 === coverage.reference_sha256 && s.reference_mm_per_unit === refScale)) &&
@@ -249,7 +266,15 @@ export async function runBatch(
             batchErrors.INTEGRITY
           );
           Object.assign(row, batchAssessment(report, services.evaluateCriteria(config, report)));
+          if (report.measurements?.counts) row.measurements = report.measurements.counts;
+          const chord = Math.max(report.cad?.chord_mm ?? 0, report.work_cad?.chord_mm ?? 0);
+          if (chord && source.tol <= 2 * chord) row.tessellation_warning = true;
           row.matches_reference = hash === config.mesh_sha256;
+          if (report.mesh_signature) {
+            row.mesh_equivalent_to = seenMesh.get(report.mesh_signature) ?? null;
+            row.mesh_matches_reference = !!report.same_mesh_as_reference;
+            if (!row.mesh_equivalent_to) seenMesh.set(report.mesh_signature, id);
+          }
           seen.set(hash, id);
         }
       }
@@ -307,6 +332,14 @@ export function batchCsvText(result) {
     'sites_within',
     'sites_outside',
     'sites_off_reference',
+    'mesh_equivalent_to',
+    'mesh_matches_reference',
+    'alignment',
+    'icp_status',
+    'icp_before_rms_mm',
+    'icp_after_rms_mm',
+    'dimensions_outside',
+    'dimensions_review',
   ];
   const metrics = (v) => [v?.rms_mm, v?.p95_mm, v?.max_mm, v?.within_percent];
   const lines = result.rows.map((row) => [
@@ -341,6 +374,14 @@ export function batchCsvText(result) {
     row.control_sites?.within,
     row.control_sites?.outside,
     row.control_sites?.off_reference,
+    row.mesh_equivalent_to,
+    row.mesh_matches_reference,
+    result.alignment,
+    row.icp?.status,
+    row.icp?.before_rms_mm,
+    row.icp?.after_rms_mm,
+    row.measurements?.outside,
+    row.measurements?.review,
   ]);
   const quote = (value) => {
     let str = String(value ?? '');
@@ -353,6 +394,7 @@ export function batchCsvText(result) {
 export function mountBatch(services) {
   const ui = (name) => document.getElementById('batch' + name);
   if (!ui('Panel')) return;
+  let hasDecisions = null;
   let controller = null,
     result = null;
   const format = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 4 });
@@ -387,13 +429,17 @@ export function mountBatch(services) {
     ui('Status').textContent = message;
   }
   function setBusy(busy) {
-    for (const id of ['Files', 'Aligned', 'Scale', 'Start']) ui(id).disabled = busy;
+    for (const id of ['Files', 'Aligned', 'ICP', 'Scale', 'Start']) ui(id).disabled = busy;
     ui('Cancel').hidden = !busy;
     ui('Clear').hidden = busy || !ui('Files').files.length;
     ui('Progress').hidden = !busy;
     ui('Csv').disabled = ui('Json').disabled = busy || !result?.rows.length;
   }
   function reset() {
+    hasDecisions = null;
+    services.onReset?.();
+    mountContest(null);
+    ui('ICP').checked = false;
     result = null;
     ui('Names').checked = ui('Aligned').checked = false;
     ui('Rows').replaceChildren();
@@ -441,7 +487,14 @@ export function mountBatch(services) {
         list = document.createElement('ol');
       const verdict = row.critical_fail ? 'Критерий не пройден ⚑' : review ? 'Нужен эксперт' : 'Рассчитано';
       box.append(text('summary', verdict + (row.unknown ? ' · без данных ' + row.unknown : '')));
+      if (row.icp)
+        notes.append(
+          text('small', 'ICP · RMS ' + fmt(row.icp.before_rms_mm) + ' → ' + fmt(row.icp.after_rms_mm) + ' мм')
+        );
       if (row.matches_reference) notes.append(text('small', 'Файл совпадает с CAD.'));
+      else if (row.mesh_matches_reference) notes.append(text('small', 'Треугольники совпадают с эталоном.'));
+      if (row.mesh_equivalent_to)
+        notes.append(text('small', 'Та же сетка, что в ' + row.mesh_equivalent_to + '.'));
       if (row.control_sites) {
         const c = row.control_sites;
         notes.append(
@@ -463,7 +516,9 @@ export function mountBatch(services) {
         notes.append(text('small', 'Проверьте контрольные точки.'));
       const labels = { PASS: 'Выполнен', FAIL: 'Не выполнен', UNKNOWN: 'Без оценки' };
       for (const rule of row.rules) {
-        const value = rule.interval ? ' · ' + [...new Set(rule.interval)].map(fmt).join('–') + ' ' + rule.unit : '';
+        const value = rule.interval
+          ? ' · ' + [...new Set(rule.interval)].map(fmt).join('–') + ' ' + rule.unit
+          : '';
         const reason = rule.status === 'UNKNOWN' ? '. ' + rule.reason : '';
         const score = [...new Set(rule.points)].join('–') + ' из ' + rule.weight;
         const goal = (rule.op === 'max' ? ' ≤ ' : ' ≥ ') + fmt(rule.limit) + ' ' + rule.unit;
@@ -496,6 +551,7 @@ export function mountBatch(services) {
       ui('Settings').textContent =
         'Задание ' +
         result.rubric_sha256.slice(0, 12) +
+        (result.alignment === 'icp_requires_review' ? ' · ICP' : ' · исходные координаты') +
         ' · единицы работ ' +
         units[result.scan_mm_per_unit] +
         ' · порог ' +
@@ -539,11 +595,33 @@ export function mountBatch(services) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
+  ui('ICP').onchange = () => {
+    if (ui('ICP').checked) ui('Aligned').checked = false;
+  };
+  ui('Aligned').onchange = () => {
+    if (ui('Aligned').checked) ui('ICP').checked = false;
+  };
+  function canDiscard() {
+    return (
+      !hasDecisions?.() ||
+      window.confirm('Очистить текущую ведомость и решения? Сохраните JSON, если они понадобятся.')
+    );
+  }
+  ui('Files').addEventListener('click', (e) => {
+    if (!canDiscard()) e.preventDefault();
+  });
   ui('Files').title = 'Выбрать файлы работ';
   ui('Files').onchange = reset;
-  ui('Scale').onchange = reset;
+  ui('Scale').onchange = () => {
+    if (!canDiscard()) {
+      ui('Scale').value = String(result.scan_mm_per_unit);
+      return;
+    }
+    reset();
+  };
   ui('Names').onchange = () => ui('Rows').querySelectorAll('.batch-filename').forEach(updateName);
   ui('Clear').onclick = () => {
+    if (!canDiscard()) return;
     ui('Files').value = '';
     ui('Scale').value = '';
     reset();
@@ -552,9 +630,13 @@ export function mountBatch(services) {
   ui('Json').onclick = () => save(false);
   ui('Cancel').onclick = () => controller?.abort();
   ui('Start').onclick = async () => {
-    if (controller) return;
+    if (controller || !canDiscard()) return;
+    services.onReset?.();
+    mountContest(null);
+    hasDecisions = null;
     controller = new AbortController();
     const files = Array.from(ui('Files').files);
+    const context = services.getContext();
     const signal = controller.signal;
     result = null;
     ui('Rows').replaceChildren();
@@ -565,7 +647,13 @@ export function mountBatch(services) {
     status('Проверяю задание и эталон…');
     try {
       result = await runBatch(
-        { ...services.getContext(), files, scale: Number(ui('Scale').value), aligned: ui('Aligned').checked },
+        {
+          ...context,
+          files,
+          icp: ui('ICP').checked,
+          scale: Number(ui('Scale').value),
+          aligned: ui('Aligned').checked,
+        },
         services,
         { signal, onProgress: progress }
       );
@@ -583,6 +671,15 @@ export function mountBatch(services) {
     } finally {
       controller = null;
       setBusy(false);
+      if (result?.rows.length) {
+        hasDecisions = mountContest(result, (r) => {
+          if (services.getContext().frozen?.sha !== result.rubric_sha256) {
+            status('Для повторного просмотра восстановите и зафиксируйте задание этой серии.', true);
+            return;
+          }
+          services.inspect(files[r.index], context, result, r.id);
+        });
+      }
     }
   };
 }

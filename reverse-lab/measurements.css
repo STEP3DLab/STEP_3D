@@ -1,0 +1,349 @@
+#measurementsPanel {
+  container: measurements / inline-size;
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 14px;
+  margin: 14px 0;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#measurementsPanel :is(.me-head, .me-controls, .me-filters, .me-pager, .me-settings, form, label) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#measurementsPanel button:not(.me-line),
+#measurementsPanel select {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 6px 10px;
+  min-height: 34px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: white;
+}
+#measurementsPanel
+  :is(
+    button:not(.me-line):hover:enabled,
+    button[aria-pressed='true']:not(.me-line),
+    #meSettings[aria-expanded='true']
+  ) {
+  color: var(--green);
+  background: var(--soft);
+  border-color: #a6d6c7;
+}
+#measurementsPanel .me-export,
+#measurementsPanel .me-filters,
+#measurementsPanel .me-pager span {
+  margin-right: 0;
+  margin-inline-start: auto;
+}
+#measurementsPanel .me-filters,
+#measurementsPanel .me-pager span {
+  margin-right: auto;
+  margin-left: 0;
+}
+#measurementsPanel .me-unit {
+  color: var(--sub);
+}
+#measurementsPanel :is(.me-sub, .me-foot, .me-summary, .me-settings p, .me-pager) {
+  color: var(--sub);
+  font-size: 12px;
+  margin-top: 8px;
+}
+#measurementsPanel .me-controls {
+  margin: 12px 0 8px;
+  gap: 6px;
+}
+#measurementsPanel .me-filters {
+  gap: 4px;
+}
+#measurementsPanel [data-me-filter='outside']:enabled {
+  color: #a73524;
+}
+#measurementsPanel [data-me-filter='review']:enabled {
+  color: #925301;
+}
+#measurementsPanel button[data-me-filter='outside'][aria-pressed='true']:not(.me-line) {
+  color: #a73524;
+  background: #ffebe6;
+  border-color: #efb8ae;
+}
+#measurementsPanel button[data-me-filter='review'][aria-pressed='true']:not(.me-line) {
+  color: #814800;
+  background: #fff3dc;
+  border-color: #ecc88d;
+}
+#measurementsPanel .me-list {
+  margin: 8px 0;
+}
+#measurementsPanel .me-line {
+  color: var(--ink);
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(145px, 1.66fr) repeat(4, minmax(75px, 1fr)) minmax(94px, 1.1fr);
+  gap: 5px;
+  align-items: center;
+  text-align: right;
+  font: inherit;
+  border-top: 1px solid #e6ecf0;
+  min-height: 40px;
+  padding: 6px;
+}
+#measurementsPanel .me-columns {
+  color: var(--sub);
+  background: #f4f7f9;
+  font-size: 12px;
+  font-weight: 600;
+  border-top: none;
+  min-height: 34px;
+}
+#measurementsPanel .me-line > :first-child {
+  text-align: left;
+}
+#measurementsPanel .me-name {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  line-height: 1.35;
+}
+#measurementsPanel .me-name::before {
+  content: '';
+  border: solid var(--green);
+  border-width: 0 1.5px 1.5px 0;
+  width: 6px;
+  height: 6px;
+  transform: rotate(-45deg);
+  margin: 0 10px 0 2px;
+  flex-shrink: 0;
+}
+#measurementsPanel .me-line[aria-expanded='true'] .me-name::before {
+  transform: rotate(45deg);
+}
+#measurementsPanel .me-line:is(:hover, [aria-expanded='true']):not(.me-columns) {
+  background: #f0f7f6;
+}
+#measurementsPanel .me-status {
+  background: #e6f4f0;
+  color: #006756;
+  justify-self: end;
+  padding: 4px 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+#measurementsPanel [data-status='outside'] .me-status {
+  background: #ffebe6;
+  color: #a33020;
+}
+#measurementsPanel [data-status='outside'] .me-value:nth-child(4) {
+  color: #a33020;
+  font-weight: 700;
+}
+#measurementsPanel [data-status='review'] .me-status {
+  background: #fff3dc;
+  color: #814800;
+}
+#measurementsPanel [data-status='info'] .me-status {
+  background: #edf2f6;
+  color: var(--sub);
+}
+#measurementsPanel .me-cap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#measurementsPanel :is(.me-proof, .me-settings) {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8fbfc;
+}
+#measurementsPanel .me-proof {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+#measurementsPanel .me-loc {
+  background: #f0f6f7;
+  border-radius: 9px;
+  flex: none;
+  width: 145px;
+  color: var(--sub);
+  text-align: center;
+  padding-bottom: 7px;
+  font-size: 11px;
+}
+#measurementsPanel #meFocus {
+  display: block;
+  margin: 7px auto 0;
+  color: var(--green);
+  font-size: 12px;
+}
+#measurementsPanel .me-loc svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#measurementsPanel .me-numbers {
+  display: grid;
+  gap: 7px;
+  color: var(--sub);
+  font-size: 12px;
+}
+#measurementsPanel .me-numbers :is(b, label) {
+  color: var(--ink);
+}
+#measurementsPanel .me-numbers strong {
+  color: #814800;
+}
+#measurementsPanel .me-numbers > button {
+  justify-self: start;
+}
+#measurementsPanel form input {
+  width: 90px;
+  padding: 5px 7px;
+}
+#measurementsPanel :is(.me-print) {
+  display: none;
+}
+@container measurements (max-width: 700px) {
+  #measurementsPanel .me-line {
+    font-size: 12px;
+    grid-template-columns: 1.6fr repeat(4, 1fr) 1.3fr;
+  }
+  #measurementsPanel .me-filters {
+    width: 100%;
+  }
+  #measurementsPanel .me-filters button {
+    flex-grow: 1;
+    padding: 5px;
+  }
+  #measurementsPanel .me-controls select {
+    flex-grow: 1;
+  }
+}
+@container measurements (max-width: 570px) {
+  #measurementsPanel .me-controls {
+    font-size: 12px;
+  }
+  #measurementsPanel .me-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #measurementsPanel .me-columns {
+    display: none;
+  }
+  #measurementsPanel .me-line:not(.me-columns) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px 4px;
+    text-align: left;
+    padding: 9px 2px;
+  }
+  #measurementsPanel .me-name {
+    grid-row: 1;
+    grid-column: 1/4;
+    max-width: calc(100% - 26px);
+    font-size: 13px;
+  }
+  #measurementsPanel .me-status {
+    grid-row: 1;
+    grid-column: 3/5;
+  }
+  #measurementsPanel .me-cap {
+    display: block;
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    color: var(--sub);
+    font-size: 11px;
+    font-weight: 400;
+  }
+  #measurementsPanel .me-proof {
+    flex-direction: column;
+    align-items: start;
+    gap: 8px;
+  }
+  #measurementsPanel .me-loc {
+    align-self: center;
+  }
+  #measurementsPanel form label {
+    font-size: 12px;
+  }
+  #measurementsPanel .me-pager {
+    gap: 4px;
+  }
+  #measurementsPanel .me-pager button {
+    padding: 5px 7px;
+  }
+  #measurementsPanel .me-head {
+    gap: 6px;
+  }
+  #measurementsPanel .me-head h3 {
+    font-size: 16px;
+  }
+}
+@container measurements (max-width: 284px) {
+  #measurementsPanel .me-unit {
+    display: none;
+  }
+  #measurementsPanel .me-export {
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+  #measurementsPanel .me-status {
+    font-size: 11px;
+  }
+  #measurementsPanel .me-value {
+    font-size: 11px;
+  }
+  #measurementsPanel .me-cap {
+    font-size: 10px;
+  }
+  #measurementsPanel .me-name {
+    max-width: calc(100% - 36px);
+  }
+  #measurementsPanel .me-pager span {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 620px) {
+  #measurementsPanel {
+    padding: 9px;
+  }
+}
+@media print {
+  #measurementsPanel {
+    padding: 7px;
+    margin: 6px 0;
+    font-size: 11px;
+    break-inside: avoid;
+  }
+  #measurementsPanel :is(.me-sub, .me-controls, .me-list, .me-settings, .me-pager) {
+    display: none;
+  }
+  #measurementsPanel .me-print {
+    display: block;
+    columns: 2;
+    column-gap: 16px;
+    margin-top: 6px;
+  }
+  #measurementsPanel .me-print p {
+    margin: 0 0 3px;
+    break-inside: avoid;
+  }
+  #measurementsPanel .me-summary,
+  #measurementsPanel .me-foot {
+    font-size: 10px;
+    margin-top: 4px;
+  }
+}

@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const core=fs.readFileSync('core.mjs','utf8').replace(/export (async )?function /g,(_,a)=>(a||'')+'function ');
+const core=require('./vm-sources.cjs').replace(/export (async )?function /g,(_,a)=>(a||'')+'function ');
 const app=fs.readFileSync('expert-table.mjs','utf8').replace('export function ','function ')+'\n'+fs.readFileSync('app.mjs','utf8').split('\n').slice(1).join('\n'),workerSource=fs.readFileSync('worker.js','utf8');
 function page(fallback=false){
  const elements=new Map(),sets=new Map(),query=new Map(),ctx2d={clearRect(){},fillRect(){},strokeRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},fillText(){}};
