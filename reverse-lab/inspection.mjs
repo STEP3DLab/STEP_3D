@@ -1,4 +1,4 @@
-import { heatPoint } from './heatmap.mjs?v=170';
+import { heatPoint } from './heatmap.mjs?v=180';
 // The same section is used inline and in the native dialog. It keeps its
 // camera, selected point, map worker and listeners when it changes parents.
 function inspectionTools(root, get) {
@@ -59,12 +59,21 @@ function inspectionTools(root, get) {
   tip.setAttribute('aria-hidden', 'true');
   const canvas = get('Canvas');
   canvas.before(viewport);
-  viewport.append(canvas, tip);
+  const divider = document.createElement('div');
+  divider.id = 'insDivider';
+  divider.hidden = true;
+  divider.setAttribute('role', 'slider');
+  divider.setAttribute('aria-label', 'Граница между работой и CAD');
+  divider.setAttribute('aria-valuemin', '5');
+  divider.setAttribute('aria-valuemax', '95');
+  divider.tabIndex = 0;
+  divider.innerHTML = icon('M9 8l-4 4 4 4M15 8l4 4-4 4');
+  viewport.append(canvas, tip, divider);
   canvas.setAttribute(
     'aria-label',
     'Карта отклонений. Стрелки вращают, Shift и стрелки перемещают модель. Клавиши плюс и минус меняют масштаб. Home сбрасывает вид, F разворачивает карту.'
   );
-  canvas.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown Home F');
+  canvas.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown Home F C');
   const help = action(
     'Help',
     'Как управлять картой',
@@ -75,14 +84,27 @@ function inspectionTools(root, get) {
   keys.id = 'insKeys';
   keys.hidden = true;
   keys.innerHTML =
-    '<strong>Управление картой</strong><dl><div><dt>Поворот</dt><dd>Перетаскивание или стрелки</dd></div><div><dt>Сдвиг</dt><dd>Два пальца, кнопка сдвига или Shift и стрелки</dd></div><div><dt>Масштаб</dt><dd>Щипок, + и − или колесо после нажатия на карту</dd></div><div><dt>Замер</dt><dd>Нажмите на поверхность</dd></div><div><dt>Точки</dt><dd>Page Up и Page Down</dd></div><div><dt>Вид</dt><dd>Home для сброса, F для разворота, Esc для выхода</dd></div></dl>';
+    '<strong>Управление картой</strong><dl><div><dt>Поворот</dt><dd>Перетаскивание или стрелки</dd></div><div><dt>Сдвиг</dt><dd>Два пальца, кнопка сдвига или Shift и стрелки</dd></div><div><dt>Масштаб</dt><dd>Щипок, + и − или колесо после нажатия на карту</dd></div><div><dt>Замер</dt><dd>Нажмите на поверхность</dd></div><div><dt>Точки</dt><dd>Page Up и Page Down</dd></div><div><dt>Вид</dt><dd>C для сравнения, Home для сброса, F для разворота, Esc для выхода</dd></div></dl>';
   const close = action('KeysClose', 'Закрыть подсказку', 'M5 5l14 14M19 5 5 19');
   keys.prepend(close);
   viewport.append(keys);
   const clear = action('ClearProbe', 'Снять замер', 'M5 5l14 14M19 5 5 19');
   clear.hidden = true;
   const caption = root.querySelector('.ins-caption');
-  caption.append(clear, help);
+  const pin = action(
+    'Pin',
+    'Добавить замер в отчёт',
+    'M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4zM9 10h6m-3-3v6',
+    'В отчёт'
+  );
+  pin.hidden = true;
+  caption.append(pin, clear, help);
+  const records = document.createElement('details');
+  records.id = 'insRecords';
+  records.hidden = true;
+  records.innerHTML =
+    '<summary id="insRecordsTitle"></summary><div id="insMarks"></div><p>Нажмите на замер, чтобы вернуться к точке. Значения относятся к видимому пикселю поверхности и не влияют на баллы. Сохраните JSON или PDF с картой до смены работы.</p>';
+  root.append(records);
   for (const term of get('Coords').querySelectorAll('dt')) term.append(', мм');
   const point = root.querySelector('.ins-point');
   point.prepend(point.querySelector('[aria-live]'));
@@ -157,6 +179,11 @@ export function renderInspection(report, geometry, createWorker) {
   disposeInspection = null;
   const root = document.getElementById('inspection');
   if (!root) return;
+  const printProbes = document.getElementById('probePrint');
+  if (printProbes) {
+    printProbes.hidden = true;
+    printProbes.replaceChildren();
+  }
   const data = report?.surface_comparison;
   root.hidden = true;
   if (
@@ -269,6 +296,7 @@ export function renderInspection(report, geometry, createWorker) {
     if (group) draw();
   }
   function requestDraw() {
+    get('Save').disabled = true;
     if (!frame)
       frame = requestAnimationFrame(() => {
         frame = 0;
@@ -286,6 +314,51 @@ export function renderInspection(report, geometry, createWorker) {
     errorText = '',
     probe;
   const layer = document.createElement('canvas');
+  const oppositeLayer = document.createElement('canvas');
+  const divider = get('Divider');
+  let split = false,
+    divideAt = 50;
+  // Sliding the curtain composites two completed frames. It never recalculates
+  // distances, changes the viewpoint, or substitutes one direction for the other.
+  function divide(percent) {
+    divideAt = Math.max(5, Math.min(95, Math.round(percent)));
+    divider.style.left = divideAt + '%';
+    divider.setAttribute('aria-valuenow', String(divideAt));
+    divider.setAttribute('aria-valuetext', 'Работа ' + divideAt + ' %, CAD ' + (100 - divideAt) + ' %');
+    if (probe && split && sideAt(probe.x) !== probe.source) clearProbe();
+    if (split) requestDraw();
+  }
+  function sideAt(x) {
+    return split ? Number(x >= (width * divideAt) / 100) : groups.indexOf(group);
+  }
+  function frameAt(x) {
+    return split && sideAt(x) === 1 ? painted.other : painted;
+  }
+  function dragDivider(e) {
+    const box = canvas.getBoundingClientRect();
+    divide((100 * (e.clientX - box.left)) / box.width);
+  }
+  on(divider, 'pointerdown', (e) => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    divider.setPointerCapture(e.pointerId);
+    divider.focus({ preventScroll: true });
+  });
+  on(divider, 'pointermove', (e) => {
+    if (divider.hasPointerCapture(e.pointerId)) dragDivider(e);
+  });
+  on(divider, 'dblclick', () => divide(50));
+  on(divider, 'keydown', (e) => {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === 'Home') divide(5);
+    else if (e.key === 'End') divide(95);
+    else if (e.key === 'Enter' || e.key === ' ') divide(50);
+    else if (['ArrowLeft', 'ArrowDown', 'ArrowUp', 'ArrowRight'].includes(e.key))
+      divide(divideAt + (['ArrowLeft', 'ArrowDown'].includes(e.key) ? -1 : 1) * (e.shiftKey ? 10 : 2));
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+  });
+  divide(50);
   const palette = inspectionBands.map(([, color]) =>
     color
       .slice(1)
@@ -358,6 +431,7 @@ export function renderInspection(report, geometry, createWorker) {
     if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
     if (e.key === 'Escape' && !keys.hidden) help(false);
     else if (e.code === 'KeyF' && !e.repeat) fullscreen(!viewer.open);
+    else if (e.code === 'KeyC' && !e.repeat && geometry) mode(true, !split);
     else return;
     e.preventDefault();
     e.stopPropagation();
@@ -391,11 +465,161 @@ export function renderInspection(report, geometry, createWorker) {
   function clearProbe() {
     probe = null;
     get('ClearProbe').hidden = true;
+    get('Pin').hidden = true;
     get('Probe').title = '';
     get('Probe').textContent =
       errorText || (face ? 'Нажмите на поверхность для замера' : 'Нажмите на точку для проверки');
     get('Probe').removeAttribute('data-state');
   }
+  // A probe is tied to one pixel of one rendered surface. Keep its original
+  // value and sampling pitch when the user revisits it in another viewport.
+  const marks = [],
+    maxMarks = 12;
+  let nextMark = 1;
+  get('Marks').replaceChildren();
+  get('Records').hidden = true;
+  get('Records').open = false;
+  function refreshPin() {
+    if (!probe) return;
+    const duplicate = marks.some(
+      (m) => m.source === probe.source && m.point.every((v, i) => v === probe.point[i])
+    );
+    const pin = get('Pin');
+    pin.hidden = false;
+    pin.disabled = duplicate || marks.length >= maxMarks;
+    pin.querySelector('span').textContent = duplicate ? 'В отчёте' : pin.disabled ? 'Лимит 12' : 'В отчёт';
+    pin.title = duplicate
+      ? 'Этот замер уже добавлен'
+      : pin.disabled
+        ? 'Удалите один из замеров, чтобы добавить новый'
+        : 'Добавить замер в отчёт';
+    pin.setAttribute('aria-label', pin.title);
+  }
+  function showProbe(m) {
+    probe = m;
+    showLabel = false;
+    get('ClearProbe').hidden = false;
+    const label = get('Probe'),
+      limit = groups[m.source].limit;
+    label.dataset.state = m.value > limit ? 'outside' : 'within';
+    label.textContent =
+      (m.id ? 'Замер №' + m.id + ' · ' : '') +
+      (split ? (m.source ? 'CAD · ' : 'Работа · ') : '') +
+      'XYZ ' +
+      m.point.map(format).join(' / ') +
+      ' мм · Δ ' +
+      readDistance(m.value, limit) +
+      ' мм · ' +
+      (m.value <= limit ? 'в допуске' : 'вне допуска');
+    label.title = m.value + ' мм · Шаг ' + format(m.pitch_mm) + ' мм/пкс';
+    refreshPin();
+  }
+  function revisit(m) {
+    mode(true);
+    get('Excess').checked = false;
+    switchTo(m.source);
+    yaw = m.yaw;
+    pitch = m.pitch;
+    scale = m.scale;
+    dx = dy = 0;
+    for (const b of buttons)
+      b.setAttribute(
+        'aria-pressed',
+        String(views[b.dataset.insView]?.[0] === yaw && views[b.dataset.insView]?.[1] === pitch)
+      );
+    refit();
+    const [u, v] = basis();
+    const pos = (a) => a.reduce((s, n, i) => s + n * (m.point[i] - center[i]), 0) * fit * scale;
+    dx = -pos(u);
+    dy = pos(v);
+    showProbe({ ...m });
+    requestDraw();
+    canvas.scrollIntoView({ block: 'center' });
+    canvas.focus({ preventScroll: true });
+  }
+  function textNode(tag, text) {
+    const t = document.createElement(tag);
+    t.textContent = text;
+    return t;
+  }
+  function updateMarks() {
+    const host = get('Marks');
+    get('Records').hidden = !marks.length;
+    get('RecordsTitle').textContent = 'Замеры в отчёте · ' + marks.length + ' из ' + maxMarks;
+    host.replaceChildren();
+    printProbes.hidden = !marks.length;
+    printProbes.replaceChildren();
+    if (marks.length) {
+      report.surface_probes = marks.map((m) => ({
+        id: m.id,
+        direction: m.source ? 'reference_to_source' : 'source_to_reference',
+        xyz_mm: [...m.point],
+        distance_mm: m.value,
+        threshold_mm: groups[m.source].limit,
+        pixel_pitch_mm: m.pitch_mm,
+        within_threshold: m.value <= groups[m.source].limit,
+        method: 'visible_surface_pixel',
+      }));
+      const table = document.createElement('table');
+      const headers = table.createTHead().insertRow();
+      for (const field of ['№', 'Направление', 'X / Y / Z, мм', 'Δ, мм', 'Порог, мм', 'Шаг, мм/пкс'])
+        headers.append(textNode('th', field));
+      const body = table.createTBody();
+      printProbes.append(
+        textNode('h3', 'Замеры на карте'),
+        table,
+        textNode(
+          'p',
+          'Координаты видимого пикселя поверхности в системе сравнения. Эти замеры не влияют на баллы.'
+        )
+      );
+      for (const m of marks) {
+        const { name, limit } = groups[m.source];
+        const xyz = m.point.map(format).join(' / '),
+          delta = readDistance(m.value, limit);
+        const row = body.insertRow();
+        for (const v of [m.id, name, xyz, delta, precise.format(limit), format(m.pitch_mm)])
+          row.insertCell().textContent = v;
+        const line = document.createElement('div'),
+          jump = textNode('button', '№' + m.id + ' · ' + name),
+          remove = textNode('button', '×');
+        jump.type = remove.type = 'button';
+        jump.dataset.revisit = m.id;
+        jump.title = 'Вернуться к точке · шаг ' + format(m.pitch_mm) + ' мм/пкс';
+        const value = textNode(
+          'b',
+          'Δ ' + delta + ' мм · ' + (m.value > limit ? 'вне допуска' : 'в допуске')
+        );
+        value.dataset.state = m.value > limit ? 'outside' : 'within';
+        jump.append(textNode('span', 'XYZ ' + xyz + ' мм'), value);
+        remove.dataset.remove = m.id;
+        remove.title = 'Убрать замер №' + m.id + ' из отчёта';
+        remove.setAttribute('aria-label', remove.title);
+        line.append(jump, remove);
+        host.append(line);
+      }
+    } else delete report.surface_probes;
+    refreshPin();
+    window.dispatchEvent(new CustomEvent('reverse-lab-probes'));
+  }
+  on(get('Pin'), 'click', () => {
+    if (!probe || get('Pin').disabled) return;
+    marks.push({ ...probe, id: nextMark++ });
+    if (marks.length === 1) get('Records').open = true;
+    updateMarks();
+  });
+  on(get('Marks'), 'click', (e) => {
+    const button = e.target.closest('button');
+    if (!button) return;
+    const { revisit: id, remove } = button.dataset;
+    const index = marks.findIndex((m) => m.id === Number(id || remove));
+    if (index < 0) return;
+    if (id) return revisit(marks[index]);
+    if (probe?.id === marks[index].id) clearProbe();
+    marks.splice(index, 1);
+    updateMarks();
+    (get('Records').hidden ? canvas : get('RecordsTitle')).focus({ preventScroll: true });
+  });
   function pixelIndex(x, y) {
     if (x < 0 || y < 0 || x >= width || y >= height) return -1;
     const { view } = painted;
@@ -403,13 +627,22 @@ export function renderInspection(report, geometry, createWorker) {
   }
   function hover(e) {
     tip.hidden = true;
-    if (e.pointerType !== 'mouse' || !face || !painted || painted.key !== queued?.key || !keys.hidden) return;
+    if (
+      e.pointerType !== 'mouse' ||
+      frame ||
+      !face ||
+      !painted ||
+      painted.key !== queued?.key ||
+      !keys.hidden
+    )
+      return;
     const rect = canvas.getBoundingClientRect(),
       x = e.clientX - rect.left,
       y = e.clientY - rect.top;
-    const value = painted.distance[pixelIndex(x, y)];
+    const value = frameAt(x).distance[pixelIndex(x, y)];
     if (!Number.isFinite(value)) return;
-    tip.textContent = 'Δ ' + readDistance(value) + ' мм';
+    tip.textContent =
+      (split ? (sideAt(x) ? 'CAD · ' : 'Работа · ') : '') + 'Δ ' + readDistance(value) + ' мм';
     tip.dataset.state = value > group.limit ? 'outside' : 'within';
     tip.hidden = false;
     const px = x + tip.offsetWidth + 20 > width ? x - tip.offsetWidth - 12 : x + 14;
@@ -418,16 +651,28 @@ export function renderInspection(report, geometry, createWorker) {
   }
   on(canvas, 'pointerleave', () => (tip.hidden = true));
 
-  function mode(value) {
+  function mode(value, compare = false) {
     face = !!value;
+    split = !!(geometry && face && compare);
+    divider.hidden = true;
+    canvas.dataset.display = face ? 'rendering' : 'points';
+    get('Save').disabled = face;
+    get('Compare').setAttribute('aria-pressed', String(split));
+    if (split) {
+      showLabel = false;
+      divide(divideAt);
+    }
+    root.classList.toggle('comparing', split);
     clearProbe();
     tip.hidden = true;
     get('Modes').hidden = !geometry;
-    get('Face').setAttribute('aria-pressed', String(face));
+    get('Face').setAttribute('aria-pressed', String(face && !split));
     get('Dots').setAttribute('aria-pressed', String(!face));
-    get('ModeNote').textContent = face
-      ? 'Цвет показывает расстояние до второй модели. Статистика и максимум рассчитаны по выборке.'
-      : 'Точки выборки сгруппированы по расстоянию до второй модели.';
+    get('ModeNote').textContent = split
+      ? 'Передвигайте границу между работой и CAD. Статистика относится к выбранному направлению. Обе стороны показаны в одном масштабе.'
+      : face
+        ? 'Цвет показывает расстояние до второй модели. Статистика и максимум рассчитаны по выборке.'
+        : 'Точки выборки сгруппированы по расстоянию до второй модели.';
     requestDraw();
   }
   function failed(reason) {
@@ -485,7 +730,17 @@ export function renderInspection(report, geometry, createWorker) {
         layer.width = view.width;
         layer.height = view.height;
         layer.getContext('2d').putImageData(new ImageData(data.pixels, view.width, view.height), 0, 0);
+        if (data.other) {
+          oppositeLayer.width = view.width;
+          oppositeLayer.height = view.height;
+          oppositeLayer
+            .getContext('2d')
+            .putImageData(new ImageData(data.other.pixels, view.width, view.height), 0, 0);
+        }
         painted = {
+          other: data.other
+            ? { distance: data.other.distance, depth: data.other.depth, count: data.other.count }
+            : null,
           key,
           view,
           depth: data.depth,
@@ -510,7 +765,8 @@ export function renderInspection(report, geometry, createWorker) {
       cy: y0 * ratio,
       width: Math.max(1, Math.round(width * ratio)),
       height: Math.max(1, Math.round(height * ratio)),
-      group: groups.indexOf(group),
+      group: split ? 0 : groups.indexOf(group),
+      split,
       limit: group.limit,
       onlyExcess: get('Excess').checked,
       colors: palette,
@@ -522,6 +778,7 @@ export function renderInspection(report, geometry, createWorker) {
         const pos = (axis) => axis.reduce((sum, n, i) => sum + n * (probe.point[i] - center[i]), 0) * k;
         probe.x = x0 + pos(axes[0]);
         probe.y = y0 - pos(axes[1]);
+        if (split && sideAt(probe.x) !== probe.source) clearProbe();
       }
     }
     if (queued?.key !== key) {
@@ -531,7 +788,22 @@ export function renderInspection(report, geometry, createWorker) {
       timer = setTimeout(submit, 75);
     }
     if (painted?.key !== key) return false;
-    ctx.drawImage(layer, 0, 0, width, height);
+    if (split) {
+      // A transparent pixel on either side is empty. Never show the other
+      // surface through a hole: these are disjoint clips, not overlaid layers.
+      const edge = (width * divideAt) / 100;
+      for (const [image, left, size] of [
+        [layer, 0, edge],
+        [oppositeLayer, edge, width - edge],
+      ]) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(left, 0, size, height);
+        ctx.clip();
+        ctx.drawImage(image, 0, 0, width, height);
+        ctx.restore();
+      }
+    } else ctx.drawImage(layer, 0, 0, width, height);
     return true;
   }
   on(get('Face'), 'click', () => {
@@ -540,6 +812,10 @@ export function renderInspection(report, geometry, createWorker) {
     mode(true);
   });
   on(get('Dots'), 'click', () => mode(false));
+  on(get('Compare'), 'click', () => {
+    errorText = '';
+    mode(true, !split);
+  });
   on(get('Save'), 'click', () => {
     const snap = document.createElement('canvas');
     const W = (snap.width = Math.max(960, canvas.width)),
@@ -551,7 +827,15 @@ export function renderInspection(report, geometry, createWorker) {
     c.drawImage(canvas, 0, 65, W, H);
     c.fillStyle = '#102942';
     c.font = '600 24px system-ui';
-    c.fillText('Reverse Lab   /   ' + group.name + '   ·   Порог ' + format(group.limit) + ' мм', 24, 39);
+    c.fillText(
+      'Reverse Lab   /   ' +
+        (split ? 'Слева работа, справа CAD' : group.name) +
+        '   ·   Порог ' +
+        format(group.limit) +
+        ' мм',
+      24,
+      39
+    );
     c.font = '18px system-ui';
     inspectionBands.forEach(([label, color], i) => {
       const x = 24 + (i * (W - 48)) / 5;
@@ -562,7 +846,7 @@ export function renderInspection(report, geometry, createWorker) {
     });
     c.font = '16px system-ui';
     c.fillText(
-      (face ? 'Видимая поверхность' : 'Выборка') +
+      (split ? 'Статистика · ' + group.name : face ? 'Видимая поверхность' : 'Выборка') +
         '   ·   ' +
         (probe ? get('Probe').textContent : 'Вне порога в выборке ' + get('Count').textContent),
       24,
@@ -570,7 +854,7 @@ export function renderInspection(report, geometry, createWorker) {
       W - 48
     );
     const a = document.createElement('a');
-    a.download = 'reverse-lab-' + (group === groups[0] ? 'work' : 'cad') + '.png';
+    a.download = 'reverse-lab-' + (split ? 'comparison' : group === groups[0] ? 'work' : 'cad') + '.png';
     a.href = snap.toDataURL();
     a.click();
   });
@@ -585,6 +869,7 @@ export function renderInspection(report, geometry, createWorker) {
     const half = Math.max(...spans, 1e-12);
     ctx.clearRect(0, 0, width, height);
     const paintedFace = surface([u, v, w], k, x0, y0);
+    divider.hidden = !(split && paintedFace);
     const notice = get('Resolution');
     notice.hidden = !(paintedFace && painted.reduced);
     if (!notice.hidden)
@@ -663,6 +948,28 @@ export function renderInspection(report, geometry, createWorker) {
     ctx.stroke();
     ctx.textAlign = 'right';
     ctx.fillText(format(step) + ' мм', edge, height - 25);
+    if (split && paintedFace) {
+      const edge = (width * divideAt) / 100;
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(edge - 2, 0, 4, height);
+      ctx.fillStyle = '#193d56';
+      ctx.fillRect(edge - 0.8, 0, 1.6, height);
+      ctx.font = '600 12px system-ui';
+      ctx.textAlign = 'left';
+      for (const [label, x] of [
+        ['Работа', 10],
+        ['CAD', width - 56],
+      ]) {
+        ctx.fillStyle = label === 'CAD' ? '#204f7e' : '#066657';
+        ctx.beginPath();
+        ctx.roundRect(x, 8, Math.ceil(ctx.measureText(label).width) + 18, 24, 6);
+        ctx.fill();
+        ctx.fillStyle = 'white';
+        ctx.fillText(label, x + 9, 24);
+      }
+      ctx.restore();
+    }
     if (site) {
       // The selected CAD coordinate is distinct from the area samples and their rank.
       const offset = (axis) => axis.reduce((sum, n, i) => sum + n * (site.xyz[i] - center[i]), 0) * k;
@@ -713,9 +1020,23 @@ export function renderInspection(report, geometry, createWorker) {
       if (showLabel) {
         // A projected sample may lie behind the visible surface.
         const occluded =
-          paintedFace && painted.depth[pixelIndex(marker.x, marker.y)] - marker.depth > 2 / painted.view.k;
+          paintedFace &&
+          (split && group === groups[1] ? painted.other : painted).depth[pixelIndex(marker.x, marker.y)] -
+            marker.depth >
+            2 / painted.view.k;
+        const otherSide = paintedFace && split && sideAt(marker.x) !== groups.indexOf(group);
         const label =
-          '№' + (index + 1) + '  ·  ' + get('Distance').textContent + (occluded ? ' · за гранью' : '');
+          '№' +
+          (index + 1) +
+          '  ·  ' +
+          get('Distance').textContent +
+          (otherSide
+            ? group === groups[1]
+              ? ' · точка CAD'
+              : ' · точка работы'
+            : occluded
+              ? ' · за гранью'
+              : '');
         const size = Math.min(width - 12, Math.ceil(ctx.measureText(label).width) + 18);
         const left = Math.max(6, Math.min(width - size - 6, marker.x - size / 2));
         const top = marker.y < 44 ? marker.y + 15 : marker.y - 39;
@@ -731,9 +1052,11 @@ export function renderInspection(report, geometry, createWorker) {
     get('Plus').disabled = scale >= 12;
     get('Visible').textContent = face
       ? paintedFace
-        ? painted.count
-          ? 'Карта · ' + (group === groups[0] ? 'работа' : 'эталон')
-          : 'Нет видимых точек'
+        ? split
+          ? 'Сравнение'
+          : painted.count
+            ? 'Карта · ' + (group === groups[0] ? 'работа' : 'эталон')
+            : 'Нет видимых точек'
         : 'Строим карту…'
       : (get('Excess').checked ? 'Превышения в кадре ' : 'В кадре ') +
         number.format(projected.length) +
@@ -754,9 +1077,9 @@ export function renderInspection(report, geometry, createWorker) {
     for (const b of buttons) b.setAttribute('aria-pressed', 'false');
     requestDraw();
   }
-  function readDistance(value) {
+  function readDistance(value, limit = group.limit) {
     const text = format(value);
-    return value > group.limit && text === format(group.limit) ? '> ' + precise.format(group.limit) : text;
+    return value > limit && text === format(limit) ? '> ' + precise.format(limit) : text;
   }
   function select(index, focus = false, label = true, centre = false) {
     site = null;
@@ -856,25 +1179,24 @@ export function renderInspection(report, geometry, createWorker) {
       y = clientY - box.top;
     if (face) {
       if (!painted || painted.key !== queued?.key || frame) return;
-      const { view, depth, distance } = painted;
+      const { view } = painted;
+      const { depth, distance } = frameAt(x);
       const i = pixelIndex(x, y);
       if (Number.isFinite(distance[i])) {
         site = null;
         get('Site').hidden = true;
         tip.hidden = true;
-        get('ClearProbe').hidden = false;
-        get('Probe').dataset.state = distance[i] > group.limit ? 'outside' : 'within';
-        showLabel = false;
-        const p = heatPoint(view, depth[i], i);
-        probe = { x, y, yaw, pitch, point: p };
-        get('Probe').textContent =
-          'XYZ ' +
-          p.map(format).join(' / ') +
-          ' мм · Δ ' +
-          readDistance(distance[i]) +
-          ' мм · ' +
-          (distance[i] <= group.limit ? 'в допуске' : 'вне допуска');
-        get('Probe').title = distance[i] + ' мм';
+        showProbe({
+          x,
+          y,
+          yaw,
+          pitch,
+          scale,
+          point: heatPoint(view, depth[i], i),
+          source: sideAt(x),
+          value: distance[i],
+          pitch_mm: 1 / view.k,
+        });
         requestDraw();
       } else if (probe) {
         clearProbe();
@@ -990,6 +1312,7 @@ export function renderInspection(report, geometry, createWorker) {
     site = null;
     clearProbe();
     get('Site').hidden = true;
+    divide(50);
     setView(initial);
   });
   on(get('ClearSite'), 'click', () => select(rank, true));
@@ -1064,6 +1387,8 @@ export function renderInspection(report, geometry, createWorker) {
   switchTo(!report.cad && data.reference_to_source.within < data.source_to_reference.within ? 1 : 0);
   disposeInspection = () => {
     if (viewer.open) fullscreen(false, false);
+    root.classList.remove('comparing');
+    divider.hidden = true;
     viewer.remove();
     abort.abort();
     clearTimeout(timer);

@@ -5082,7 +5082,14 @@ self.onmessage = async ({ data }) => {
     if (data.heat) {
       if (data.meshes) renderHeat = createHeatRenderer(data.meshes);
       const frame = renderHeat(data.heat);
-      self.postMessage(frame, [frame.depth.buffer, frame.distance.buffer, frame.pixels.buffer]);
+      const transfers = [frame.depth.buffer, frame.distance.buffer, frame.pixels.buffer];
+      if (data.heat.split) {
+        // Identical projection and pixel grid. Only the two input meshes swap places.
+        const other = renderHeat({ ...data.heat, group: 1 - data.heat.group });
+        frame.other = other;
+        transfers.push(other.depth.buffer, other.distance.buffer, other.pixels.buffer);
+      }
+      self.postMessage(frame, transfers);
       return;
     }
     const report = await analyzeSubmission(data);

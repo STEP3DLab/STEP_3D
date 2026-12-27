@@ -1,4 +1,4 @@
-import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint,makeAssignmentPackage,readAssignmentPackage} from './core.mjs?v=170'; import {expertPageView} from './expert-table.mjs?v=170'; import {renderInspection} from './inspection.mjs?v=170'; import {mountBatch} from './batch.mjs?v=170'; import {renderMeasurements} from './measurements-ui.mjs?v=170'; import {mountDesk} from './desk.mjs?v=170'; import {mountRubricUX} from './rubric-ui.mjs?v=170';
+import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint,makeAssignmentPackage,readAssignmentPackage} from './core.mjs?v=180'; import {expertPageView} from './expert-table.mjs?v=180'; import {renderInspection} from './inspection.mjs?v=180'; import {mountBatch} from './batch.mjs?v=180'; import {renderMeasurements} from './measurements-ui.mjs?v=180'; import {mountDesk} from './desk.mjs?v=180'; import {mountRubricUX} from './rubric-ui.mjs?v=180'; import {mountPrintUX} from './print-ui.mjs?v=180';
 let desk;
 const el = (id) => document.getElementById(id);
 const formatter = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 4 });
@@ -49,6 +49,7 @@ let builtIn = {},
   orbitDrag = null;
 const selected = (id) => el(id).files?.[0] ?? builtIn[id];
 function clearExample() {
+  batchReviewFile = null;
   el('icp').checked = false;
   markExample(null);
   builtIn = {};
@@ -591,7 +592,7 @@ function renderSourceSurface(r) {
 }
 function render(r, name) {
   r.input_label = name;
-  r.software = { name: 'Reverse Lab', version: '0.17' };
+  r.software = { name: 'Reverse Lab', version: '0.18' };
   r.generated_at = new Date().toISOString();
   if (
     selected('scan')?.name === 'tab-panel.stl' &&
@@ -838,6 +839,8 @@ function clearReport() {
   desk?.beforeReset();
   el('fixtureInfo').hidden = true;
   el('returnBatch').hidden = true;
+  el('quickJury').hidden = true;
+  el('judgeJump').hidden = true;
 
   if (typeof renderInspection === 'function') renderInspection(null);
   resetReview();
@@ -859,7 +862,7 @@ function clearReport() {
   desk?.sync();
 }
 function createAnalysisWorker() {
-  if (typeof workerSource === 'undefined') return new Worker('./worker.js?v=170');
+  if (typeof workerSource === 'undefined') return new Worker('./worker.js?v=180');
   const url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
   try {
     return new Worker(url);
@@ -886,7 +889,11 @@ function begin(data, name) {
   if (!data.cadOnly) data.includeMap = true;
   lastInput = data;
   if (!data.cadOnly) criteriaRunSeq = ++criteriaSeq;
-  busy('Идёт расчёт на устройстве…');
+  busy(
+    batchReviewFile
+      ? 'Проверяем работу ' + batchReviewFile.name.split('.')[0] + '…'
+      : 'Идёт расчёт на устройстве…'
+  );
   let w;
   try {
     w = createAnalysisWorker();
@@ -912,6 +919,13 @@ function begin(data, name) {
   w.postMessage(data);
 }
 let batchMesh, batchUnits, batchReviewFile;
+function detachJury() {
+  batchReviewFile = null;
+  el('returnBatch').hidden = true;
+  el('quickJury').hidden = true;
+  el('judgeJump').hidden = true;
+  desk?.sync();
+}
 function syncFiles() {
   for (const [id, unit] of [
     ['mesh', 'meshScale'],
@@ -976,6 +990,7 @@ function syncFiles() {
   desk?.preflight();
 }
 function changeInput(step = 'files') {
+  batchReviewFile = null;
   stop();
   clearReport();
   syncFiles();
@@ -1073,7 +1088,8 @@ el('newCheck').onclick = () => {
   currentStep('files');
   desk?.show('files');
 };
-el('run').onclick = async () => {
+el('run').onclick = async (fromQueue) => {
+  if (fromQueue !== true) batchReviewFile = null;
   stop();
   const gen = generation;
   clearReport();
@@ -1108,7 +1124,7 @@ el('run').onclick = async () => {
       throw Error('Укажите единицы CAD и порог.');
     if (ref && (!refScale || !Number.isFinite(radius) || radius <= 0))
       throw Error('Укажите единицы эталонных точек и радиус.');
-    busy('Читаю файлы…');
+    busy(batchReviewFile ? 'Открываем работу ' + batchReviewFile.name.split('.')[0] + '…' : 'Читаю файлы…');
     let s = await scan.arrayBuffer(),
       m = mesh ? await mesh.arrayBuffer() : null,
       f = ref ? await ref.arrayBuffer() : null,
@@ -1143,6 +1159,7 @@ el('run').onclick = async () => {
   }
 };
 el('cadOnly').onclick = async () => {
+  batchReviewFile = null;
   stop();
   clearReport();
   const gen = generation,
@@ -2158,6 +2175,7 @@ async function freezeCriteria() {
   }
 }
 function newRubric() {
+  detachJury();
   el('batchAligned').checked = el('batchICP').checked = false;
   criteriaFrozen = null;
   criteriaMsg('Создан изменяемый черновик. Старый протокол не является новым заданием.');
@@ -2435,6 +2453,7 @@ el('expertSitesExport').onclick = () => {
 el('showExpertMarkers').addEventListener('change', drawOrbit);
 
 el('expertApply').onclick = async () => {
+  batchReviewFile = null;
   if (!report?.cad_only || !expertReport?.cad_only || !expertReport.rows?.length || isRubricBusy()) {
     text(
       'expertStatus',
@@ -2568,8 +2587,11 @@ function arrangeResult(r) {
     updateReview();
     el('returnBatch').hidden = false;
     el('returnBatch').textContent = 'К ведомости · ' + id;
+    if (desk) el('quickJury').dispatchEvent(new CustomEvent('reverse-lab-open-judge', { detail: { id } }));
     el('returnBatch').onclick = () => {
       desk?.show('batch');
+      if (desk)
+        el('quickJury').dispatchEvent(new CustomEvent('reverse-lab-return-judge', { detail: { id } }));
       el('criteriaCard').open = el('batchPanel').open = true;
       (el('jury-' + id) || el('contest')).scrollIntoView({ block: 'center' });
       el('jury-' + id)
@@ -2867,10 +2889,10 @@ if (typeof window !== 'undefined') {
       radius: Number(el('radius').value),
     }),
     onReset() {
-      batchReviewFile = null;
-      el('returnBatch').hidden = true;
+      detachJury();
     },
     inspect(file, ctx, series, id) {
+      if (desk?.guardInspection(id, () => this.inspect(file, ctx, series, id))) return;
       clearExample();
       stop();
       clearReport();
@@ -2890,8 +2912,9 @@ if (typeof window !== 'undefined') {
       el('icp').checked = series.alignment === 'icp_requires_review';
       el('aligned').checked = !el('icp').checked;
       syncFiles();
-      el('run').onclick();
       batchReviewFile = builtIn.scan;
+      desk?.opening();
+      el('run').onclick(true);
       if (!desk) el('status').scrollIntoView({ block: 'center' });
     },
     createWorker: createAnalysisWorker,
@@ -2900,6 +2923,7 @@ if (typeof window !== 'undefined') {
     criteriaFingerprint,
   });
   desk = mountDesk({ selected, getReport: () => report, changeInput, closeNavigation });
+  mountPrintUX({ getReport: () => report });
   mountRubricUX({ draft: rubricDraft, validate: normalizeCriteria, selected });
   const demoLink = new URL(location.href);
   demoLink.search = '?start=contest';

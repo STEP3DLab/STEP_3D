@@ -539,3 +539,207 @@
   font-weight: 600;
   white-space: normal;
 }
+
+/* In-report judging card; its draft never enters a score or an export. */
+#quickJury {
+  container: quickjury / inline-size;
+  background: #fff;
+  border: 1px solid #bdd6d6;
+  border-radius: 12px;
+  margin-top: 12px;
+  color: #132d46;
+  font-size: 13px;
+}
+#quickJury .q-main {
+  padding: 10px 13px;
+}
+#quickJury .q-title,
+#quickJury .q-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 11px;
+}
+#quickJury .q-caption {
+  font-weight: 620;
+  color: #48677b;
+}
+#quickCode {
+  font-size: 15px;
+  color: #0b6357;
+}
+#quickScore {
+  border-left: 1px solid #d5e0e8;
+  padding-left: 11px;
+  font-size: 14px;
+}
+#quickState {
+  font-size: 12px;
+  font-weight: 600;
+  color: #405f77;
+  background: #e9f1f8;
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+#quickState[data-choice='accept'] {
+  background: #e2f5ee;
+  color: #086351;
+}
+#quickState[data-choice='exclude'] {
+  background: #fcebea;
+  color: #972d30;
+}
+#quickFlag {
+  color: #465f74;
+  font-size: 12px;
+  flex: 1 1 200px;
+  overflow-wrap: anywhere;
+}
+#quickFlag[data-flag='review'] {
+  color: #8e4a0b;
+}
+#quickFlag[data-flag='blocked'],
+#quickFeedback[data-tone='error'] {
+  color: #9e332c;
+  font-weight: 650;
+}
+#quickJury :is(#quickCount, #quickUndo, #quickDiscard) {
+  font-weight: 600;
+  color: #006653;
+  font-size: 12px;
+  padding: 2px 0;
+  text-decoration: underline;
+  text-decoration-color: #9fc4bd;
+  text-underline-offset: 3px;
+  margin-left: auto;
+}
+#quickJury :is(#quickCount, #quickUndo, #quickDiscard):hover {
+  text-decoration-color: currentColor;
+}
+#quickJury .q-actions {
+  display: grid;
+  grid-template-columns: 158px minmax(0, 1fr) 114px minmax(194px, auto);
+  gap: 8px;
+  margin-top: 7px;
+}
+#quickJury :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  font-size: 13px;
+  padding: 7px 10px;
+}
+#quickJury :is(input, select)[aria-invalid='true'] {
+  border-color: #b5352c;
+  background: #fff8f6;
+}
+#quickSave:disabled {
+  background: #f2f6f9;
+  color: #657689;
+  opacity: 1;
+  border-color: #dbe4eb;
+}
+#quickJury .q-feedback {
+  font-size: 12px;
+  color: #075d50;
+}
+#quickJury .q-feedback:has(#quickFeedback:not(:empty)) {
+  margin-top: 5px;
+}
+#quickFeedback[data-tone='warn'],
+#contest #juryDraft {
+  color: #80500f;
+}
+#contest #juryDraft {
+  background: #fff5e3;
+  font-size: 13px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  margin: 6px 0 10px;
+}
+#juryList article button.jury-editing {
+  display: block;
+  color: #80500f;
+  background: transparent;
+  font-size: 12px;
+  text-decoration: underline;
+  padding: 4px 0;
+}
+@container quickjury (max-width:740px) {
+  #quickJury .q-actions {
+    grid-template-columns: 142px minmax(0, 1fr);
+  }
+  #quickJury .q-actions > * {
+    min-height: 40px;
+    padding-inline: 7px;
+  }
+  #quickFlag {
+    order: 4;
+    flex-basis: 100%;
+  }
+  #quickJury :is(#quickCount, #quickUndo, #quickDiscard) {
+    min-height: 28px;
+  }
+}
+@container quickjury (max-width:480px) {
+  #quickJury .q-main {
+    padding: 9px 10px;
+  }
+  #quickJury .q-caption {
+    display: none;
+  }
+  #quickJury .q-title {
+    gap: 3px 8px;
+  }
+  #quickJury .q-actions {
+    gap: 7px;
+  }
+  #quickJury #quickChoice {
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+  #quickJury #quickNote {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  #quickJury #quickSave {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  #quickJury #quickNext {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  #quickJury .q-actions > * {
+    font-size: 12px;
+  }
+  #quickJury .q-actions :is(select, input) {
+    font-size: 16px;
+  }
+  #quickJury .q-actions {
+    grid-template-columns: minmax(116px, 1fr) minmax(0, 1.3fr);
+  }
+
+  #quickJury .q-title #quickCount {
+    font-size: 11px;
+  }
+  #quickScore {
+    font-size: 13px;
+    padding-left: 8px;
+  }
+  #quickJury .q-title #quickState {
+    font-size: 11px;
+  }
+  #quickJury .q-feedback {
+    gap: 2px;
+  }
+}
+@container quickjury (max-width:355px) {
+  #quickCount span {
+    display: none;
+  }
+}
+@media print {
+  #quickJury {
+    display: none !important;
+  }
+}

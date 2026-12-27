@@ -437,9 +437,7 @@
     background: #e2f1ed;
     border: 1px solid #9cc9bc;
     color: #075e51;
-    position: sticky;
-    left: 0;
-    z-index: 1;
+    flex-shrink: 0;
     align-self: center;
     white-space: nowrap;
     min-height: 34px;
@@ -540,6 +538,17 @@
   }
   .run-actions .button {
     min-height: 42px;
+  }
+  .main.loading-series[data-view='files']
+    > :is(.hero, #inputCard, #settingsCard, .runbar, #methods, #exampleBanner) {
+    display: none !important;
+  }
+  .main.loading-series .feedback:has(.busy) {
+    top: calc(var(--bar) + 52px);
+    left: calc((100% + var(--rail)) / 2);
+    padding: 14px;
+    box-shadow: 0 6px 26px #173a5510;
+    max-width: min(95vw, calc(100vw - var(--rail) - 24px));
   }
   .feedback:has(.warn),
   .feedback:has(.status:not(:empty, .done, .busy)) {
@@ -1013,7 +1022,8 @@
   .topbar .icon {
     display: block;
   }
-  #newCheck {
+  #newCheck,
+  #goJudge {
     font-size: 12px;
     padding-inline: 9px;
   }
@@ -1153,6 +1163,7 @@
     scrollbar-width: thin;
   }
   #watchList button {
+    flex-shrink: 0;
     white-space: nowrap;
   }
   #watchList button:focus-visible {
@@ -1181,7 +1192,8 @@
   .topbar {
     gap: 4px;
   }
-  #newCheck {
+  #newCheck,
+  #goJudge {
     font-size: 11px;
     padding-inline: 7px;
   }
@@ -1223,7 +1235,7 @@
     break-inside: avoid-page;
   }
   #results::before {
-    content: 'Reverse Lab  ·  0.17';
+    content: 'Reverse Lab  ·  0.18';
     display: block;
     font-weight: 700;
     color: #2d4d69;

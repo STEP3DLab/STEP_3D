@@ -167,6 +167,7 @@
   font-weight: 600;
 }
 #inspection .ins-stage {
+  isolation: isolate;
   position: relative;
   flex: 1 1 0;
   min-height: clamp(280px, 41vh, 550px);
@@ -603,7 +604,7 @@
   color: #006452;
 }
 #inspection #insKeys {
-  z-index: 2;
+  z-index: 4;
 }
 #inspection .ins-stage:has([data-display='rendering'])::after {
   content: 'Строим карту…';
@@ -661,5 +662,184 @@
   }
   #inspection.ins-workspace #insCanvas {
     object-fit: contain;
+  }
+}
+/* The divider moves over two worker frames. It has a wider touch target
+   than the fine line that is printed on the canvas. */
+#inspection #insDivider {
+  z-index: 3;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 26px;
+  transform: translateX(-50%);
+  cursor: ew-resize;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+#inspection #insDivider svg {
+  background: white;
+  border: 1px solid #718a9f;
+  box-shadow: 0 2px 6px #17304730;
+  color: #132d46;
+  border-radius: 18px;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  padding: 3px;
+  margin-top: -12px;
+}
+#inspection #insDivider:focus-visible {
+  outline: none;
+}
+#inspection #insDivider:focus-visible svg,
+#inspection #insDivider:hover svg {
+  outline: 3px solid #3985c6;
+  outline-offset: 1px;
+}
+#inspection #insCompare svg {
+  width: 15px;
+  height: 15px;
+}
+#inspection.comparing .ins-outside > span::before {
+  display: block;
+  color: var(--ins-active);
+  font-weight: 680;
+  content: 'По выборке работы';
+}
+#inspection.comparing:has(#insReverse[aria-pressed='true']) .ins-outside > span::before {
+  content: 'По выборке CAD';
+}
+@container inspection (max-width:1070px) {
+  #inspection .ins-files span {
+    display: none;
+  }
+}
+@container inspection (max-width:955px) {
+  #inspection .ins-head #insTitle {
+    font-size: 15px;
+  }
+  #inspection .ins-head .ins-switch button {
+    font-size: 12px;
+    padding: 5px 6px;
+  }
+}
+@container inspection (min-width:720px) and (max-width:854px) {
+  #inspection .ins-head #insTitle {
+    flex: 1 0 42%;
+  }
+  #inspection .ins-head .ins-switch {
+    order: 1;
+    flex: 1 1 43%;
+  }
+}
+@container inspection (max-width:540px) {
+  #inspection .ins-head .ins-switch {
+    flex-basis: 100%;
+  }
+  #inspection .ins-head .ins-switch button {
+    padding: 5px 2px;
+  }
+  #inspection #insCompare svg {
+    display: none;
+  }
+}
+@media print {
+  #insDivider {
+    display: none !important;
+  }
+}
+
+#probePrint {
+  display: none;
+}
+#inspection #insPin {
+  background: #e1f4ef;
+  color: #075847;
+  border-color: #9fcfc2;
+  padding-inline: 9px;
+  min-height: 34px;
+}
+#inspection #insPin:disabled {
+  opacity: 1;
+  color: #456359;
+  background: #f2f7f6;
+}
+#inspection #insPin:hover:enabled {
+  background: #caeee4;
+}
+#inspection #insRecords {
+  margin-top: 10px;
+  border-radius: 10px;
+  border: 1px solid #c8dcd9;
+  background: #f7fbfa;
+  padding-inline: 12px;
+  scroll-margin-top: 115px;
+}
+#inspection #insRecords summary {
+  font-size: 14px;
+  line-height: 1.35;
+  padding: 12px 0;
+  color: #075847;
+  font-weight: 650;
+  cursor: pointer;
+}
+#inspection #insRecords p {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #46605d;
+  margin: 9px 0 12px;
+}
+#inspection #insMarks > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-top: 1px solid #d5e7e2;
+  padding: 4px 0;
+}
+#inspection #insMarks button[data-revisit] {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  padding: 8px;
+  white-space: normal;
+  text-align: left;
+  min-width: 0;
+}
+#inspection #insMarks span {
+  color: var(--ins-sub);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+#inspection #insMarks [data-remove] {
+  font-size: 20px;
+  min-width: 38px;
+  min-height: 38px;
+}
+@media (max-width: 760px) {
+  #inspection .ins-caption:has([data-state]) {
+    flex-wrap: wrap;
+  }
+  #inspection .ins-caption #insProbe[data-state] {
+    flex-basis: 100%;
+    padding: 5px;
+  }
+  #inspection .ins-caption #insPin {
+    margin-right: auto;
+    min-height: 38px;
+  }
+  #inspection #insRecords {
+    padding-inline: 7px;
+  }
+}
+@media print {
+  #inspection #insRecords {
+    display: none !important;
   }
 }

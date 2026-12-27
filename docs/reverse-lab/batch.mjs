@@ -1,4 +1,4 @@
-import { mountContest } from './contest.mjs?v=170';
+import { mountContest } from './contest.mjs?v=180';
 // Serial local processing. Only the current scan and one set of references stay in memory.
 // Keep the original file names out of the computation and all downloadable results.
 const batchByteLimit = 64 * 1024 * 1024;
@@ -827,15 +827,19 @@ export function mountBatch(services) {
       showSetup(!result?.rows.length || !result.complete);
       describeTask();
       if (result?.rows.length) {
-        hasDecisions = mountContest(result, (r) => {
-          if (services.getContext().frozen?.sha !== result.rubric_sha256) {
-            showSetup(true);
-            describeTask();
-            ui('Criteria').focus();
-            return;
-          }
-          services.inspect(files[r.index], context, result, r.id);
-        });
+        hasDecisions = mountContest(
+          result,
+          (r) => {
+            if (services.getContext().frozen?.sha !== result.rubric_sha256) {
+              showSetup(true);
+              describeTask();
+              ui('Criteria').focus();
+              return;
+            }
+            services.inspect(files[r.index], context, result, r.id);
+          },
+          () => services.getContext().frozen?.sha === result.rubric_sha256
+        );
       }
     }
   };

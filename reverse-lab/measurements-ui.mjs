@@ -3,6 +3,13 @@
 export function renderMeasurements(data) {
   const panel = document.getElementById('measurementsPanel');
   if (!panel) return;
+  const back = document.getElementById('backToDimension');
+  function clearBack() {
+    if (!back) return;
+    back.hidden = true;
+    back.onclick = null;
+  }
+  clearBack();
   panel.replaceChildren();
   panel.hidden = !data?.rows?.length;
   if (panel.hidden) return;
@@ -50,6 +57,62 @@ export function renderMeasurements(data) {
         : 'Измерения по одной сетке. Добавьте эталон, чтобы сравнить размеры и положение элементов.'
   );
   const controls = ce('div', 'me-controls');
+  const tools = ce('div', 'me-tools');
+  const search = ce('input');
+  search.id = 'meFind';
+  search.type = 'search';
+  search.autocomplete = 'off';
+  search.placeholder = 'Элемент, № или Ø';
+  search.setAttribute('aria-label', 'Найти по названию, номеру строки или размеру');
+  search.title = 'Например, ось 3, №10, Ø24 или R5. Поиск по значениям эталона и работы.';
+  const sort = ce('select');
+  sort.id = 'meSort';
+  sort.setAttribute('aria-label', 'Порядок измерений');
+  for (const [key, caption] of [
+    ...(compare
+      ? [
+          ['priority', 'По результату'],
+          ['delta', 'По |Δ| ↓'],
+          ['nominal', 'По эталону ↑'],
+        ]
+      : []),
+    ['id', 'По номеру ↑'],
+    ['actual', 'По работе ↑'],
+    ['label', 'По названию'],
+  ]) {
+    const option = ce('option', '', caption);
+    option.value = key;
+    sort.append(option);
+  }
+  const clear = button('Сбросить фильтры', clearFilters, 'me-clear');
+  clear.id = 'meClear';
+  const review = ce('div', 'me-queue');
+  review.setAttribute('role', 'group');
+  review.setAttribute('aria-label', 'Замечания в текущем списке');
+  review.title = 'Размеры вне допуска и элементы, требующие проверки';
+  const position = ce('span');
+  const previousIssue = button('←', () => stepIssue(-1)),
+    nextIssue = button('→', () => stepIssue(1));
+  previousIssue.id = 'meIssuePrev';
+  nextIssue.id = 'meIssueNext';
+  for (const [b, label, key] of [
+    [previousIssue, 'Предыдущее замечание', '↑'],
+    [nextIssue, 'Следующее замечание', '↓'],
+  ]) {
+    b.setAttribute('aria-label', label);
+    b.title = label + ' (Alt + ' + key + ')';
+  }
+  review.append(previousIssue, position, nextIssue);
+  const scope = ce('span', 'me-found');
+  scope.id = 'meFound';
+  scope.setAttribute('role', 'status');
+  const toolbar = ce('div', 'me-toolbar');
+  toolbar.append(scope, clear);
+
+  const undoTol = button('Отменить правку', restoreTolerance, 'me-undo');
+  undoTol.id = 'meUndoTolerance';
+  undoTol.hidden = true;
+  let undo = null;
   const filters = ce('div', 'me-filters'),
     types = ce('select');
   types.id = 'meKind';
@@ -78,16 +141,8 @@ export function renderMeasurements(data) {
   const pager = ce('div', 'me-pager'),
     count = ce('span');
   count.setAttribute('aria-live', 'polite');
-  const prev = button('← Назад', () => {
-    page--;
-    expanded = null;
-    show();
-  });
-  const next = button('Далее →', () => {
-    page++;
-    expanded = null;
-    show();
-  });
+  const prev = button('← Назад', () => goTo(visible()[(page - 1) * size], false));
+  const next = button('Далее →', () => goTo(visible()[(page + 1) * size], false));
   pager.append(count, prev, next);
   const foot = ce(
     'p',
@@ -99,14 +154,40 @@ export function renderMeasurements(data) {
   if (data.truncated)
     foot.textContent += ' Показана часть элементов. Предел на модель составляет 80 контуров и 24 плоскости.';
   const print = ce('div', 'me-print');
-  controls.append(filters, types);
-  panel.append(section, sub, controls, bar, summary, list, pager, foot, print);
+  const instruction = ce('span', 'me-keys', '↑ ↓ Строки · Enter Подробности · Alt + ↑ ↓ Замечания');
+  if (!compare) instruction.textContent = '↑ ↓ Строки · Enter Подробности';
+  instruction.setAttribute('aria-hidden', 'true');
+  filters.setAttribute('role', 'group');
+  filters.setAttribute('aria-label', 'Результат измерения');
+  controls.append(filters);
+  tools.append(search, types, sort);
+  toolbar.append(summary, undoTol);
+  section.append(review);
+  toolbar.append(instruction);
+  panel.append(section, sub, controls, tools, toolbar, bar, list, pager, foot, print);
+  if (cloud) {
+    toolbar.hidden = tools.hidden = true;
+  }
   function restart() {
     page = 0;
     expanded = null;
     show();
   }
-  types.onchange = restart;
+  function clearFilters() {
+    filter = 'all';
+    types.value = search.value = '';
+    sort.selectedIndex = 0;
+    restart();
+    search.focus({ preventScroll: true });
+  }
+  types.onchange = sort.onchange = search.oninput = restart;
+  search.onkeydown = (event) => {
+    if (event.isComposing) return;
+    if (['ArrowDown', 'Enter'].includes(event.key)) {
+      event.preventDefault();
+      goTo(visible()[0], event.key === 'Enter');
+    }
+  };
   const choices = new Map();
   if (compare) {
     for (const id of ['all', 'outside', 'review', 'within']) {
@@ -131,7 +212,7 @@ export function renderMeasurements(data) {
     bar.id = 'meApply';
     bar.hidden = true;
     settings.setAttribute('aria-controls', bar.id);
-    controls.append(settings);
+    toolbar.append(settings);
     const editGlobal = editor(bar, 'Общий допуск ±', null);
     const reset = button('Сбросить все', () => {
       change(data.tolerance, null, true);
@@ -146,7 +227,7 @@ export function renderMeasurements(data) {
       )
     );
   } else {
-    controls.hidden = cloud;
+    controls.hidden = true;
     bar.hidden = true;
   }
   function editor(box, label, row) {
@@ -177,7 +258,43 @@ export function renderMeasurements(data) {
     box.append(form);
     return input;
   }
+  // Keep a single reversible snapshot of the tolerance fields, not copies of geometric evidence.
+  function restoreTolerance() {
+    if (!undo) return;
+    for (const [row, saved] of undo.rows) {
+      data.counts[row.status]--;
+      row.tolerance = saved.tolerance;
+      row.status = saved.status;
+      if (saved.initial_status == null) delete row.initial_status;
+      else row.initial_status = saved.initial_status;
+      data.counts[row.status]++;
+    }
+    const row = undo.target;
+    if (undo.default == null) delete data.default_tolerance;
+    else data.default_tolerance = undo.default;
+    if (undo.modified == null) delete data.modified_after_analysis;
+    else data.modified_after_analysis = undo.modified;
+    const input = bar.querySelector('input');
+    input.value = String(data.default_tolerance ?? data.tolerance).replace('.', ',');
+    input.setCustomValidity('');
+    undo = null;
+    undoTol.hidden = true;
+    restart();
+    panel.dispatchEvent(new CustomEvent('reverse-lab-tolerance'));
+    if (row && visible().includes(row)) goTo(row, true);
+    else document.getElementById('meSettings').focus();
+  }
   function change(v, row, reset = false) {
+    undo = {
+      target: row,
+      default: data.default_tolerance,
+      modified: data.modified_after_analysis,
+      rows: (row ? [row] : rows).map((r) => [
+        r,
+        { tolerance: r.tolerance, status: r.status, initial_status: r.initial_status },
+      ]),
+    };
+    undoTol.hidden = false;
     data.default_tolerance = row ? (data.default_tolerance ?? data.tolerance) : v;
     for (const r of row ? [row] : rows) {
       if (r.initial_status === undefined) r.initial_status = r.status;
@@ -205,16 +322,152 @@ export function renderMeasurements(data) {
     if (row) page = Math.floor(visible().indexOf(row) / size);
     show();
     panel.dispatchEvent(new CustomEvent('reverse-lab-tolerance'));
-    if (row) panel.querySelector('[data-me-id="' + row.id + '"]')?.focus({ preventScroll: true });
+    if (row) focusRow(row, true);
+  }
+  const priority = { outside: 0, review: 1, within: 2, info: 3 };
+  const names = new Intl.Collator('ru', { numeric: true });
+  function normalize(text) {
+    return text
+      .toLowerCase()
+      .replaceAll('ё', 'е')
+      .replaceAll(',', '.')
+      .replace(/[–—]/g, '-')
+      .replace(/отверсти[еяй]/g, 'отв')
+      .trim();
+  }
+  function matcher() {
+    const term = normalize(search.value);
+    const id = term.match(/^(?:№|#)\s*(\d+)$/);
+    if (id) return (row) => row.id === Number(id[1]);
+    // Match displayed sizes to avoid excluding a nominal Ø8 tessellated as 7.999999999999999.
+    const sizeQuery = term.match(/^(ø|⌀|ф|d|диаметр|r|р)\s*(\d*(?:\.\d+)?)\s*(?:мм|mm)?$/i);
+    const equalSize = (r, value) =>
+      [r.nominal, r.actual].some(
+        (v) => v != null && Number(normalize(fmt(v)).replace(/\s/g, '')) === Number(value)
+      );
+    if (sizeQuery) {
+      const kind = ['r', 'р'].includes(sizeQuery[1]) ? 'radius' : 'hole';
+      return (row) => row.kind === kind && (!sizeQuery[2] || equalSize(row, sizeQuery[2]));
+    }
+    const number = term.match(/^(\d+(?:\.\d+)?)\s*(?:мм|mm)$/);
+    if (number) return (row) => equalSize(row, number[1]);
+    const terms = term.split(/\s+/);
+    return (row) => {
+      const label = normalize(row.label);
+      return terms.every((part) => {
+        if (/^\d+(?:\.\d+)?$/.test(part)) {
+          return (
+            label.split(/[ \-]+/).includes(part) ||
+            (terms.length === 1 && (row.id === Number(part) || equalSize(row, part)))
+          );
+        }
+        return label.includes(part);
+      });
+    };
   }
   function visible() {
     const allowed = types.value.split(',');
-    const priority = { outside: 0, review: 1, within: 2, info: 3 };
+    const include = matcher();
+    function order(a, b) {
+      switch (sort.value) {
+        case 'priority':
+          return priority[a.status] - priority[b.status];
+        case 'label':
+          return names.compare(a.label, b.label);
+        case 'delta':
+          return (b.delta == null ? -1 : Math.abs(b.delta)) - (a.delta == null ? -1 : Math.abs(a.delta));
+        case 'actual':
+        case 'nominal': {
+          const x = a[sort.value],
+            y = b[sort.value];
+          return x == null || y == null ? Number(x == null) - Number(y == null) : x - y;
+        }
+        default:
+          return a.id - b.id;
+      }
+    }
     return rows
-      .filter((r) => (filter === 'all' || r.status === filter) && (!types.value || allowed.includes(r.kind)))
-      .sort((a, b) => priority[a.status] - priority[b.status] || a.id - b.id);
+      .filter(
+        (r) =>
+          (filter === 'all' || r.status === filter) &&
+          (!types.value || allowed.includes(r.kind)) &&
+          include(r)
+      )
+      .sort((a, b) => order(a, b) || a.id - b.id);
   }
+  const marked = (r) => r.status === 'outside' || r.status === 'review';
+  function focusRow(row, open) {
+    const b = list.querySelector('[data-me-id="' + row.id + '"]');
+    if (!b) return;
+    b.focus({ preventScroll: true });
+    const area = b.getBoundingClientRect();
+    const proof = open && b.nextElementSibling?.classList.contains('me-proof') ? b.nextElementSibling : null;
+    const bottom = proof ? proof.getBoundingClientRect().bottom : area.bottom;
+    const style = getComputedStyle(document.documentElement);
+    const topLimit = parseFloat(style.scrollPaddingTop) || 115,
+      bottomLimit = innerHeight - (parseFloat(style.scrollPaddingBottom) || 20);
+    if (area.top < topLimit || bottom > bottomLimit)
+      b.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+  function goTo(row, open) {
+    if (!row) return;
+    const index = visible().indexOf(row);
+    if (index < 0) return;
+    page = Math.floor(index / size);
+    expanded = open ? row.id : null;
+    show();
+    focusRow(row, open);
+  }
+  function stepIssue(step, from = expanded) {
+    const items = visible(),
+      index = items.findIndex((r) => r.id === from);
+    const start = index < 0 ? (step > 0 ? -1 : items.length) : index;
+    for (let n = 1; n <= items.length; n++) {
+      const row = items[(start + n * step + items.length) % items.length];
+      if (marked(row)) return goTo(row, true);
+    }
+  }
+  panel.onkeydown = (event) => {
+    if (
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.shiftKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.target.closest('input,textarea,select,[contenteditable]')
+    )
+      return;
+    const b = event.target.closest('[data-me-id]');
+    const from = b ? Number(b.dataset.meId) : expanded;
+    const dir = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+    if (event.altKey && dir && compare) {
+      event.preventDefault();
+      stepIssue(dir, from);
+      return;
+    }
+    if (event.altKey) return;
+    if (!b && !(event.key === 'Escape' && expanded)) return;
+    const items = visible(),
+      index = items.findIndex((r) => r.id === from);
+    if (index < 0) return;
+    if (event.key === 'Escape' && expanded) {
+      event.preventDefault();
+      goTo(items[index], false);
+      return;
+    }
+    if (!dir && !['Home', 'End', 'PageDown', 'PageUp'].includes(event.key)) return;
+    event.preventDefault();
+    const to = dir
+      ? index + dir
+      : event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? items.length - 1
+          : index + (event.key === 'PageUp' ? -size : size);
+    goTo(items[Math.min(items.length - 1, Math.max(0, to))], expanded != null);
+  };
   function show() {
+    clearBack();
     for (const [id, b] of choices) {
       const qty = id === 'all' ? rows.length : data.counts[id];
       b.textContent = (id === 'all' ? 'Все' : statusText[id]) + ' ' + qty;
@@ -235,21 +488,25 @@ export function renderMeasurements(data) {
           : '');
     }
     const result = visible();
+    page = Math.min(page, Math.max(0, Math.ceil(result.length / size) - 1));
+    const issues = result.filter(marked);
+    const index = issues.findIndex((row) => row.id === expanded);
+    review.hidden = !compare || !issues.length;
+    previousIssue.disabled = nextIssue.disabled = issues.length === 1 && index === 0;
+    position.textContent =
+      index < 0 ? 'Замечания · ' + issues.length : 'Замечание ' + (index + 1) + ' из ' + issues.length;
+    clear.hidden = !(search.value || types.value || filter !== 'all' || sort.selectedIndex);
+    scope.textContent = 'Найдено ' + result.length + ' из ' + rows.length;
     const first = size * page,
       last = Math.min(first + size, result.length);
     pager.hidden = result.length <= size;
     prev.disabled = !page;
     next.disabled = last >= result.length;
-    count.textContent = first + 1 + '–' + last + ' из ' + result.length;
+    count.textContent = result.length ? first + 1 + '–' + last + ' из ' + result.length : '';
     list.replaceChildren();
     if (!result.length) {
       list.append(
-        ce('p', 'me-empty', 'Нет измерений с выбранными условиями.'),
-        button('Все элементы', () => {
-          types.value = '';
-          filter = 'all';
-          restart();
-        })
+        ce('p', 'me-empty', 'Измерений по этим условиям нет. Попробуйте другой запрос или сбросьте фильтры.')
       );
     } else {
       const head = ce('div', 'me-line me-columns');
@@ -258,19 +515,15 @@ export function renderMeasurements(data) {
       list.append(head);
       for (const row of result.slice(first, last)) {
         const active = expanded === row.id;
-        const b = button(
-          '',
-          () => {
-            expanded = active ? null : row.id;
-            show();
-            panel.querySelector('[data-me-id="' + row.id + '"]')?.focus({ preventScroll: true });
-          },
-          'me-line'
-        );
+        const b = button('', () => goTo(row, !active), 'me-line');
         b.dataset.meId = row.id;
         b.setAttribute('aria-expanded', String(active));
         b.dataset.status = row.status;
-        b.append(ce('span', 'me-name', row.label));
+        const rowLabel = ce('span', 'me-name');
+        rowLabel.append(ce('small', 'me-id', '№' + row.id), ce('span', '', row.label));
+        b.append(rowLabel);
+        if (active) b.setAttribute('aria-controls', 'meEvidence');
+        if (compare) b.setAttribute('aria-keyshortcuts', 'Alt+ArrowUp Alt+ArrowDown');
         for (const [value, label] of [
           [row.nominal, 'Эталон'],
           [row.actual, 'Работа'],
@@ -280,7 +533,7 @@ export function renderMeasurements(data) {
           const cell = ce('span', 'me-value');
           const val = (label === 'Разница' && value > 1e-10 ? '+' : '') + fmt(value);
           cell.append(ce('span', 'me-cap', label), document.createTextNode(val));
-          if (value != null) cell.title = String(value) + ' мм';
+          if (value != null) cell.title = String(value).replace('.', ',') + ' мм';
           b.append(cell);
         }
         b.append(ce('span', 'me-status', statusText[row.status]));
@@ -327,6 +580,29 @@ export function renderMeasurements(data) {
     const box = ce('div', 'me-proof'),
       content = ce('div', 'me-numbers'),
       e = row.evidence;
+    box.id = 'meEvidence';
+    if (compare && row.delta != null && row.tolerance > 0) {
+      const gauge = ce('div', 'me-gauge');
+      const d = Math.abs(row.delta),
+        t = row.tolerance,
+        u = row.uncertainty;
+      const number = (x) =>
+        x !== 0 && Math.abs(x) < 0.00001 ? x.toExponential(3).replace('.', ',') : fmt(x);
+      const summary = ce('div', 'me-gap');
+      summary.append(ce('b', '', '|Δ| ' + number(d) + ' мм'), ce('span', '', 'Допуск ±' + number(t) + ' мм'));
+      if (row.status === 'outside') summary.append(ce('strong', '', 'Превышение ' + number(d - t) + ' мм'));
+      if (row.status === 'within') summary.append(ce('b', '', 'Запас ' + number(t - d) + ' мм'));
+      gauge.dataset.status = row.status;
+      const track = ce('div', 'me-track');
+      track.setAttribute('aria-hidden', 'true');
+      track.title = 'Цветная полоса показывает модуль отклонения, чёрная метка отмечает предел допуска.';
+      const fraction = 100 / Math.max(t * 1.35, d + u, t);
+      track.style.setProperty('--me-limit', t * fraction + '%');
+      track.style.setProperty('--me-value', d * fraction + '%');
+      gauge.append(summary, track);
+      if (u > 1e-10) gauge.append(ce('span', '', 'Остаток подгонки в расчёте · ±' + number(u) + ' мм'));
+      content.append(gauge);
+    }
     const why =
       row.reason ||
       (row.status === 'review' && row.chord_guard_mm > row.tolerance
@@ -386,7 +662,9 @@ export function renderMeasurements(data) {
           'Угол нормалей ' +
             fmt(e.angle_deg) +
             '°' +
-            (e.vertices ? ' · ' + e.vertices + ' вершин · от ' + fmt(e.min) + ' до ' + fmt(e.max) + ' мм' : '')
+            (e.vertices
+              ? ' · ' + e.vertices + ' вершин · от ' + fmt(e.min) + ' до ' + fmt(e.max) + ' мм'
+              : '')
         )
       );
     if (compare && row.delta != null) {
@@ -408,6 +686,17 @@ export function renderMeasurements(data) {
             radius: feature.radius ?? Math.sqrt(feature.area / Math.PI),
             label: row.label,
           };
+          if (back) {
+            back.textContent = '← Размер №' + row.id;
+            back.title = 'Вернуться к измерению «' + row.label + '»';
+            back.setAttribute('aria-controls', 'meEvidence');
+            back.hidden = false;
+            back.onclick = () => {
+              clearBack();
+              focusRow(row, true);
+            };
+            back.parentElement.scrollLeft = 0;
+          }
           window.dispatchEvent(new CustomEvent('reverse-lab-focus', { detail }));
         });
         focus.id = 'meFocus';
@@ -416,6 +705,14 @@ export function renderMeasurements(data) {
       }
     }
     box.append(content);
+    if (compare && visible().filter(marked).length > (marked(row) ? 1 : 0)) {
+      const nearby = ce('div', 'me-nearby');
+      nearby.append(
+        button('← Предыдущее', () => stepIssue(-1)),
+        button('Следующее замечание →', () => stepIssue(1))
+      );
+      content.append(nearby);
+    }
     return box;
   }
   // Schematic projected positions, not a reconstruction of the part.
@@ -463,7 +760,14 @@ export function renderMeasurements(data) {
     const tone = row.status === 'outside' ? '#ad351e' : row.status === 'review' ? '#9b5800' : '#087565';
     if (row.kind === 'spacing')
       svg.append(
-        element('line', { x1: x(g[0]), y1: y(g[0]), x2: x(g[1]), y2: y(g[1]), stroke: tone, 'stroke-width': 2 })
+        element('line', {
+          x1: x(g[0]),
+          y1: y(g[0]),
+          x2: x(g[1]),
+          y2: y(g[1]),
+          stroke: tone,
+          'stroke-width': 2,
+        })
       );
     for (const p of row.kind === 'spacing' ? g : [g.center]) {
       svg.append(
@@ -473,7 +777,11 @@ export function renderMeasurements(data) {
     }
     figure.append(
       svg,
-      ce('span', '', 'Центр · ' + 'XYZ'[i] + 'XYZ'[j] + ' · ' + (row.evidence.reference ? 'эталон' : 'работа'))
+      ce(
+        'span',
+        '',
+        'Центр · ' + 'XYZ'[i] + 'XYZ'[j] + ' · ' + (row.evidence.reference ? 'эталон' : 'работа')
+      )
     );
     return figure;
   }

@@ -30,7 +30,7 @@
         "applicationCategory": "UtilitiesApplication",
         "applicationSubCategory": "Reverse engineering; 3D scan and CAD assessment",
         "operatingSystem": "Web browser",
-        "softwareVersion": "0.17",
+        "softwareVersion": "0.18",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "license": "https://github.com/STEP3DLab/STEP_3D/blob/main/reverse-lab/LICENSE",
@@ -38,13 +38,14 @@
       }
     </script>
     <link rel="icon" href="./reverse-lab-mark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./workspace.css?v=170" />
-    <link rel="stylesheet" href="./inspection.css?v=170" />
-    <link rel="stylesheet" href="./batch.css?v=170" />
-    <link rel="stylesheet" href="./measurements.css?v=170" />
-    <link rel="stylesheet" href="./contest.css?v=170" />
-    <link rel="stylesheet" href="./rubric.css?v=170" />
-    <link rel="stylesheet" href="./studio.css?v=170" />
+    <link rel="stylesheet" href="./workspace.css?v=180" />
+    <link rel="stylesheet" href="./inspection.css?v=180" />
+    <link rel="stylesheet" href="./batch.css?v=180" />
+    <link rel="stylesheet" href="./measurements.css?v=180" />
+    <link rel="stylesheet" href="./contest.css?v=180" />
+    <link rel="stylesheet" href="./rubric.css?v=180" />
+    <link rel="stylesheet" href="./studio.css?v=180" />
+    <link rel="stylesheet" href="./print-ui.css?v=180" />
   </head>
   <body>
     <svg
@@ -110,6 +111,7 @@
       <div class="top-meta">
         <span class="local-badge" title="Расчёт в браузере. Загруженные файлы остаются на устройстве"><svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>Файлы на устройстве</span>
         <button id="openFinder" type="button" class="ghost" aria-label="Поиск действий и примеров" title="Быстрые действия и примеры (Ctrl + K)"><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg><span>Поиск</span><kbd>Ctrl K</kbd></button>
+        <button id="goJudge" type="button" class="button" hidden>К решению</button>
         <button id="newCheck" title="Начать проверку со своими данными" type="button" class="button"><svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg><span>Свои файлы</span></button>
       </div>
     </header>
@@ -143,7 +145,7 @@
         </span>
         Reverse Lab
       </a>
-      <span class="version">0.17</span>
+      <span class="version">0.18</span>
           <button type="button" id="closeMenu" aria-label="Закрыть меню"><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg></button>
         </div>
         <nav class="desk-links" aria-label="Рабочие разделы">
@@ -234,7 +236,7 @@
         </div>
         <div class="side-note">
           <a href="./about.html" target="_blank" rel="noopener">О платформе</a>
-          <a id="offlineLink" href="./offline.html" download="Reverse-Lab-0.17.html">Офлайн ↓</a>
+          <a id="offlineLink" href="./offline.html" download="Reverse-Lab-0.18.html">Офлайн ↓</a>
           <a href="https://github.com/STEP3DLab/STEP_3D/tree/main/reverse-lab" target="_blank" rel="noopener">
             GitHub
           </a>
@@ -510,7 +512,7 @@
               <p id="name" class="file-caption"></p>
             </div>
             <div class="result-actions">
-              <button type="button" class="button" id="returnBatch" hidden>К ведомости</button>
+              <button type="button" class="ghost" id="returnBatch" hidden>К ведомости</button>
               <button id="nextWork" type="button" class="ghost" hidden><svg class="icon" aria-hidden="true"><use href="#i-next" /></svg>Другая работа</button>
               <a class="ghost edit-link" href="#settingsCard"><svg class="icon" aria-hidden="true"><use href="#i-settings" /></svg>Параметры</a>
               <button id="download" class="ghost" type="button">
@@ -523,12 +525,15 @@
               </button>
             </div>
           </div>
+          <section id="quickJury" hidden></section>
           <div id="insight" class="insight" hidden></div>
           <div id="metrics" class="metric-grid"></div>
           <div id="watchList" aria-label="Что проверить" hidden></div>
           <nav id="inspectionNav" aria-label="Разделы проверки" hidden>
             <button type="button" class="back-to-list" data-fire="returnBatch" hidden>← Ведомость</button>
+            <button hidden type="button" id="backToDimension"></button>
             <a href="#inspection" id="toMap">Карта</a>
+            <a href="#quickJury" id="judgeJump" hidden>Решение</a>
             <a href="#primaryOrbit">3D</a>
             <a href="#registrationPanel">Совмещение</a>
             <a href="#controlSummary">Контрольные точки</a>
@@ -547,8 +552,9 @@
                 <button type="button" id="insReverse">CAD → работа</button>
               </div>
               <div id="insModes" class="ins-switch" role="group" aria-label="Вид карты">
-                <button type="button" id="insFace">Поверхность</button
-                ><button type="button" id="insDots">Точки</button>
+                <button type="button" id="insFace">Поверхность</button>
+                <button type="button" id="insDots">Точки</button>
+                <button type="button" id="insCompare" aria-pressed="false" title="Сопоставить две модели в одном ракурсе (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M8 5H3v14h5m8-14h5v14h-5M8 10l-2 2 2 2m8-4 2 2-2 2"/></svg>Сравнить</button>
               </div>
               <button type="button" id="insSave" title="Снимок карты с легендой">PNG</button>
               <button type="button" id="insCSV" title="Оба направления целиком, независимо от фильтра">
@@ -674,6 +680,7 @@
           </section>
           <p class="print-data" id="printData"></p>
           <div class="print-review" id="printReview"></div>
+          <section id="probePrint" hidden></section>
           <section class="control-summary" id="controlSummary" hidden>
             <div class="plot-header">
               <h3>Точки эксперта</h3>
@@ -981,11 +988,12 @@
               </label>
             </div>
             <p class="muted">
-              Запись попадёт в отчёт JSON и печатную форму. Скачайте их до смены данных или нового запуска.
+              В JSON войдут все поля. Для печати выберите состав PDF. Сохраните отчёт до смены работы.
               Индивидуальное заключение не меняет баллы и решение в ведомости.
             </p>
             <div class="decision-actions">
               <span id="reportHint" role="status"></span>
+              <button id="reportOptions" type="button" class="ghost" title="Состав отчёта">Состав PDF</button>
               <button type="button" class="ghost" data-fire="print"><svg class="icon" aria-hidden="true"><use href="#i-print" /></svg>Печать / PDF</button>
               <button type="button" class="button" data-fire="download"><svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>Скачать отчёт JSON</button>
             </div>
@@ -1268,7 +1276,7 @@
               MIT
             </a>
           </span>
-          <span>Reverse Lab 0.17</span>
+          <span>Reverse Lab 0.18</span>
         </footer>
       </main>
     </div>
@@ -1295,7 +1303,7 @@
         <button class="button" value="replace">Продолжить</button>
       </form>
     </dialog>
-    <script type="module" src="./app.mjs?v=170"></script>
+    <script type="module" src="./app.mjs?v=180"></script>
     <section id="contestPrint"></section>
   </body>
 </html>

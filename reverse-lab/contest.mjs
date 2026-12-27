@@ -150,8 +150,10 @@ export function restoreContest(result, saved) {
   return decisions;
 }
 // A worksheet lives only in this tab. The downloadable JSON is its recovery copy.
-let removeContestGuard;
-export function mountContest(result, onOpen) {
+let removeContestGuard, removeQuickJudge;
+export function mountContest(result, onOpen, isCurrent = () => true) {
+  removeQuickJudge?.();
+  removeQuickJudge = null;
   removeContestGuard?.();
   removeContestGuard = null;
   const root = document.getElementById('contest');
@@ -192,6 +194,7 @@ export function mountContest(result, onOpen) {
       <button type="button" class="button" id="juryNext" title="Следующая работа без решения">Следующая ↓</button>
     </div>
     <div class="jury-meta"><span id="juryFound"></span><span>Нажмите на код, чтобы открыть работу.</span></div>
+    <p id="juryDraft" role="status" hidden></p>
     <div class="jury-columns" aria-hidden="true"><span>Место</span><span>Работа</span><span>Баллы</span><span>Проверка</span><span>Комментарий</span><span>Решение</span></div>
     <div id="juryList" role="region" aria-label="Работы и решения" tabindex="0"></div>
     <div class="batch-controls">
@@ -219,6 +222,250 @@ export function mountContest(result, onOpen) {
       batch: result,
     };
   }
+  function needsNote(row, action) {
+    return action === 'accept' ? row.review.length > 0 : action === 'exclude' && !row.blocks.length;
+  }
+  // The card holds only uncommitted input. Ranking, history, exports and committed
+  // decisions continue to use the worksheet's single authoritative decision map.
+  const drafts = new Map(),
+    quick = document.getElementById('quickJury');
+  const field = (key) => quick.querySelector('#quick' + key);
+  const canInspect = (row) => !result.rows[row.index].error || result.rows[row.index].error === 'ALIGNMENT';
+  let active;
+  function showDraftState() {
+    const hint = byId('Draft');
+    hint.hidden = !drafts.size;
+    hint.textContent = drafts.size
+      ? 'Черновики в карточках (' +
+        [...drafts.keys()].join(', ') +
+        '). В выгрузку и печать входят только записанные решения.'
+      : '';
+  }
+  // Preserve the worksheet filter and wrap once. Invalid files still need a
+  // worksheet decision, but cannot be opened in the geometry viewer.
+  function nextPending(data, id) {
+    const start = data.rows.findIndex((row) => row.id === id) + 1;
+    return [...data.rows.slice(start), ...data.rows.slice(0, start)].find(
+      (row) =>
+        row.id !== id &&
+        row.decision === 'pending' &&
+        matches(row, filter.value) &&
+        row.id.includes(lookup()) &&
+        canInspect(row)
+    );
+  }
+  function syncCard(message = '') {
+    if (!quick || quick.hidden || !active) return;
+    const data = sheet(),
+      row = data.rows.find((item) => item.id === active);
+    if (!row) return;
+    const draft = drafts.get(active),
+      next = nextPending(data, active);
+    const valid = isCurrent(),
+      blocked = !!row.blocks.length;
+    const select = field('Choice'),
+      note = field('Note');
+    const reasons = [...row.blocks, ...row.review].join(' · ');
+    field('Code').textContent = row.id;
+    field('Score').textContent = contestValue(row) + ' / 100';
+    field('State').textContent = contestLabels[row.decision];
+    field('State').dataset.choice = row.decision;
+    field('Flag').textContent = (blocked ? 'Зачёт недоступен. ' : '') + (reasons || 'Нет замечаний');
+    field('Flag').dataset.flag = blocked ? 'blocked' : reasons ? 'review' : 'clear';
+    field('Count').replaceChildren(
+      elem('span', 'Решений '),
+      String(data.approved + data.excluded) + ' из ' + data.total
+    );
+    field('Count').setAttribute(
+      'aria-label',
+      'Перейти к ведомости. Решений ' + (data.approved + data.excluded) + ' из ' + data.total
+    );
+    select.setAttribute('aria-label', 'Решение жюри по ' + active);
+    select.value = draft?.action || row.decision;
+    select.querySelector('[value=accept]').disabled = blocked;
+    const required = needsNote(row, select.value);
+    note.setAttribute('aria-label', (required ? 'Обоснование решения по ' : 'Комментарий жюри к ') + active);
+    note.setAttribute('aria-required', String(required));
+    note.placeholder = required ? 'Укажите обоснование' : 'Комментарий жюри';
+    if (note.value !== (draft?.note ?? row.note)) note.value = draft?.note ?? row.note;
+    note.removeAttribute('aria-invalid');
+    select.removeAttribute('aria-invalid');
+    const save = field('Save'),
+      advance = field('Next');
+    select.disabled = note.disabled = advance.disabled = !valid;
+    save.disabled = !valid || !draft;
+    field('Discard').hidden = !draft;
+    field('Undo').hidden = !!draft || history.at(-1)?.id !== active || !valid;
+    field('Undo').title = 'Вернуть предыдущее решение по ' + active;
+    advance.textContent = draft
+      ? next
+        ? 'Записать и далее →'
+        : 'Записать и к списку →'
+      : next
+        ? 'К работе ' + next.id + ' →'
+        : 'К ведомости →';
+    advance.title =
+      (next
+        ? 'Следующая работа без решения в этом списке · ' + next.id
+        : 'В текущем списке больше нет доступных для просмотра работ без решения') + ' (Ctrl + Enter)';
+    const status = !valid
+      ? 'Задание изменилось. Восстановите задание этой серии.'
+      : message ||
+        (draft ? 'Черновик · не записан' : dirty ? 'Сохраните решения в JSON со страницы серии' : '');
+    if (field('Feedback').textContent !== status) field('Feedback').textContent = status;
+    field('Feedback').dataset.tone = !valid || draft ? 'warn' : 'ok';
+  }
+  function draftBadge(item, id) {
+    if (!item) return;
+    const editing = drafts.has(id);
+    item.querySelector('input').disabled = item.querySelector('select').disabled = editing;
+    const badge = item.querySelector('.jury-editing');
+    if (!editing) {
+      badge?.remove();
+      return;
+    }
+    if (badge) return;
+    const discard = elem('button', 'Сбросить черновик');
+    discard.className = 'jury-editing';
+    discard.type = 'button';
+    discard.setAttribute('aria-label', 'Сбросить черновик по ' + id);
+    discard.onclick = () => {
+      drafts.delete(id);
+      render();
+      focusRow(id);
+    };
+    item.querySelector('span').append(discard);
+  }
+  function setDraft() {
+    const row = sheet().rows.find((r) => r.id === active);
+    if (!row || quick.hidden || !isCurrent()) return syncCard();
+    const action = field('Choice').value,
+      note = field('Note').value;
+    if (action === row.decision && note === row.note) drafts.delete(active);
+    else drafts.set(active, { action, note });
+    draftBadge(list.querySelector('#jury-' + active), active);
+    undoLabel();
+    trackChanges();
+  }
+  function saveCard(openNext) {
+    if (!active || quick.hidden || !isCurrent()) return syncCard();
+    const data = sheet(),
+      row = data.rows.find((r) => r.id === active),
+      entry = drafts.get(active);
+    const next = nextPending(data, active);
+    if (entry) {
+      // Validate with the same scoring guard as the worksheet and JSON export.
+      const candidate = rankContest(result, { ...decisions, [active]: entry }).rows.find(
+        (r) => r.id === active
+      );
+      if (candidate.decision !== entry.action) {
+        field('Feedback').textContent = row.blocks.length
+          ? 'Зачёт недоступен. Выберите другое решение.'
+          : 'Сначала укажите обоснование решения.';
+        field('Feedback').dataset.tone = 'error';
+        const control = field(row.blocks.length ? 'Choice' : 'Note');
+        control.setAttribute('aria-invalid', 'true');
+        control.focus();
+        return;
+      }
+      history.push({ id: active, action: row.decision, note: row.note, card: true });
+      decisions[active] = { action: entry.action, note: entry.note.trim() };
+      drafts.delete(active);
+      render();
+      syncCard('Записано в ведомость · ' + active);
+    }
+    if (openNext) {
+      if (next) onOpen(next);
+      else document.getElementById('returnBatch').click();
+    }
+  }
+  function reveal(id) {
+    const row = sheet().rows.find((r) => r.id === id);
+    if (!row) return;
+    if (!matches(row, filter.value)) filter.value = 'all';
+    if (!id.includes(lookup())) find.value = '';
+    if (!list.querySelector('#jury-' + id)) render();
+    lastCode = id;
+    updateNext();
+    if (drafts.has(id)) queueMicrotask(() => focusRow(id, 'button'));
+  }
+  if (quick) {
+    quick.setAttribute('aria-label', 'Решение жюри для конкурсной ведомости');
+    quick.innerHTML = `
+      <div class="q-main">
+        <div class="q-title">
+          <span class="q-caption">Ведомость</span>
+          <strong id="quickCode"></strong>
+          <b id="quickScore"></b>
+          <span id="quickState"></span>
+          <span id="quickFlag"></span>
+          <button type="button" id="quickCount" title="Перейти к строке в ведомости"></button>
+        </div>
+        <div class="q-actions">
+          <select id="quickChoice" aria-describedby="quickFlag quickFeedback">
+            <option value="pending">На проверке</option>
+            <option value="accept">В зачёте</option>
+            <option value="exclude">Вне зачёта</option>
+          </select>
+          <input id="quickNote" type="text" maxlength="320" aria-describedby="quickFlag quickFeedback" autocomplete="off">
+          <button type="button" class="ghost" id="quickSave" title="Записать в ведомость без перехода">Записать</button>
+          <button type="button" class="button" id="quickNext"></button>
+        </div>
+        <div class="q-feedback">
+          <span id="quickFeedback" role="status"></span>
+          <button type="button" id="quickDiscard" hidden>Сбросить черновик</button>
+          <button type="button" id="quickUndo" hidden>Отменить запись</button>
+        </div>
+      </div>`;
+    field('Choice').onchange = field('Note').oninput = setDraft;
+    for (const control of [field('Choice'), field('Note')])
+      control.onkeydown = (e) => {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing && !e.repeat) {
+          e.preventDefault();
+          e.stopPropagation();
+          saveCard(true);
+        }
+      };
+    field('Count').onclick = () => document.getElementById('returnBatch').click();
+    field('Save').onclick = () => saveCard(false);
+    field('Next').onclick = () => saveCard(true);
+    field('Discard').onclick = () => {
+      drafts.delete(active);
+      render();
+      field('Choice').focus();
+    };
+    field('Undo').onclick = () => {
+      if (history.at(-1)?.id === active) {
+        undo(false);
+        field('Choice').focus();
+      }
+    };
+    const listeners = new AbortController();
+    quick.addEventListener(
+      'reverse-lab-open-judge',
+      (event) => {
+        const row = sheet().rows.find((r) => r.id === event.detail?.id);
+        if (!row || !canInspect(row)) return;
+        active = row.id;
+        quick.hidden = false;
+        syncCard();
+      },
+      { signal: listeners.signal }
+    );
+    quick.addEventListener('reverse-lab-return-judge', (event) => reveal(event.detail?.id), {
+      signal: listeners.signal,
+    });
+    const lock = document.getElementById('criteriaLockState'),
+      observer = new MutationObserver(() => syncCard());
+    if (lock) observer.observe(lock, { subtree: true, childList: true, characterData: true });
+    removeQuickJudge = () => {
+      listeners.abort();
+      observer.disconnect();
+      quick.hidden = true;
+      quick.replaceChildren();
+    };
+  }
+
   function guard(event) {
     event.preventDefault();
     event.returnValue = true;
@@ -234,12 +481,14 @@ export function mountContest(result, onOpen) {
       savedState = snapshot;
       savedLabel = savedAs;
     }
-    const changed = snapshot !== savedState;
+    const changed = snapshot !== savedState || drafts.size > 0;
     if (changed !== dirty) {
       dirty = changed;
       if (dirty) window.addEventListener('beforeunload', guard);
       else removeContestGuard();
     }
+    showDraftState();
+    syncCard();
     const state = byId('State');
     state.textContent = dirty ? 'Есть несохранённые изменения' : savedLabel;
     state.dataset.dirty = String(dirty);
@@ -255,7 +504,11 @@ export function mountContest(result, onOpen) {
   }
   function focusRow(id, field = 'select') {
     const item = list.querySelector('#jury-' + id);
-    const control = item?.querySelector(field) || list.querySelector('button') || filter;
+    const control =
+      item?.querySelector(field + ':not(:disabled)') ||
+      item?.querySelector('button') ||
+      list.querySelector('button') ||
+      filter;
     control.focus({ preventScroll: true });
     const target =
       item && item.offsetHeight <= Math.min(list.clientHeight, window.innerHeight) ? item : control;
@@ -294,25 +547,27 @@ export function mountContest(result, onOpen) {
   function undoLabel() {
     const undo = byId('Undo'),
       last = history.at(-1);
-    undo.disabled = !last;
+    undo.disabled = !last || drafts.has(last.id);
     undo.textContent = last ? 'Отмена · ' + last.id : 'Отменить';
     undo.title = last
       ? 'Вернуть решение «' + contestLabels[last.action] + '» по работе ' + last.id
       : 'Нет решений для отмены';
   }
-  byId('Undo').onclick = () => {
+  byId('Undo').onclick = () => undo(true);
+  function undo(moveFocus) {
+    if (drafts.has(history.at(-1)?.id)) return;
     const previous = history.pop();
     if (!previous) return;
     const { id, action, note } = previous;
     const currentNote = decisions[id].note;
-    decisions[id] = { action, note: currentNote.trim() ? currentNote : note };
+    decisions[id] = { action, note: previous.card ? note : currentNote.trim() ? currentNote : note };
     const row = sheet().rows.find((r) => r.id === id);
-    if (!matches(row, filter.value)) filter.value = 'all';
-    if (!id.includes(lookup())) find.value = '';
+    if (moveFocus) reveal(id);
     render();
     byId('Hint').textContent = id + ' · Восстановлено решение «' + contestLabels[row.decision] + '».';
-    focusRow(id);
-  };
+    if (moveFocus) focusRow(id);
+    else syncCard('Запись отменена · ' + id);
+  }
   function render(focus, invalid = false) {
     const data = sheet();
     byId('Stage').textContent = data.final
@@ -357,7 +612,7 @@ export function mountContest(result, onOpen) {
       const code = elem('button', r.id);
       code.type = 'button';
       code.className = 'ghost';
-      code.disabled = !!result.rows[r.index].error && result.rows[r.index].error !== 'ALIGNMENT';
+      code.disabled = !canInspect(r);
       code.title = code.disabled ? 'Просмотр недоступен' : 'Открыть работу ' + r.id;
       code.setAttribute('aria-label', code.disabled ? r.id + ' · ' + code.title : code.title);
       code.onclick = () => onOpen(r);
@@ -394,8 +649,6 @@ export function mountContest(result, onOpen) {
         choose.value = r.decision;
         if (moveFocus) focusRow(r.id, 'input');
       }
-      const needsNote = (action) =>
-        action === 'accept' ? r.review.length > 0 : action === 'exclude' && !r.blocks.length;
       const decide = (action, missing = false) => {
         history.push({ id: r.id, action: r.decision, note: decisions[r.id]?.note || '' });
         decisions[r.id] = { action, note: note.value };
@@ -403,7 +656,7 @@ export function mountContest(result, onOpen) {
         render(r.id, missing);
       };
       note.oninput = () => {
-        if (!note.value.trim() && needsNote(r.decision)) {
+        if (!note.value.trim() && needsNote(r, r.decision)) {
           decide('pending', true);
           return;
         }
@@ -419,10 +672,11 @@ export function mountContest(result, onOpen) {
         }
       };
       choose.onchange = () => {
-        if (needsNote(choose.value) && !note.value.trim()) requireNote();
+        if (needsNote(r, choose.value) && !note.value.trim()) requireNote();
         else decide(choose.value);
       };
       item.append(place, code, points, reason, note, choose);
+      draftBadge(item, r.id);
       list.append(item);
       if (invalid && r.id === focus) requireNote(false);
     }
@@ -506,7 +760,8 @@ export function mountContest(result, onOpen) {
       const saved = JSON.parse(await file.text());
       if (!root.contains(e.target)) return;
       const next = restoreContest(result, saved);
-      if (dirty && !window.confirm('Заменить текущие решения данными из JSON?')) return;
+      if (dirty && !window.confirm('Заменить решения и черновики карточек данными из JSON?')) return;
+      drafts.clear();
       decisions = next;
       byId('Title').value = String(saved.title || '').slice(0, 120);
       byId('Expert').value = String(saved.expert || '').slice(0, 80);

@@ -43,6 +43,7 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
   function show(view) {
     if (view === 'results' && !getReport()) return;
     if (waiting) follow = false;
+    main.classList.remove('loading-series');
     if (view === 'criteria') $('criteriaCard').open = true;
     if (view === 'batch') $('batchPanel').open = true;
     closeNavigation();
@@ -55,7 +56,15 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
   function sync() {
     if (main.dataset.view === 'results' && !getReport()) main.dataset.view = 'files';
     const view = main.dataset.view;
-    $('viewTitle').textContent = (narrow.matches ? names : sections)[view];
+    const judged = !$('quickJury').hidden;
+    $('judgeJump').hidden = !judged;
+    main.classList.toggle('judging', judged);
+    $('newCheck').hidden = judged && view === 'results';
+    $('goJudge').hidden = !$('newCheck').hidden;
+    $('viewTitle').textContent =
+      judged && view === 'results'
+        ? 'Работа ' + $('returnBatch').textContent.split('·').at(-1).trim()
+        : (narrow.matches ? names : sections)[view];
     for (const node of nav) {
       const key = node.dataset.desk || node.dataset.go;
       if (key === view) node.setAttribute('aria-current', 'page');
@@ -308,9 +317,11 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
   new MutationObserver(() => {
     document.querySelector('.back-to-list').hidden = $('returnBatch').hidden;
   }).observe($('returnBatch'), { attributes: true, attributeFilter: ['hidden'] });
+  $('goJudge').onclick = () => $('judgeJump').click();
+  new MutationObserver(sync).observe($('quickJury'), { attributes: true, attributeFilter: ['hidden'] });
   function markSection() {
     if (main.dataset.view !== 'results') return;
-    const visible = anchors.filter((a) => !a.hidden);
+    const visible = anchors.filter((a) => !a.hidden && a.id !== 'judgeJump');
     const line = navBox.getBoundingClientRect().bottom + 24;
     let current = visible[0];
     for (const a of visible) if ($(a.hash.slice(1)).getBoundingClientRect().top <= line) current = a;
@@ -338,7 +349,9 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
       e.preventDefault();
       const id = a.hash.slice(1);
       if (id === 'controlSummary') $('controlDetails').open = true;
+      if (id === 'criteriaOutcome') $('criteriaOutcome').querySelector('details').open = true;
       jump($(id));
+      if (id === 'quickJury') $('quickChoice')?.focus({ preventScroll: true });
       if (id === 'reviewPanel') $('reviewCode').focus({ preventScroll: true });
       const edge = a.getBoundingClientRect().left - navBox.getBoundingClientRect().left;
       if (edge < 0 || edge + a.offsetWidth > navBox.clientWidth) navBox.scrollLeft += edge - 16;
@@ -411,6 +424,7 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
         if (data.counts[key])
           action(label + ' · ' + data.counts[key], 'measurementsPanel', true, () => {
             $('meKind').value = '';
+            if ($('meFind')) $('meFind').value = '';
             document.querySelector('[data-me-filter="' + key + '"]').click();
           });
       }
@@ -425,11 +439,26 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
         preliminary || cr.critical_fail || cr.unknown
       );
     }
+    if (r.surface_probes?.length) {
+      const poses = make('button', '', 'Замеры на карте · ' + r.surface_probes.length + ' →');
+      poses.type = 'button';
+      poses.onclick = () => {
+        const el = $('insRecords');
+        el.open = true;
+        jump(el);
+      };
+      watch.append(poses);
+    }
     watch.hidden = !watch.children.length;
     requestAnimationFrame(markSection);
   }
   $('measurementsPanel').addEventListener('reverse-lab-tolerance', () => {
     dirty = true;
+    summary();
+  });
+  window.addEventListener('reverse-lab-probes', () => {
+    dirty = true;
+    $('reportHint').textContent = 'Изменения в этой вкладке';
     summary();
   });
   // Guard intentional replacement and keep a single recoverable report in memory on an input edit.
@@ -495,15 +524,39 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
     },
     true
   );
+  // A worksheet decision is already stored in the series. Only prompt if
+  // there are separate individual observations that the next run would clear.
+  function guardInspection(id, open) {
+    if (!dirty || !getReport()) return false;
+    reroute = open;
+    dialog.returnValue = '';
+    dialog.querySelector('p').textContent =
+      'В индивидуальном отчёте есть несохранённые изменения. Перед открытием ' +
+      id +
+      ' можно скачать JSON с замерами и заключением. Записанные решения останутся в ведомости.';
+    $('saveBefore').hidden = false;
+    dialog.showModal();
+    return true;
+  }
   dialog.onclose = () => {
-    if (!['save', 'replace'].includes(dialog.returnValue)) return;
+    const next = reroute;
+    reroute = null;
+    if (!next || !['save', 'replace'].includes(dialog.returnValue)) return;
     if (dialog.returnValue === 'save') $('download').click();
     dirty = false;
-    allowOnce = reroute;
-    reroute.click();
+    if (typeof next === 'function') return next();
+    allowOnce = next;
+    next.click();
     allowOnce = null;
   };
+  function opening() {
+    if (main.dataset.view === 'files') {
+      main.classList.add('loading-series');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }
   function status(kind) {
+    if (kind !== 'busy') main.classList.remove('loading-series');
     if (kind === 'busy' && !waiting) follow = true;
     waiting = kind === 'busy';
     sync();
@@ -571,6 +624,17 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
         'Справка',
         'помощь'
       );
+      if (!recover.hidden) add('Скачать прошлый отчёт', () => recover.click(), 'Отчёт', 'JSON');
+      if (!$('quickJury').hidden)
+        add(
+          'К решению по работе',
+          () => {
+            show('results');
+            $('goJudge').click();
+          },
+          'Серия',
+          'эксперт'
+        );
       add('Начать новую проверку', () => $('newCheck').click(), 'Действие', 'свои файлы');
     }
     for (const node of all('.example'))
@@ -622,5 +686,17 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
     if (follow) show('results');
     else sync();
   }
-  return { show, sync, status, preflight, beforeReset, summary, saved, displayResult, markSamples };
+  return {
+    show,
+    sync,
+    status,
+    preflight,
+    opening,
+    guardInspection,
+    beforeReset,
+    summary,
+    saved,
+    displayResult,
+    markSamples,
+  };
 }
