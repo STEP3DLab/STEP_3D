@@ -1,4 +1,4 @@
-import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint} from './core.mjs?v=080';
+import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint} from './core.mjs?v=081';
 const el=id=>document.getElementById(id);
 const fmt=x=>x==null?'—':new Intl.NumberFormat('ru-RU',{maximumFractionDigits:4}).format(x);
 const fmtResidual=n=>n>0&&n<.0001?'<0,0001':fmt(n);
@@ -35,11 +35,11 @@ function drawOrbit(){
   const p=pts.map(q=>({v:project(q),d:q[3]})).sort((a,b)=>a.v[2]-b.v[2]);
   for(const q of p){ctx.fillStyle=q.d==null?'#2869a8':q.d<=report.comparison.threshold_mm?'#108978':'#ce4140';ctx.fillRect(q.v[0]-1.4,q.v[1]-1.4,2.8,2.8)}
  }
- if(expertPicks.length||expertReport?.rows?.length){
+ if(el('showExpertMarkers').checked&&(expertPicks.length||expertReport?.rows?.length)){
   const marks=expertMode==='manual'?expertPicks.map((p,i)=>({xyz:p.xyz,status:expertReport?.rows?.[i]?.status,id:i+1})):expertReport.rows;
-  for(const m of marks){let q=project(m.xyz);ctx.fillStyle=m.status==='missing'?'#d44540':m.status==='observed'?'#16a082':m.status==='boundary'?'#d28c16':'#285fac';ctx.fillRect(q[0]-3.4,q[1]-3.4,6.8,6.8);if(expertMode==='manual'){ctx.fillStyle='#203856';ctx.font='bold 11px sans-serif';ctx.textAlign='left';ctx.fillText(String(m.id),q[0]+5,q[1]-5)}}
+  for(const m of marks){let q=project(m.xyz);ctx.strokeStyle=m.status==='missing'?'#d08b07':m.status==='observed'?'#245ab4':m.status==='boundary'?'#8a4bb8':'#64748b';ctx.lineWidth=1.6;ctx.strokeRect(q[0]-3,q[1]-3,6,6);if(expertMode==='manual'){ctx.fillStyle='#203856';ctx.font='bold 11px sans-serif';ctx.textAlign='left';ctx.fillText(String(m.id),q[0]+5,q[1]-5)}}
  }
- text('orbitLegend',fmt(pts.length)+' точек и '+fmt(mesh.length)+' граней для визуализации. '+(report.comparison?'Зелёный ≤ '+fmt(report.comparison.threshold_mm)+' мм; красный — вне порога. ':'')+'Метрики по всем загруженным точкам. Вращайте модель.');
+ text('orbitLegend',fmt(pts.length)+' точек и '+fmt(mesh.length)+' граней для визуализации. '+(report.comparison?'Зелёный ≤ '+fmt(report.comparison.threshold_mm)+' мм; красный — вне порога. ':'')+' Контуры контрольных точек: синий — найдена, янтарный — нет, фиолетовый — граница, серый — не проверена. Метрики по всем загруженным точкам. Вращайте модель.');
 }
 function orbitMove(y,p){orbitYaw+=y;orbitPitch=Math.max(-1.5,Math.min(1.5,orbitPitch+p));drawOrbit()}
 
@@ -119,7 +119,7 @@ function render(r,name){
 function stop(){generation++;if(worker)worker.terminate();worker=null;el('run').disabled=false;el('cancel').disabled=true}
 function busy(msg){state(msg,'busy');el('run').disabled=true;el('cancel').disabled=false}
 function clearReport(){el('criteriaOutcome').hidden=true;cancelExpert();lastInput=null;expertPicks=[];expertLabels=[];expertReport=null;report=null;document.querySelector('.main').classList.remove('has-result');el('results').hidden=true;el('coveragePanel').hidden=true;el('registrationPanel').hidden=true}
-function begin(data,name){stop();clearReport();lastInput=data;criteriaRunSeq=++criteriaSeq;busy('Идёт расчёт на устройстве…');let w;try{w=new Worker('./worker.js?v=080')}catch(e){fallback(data,name,generation);return}worker=w;w.onmessage=e=>{if(worker!==w)return;stop();if(e.data.error){state(e.data.error,'warn')}else render(e.data.report,name)};w.onerror=e=>{e.preventDefault();if(worker!==w)return;w.terminate();worker=null;fallback(data,name,generation)};w.postMessage(data)}
+function begin(data,name){stop();clearReport();lastInput=data;criteriaRunSeq=++criteriaSeq;busy('Идёт расчёт на устройстве…');let w;try{w=new Worker('./worker.js?v=081')}catch(e){fallback(data,name,generation);return}worker=w;w.onmessage=e=>{if(worker!==w)return;stop();if(e.data.error){state(e.data.error,'warn')}else render(e.data.report,name)};w.onerror=e=>{e.preventDefault();if(worker!==w)return;w.terminate();worker=null;fallback(data,name,generation)};w.postMessage(data)}
 function syncFiles(){
  let n=0;
  for(const id of fileIds){const f=selected(id),card=document.querySelector('[data-file="'+id+'"]'),nm=document.querySelector('[data-name="'+id+'"]'),btn=document.querySelector('[data-clear="'+id+'"]'),upload=document.querySelector('[data-upload-text="'+id+'"]');if(f)n++;card.classList.toggle('selected',!!f);nm.textContent=f?f.name+' · '+bytes(f.size):'Файл не выбран';nm.classList.toggle('loaded',!!f);btn.hidden=!f;upload.textContent=f?'Заменить файл':initialText[id]}
@@ -169,7 +169,7 @@ orbitCanvas.addEventListener('keydown',e=>{const d={ArrowLeft:[-.2,0],ArrowRight
 if(typeof location!=='undefined'&&typeof fetch==='function'&&new URLSearchParams(location.search).get('start')!=='empty')loadRealExample(true);
 
 function cancelExpert(){expertSerial++;if(expertWorker)expertWorker.terminate();expertWorker=null;if(el('expertRun'))el('expertRun').disabled=false}
-function resetExpert(r){cancelExpert();expertMode='auto';expertPicks=[];expertLabels=[];expertReport=null;el('expertTools').hidden=!r.comparison;el('expertResults').hidden=true;el('expertCount').value='250';el('expertRadius').value=String(r.site_coverage?.threshold_mm??Math.max(r.comparison?.threshold_mm??.15, .15));refreshExpert()}
+function resetExpert(r){cancelExpert();expertMode='auto';expertPicks=[];expertLabels=[];expertReport=null;el('showExpertMarkers').checked=true;el('expertTools').hidden=!r.comparison;el('expertResults').hidden=true;el('expertCount').value='250';el('expertRadius').value=String(r.site_coverage?.threshold_mm??Math.max(r.comparison?.threshold_mm??.15, .15));refreshExpert()}
 function refreshExpert(){
  const manual=expertMode==='manual';el('expertAuto').setAttribute('aria-pressed',String(!manual));el('expertManual').setAttribute('aria-pressed',String(manual));el('expertCountWrap').hidden=manual;el('expertUndo').hidden=!manual;el('expertClear').hidden=!manual;el('expertUndo').disabled=!expertPicks.length;el('expertClear').disabled=!expertPicks.length;el('expertRun').disabled=manual&&!expertPicks.length;el('orbitPlot').classList.toggle('picking',manual);
  text('expertHint',manual?'Щёлкните по грани CAD, чтобы поставить точку. Перетаскивание и стрелки вращают модель. '+expertPicks.length+'/100 точек. '+((report?.comparison?.triangles??0)>(report?.mesh_preview?.length??0)?'Доступны только отображаемые грани; автоматический режим использует всю STL.':''):'Точки автоматически распределяются по площади всей STL, независимо от ошибок. Можно изменить количество и радиус.');
@@ -200,7 +200,7 @@ async function runExpert(){
  if(!report?.comparison||!lastInput)return;cancelExpert();expertReport=null;delete report.expert_study;showExpertRows();drawOrbit();const serial=expertSerial,radius=Number(el('expertRadius').value),count=Number(el('expertCount').value);
  if(!(radius>=1e-9&&radius<=1e9)||expertMode==='manual'&&!expertPicks.length){text('expertStatus','Укажите радиус и контрольные точки.');refreshExpert();return}
  const data={...lastInput,expert:{mode:expertMode,count,radius,picks:expertPicks.map(p=>({facet:p.facet,weights:p.weights}))}};text('expertStatus','Расчёт контрольных точек…');el('expertRun').disabled=true;
- try{const w=new Worker('./worker.js?v=080');expertWorker=w;w.onmessage=e=>{if(serial!==expertSerial)return;w.terminate();if(e.data.error){expertWorker=null;text('expertStatus',e.data.error);refreshExpert()}else expertDone(e.data.report,serial)};w.onerror=e=>{e.preventDefault();if(serial!==expertSerial)return;w.terminate();expertWorker=null;expertFallback(data,serial)};w.postMessage(data)}
+ try{const w=new Worker('./worker.js?v=081');expertWorker=w;w.onmessage=e=>{if(serial!==expertSerial)return;w.terminate();if(e.data.error){expertWorker=null;text('expertStatus',e.data.error);refreshExpert()}else expertDone(e.data.report,serial)};w.onerror=e=>{e.preventDefault();if(serial!==expertSerial)return;w.terminate();expertWorker=null;expertFallback(data,serial)};w.postMessage(data)}
  catch(e){expertFallback(data,serial)}
 }
 async function expertFallback(data,serial){await new Promise(r=>setTimeout(r,25));if(serial!==expertSerial)return;try{if(!data.demo&&data.scan.byteLength>16*1024*1024)throw Error('Для большого скана нужен фоновый вычислитель.');expertDone(await analyzeSubmission(data),serial)}catch(e){if(serial===expertSerial){text('expertStatus',e.message);refreshExpert()}}}
@@ -259,3 +259,5 @@ el('criteriaImport').addEventListener('change',async()=>{if(isRubricBusy())retur
 renderCriteriaDraft();
 
 el('expertSitesExport').onclick=()=>{const points=expertMode==='manual'?expertPicks.map(p=>p.xyz):expertReport?.rows?.map(p=>p.xyz);if(!points?.length)return;const csv='x,y,z\n'+points.map(p=>p.join(',')).join('\n')+'\n',u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='reverse-lab-reference-sites-mm.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+
+el('showExpertMarkers').addEventListener('change',drawOrbit);
