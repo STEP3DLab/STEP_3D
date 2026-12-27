@@ -1,26 +1,90 @@
-import {analyzeSubmission} from './core.mjs?v=030';
-let worker=null,report=null,generation=0;
+import {analyzeSubmission} from './core.mjs?v=040';
 const el=id=>document.getElementById(id);
 const fmt=x=>x==null?'—':new Intl.NumberFormat('ru-RU',{maximumFractionDigits:4}).format(x);
-const render=(r,name)=>{report=r;el('name').textContent=name;el('results').hidden=false;let data=[['Точек',fmt(r.point_count)],['Дубликатов',fmt(r.duplicate_count)],['Габарит по X',fmt(r.span[0])+' '+r.units],['Габарит по Y / Z',fmt(r.span[1])+' / '+fmt(r.span[2])+' '+r.units]];if(r.comparison){let c=r.comparison;data.push(['RMS',fmt(c.rms)+' мм'],['P95',fmt(c.p95)+' мм'],['Максимум',fmt(c.max)+' мм'],['В пороге',fmt(c.within*100)+'%'])}el('metrics').replaceChildren(...data.map(([label,value])=>{let d=document.createElement('div');d.className='metric';let b=document.createElement('b'),s=document.createElement('span');b.textContent=value;s.textContent=label;d.append(b,s);return d}));let c=el('plot'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='#c9d7e5';ctx.strokeRect(25,18,c.width-50,c.height-36);let sx=Math.max(r.span[0],1e-12),sy=Math.max(r.span[1],1e-12),s=Math.min((c.width-55)/sx,(c.height-42)/sy),rx=(c.width-s*r.span[0])/2,ry=(c.height-s*r.span[1])/2;for(let [x,y,z,d] of r.preview){ctx.fillStyle=d==null?'#397db9':d<=r.comparison.threshold_mm?'#108978':'#c53c3a';ctx.fillRect(rx+(x-r.minimum[0])*s-1, c.height-ry-(y-r.minimum[1])*s-1,2.4,2.4)}el('plotLegend').textContent='До '+fmt(r.preview.length)+' точек для экрана. Метрики — по всем точкам. '+(r.comparison?'Зелёный: в пороге; красный: вне порога.':'Синий: точки облака.');el('interpret').textContent=r.comparison?'Односторонние диагностические расстояния STL; не метрологически сертифицированный результат. Пропущенные области определяйте отдельно по эталонным точкам.':'Выполнена диагностическая проверка облака. Без эталона нельзя оценить расстояние до модели.';el('detail').textContent='Пределы координат: '+r.minimum.map(fmt).join(' / ')+' … '+r.maximum.map(fmt).join(' / ')+' ('+r.units+'). '+(r.duplicate_count==null?'Дубликаты не вычислены из-за объема данных.':'');if(r.comparison)el('detail').textContent+=' BVH: проверено '+fmt(r.comparison.evaluated_pairs)+' из '+fmt(r.comparison.possible_pairs)+' возможных пар; посещено '+fmt(r.comparison.node_visits)+' узлов. Без неполного расчёта или скрытой выборки.';renderCoverage(r.site_coverage);el('status').textContent='Анализ завершён.';el('results').scrollIntoView({behavior:'smooth',block:'start'});};
-function renderCoverage(cov){
- const panel=el('coveragePanel');panel.hidden=!cov;el('coverageMetrics').replaceChildren();const c=el('coveragePlot'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);el('coverageLegend').textContent='';
- if(!cov)return;
- if(cov.unique_sites==null){el('coverageText').textContent='Недостаточно данных: '+cov.reason+'. Частичный результат не используется.';return;}
- const vals=[['Уникальные точки',fmt(cov.unique_sites)],['Наблюдаемые',fmt(cov.detected)],['Не найдены',fmt(cov.missing)],['На границе',fmt(cov.borderline)],['Доля наблюдаемых',cov.fraction==null?fmt(cov.interval[0]*100)+'–'+fmt(cov.interval[1]*100)+'%':fmt(cov.fraction*100)+'%']];
- el('coverageMetrics').replaceChildren(...vals.map(([label,value])=>{let d=document.createElement('div');d.className='metric';let b=document.createElement('b'),s=document.createElement('span');b.textContent=value;s.textContent=label;d.append(b,s);return d}));
- el('coverageText').textContent='Радиус: '+fmt(cov.threshold_mm)+' мм. '+(cov.status==='UNKNOWN'?'У границы порога есть численно неопределённые точки; указана диагностическая вилка.':'Все заданные точки классифицированы.');if(cov.duplicate_sites)el('coverageText').textContent+=' Повторяющихся записей эталона исключено: '+fmt(cov.duplicate_sites)+'.';
- let sx=cov.maximum[0]-cov.minimum[0],sy=cov.maximum[1]-cov.minimum[1],s=Math.min((c.width-55)/Math.max(sx,1e-12),(c.height-42)/Math.max(sy,1e-12)),rx=(c.width-s*sx)/2,ry=(c.height-s*sy)/2;
- ctx.strokeStyle='#c9d7e5';ctx.strokeRect(25,18,c.width-50,c.height-36);
- for(const [x,y,z,kind] of cov.preview){ctx.fillStyle=kind==='observed'?'#108978':kind==='boundary'?'#d1901a':'#c53c3a';ctx.fillRect(rx+(x-cov.minimum[0])*s-1.6,c.height-ry-(y-cov.minimum[1])*s-1.6,3.2,3.2)}
- el('coverageLegend').textContent='Зелёные: найдены; красные: нет близкой точки; оранжевые: граница. Видимых точек: '+fmt(cov.preview.length)+'.';
+const bytes=n=>n<1024?n+' Б':n<1048576?fmt(n/1024)+' КБ':fmt(n/1048576)+' МБ';
+const fileIds=['scan','mesh','ref'];
+const initialText={scan:'Выбрать скан',mesh:'Выбрать STL',ref:'Выбрать эталон'};
+const selectIds=['scale','meshScale','refScale','tol','radius','aligned'];
+const planes={XY:[0,1],XZ:[0,2],YZ:[1,2]};
+const reducedMotion=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+let worker=null,report=null,generation=0,scanPlane='XY',covPlane='XY';
+const text=(id,value)=>{el(id).textContent=value};
+function state(msg='',kind=''){el('status').className='status'+(kind?' '+kind:'');text('status',msg)}
+function currentStep(step){
+ for(const a of document.querySelectorAll('[data-step]')){
+  if(a.dataset.step===step)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');
+  a.dataset.complete=String((a.dataset.step==='files'&&!!el('scan').files?.[0])||(a.dataset.step==='settings'&&!!report));
+  if(a.dataset.step==='results')a.setAttribute('aria-disabled',String(!report));
+ }
 }
-function stop(){generation++;if(worker)worker.terminate();worker=null;el('run').disabled=false;el('cancel').disabled=true;}
-function begin(data,name,transfer=[]){stop();report=null;el('results').hidden=true;el('status').className='';el('status').textContent='Идёт расчёт на устройстве…';el('run').disabled=true;el('cancel').disabled=false;let w;try{w=new Worker('./worker.js?v=030')}catch(e){fallback(data,name,generation);return}worker=w;w.onmessage=e=>{if(worker!==w)return;stop();if(e.data.error){el('status').className='warn';el('status').textContent=e.data.error}else render(e.data.report,name)};w.onerror=(e)=>{e.preventDefault();if(worker!==w)return;w.terminate();worker=null;fallback(data,name,generation)};w.postMessage(data)}
-el('run').onclick=async()=>{stop();const gen=generation;report=null;el('results').hidden=true;let scan=el('scan').files[0],mesh=el('mesh').files[0],ref=el('ref').files[0],scale=el('scale').value?Number(el('scale').value):null,meshScale=Number(el('meshScale').value),refScale=Number(el('refScale').value),tol=Number(el('tol').value),radius=Number(el('radius').value),aligned=el('aligned').checked;
+function metric(label,value,emphasis){let card=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');card.className='metric';if(emphasis)card.dataset.emphasis=emphasis;b.textContent=value;s.textContent=label;card.append(b,s);return card}
+function metrics(id,values){el(id).replaceChildren(...values.map(v=>metric(...v)))}
+function setActivePlane(kind,p){
+ const key=kind==='scan'?'plane':'covPlane';
+ for(const b of document.querySelectorAll(kind==='scan'?'[data-plane]':'[data-cov-plane]'))b.setAttribute('aria-pressed',String(b.dataset[key]===p));
+}
+const safeAxis=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)?Math.max(0,y-x):0;
+function draw(canvas,points,min,max,plane,color){
+ const [a,b]=planes[plane],ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#fbfcfe';ctx.fillRect(0,0,w,h);
+ // Use one physical scale for both axes; a line or point stays centered.
+ const left=50,right=18,top=18,bottom=37,ww=w-left-right,hh=h-top-bottom,dx=safeAxis(min[a],max[a]),dy=safeAxis(min[b],max[b]);
+ const k=Math.min(ww/Math.max(dx,1e-12),hh/Math.max(dy,1e-12)),rx=left+(ww-dx*k)/2,ry=top+(hh-dy*k)/2;
+ ctx.strokeStyle='#e3eaf3';ctx.lineWidth=1;
+ for(let j=0;j<=4;j++){let x=left+j*ww/4,y=top+j*hh/4;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,top+hh);ctx.stroke();ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(left+ww,y);ctx.stroke()}
+ ctx.strokeStyle='#becbdc';ctx.strokeRect(left,top,ww,hh);
+ ctx.fillStyle='#65768b';ctx.font='11px sans-serif';ctx.textAlign='left';ctx.fillText(plane[0]+' '+fmt(min[a]),left, h-14);ctx.textAlign='right';ctx.fillText(fmt(max[a]),left+ww,h-14);ctx.textAlign='left';ctx.fillText(plane[1],8,top+11);ctx.fillText(fmt(max[b]),8,top+25);ctx.fillText(fmt(min[b]),8,top+hh);
+ for(const p of points){ctx.fillStyle=color(p);let x=rx+(p[a]-min[a])*k,y=ry+(max[b]-p[b])*k;ctx.fillRect(x-1.6,y-1.6,3.2,3.2)}
+}
+function drawScan(){if(!report)return;let r=report,c=r.comparison;draw(el('plot'),r.preview,r.minimum,r.maximum,scanPlane,p=>p[3]==null?'#4374b5':p[3]<=c.threshold_mm?'#108978':'#c53c3a');text('plotLegend',scanPlane+' · '+fmt(r.preview.length)+' точек для экрана. Метрики по всем точкам. '+(c?'Зелёный: в пороге; красный: вне порога.':'Синий: точки скана.'));setActivePlane('scan',scanPlane)}
+function drawCoverage(){const c=report?.site_coverage;if(!c||c.unique_sites==null)return;draw(el('coveragePlot'),c.preview,c.minimum,c.maximum,covPlane,p=>p[3]==='observed'?'#108978':p[3]==='boundary'?'#d1901a':'#c53c3a');text('coverageLegend',covPlane+' · Зелёный: найдены; красный: нет близкой точки; оранжевый: граница. '+fmt(c.preview.length)+' точек на экране.');setActivePlane('coverage',covPlane)}
+function renderCoverage(cov){
+ el('coveragePanel').hidden=!cov;el('coverageMetrics').replaceChildren();text('coverageLegend','');
+ if(!cov)return;
+ if(cov.unique_sites==null){text('coverageText','Недостаточно данных: '+cov.reason+'. Частичный результат не используется.');el('coveragePlot').hidden=true;return}
+ el('coveragePlot').hidden=false;
+ metrics('coverageMetrics',[
+ ['Уникальные точки',fmt(cov.unique_sites)],['Наблюдаемые',fmt(cov.detected)],
+ ['Не найдены',fmt(cov.missing),cov.missing?'red':undefined],['На границе',fmt(cov.borderline)],
+ ['Доля наблюдаемых',cov.fraction==null?fmt(cov.interval[0]*100)+'–'+fmt(cov.interval[1]*100)+'%':fmt(cov.fraction*100)+'%']]);
+ text('coverageText','Радиус: '+fmt(cov.threshold_mm)+' мм. '+(cov.status==='UNKNOWN'?'У границы порога есть численно неопределённые точки; указана диагностическая вилка.':'Все заданные точки классифицированы.')+(cov.duplicate_sites?' Повторы эталона исключены: '+fmt(cov.duplicate_sites)+'.':''));
+ drawCoverage()
+}
+function render(r,name){
+ report=r;scanPlane='XY';covPlane='XY';text('name',name);el('results').hidden=false;let data=[
+ ['Точек',fmt(r.point_count)],['Дубликатов',fmt(r.duplicate_count)],['Габарит X',fmt(r.span[0])+' '+r.units],['Габарит Y / Z',fmt(r.span[1])+' / '+fmt(r.span[2])+' '+r.units]];
+ if(r.comparison){let c=r.comparison;data.push(['RMS',fmt(c.rms)+' мм'],['P95',fmt(c.p95)+' мм'],['Максимум',fmt(c.max)+' мм'],['В пороге',fmt(c.within*100)+'%'])}
+ metrics('metrics',data);drawScan();
+ text('interpret',r.comparison?'Односторонние расстояния до STL. Это диагностический показатель, не метрологически сертифицированный результат. Пропуски проверяются отдельно по эталонным точкам.':'Проверены структура и координаты скана. Без поверхности сравнения нельзя оценить отклонения от CAD.');
+ const c=r.comparison;
+ text('detail','Диапазон координат: '+r.minimum.map(fmt).join(' / ')+' … '+r.maximum.map(fmt).join(' / ')+' ('+r.units+'). '+(r.duplicate_count==null?'Дубликаты не вычислены из-за объема данных. ':'')+(c?'BVH: '+fmt(c.evaluated_pairs)+' из '+fmt(c.possible_pairs)+' возможных пар; '+fmt(c.node_visits)+' посещений узлов. Без скрытой выборки или частичного результата.':''));
+ const provenance={schema:r.schema,source:r.source,units:r.units,comparison:r.comparison?{method:c.method,threshold_mm:c.threshold_mm,evaluated_pairs:c.evaluated_pairs,possible_pairs:c.possible_pairs,numerical_certification:c.numerical_certification}:null,physical_accuracy:r.physical_accuracy,competence:r.competence};
+ text('provenance',JSON.stringify(provenance,null,2));renderCoverage(r.site_coverage);
+ state('Анализ завершён.','done');currentStep('results');el('results').scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'});
+}
+function stop(){generation++;if(worker)worker.terminate();worker=null;el('run').disabled=false;el('cancel').disabled=true}
+function busy(msg){state(msg,'busy');el('run').disabled=true;el('cancel').disabled=false}
+function clearReport(){report=null;el('results').hidden=true;el('coveragePanel').hidden=true}
+function begin(data,name){stop();clearReport();busy('Идёт расчёт на устройстве…');let w;try{w=new Worker('./worker.js?v=040')}catch(e){fallback(data,name,generation);return}worker=w;w.onmessage=e=>{if(worker!==w)return;stop();if(e.data.error){state(e.data.error,'warn')}else render(e.data.report,name)};w.onerror=e=>{e.preventDefault();if(worker!==w)return;w.terminate();worker=null;fallback(data,name,generation)};w.postMessage(data)}
+function syncFiles(){
+ let n=0;
+ for(const id of fileIds){const f=el(id).files?.[0],card=document.querySelector('[data-file="'+id+'"]'),nm=document.querySelector('[data-name="'+id+'"]'),btn=document.querySelector('[data-clear="'+id+'"]'),upload=document.querySelector('[data-upload-text="'+id+'"]');if(f)n++;card.classList.toggle('selected',!!f);nm.textContent=f?f.name+' · '+bytes(f.size):'Файл не выбран';nm.classList.toggle('loaded',!!f);btn.hidden=!f;upload.textContent=f?'Заменить файл':initialText[id]}
+ const box=el('runCaption');box.replaceChildren();let strong=document.createElement('b'),sub=document.createElement('span');const scan=el('scan').files?.[0],mesh=el('mesh').files?.[0],ref=el('ref').files?.[0];strong.textContent=!scan?'Добавьте скан':n===1?'Готов к диагностике скана':'Выбрано файлов: '+n;sub.textContent=!scan?'Выберите собственные файлы или готовый пример.':(mesh||ref)?'Проверьте единицы, пороги и совмещение.':'Без эталона будет выполнена проверка структуры облака.';box.append(strong,sub)
+}
+function changeInput(step='files'){stop();clearReport();syncFiles();state();currentStep(step)}
+for(const id of fileIds)el(id).addEventListener('change',()=>changeInput());
+for(const id of selectIds)el(id).addEventListener('change',()=>changeInput('settings'));
+for(const b of document.querySelectorAll('[data-clear]'))b.addEventListener('click',()=>{el(b.dataset.clear).value='';changeInput()});
+for(const a of document.querySelectorAll('[data-step]'))a.addEventListener('click',e=>{if(a.getAttribute('aria-disabled')==='true'){e.preventDefault();return}currentStep(a.dataset.step)});
+for(const b of document.querySelectorAll('[data-plane]'))b.addEventListener('click',()=>{scanPlane=b.dataset.plane;drawScan()});
+for(const b of document.querySelectorAll('[data-cov-plane]'))b.addEventListener('click',()=>{covPlane=b.dataset.covPlane;drawCoverage()});
+el('newCheck').onclick=()=>{stop();clearReport();for(const id of fileIds)el(id).value='';for(const id of ['scale','meshScale','refScale'])el(id).value='';el('tol').value='0.15';el('radius').value='0.15';el('aligned').checked=false;syncFiles();state();currentStep('files');el('inputCard').scrollIntoView({behavior:reducedMotion()?'auto':'smooth'})};
+el('run').onclick=async()=>{stop();const gen=generation;clearReport();let scan=el('scan').files[0],mesh=el('mesh').files[0],ref=el('ref').files[0],scale=el('scale').value?Number(el('scale').value):null,meshScale=Number(el('meshScale').value),refScale=Number(el('refScale').value),tol=Number(el('tol').value),radius=Number(el('radius').value),aligned=el('aligned').checked;
  try{if(!scan)throw Error('Выберите облако точек.');if([scan,mesh,ref].some(f=>f&&f.size>67108864))throw Error('Ограничение 64 МБ на файл.');if((mesh||ref)&&(!aligned||!scale))throw Error('Подтвердите совмещение и единицы скана.');if(mesh&&(!meshScale||!Number.isFinite(tol)||tol<=0))throw Error('Укажите единицы STL и порог.');if(ref&&(!refScale||!Number.isFinite(radius)||radius<=0))throw Error('Укажите единицы эталонных точек и радиус.');
- el('run').disabled=true;el('cancel').disabled=false;el('status').textContent='Читаю файлы…';let s=await scan.arrayBuffer(),m=mesh?await mesh.arrayBuffer():null,f=ref?await ref.arrayBuffer():null;if(gen!==generation)return;begin({scan:s,scanName:scan.name,mesh:m,scale,meshScale,tol,ref:f,refName:ref?.name,refScale,radius,aligned},scan.name+(mesh?' + '+mesh.name:'')+(ref?' + '+ref.name:''))}catch(e){if(gen!==generation)return;stop();el('status').className='warn';el('status').textContent=e.message}};
-
-el('demo').onclick=()=>begin({demo:true,masked:false},'Синтетический пример: плоскость 40 × 20 мм, смещение 0,1 мм');el('large').onclick=()=>begin({demo:true,large:true},'Синтетический пример: 20 000 точек · 5 000 треугольников · порог 0,1 мм');el('masked').onclick=()=>begin({demo:true,masked:true},'Синтетический пример: плоскость с отсутствующей областью');
-el('cancel').onclick=()=>{stop();el('status').textContent='Расчёт отменён.'};el('download').onclick=()=>{if(!report)return;let url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='reverse-lab-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-async function fallback(data,name,gen){if(gen!==generation)return;el('status').textContent='Расчёт в основном потоке…';await new Promise(r=>setTimeout(r,30));if(gen!==generation)return;try{if(!data.demo&&(data.scan.byteLength>16*1024*1024||(data.mesh&&data.mesh.byteLength>8*1024*1024)||(data.ref&&data.ref.byteLength>8*1024*1024)))throw Error('Фоновый вычислитель недоступен. Для крупных файлов откройте сайт в обычном браузере.');const r=await analyzeSubmission(data);if(gen!==generation)return;stop();render(r,name)}catch(e){if(gen!==generation)return;stop();el('status').className='warn';el('status').textContent=e.message}}
+ busy('Читаю файлы…');let s=await scan.arrayBuffer(),m=mesh?await mesh.arrayBuffer():null,f=ref?await ref.arrayBuffer():null;if(gen!==generation)return;begin({scan:s,scanName:scan.name,mesh:m,scale,meshScale,tol,ref:f,refName:ref?.name,refScale,radius,aligned},scan.name+(mesh?' + '+mesh.name:'')+(ref?' + '+ref.name:''))}catch(e){if(gen!==generation)return;stop();state(e.message,'warn')}};
+el('demo').onclick=()=>begin({demo:true,masked:false},'Синтетический пример · плоскость 40 × 20 мм · смещение 0,1 мм');el('masked').onclick=()=>begin({demo:true,masked:true},'Синтетический пример · отсутствует часть плоскости');el('large').onclick=()=>begin({demo:true,large:true},'Синтетический пример · 20 000 точек · 5 000 треугольников · порог 0,1 мм');
+el('cancel').onclick=()=>{stop();state('Расчёт отменён.')};
+el('download').onclick=()=>{if(!report)return;const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='reverse-lab-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+el('print').onclick=()=>window.print();
+async function fallback(data,name,gen){if(gen!==generation)return;busy('Расчёт в основном потоке…');await new Promise(r=>setTimeout(r,30));if(gen!==generation)return;try{if(!data.demo&&(data.scan.byteLength>16*1024*1024||(data.mesh&&data.mesh.byteLength>8*1024*1024)||(data.ref&&data.ref.byteLength>8*1024*1024)))throw Error('Фоновый вычислитель недоступен. Для крупных файлов откройте сайт в обычном браузере.');const r=await analyzeSubmission(data);if(gen!==generation)return;stop();render(r,name)}catch(e){if(gen!==generation)return;stop();state(e.message,'warn')}}
+syncFiles();currentStep('files');
