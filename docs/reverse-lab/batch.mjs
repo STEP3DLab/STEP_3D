@@ -1,0 +1,588 @@
+// Serial local processing. Only the current scan and one set of references stay in memory.
+// Keep the original file names out of the computation and all downloadable results.
+const batchByteLimit = 64 * 1024 * 1024;
+const batchErrors = {
+  FORMAT: 'Нужен файл STL, CSV или PLY.',
+  SIZE: 'Файл пуст или больше 64 МБ.',
+  READ: 'Не удалось прочитать файл.',
+  COMPUTE: 'Проверьте геометрию, формат и размер файла.',
+  RESOURCE: 'Для этой работы нужен фоновый вычислитель.',
+  INTEGRITY: 'Не удалось подтвердить исходные данные.',
+};
+function batchGuard(test, message) {
+  if (!test) throw new Error(message);
+}
+async function batchHash(buffer) {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', buffer));
+  return Array.from(digest, (x) => x.toString(16).padStart(2, '0')).join('');
+}
+function batchFormat(file) {
+  return file.name.match(/\.(stl|csv|ply)$/i)?.[1].toUpperCase() ?? null;
+}
+async function batchReference(file, hash, title, signal) {
+  batchGuard(file?.size > 0 && file.size <= batchByteLimit, 'Выберите ' + title + ' размером до 64 МБ.');
+  const bytes = await file.arrayBuffer();
+  signal.throwIfAborted();
+  batchGuard(
+    (await batchHash(bytes)) === hash,
+    'С зафиксированным заданием не совпадает ' + title + '. Проверьте файл.'
+  );
+  return bytes;
+}
+// Reuse the locked threshold if it is unambiguous. Never select one of several
+// conflicting thresholds silently. evaluateCriteria leaves other rules UNKNOWN.
+function batchThreshold(rules, key, current) {
+  const values = new Set(rules.map((rule) => rule[key]).filter(Number.isFinite));
+  const result = values.size === 1 ? [...values][0] : current;
+  batchGuard(Number.isFinite(result) && result > 0, 'Укажите положительный порог и радиус для проверки.');
+  return result;
+}
+async function batchAnalyze(data, services, signal) {
+  signal.throwIfAborted();
+  let worker;
+  try {
+    worker = services.createWorker?.();
+  } catch {
+    /* local fallback below */
+  }
+  if (worker) {
+    const reply = await new Promise((resolve, reject) => {
+      function finish(result) {
+        signal.removeEventListener('abort', cancel);
+        worker.terminate();
+        resolve(result);
+      }
+      function cancel() {
+        worker.terminate();
+        reject(signal.reason);
+      }
+      signal.addEventListener('abort', cancel, { once: true });
+      worker.onmessage = (event) => finish(event.data);
+      worker.onerror = (event) => {
+        event.preventDefault();
+        finish(null);
+      };
+      worker.onmessageerror = () => finish(null);
+      try {
+        worker.postMessage(data);
+      } catch {
+        finish(null);
+      }
+    });
+    if (reply) {
+      batchGuard(!reply.error && reply.report, reply.error || 'Расчёт не завершён.');
+      return reply.report;
+    }
+  }
+  if (
+    data.scan.byteLength > 16 * 1048576 ||
+    data.mesh.byteLength > 8 * 1048576 ||
+    data.ref?.byteLength > 8 * 1048576
+  )
+    throw Object.assign(new Error(batchErrors.RESOURCE), { code: 'RESOURCE' });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  signal.throwIfAborted();
+  return services.analyzeSubmission(data);
+}
+function batchMetrics(value) {
+  if (!value) return null;
+  const { rms, p95, max, within } = value;
+  return { rms_mm: rms, p95_mm: p95, max_mm: max, within_percent: 100 * within };
+}
+function batchAssessment(report, evaluated) {
+  const { score, score_interval, critical_fail, critical_unknown, unknown, disposition } = evaluated;
+  const rules = evaluated.rows.map(
+    ({
+      metric,
+      limit,
+      op,
+      unit,
+      weight,
+      critical,
+      status,
+      points,
+      interval,
+      reason,
+      distance_threshold_mm,
+      radius_mm,
+      surface_method,
+      surface_samples,
+    }) => ({
+      metric,
+      limit,
+      op,
+      unit,
+      weight,
+      critical,
+      status,
+      points,
+      interval,
+      reason,
+      distance_threshold_mm,
+      radius_mm,
+      surface_method,
+      surface_samples,
+    })
+  );
+  return {
+    status: disposition,
+    score,
+    score_interval,
+    unknown,
+    critical_fail,
+    critical_unknown,
+    rules,
+    forward: batchMetrics(report.comparison),
+    reverse: batchMetrics(report.surface_comparison?.reference_to_source),
+    sample_count_per_direction: report.surface_comparison?.sample_count_per_direction ?? null,
+    point_count: report.point_count,
+    surface_sites_status: evaluated.surface_sites_status,
+    control_sites: evaluated.surface_sites_summary,
+    critical_region_evidence: report.surface_comparison?.critical_region_evidence,
+    physical_accuracy: 'UNKNOWN',
+    final_conformity: 'UNKNOWN',
+  };
+}
+
+// Files and settings are captured before asynchronous reads. A later edit to
+// the single-run form cannot change the reference halfway through a series.
+export async function runBatch(
+  input,
+  services,
+  { signal = new AbortController().signal, onProgress = () => {} } = {}
+) {
+  const { mesh, ref, meshScale, refScale, tol, radius, scale, aligned, frozen } = input;
+  const files = Array.from(input.files);
+  batchGuard(frozen, 'Сначала зафиксируйте задание в конструкторе критериев.');
+  const { config, sha } = JSON.parse(JSON.stringify(frozen));
+  batchGuard(files.length > 0 && files.length <= 50, 'Выберите от 1 до 50 работ.');
+  const formats = files.map(batchFormat);
+  const surface = formats.includes('STL');
+  batchGuard(
+    !(surface && formats.some((f) => f === 'PLY' || f === 'CSV')),
+    'Проверяйте сетки STL и облака PLY/CSV отдельными сериями.'
+  );
+  batchGuard([1, 10, 1000].includes(scale), 'Укажите общие единицы работ.');
+  batchGuard(aligned === true, 'Подтвердите совмещение всех работ с эталоном.');
+  batchGuard(
+    config.mesh_sha256 && meshScale === config.mesh_mm_per_unit,
+    'Привяжите эталон STL и проверьте его единицы.'
+  );
+  batchGuard(
+    (await services.criteriaFingerprint(config)) === sha,
+    'Задание изменено. Зафиксируйте критерии еще раз.'
+  );
+  signal.throwIfAborted();
+  const coverage = surface ? config.surface_sites : config.rules.find((r) => r.metric === 'coverage');
+  const source = {
+    mesh: await batchReference(mesh, config.mesh_sha256, 'эталон STL', signal),
+    meshScale,
+    scale,
+    aligned: true,
+    tol: batchThreshold(config.rules, 'distance_threshold_mm', tol),
+  };
+  if (coverage) {
+    batchGuard(
+      refScale === coverage.reference_mm_per_unit && ['CSV', 'PLY'].includes(ref && batchFormat(ref)),
+      'Проверьте файл контрольных точек и его единицы.'
+    );
+    source.ref = await batchReference(ref, coverage.reference_sha256, 'набор контрольных точек', signal);
+    source.refName = 'sites.' + batchFormat(ref).toLowerCase();
+    source.refScale = refScale;
+    source.radius = surface ? coverage.radius_mm : batchThreshold(config.rules, 'radius_mm', radius);
+  }
+  const output = {
+    schema: 'reverse-lab-batch-1',
+    total: files.length,
+    complete: false,
+    rubric_sha256: sha,
+    fixed_before_analysis: true,
+    alignment: 'declared_by_user_not_verified',
+    mesh_sha256: config.mesh_sha256,
+    mesh_mm_per_unit: meshScale,
+    reference_sha256: source.ref ? coverage.reference_sha256 : null,
+    reference_mm_per_unit: source.refScale ?? null,
+    scan_mm_per_unit: scale,
+    distance_threshold_mm: source.tol,
+    radius_mm: source.radius ?? null,
+    rows: [],
+  };
+  const seen = new Map();
+  for (const [i, file] of files.entries()) {
+    signal.throwIfAborted();
+    const id = 'A' + String(i + 1).padStart(3, '0'),
+      format = formats[i];
+    const row = { id, format, scan_sha256: null, status: 'ERROR', score: null, score_interval: null };
+    let error = 'READ',
+      detail = '';
+    try {
+      if (!format) row.error = 'FORMAT';
+      else if (file.size < 1 || file.size > batchByteLimit) row.error = 'SIZE';
+      else {
+        const scan = await file.arrayBuffer();
+        signal.throwIfAborted();
+        const hash = (row.scan_sha256 = await batchHash(scan));
+        signal.throwIfAborted();
+        if (seen.has(hash)) {
+          row.status = 'DUPLICATE';
+          row.duplicate_of = seen.get(hash);
+        } else {
+          error = 'COMPUTE';
+          const report = await batchAnalyze(
+            { ...source, scan, scanName: id + '.' + format.toLowerCase() },
+            services,
+            signal
+          );
+          signal.throwIfAborted();
+          error = 'INTEGRITY';
+          const s = report.source;
+          batchGuard(
+            s?.scan_sha256 === hash &&
+              s.scan_mm_per_unit === scale &&
+              s.mesh_sha256 === config.mesh_sha256 &&
+              s.mesh_mm_per_unit === meshScale &&
+              !s.registration_sha256 &&
+              s.geometry_comparison_blocked === false &&
+              (!source.ref ||
+                (s.reference_sha256 === coverage.reference_sha256 && s.reference_mm_per_unit === refScale)) &&
+              report.comparison?.threshold_mm === source.tol,
+            batchErrors.INTEGRITY
+          );
+          Object.assign(row, batchAssessment(report, services.evaluateCriteria(config, report)));
+          row.matches_reference = hash === config.mesh_sha256;
+          seen.set(hash, id);
+        }
+      }
+    } catch (e) {
+      signal.throwIfAborted();
+      row.error = e.code === 'RESOURCE' ? 'RESOURCE' : error;
+      // Only show parser diagnostics locally. Native file errors may contain names.
+      if (row.error === 'COMPUTE') detail = e.message;
+    }
+    output.rows.push(row);
+    onProgress(output, detail);
+  }
+  signal.throwIfAborted();
+  output.complete = true;
+  return output;
+}
+
+// Positive numbers, hashes and enumerated status codes only. No raw metadata.
+export function batchCsvText(result) {
+  const header = [
+    'id',
+    'format',
+    'status',
+    'error',
+    'duplicate_of',
+    'matches_reference',
+    'score',
+    'min',
+    'max',
+    'unknown',
+    'critical_fail',
+    'critical_unknown',
+    'forward_rms_mm',
+    'forward_p95_mm',
+    'forward_max_mm',
+    'forward_within_pct',
+    'reverse_rms_mm',
+    'reverse_p95_mm',
+    'reverse_max_mm',
+    'reverse_within_pct',
+    'threshold_mm',
+    'radius_mm',
+    'scan_mm_per_unit',
+    'mesh_mm_per_unit',
+    'reference_mm_per_unit',
+    'scan_sha256',
+    'mesh_sha256',
+    'reference_sha256',
+    'rubric_sha256',
+    'series_complete',
+    'processed',
+    'total',
+    'surface_sites_status',
+    'sites_count',
+    'sites_within',
+    'sites_outside',
+    'sites_off_reference',
+  ];
+  const metrics = (v) => [v?.rms_mm, v?.p95_mm, v?.max_mm, v?.within_percent];
+  const lines = result.rows.map((row) => [
+    row.id,
+    row.format,
+    row.status,
+    row.error,
+    row.duplicate_of,
+    row.matches_reference,
+    row.score,
+    row.score_interval?.[0],
+    row.score_interval?.[1],
+    row.unknown,
+    row.critical_fail,
+    row.critical_unknown,
+    ...metrics(row.forward),
+    ...metrics(row.reverse),
+    result.distance_threshold_mm,
+    result.radius_mm,
+    result.scan_mm_per_unit,
+    result.mesh_mm_per_unit,
+    result.reference_mm_per_unit,
+    row.scan_sha256,
+    result.mesh_sha256,
+    result.reference_sha256,
+    result.rubric_sha256,
+    result.complete,
+    result.rows.length,
+    result.total,
+    row.surface_sites_status,
+    row.control_sites?.count,
+    row.control_sites?.within,
+    row.control_sites?.outside,
+    row.control_sites?.off_reference,
+  ]);
+  const quote = (value) => {
+    let str = String(value ?? '');
+    if (/^\s*[=+@-]/.test(str)) str = "'" + str;
+    return '"' + str.replace(/"/g, '""') + '"';
+  };
+  return '\uFEFF' + [header, ...lines].map((line) => line.map(quote).join(',')).join('\r\n') + '\r\n';
+}
+
+export function mountBatch(services) {
+  const ui = (name) => document.getElementById('batch' + name);
+  if (!ui('Panel')) return;
+  let controller = null,
+    result = null;
+  const format = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 4 });
+  const metricNames = {
+    rms: 'RMS',
+    p95: 'P95',
+    max: 'Максимум',
+    max_sampled: 'Максимум выборки',
+    within: 'Доля в пороге',
+    point_count: 'Число точек',
+    duplicates: 'Повторные точки',
+    registration: 'Остаток по реперам',
+    coverage: 'Наблюдаемость точек',
+  };
+  function metricLabel(metric) {
+    const direction = metric.startsWith('surface_forward_')
+      ? 'Работа → CAD · '
+      : metric.startsWith('surface_reverse_')
+        ? 'CAD → работа · '
+        : '';
+    const key = metric.replace(/^surface_(forward|reverse)_/, '');
+    return direction + (metricNames[key] || 'Критерий');
+  }
+  const fmt = (number) => (number > 0 && number < 0.0001 ? '<0,0001' : format.format(number));
+  const text = (tag, value) => {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    return node;
+  };
+  function status(message, warning = false) {
+    ui('Status').dataset.warning = String(warning);
+    ui('Status').textContent = message;
+  }
+  function setBusy(busy) {
+    for (const id of ['Files', 'Aligned', 'Scale', 'Start']) ui(id).disabled = busy;
+    ui('Cancel').hidden = !busy;
+    ui('Clear').hidden = busy || !ui('Files').files.length;
+    ui('Progress').hidden = !busy;
+    ui('Csv').disabled = ui('Json').disabled = busy || !result?.rows.length;
+  }
+  function reset() {
+    result = null;
+    ui('Names').checked = ui('Aligned').checked = false;
+    ui('Rows').replaceChildren();
+    ui('Output').hidden = true;
+    const count = ui('Files').files.length;
+    ui('Count').textContent = count ? 'Выбрано ' + count : 'До 50 файлов';
+    status(count ? 'Выбрано работ — ' + count + '. Проверьте единицы и совмещение.' : '');
+    setBusy(false);
+  }
+  function updateName(node, index) {
+    node.hidden = !ui('Names').checked;
+    node.textContent = node.hidden ? '' : ui('Files').files[index]?.name;
+  }
+  function appendRow(row, index, detail) {
+    const tr = document.createElement('tr');
+    function cell(title, value) {
+      const td = text('td', value);
+      td.dataset.label = title;
+      tr.append(td);
+      return td;
+    }
+    const filename = text('small', '');
+    filename.className = 'batch-filename';
+    updateName(filename, index);
+    cell('Работа', row.id).append(text('small', row.format || '—'), filename);
+    const pair = (key) =>
+      row.forward ? fmt(row.forward[key]) + (row.reverse ? ' / ' + fmt(row.reverse[key]) : '') : '—';
+    cell('RMS, мм', pair('rms_mm'));
+    cell('В пороге', row.forward ? pair('within_percent') + ' %' : '—');
+    cell('Баллы', row.score ?? row.score_interval?.join('–') ?? '—');
+    const notes = cell('Протокол', '');
+    if (row.error) {
+      tr.dataset.flag = 'error';
+      notes.textContent = detail || batchErrors[row.error];
+    } else if (row.duplicate_of) {
+      tr.dataset.flag = 'review';
+      notes.textContent = 'Копия ' + row.duplicate_of;
+    } else {
+      const review =
+        row.status === 'REVIEW_REQUIRED' ||
+        row.matches_reference ||
+        (row.surface_sites_status && row.surface_sites_status !== 'MATCH');
+      tr.dataset.flag = row.critical_fail ? 'error' : review ? 'review' : 'normal';
+      const box = document.createElement('details'),
+        list = document.createElement('ol');
+      const verdict = row.critical_fail ? 'Критерий не пройден ⚑' : review ? 'Нужен эксперт' : 'Рассчитано';
+      box.append(text('summary', verdict + (row.unknown ? ' · без данных ' + row.unknown : '')));
+      if (row.matches_reference) notes.append(text('small', 'Файл совпадает с CAD.'));
+      if (row.control_sites) {
+        const c = row.control_sites;
+        notes.append(
+          text(
+            'small',
+            'Точки в пороге — ' +
+              c.within +
+              ' из ' +
+              c.count +
+              '. Вне порога — ' +
+              c.outside +
+              '. Вне эталона — ' +
+              c.off_reference +
+              '.'
+          )
+        );
+      }
+      if (row.surface_sites_status && row.surface_sites_status !== 'MATCH')
+        notes.append(text('small', 'Проверьте контрольные точки.'));
+      const labels = { PASS: 'Выполнен', FAIL: 'Не выполнен', UNKNOWN: 'Без оценки' };
+      for (const rule of row.rules) {
+        const value = rule.interval ? ' · ' + [...new Set(rule.interval)].map(fmt).join('–') + ' ' + rule.unit : '';
+        const reason = rule.status === 'UNKNOWN' ? '. ' + rule.reason : '';
+        const score = [...new Set(rule.points)].join('–') + ' из ' + rule.weight;
+        const goal = (rule.op === 'max' ? ' ≤ ' : ' ≥ ') + fmt(rule.limit) + ' ' + rule.unit;
+        list.append(
+          text(
+            'li',
+            metricLabel(rule.metric) +
+              goal +
+              (rule.critical ? ' ⚑' : '') +
+              '. ' +
+              labels[rule.status] +
+              value +
+              ' · ' +
+              score +
+              reason
+          )
+        );
+      }
+      box.append(list);
+      notes.append(box);
+    }
+    ui('Rows').append(tr);
+  }
+  function progress(output, detail) {
+    result = output;
+    const count = result.rows.length;
+    if (count === 1) {
+      ui('Output').hidden = false;
+      const units = { 1: 'мм', 10: 'см', 1000: 'м' };
+      ui('Settings').textContent =
+        'Задание ' +
+        result.rubric_sha256.slice(0, 12) +
+        ' · единицы работ ' +
+        units[result.scan_mm_per_unit] +
+        ' · порог ' +
+        fmt(result.distance_threshold_mm) +
+        ' мм' +
+        (result.radius_mm ? ' · радиус ' + fmt(result.radius_mm) + ' мм' : '');
+    }
+    appendRow(result.rows[count - 1], count - 1, detail);
+    ui('Progress').value = count;
+    status('Обработано ' + count + ' из ' + result.total + '…');
+  }
+  function summary() {
+    const rows = result.rows,
+      errors = rows.filter((r) => r.error).length;
+    const copies = rows.filter((r) => r.duplicate_of).length;
+    return (
+      'Обработано ' +
+      rows.length +
+      ' из ' +
+      result.total +
+      ' · проверено ' +
+      (rows.length - errors - copies) +
+      ' · копий ' +
+      copies +
+      ' · ошибок ' +
+      errors +
+      '.'
+    );
+  }
+  function save(csv) {
+    if (!result?.rows.length || controller) return;
+    const data = csv ? batchCsvText(result) : JSON.stringify(result, null, 2);
+    const blob = new Blob([data], { type: csv ? 'text/csv;charset=utf-8' : 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download =
+      'reverse-lab-batch-' +
+      result.rubric_sha256.slice(0, 10) +
+      (result.complete ? '' : '-partial') +
+      (csv ? '.csv' : '.json');
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+  ui('Files').title = 'Выбрать файлы работ';
+  ui('Files').onchange = reset;
+  ui('Scale').onchange = reset;
+  ui('Names').onchange = () => ui('Rows').querySelectorAll('.batch-filename').forEach(updateName);
+  ui('Clear').onclick = () => {
+    ui('Files').value = '';
+    ui('Scale').value = '';
+    reset();
+  };
+  ui('Csv').onclick = () => save(true);
+  ui('Json').onclick = () => save(false);
+  ui('Cancel').onclick = () => controller?.abort();
+  ui('Start').onclick = async () => {
+    if (controller) return;
+    controller = new AbortController();
+    const files = Array.from(ui('Files').files);
+    const signal = controller.signal;
+    result = null;
+    ui('Rows').replaceChildren();
+    ui('Output').hidden = true;
+    ui('Progress').max = files.length || 1;
+    ui('Progress').value = 0;
+    setBusy(true);
+    status('Проверяю задание и эталон…');
+    try {
+      result = await runBatch(
+        { ...services.getContext(), files, scale: Number(ui('Scale').value), aligned: ui('Aligned').checked },
+        services,
+        { signal, onProgress: progress }
+      );
+      status(
+        summary(),
+        result.rows.some((r) => r.error)
+      );
+    } catch (e) {
+      status(
+        signal.aborted
+          ? 'Проверка остановлена. ' + (result ? summary() + ' Можно сохранить частичный протокол.' : '')
+          : e.message,
+        true
+      );
+    } finally {
+      controller = null;
+      setBusy(false);
+    }
+  };
+}

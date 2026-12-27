@@ -1,0 +1,497 @@
+// Orthographic inspection of the two deterministic STL samples. Array indices
+// are retained through filtering, projection and sorting for matching CSV IDs.
+const inspectionBands = [
+  ['≤ 0,5×', '#1773bd'],
+  ['0,5–1×', '#0b9983'],
+  ['1–1,5×', '#d88b0c'],
+  ['1,5–2×', '#e54d32'],
+  ['> 2×', '#ac1755'],
+];
+
+export function inspectionDistribution(points, threshold) {
+  const count = inspectionBands.map(() => 0);
+  const band = points.map(([, , , distance]) => {
+    const k =
+      distance <= threshold * 0.5
+        ? 0
+        : distance <= threshold
+          ? 1
+          : distance <= threshold * 1.5
+            ? 2
+            : distance <= threshold * 2
+              ? 3
+              : 4;
+    count[k]++;
+    return k;
+  });
+  const order = points.map((_, i) => i).sort((a, b) => points[b][3] - points[a][3] || a - b);
+  return { count, band, order, excess: points.length - count[0] - count[1] };
+}
+
+export function inspectionCSV(data) {
+  const lines = ['direction,sample_id,x_mm,y_mm,z_mm,distance_mm,threshold_mm,within_threshold'];
+  for (const [direction, rows] of [
+    ['source_to_reference', data.source_samples],
+    ['reference_to_source', data.reference_samples],
+  ]) {
+    const threshold = data[direction].threshold_mm;
+    rows.forEach((point, i) =>
+      lines.push([direction, i + 1, ...point, threshold, Number(point[3] <= threshold)].join(','))
+    );
+  }
+  return lines.join('\r\n') + '\r\n';
+}
+
+let disposeInspection;
+export function renderInspection(report) {
+  disposeInspection?.();
+  disposeInspection = null;
+  const root = document.getElementById('inspection');
+  if (!root) return;
+  const data = report?.surface_comparison;
+  root.hidden = true;
+  if (
+    !data?.source_samples?.length ||
+    !data.reference_samples?.length ||
+    !data.source_to_reference ||
+    !data.reference_to_source
+  )
+    return;
+  root.hidden = false;
+  const get = (name) => root.querySelector('#ins' + name);
+  const abort = new AbortController();
+  const on = (target, type, fn, options) => target.addEventListener(type, fn, { ...options, signal: abort.signal });
+  const number = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 4 });
+  const precise = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 6 });
+  const format = (x) => (Math.abs(x) > 0 && Math.abs(x) < 0.001 ? precise.format(x) : number.format(x));
+  const groups = [
+    { rows: data.source_samples, limit: data.source_to_reference.threshold_mm, name: 'Работа → CAD' },
+    { rows: data.reference_samples, limit: data.reference_to_source.threshold_mm, name: 'CAD → работа' },
+  ];
+  for (const group of groups) Object.assign(group, inspectionDistribution(group.rows, group.limit));
+  const all = [...groups[0].rows, ...groups[1].rows];
+  const low = [Infinity, Infinity, Infinity],
+    high = [-Infinity, -Infinity, -Infinity];
+  for (const p of all)
+    for (let i = 0; i < 3; i++) {
+      low[i] = Math.min(low[i], p[i]);
+      high[i] = Math.max(high[i], p[i]);
+    }
+  const center = low.map((x, i) => (x + high[i]) / 2);
+  const spans = low.map((x, i) => high[i] - x);
+  const shortest = spans.indexOf(Math.min(...spans));
+  const initial = spans[shortest] < Math.max(...spans) * 0.03 ? ['YZ', 'XZ', 'XY'][shortest] : '3D';
+  const views = { '3D': [2.1, 0.34], XY: [0, Math.PI / 2], XZ: [0, 0], YZ: [Math.PI / 2, 0] };
+  const canvas = get('Canvas'),
+    ctx = canvas.getContext('2d');
+  const buttons = root.querySelectorAll('[data-ins-view]');
+  let group,
+    rank,
+    visible,
+    projected = [],
+    showLabel = false;
+  let site = null;
+  get('Site').hidden = true;
+  let yaw,
+    pitch,
+    scale = 1,
+    dx = 0,
+    dy = 0,
+    frame = 0;
+  let fit = 1,
+    width = 0,
+    height = 0;
+
+  // Screen horizontal, vertical (up), and depth toward the observer.
+  function basis() {
+    const c = Math.cos(yaw),
+      s = Math.sin(yaw),
+      a = Math.cos(pitch),
+      b = Math.sin(pitch);
+    return [
+      [c, s, 0],
+      [-s * b, c * b, a],
+      [s * a, -c * a, b],
+    ];
+  }
+  function extent(axis) {
+    let edge = 0;
+    for (const p of all) {
+      const q = axis[0] * (p[0] - center[0]) + axis[1] * (p[1] - center[1]) + axis[2] * (p[2] - center[2]);
+      edge = Math.max(edge, Math.abs(q));
+    }
+    return Math.max(2 * edge, 1e-12);
+  }
+  function setView(key) {
+    [yaw, pitch] = views[key];
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.insView === key));
+    scale = 1;
+    dx = dy = 0;
+    showLabel = false;
+    refit();
+  }
+  function refit() {
+    const box = canvas.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    width = box.width;
+    height = box.height;
+    const pixelRatio = Math.min(3, window.devicePixelRatio || 1);
+    canvas.width = Math.round(width * pixelRatio);
+    canvas.height = Math.round(height * pixelRatio);
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    const [x, y] = basis();
+    fit = Math.min((width - 42) / extent(x), (height - 42) / extent(y));
+    if (group) draw();
+  }
+  function requestDraw() {
+    if (!frame)
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        draw();
+      });
+  }
+  function draw() {
+    if (!width || !height) return;
+    const [u, v, w] = basis(),
+      k = fit * scale;
+    const x0 = width / 2 + dx,
+      y0 = height / 2 + dy;
+    const index = group.order[rank];
+    const radius = Math.max(1.7, Math.min(5, Math.min(width, height) * 0.009 * Math.sqrt(scale)));
+    const half = Math.max(...spans, 1e-12);
+    ctx.clearRect(0, 0, width, height);
+    projected = [];
+    let marker;
+    for (let i = 0; i < visible; i++) {
+      const id = group.order[i],
+        p = group.rows[id];
+      const x = p[0] - center[0],
+        y = p[1] - center[1],
+        z = p[2] - center[2];
+      const a = x0 + k * (x * u[0] + y * u[1] + z * u[2]),
+        b = y0 - k * (x * v[0] + y * v[1] + z * v[2]);
+      if (a < -radius || a > width + radius || b < -radius || b > height + radius) continue;
+      const q = { x: a, y: b, depth: x * w[0] + y * w[1] + z * w[2], id, rank: i };
+      if (index === id) marker = q;
+      projected.push(q);
+    }
+    projected.sort((a, b) => a.depth - b.depth);
+    for (const p of projected) {
+      const depth = Math.max(0, Math.min(1, 0.5 + p.depth / half));
+      ctx.globalAlpha = 0.1 + 0.9 * Math.min(1, depth * 1.4) ** 2;
+      ctx.fillStyle = inspectionBands[group.band[p.id]][1];
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, radius * (0.68 + 0.66 * depth), 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.font = '600 11px system-ui, sans-serif';
+    const ax = 37,
+      ay = height - 33;
+    for (let i = 0; i < 3; i++) {
+      if (Math.hypot(u[i], v[i]) < 0.15) continue;
+      ctx.strokeStyle = ctx.fillStyle = ['#b52f44', '#087565', '#175dba'][i];
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(ax + 18 * u[i], ay - 18 * v[i]);
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillText('XYZ'[i], ax + 26 * u[i], ay + 3 - 26 * v[i]);
+    }
+    const units = 74 / k,
+      power = 10 ** Math.floor(Math.log10(units));
+    const step = (units >= 5 * power ? 5 : units >= 2 * power ? 2 : 1) * power;
+    const edge = width - 15;
+    ctx.strokeStyle = ctx.fillStyle = '#365570';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(edge - step * k, height - 20);
+    ctx.lineTo(edge - step * k, height - 15);
+    ctx.lineTo(edge, height - 15);
+    ctx.lineTo(edge, height - 20);
+    ctx.stroke();
+    ctx.textAlign = 'right';
+    ctx.fillText(format(step) + ' мм', edge, height - 25);
+    if (site) {
+      // The selected CAD coordinate is distinct from the area samples and their rank.
+      const offset = (axis) => axis.reduce((sum, n, i) => sum + n * (site.xyz[i] - center[i]), 0) * k;
+      const x = x0 + offset(u),
+        y = y0 - offset(v);
+      ctx.beginPath();
+      ctx.moveTo(x, y - 10);
+      ctx.lineTo(x + 10, y);
+      ctx.lineTo(x, y + 10);
+      ctx.lineTo(x - 10, y);
+      ctx.closePath();
+      ctx.fillStyle = site.status === 'within' ? '#087565' : site.status === 'outside' ? '#b02148' : '#9a5707';
+      ctx.fill();
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#102942';
+      ctx.textAlign = 'left';
+      ctx.fillText('К' + site.id, x + 12, y + 4);
+    } else if (marker) {
+      ctx.beginPath();
+      ctx.arc(marker.x, marker.y, 9, 0, 2 * Math.PI);
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.strokeStyle = '#102942';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(marker.x, marker.y, 4, 0, 2 * Math.PI);
+      ctx.fillStyle = inspectionBands[group.band[index]][1];
+      ctx.fill();
+      if (showLabel) {
+        const label = '№' + (index + 1) + '  ·  ' + get('Distance').textContent;
+        const size = Math.min(width - 12, Math.ceil(ctx.measureText(label).width) + 18);
+        const left = Math.max(6, Math.min(width - size - 6, marker.x - size / 2));
+        const top = marker.y < 44 ? marker.y + 15 : marker.y - 39;
+        ctx.fillStyle = '#102942';
+        ctx.fillRect(left, top, size, 24);
+        ctx.fillStyle = 'white';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, left + size / 2, top + 16, size - 14);
+      }
+    }
+    get('Zoom').textContent = Math.round(scale * 100) + '%';
+    get('Minus').disabled = scale <= 0.25;
+    get('Plus').disabled = scale >= 12;
+    get('Visible').textContent =
+      (get('Excess').checked ? 'Превышения в кадре ' : 'В кадре ') +
+      number.format(projected.length) +
+      ' из ' +
+      number.format(visible);
+  }
+
+  function adjustZoom(factor, x = 0, y = 0) {
+    const next = Math.max(0.25, Math.min(12, scale * factor));
+    dx = x - ((x - dx) * next) / scale;
+    dy = y - ((y - dy) * next) / scale;
+    scale = next;
+    requestDraw();
+  }
+  function rotate(x, y) {
+    yaw += x;
+    pitch += y;
+    for (const b of buttons) b.setAttribute('aria-pressed', 'false');
+    requestDraw();
+  }
+  function select(index, focus = false, label = true) {
+    site = null;
+    get('Site').hidden = true;
+    showLabel = label;
+    rank = Math.min(visible - 1, Math.max(0, index));
+    const id = group.order[rank],
+      point = group.rows[id];
+    get('Order').textContent = number.format(rank + 1) + ' / ' + number.format(visible);
+    get('Prev').disabled = rank <= 0;
+    get('Next').disabled = rank >= visible - 1;
+    get('Number').textContent = 'Точка №' + (id + 1);
+    const outside = point[3] > group.limit;
+    const rounded = format(point[3]);
+    get('Distance').textContent =
+      (outside && rounded === format(group.limit) ? '> ' + precise.format(group.limit) : rounded) + ' мм';
+    get('Distance').title = point[3].toString() + ' мм';
+    get('Distance').style.color = outside ? '#b02148' : '#087565';
+    for (let i = 0; i < 3; i++) {
+      const cell = get('XYZ'[i]);
+      cell.textContent = format(point[i]);
+      cell.title = point[i].toString() + ' мм';
+    }
+    if (focus) {
+      const [u, v] = basis();
+      const pos = (a) => a.reduce((s, n, i) => s + n * (point[i] - center[i]), 0) * fit * scale;
+      if (Math.abs(dx + pos(u)) > width / 2 - 20 || Math.abs(dy - pos(v)) > height / 2 - 20) {
+        dx = -pos(u);
+        dy = pos(v);
+      }
+    }
+    requestDraw();
+  }
+  function filter() {
+    visible = get('Excess').checked ? group.excess : group.rows.length;
+    select(0, true, false);
+  }
+  function switchTo(i) {
+    group = groups[i];
+    get('Forward').setAttribute('aria-pressed', String(i === 0));
+    get('Reverse').setAttribute('aria-pressed', String(i === 1));
+    get('Limit').textContent = precise.format(group.limit) + ' мм';
+    get('Percent').textContent = number.format(Math.round((group.excess * 10000) / group.rows.length) / 100) + ' %';
+    get('Count').textContent = number.format(group.excess) + ' из ' + number.format(group.rows.length);
+    get('Excess').disabled = !group.excess;
+    if (!group.excess) get('Excess').checked = false;
+    get('Context').textContent =
+      group.name +
+      '. ' +
+      (i
+        ? 'Показано расстояние от точек CAD до работы. Проверьте возможные пропуски.'
+        : 'Показано расстояние от точек работы до CAD.') +
+      ' Цвет задан в долях порога. Координаты в мм.';
+    get('Bands').replaceChildren(
+      ...inspectionBands.map(([label, color], b) => {
+        const row = document.createElement('div'),
+          total = document.createElement('b');
+        const count = group.count[b];
+        row.setAttribute('role', 'listitem');
+        row.className = 'ins-band';
+        row.title =
+          (b ? '> ' + precise.format(group.limit * b * 0.5) : '≥ 0') +
+          (b < 4 ? ' и ≤ ' + precise.format(group.limit * (b + 1) * 0.5) : '') +
+          ' мм';
+        row.setAttribute('aria-label', row.title + ', точек ' + count);
+        row.style.setProperty('--tone', color);
+        row.style.setProperty('--fraction', (100 * count) / group.rows.length + '%');
+        total.textContent = number.format(count);
+        row.append(document.createElement('i'), label, document.createElement('span'), total);
+        return row;
+      })
+    );
+    filter();
+  }
+  function pick(clientX, clientY) {
+    const box = canvas.getBoundingClientRect(),
+      x = clientX - box.left,
+      y = clientY - box.top;
+    let nearest,
+      distance = 12;
+    for (const q of projected) {
+      const d = Math.hypot(q.x - x, q.y - y);
+      if (d <= distance) {
+        nearest = q;
+        distance = d;
+      }
+    }
+    if (nearest) select(nearest.rank);
+    else {
+      showLabel = false;
+      requestDraw();
+    }
+  }
+
+  const pointers = new Map();
+  let dragged = false;
+  on(canvas, 'pointerdown', (e) => {
+    if (e.button !== 0 || pointers.size >= 2) return;
+    canvas.setPointerCapture(e.pointerId);
+    dragged = pointers.size > 0;
+    pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  });
+  on(canvas, 'pointermove', (e) => {
+    const prev = pointers.get(e.pointerId);
+    if (!prev) return;
+    const x = e.clientX - prev[0],
+      y = e.clientY - prev[1];
+    if (!dragged && Math.hypot(x, y) < 4) return;
+    dragged = true;
+    if (pointers.size === 2) {
+      const other = [...pointers.values()].find((p) => p !== prev);
+      const old = Math.hypot(prev[0] - other[0], prev[1] - other[1]);
+      const next = Math.hypot(e.clientX - other[0], e.clientY - other[1]);
+      const box = canvas.getBoundingClientRect();
+      if (old > 4 && next > 4)
+        adjustZoom(
+          next / old,
+          (prev[0] + other[0] - width) / 2 - box.left,
+          (prev[1] + other[1] - height) / 2 - box.top
+        );
+      dx += x / 2;
+      dy += y / 2;
+    } else if (e.shiftKey) {
+      dx += x;
+      dy += y;
+    } else rotate(-x * 0.01, y * 0.01);
+    pointers.set(e.pointerId, [e.clientX, e.clientY]);
+    requestDraw();
+  });
+  on(canvas, 'pointerup', (e) => {
+    if (pointers.delete(e.pointerId) && !dragged) pick(e.clientX, e.clientY);
+  });
+  for (const type of ['pointercancel', 'lostpointercapture']) on(canvas, type, (e) => pointers.delete(e.pointerId));
+  on(
+    canvas,
+    'wheel',
+    (e) => {
+      if (e.ctrlKey || e.metaKey) return;
+      e.preventDefault();
+      const box = canvas.getBoundingClientRect();
+      adjustZoom(
+        Math.exp(-e.deltaY * (e.deltaMode ? 0.035 : 0.0015)),
+        e.clientX - box.left - width / 2,
+        e.clientY - box.top - height / 2
+      );
+    },
+    { passive: false }
+  );
+  on(canvas, 'keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const move = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] }[e.key];
+    if (move) rotate(...move);
+    else if (e.key === 'Home') setView(initial);
+    else if (['+', '=', '-'].includes(e.key)) adjustZoom(e.key === '-' ? 0.8 : 1.25);
+    else return;
+    e.preventDefault();
+  });
+  for (const b of buttons) on(b, 'click', () => setView(b.dataset.insView));
+  on(get('Forward'), 'click', () => switchTo(0));
+  on(get('Reverse'), 'click', () => switchTo(1));
+  on(get('Excess'), 'change', filter);
+  on(get('Max'), 'click', () => select(0, true));
+  on(get('Next'), 'click', () => select(rank + 1, true));
+  on(get('Prev'), 'click', () => select(rank - 1, true));
+  on(get('Plus'), 'click', () => adjustZoom(1.25));
+  on(get('Minus'), 'click', () => adjustZoom(0.8));
+  on(get('Reset'), 'click', () => {
+    site = null;
+    get('Site').hidden = true;
+    setView(initial);
+  });
+  on(get('ClearSite'), 'click', () => select(rank, true));
+  const controls = document.getElementById('controlRows');
+  if (controls && data.control_sites)
+    on(controls, 'click', (e) => {
+      const button = e.target.closest('button[data-site]');
+      if (!button) return;
+      site = data.control_sites.rows[Number(button.dataset.site) - 1];
+      if (!site) return;
+      get('Site').hidden = false;
+      get('SiteValue').textContent =
+        'К' +
+        site.id +
+        ' · Точка эксперта · до CAD ' +
+        format(site.reference_mm) +
+        ' мм · до работы ' +
+        format(site.source_mm) +
+        ' мм. Статистика справа относится к выборке.';
+      const [u, v] = basis();
+      const pos = (axis) => axis.reduce((sum, n, i) => sum + n * (site.xyz[i] - center[i]), 0) * fit * scale;
+      dx = -pos(u);
+      dy = pos(v);
+      requestDraw();
+      root.scrollIntoView({ block: 'start' });
+    });
+  on(get('CSV'), 'click', () => {
+    const url = URL.createObjectURL(new Blob([inspectionCSV(data)], { type: 'text/csv;charset=utf-8' }));
+    const anchor = document.createElement('a');
+    anchor.download = 'reverse-lab-stl-samples.csv';
+    anchor.href = url;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  });
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(refit) : null;
+  observer?.observe(canvas);
+  if (!observer) on(window, 'resize', refit);
+  get('Excess').checked = false;
+  setView(initial);
+  switchTo(data.reference_to_source.within < data.source_to_reference.within ? 1 : 0);
+  disposeInspection = () => {
+    abort.abort();
+    observer?.disconnect();
+    cancelAnimationFrame(frame);
+    ctx.clearRect(0, 0, width, height);
+  };
+}

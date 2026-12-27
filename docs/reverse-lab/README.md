@@ -12,11 +12,40 @@ For skills competitions, technical colleges, training centers, engineering teams
 
 [О платформе / About Reverse Lab](https://step3dlab.github.io/STEP_3D/reverse-lab/about.html)
 
+## Быстрый старт · 0.15
+
+[Сравнение двух STL](https://step3dlab.github.io/STEP_3D/reverse-lab/) · [Свои файлы](https://step3dlab.github.io/STEP_3D/reverse-lab/?start=empty) · [Пример с пропущенным выступом](https://step3dlab.github.io/STEP_3D/reverse-lab/?start=tab) · [Скан GigaBot](https://step3dlab.github.io/STEP_3D/reverse-lab/?start=giga)
+
+- Для сравнения пары STL загрузите работу и эталон, укажите единицы, задайте порог в миллиметрах. Подтвердите совпадение систем координат или укажите реперы. При отсутствии эталона доступна диагностика одной сетки.
+- Два направления отвечают на разные вопросы. «Работа → CAD» показывает, насколько выборка на работе близка к эталону. «CAD → работа» помогает увидеть пропуски на работе. В каждой выборке 4 096 точек. Числа рядом со шкалами обозначают долю точек в допуске. Цвет на карте зависит от отношения расстояния к порогу.
+- Для проверки конкретной детали откройте «Подготовить эталон», укажите точки вручную на гранях CAD или доверьте распределение программе. Нажмите «Привязать точки к заданию». Можно также загрузить собственный файл CSV с заголовком `x,y,z` или PLY в системе координат CAD.
+- При сравнении STL программа вычисляет расстояние от каждой такой точки до обеих сеток. Если расстояние до CAD превышает радиус контроля, точку нужно проверить. Для остальных программа сравнивает расстояние до работы с порогом. Нажмите на номер в таблице, чтобы увидеть положение точки на карте. Контрольные точки не меняют баллы выборки.
+- В примере «Пропущенный выступ» обе выборки дают 100 % при допуске 0,15 мм. У работы отсутствует выступ площадью 0,5 мм². Точка №1 показывает 1 мм до работы и 0 мм до CAD. Это ограничение дискретной выборки. Проверка отдельной точки также не гарантирует соответствие окружающей поверхности.
+
+### Как проверить серию работ
+
+1. Загрузите эталон STL и укажите единицы. В «Критериях задания» выберите шаблон для облака или пары STL. Заполните все пороги, распределите 100 баллов и укажите критические условия.
+2. Если в задании для STL есть контрольные точки, включите их в задание и задайте радиус привязки. Привяжите выбранные файлы и зафиксируйте задание. Для передачи другому эксперту скачайте пакет задания. При повторном импорте проверьте настройки и зафиксируйте их снова.
+3. Откройте «Серия работ». Выберите до 50 уже совмещённых работ на один эталон, укажите общие единицы и подтвердите совмещение. Работы STL и облака PLY/CSV проверяются отдельными сериями. Совмещение по реперам доступно в одиночной проверке.
+4. Нажмите «Проверить серию». Программа обрабатывает файлы последовательно. Точные копии получают ссылку на первую работу, ошибки отдельного файла не останавливают серию. После остановки можно выгрузить обработанную часть с пометкой о незавершённой серии.
+5. Сохраните CSV или JSON. В них есть коды работ по порядку выбора и SHA-256, без имён файлов и геометрии. Сопоставление кода с именем доступно на экране до очистки. В режиме одной работы «Заключение эксперта» добавляет код, решение и комментарий в полный отчёт JSON и печать. Полный индивидуальный отчёт содержит имена файлов, координаты и геометрию. Сохраняйте его до смены данных.
+
+Для работы без сети скачайте [автономную версию](https://step3dlab.github.io/STEP_3D/reverse-lab/offline.html) через меню приложения. Примеры, стили и вычислительный модуль встроены. Не открывайте исходный `index.html` через file://. Для исходников используйте локальный HTTP-сервер.
+
 ## Run
-Open the [public application](https://step3dlab.github.io/STEP_3D/reverse-lab/). The real TU Wien example opens automatically. Choose «Свои файлы» for PLY/CSV + STL or add control-point data independently. Use a static HTTP server for local development (e.g. `python -m http.server 8000` from this folder). No API key, account or backend is needed; uploaded files are processed on the user's device.
+Open the [public application](https://step3dlab.github.io/STEP_3D/reverse-lab/). The T-LESS mesh example opens automatically. Choose «Свои файлы» for STL/STL or PLY/CSV + STL, or add control-point data independently. Use a static HTTP server for local development (e.g. `python -m http.server 8000` from this folder). No API key, account or backend is needed; uploaded files are processed on the user's device.
 
 ## Development / reproducible build
-The view-only module `expert-table.mjs` has no geometry or scoring dependencies. Browser entry `app.mjs` uses ES modules; `core.mjs` owns the diagnostic algorithms. Run `python build-offline.py` from this directory to generate the classic worker and standalone HTML from the same public source and demo data. The build is deterministic, checks expected source transformations, and does not send files to a server. Run `node test-expert-table.mjs`, `node test-expert-table-ui.cjs`, `node test-topology.mjs`, `node test-package.mjs`, and `node test-offline-ui.cjs` for regression checks.
+The view-only module `expert-table.mjs` has no geometry or scoring dependencies. Browser entry `app.mjs` uses ES modules; `core.mjs` owns the diagnostic algorithms. Run `python build-offline.py` from this directory to generate the classic worker and standalone HTML from the same public source and demo data. The build is deterministic, checks expected source transformations, and does not send files to a server. The map lives in `inspection.mjs` and the serial local queue in `batch.mjs`. Both modules work without external libraries. Keep the two deployed directories `reverse-lab/` and `docs/reverse-lab/` identical. Rebuild and commit both `worker.js` and `offline.html` after source changes.
+
+```sh
+python3 build-offline.py
+for suite in test*.mjs test*.cjs; do node "$suite" || exit 1; done
+# Optional end-to-end checks with Playwright for Python and Chromium installed
+python3 test-browser.py
+```
+
+The optional browser suite starts only a local HTTP server and also exercises the standalone application with network access disabled. Set CHROMIUM_PATH to use a specific local executable. Run the JS suites with modern Node.js (tested with Node 24).
 
 ## Current functionality
 - Diagnostic scan intake, explicit units, unsigned scan-to-STL distances (RMS, P95, maximum and threshold fraction).
@@ -43,8 +72,12 @@ Result metrics and the criterion protocol summary precede the detailed 3D view. 
 ## Surface-to-surface STL mode (v0.13)
 Upload the participant/reconstructed STL in the scan slot and an optional reference STL. With explicit units and alignment, compare both directions using 4096 deterministic equal-area strata per surface; unsigned nearest-triangle distances give sample RMS, P95, maximum and fraction within tolerance. The reverse direction exposes missing areas in the input tessellation even when the forward direction is near zero. Report topology for both meshes. Exact duplicates and degenerate facets are rejected for comparison; use CAD-only diagnosis to inspect such files. The source samples are not raw measurements, reference-site observation is unavailable, the existing point-cloud rubric reports UNKNOWN, and continuous Hausdorff/solid validity/CAD tessellation error remain unestablished. Built-in synthetic half-plane demo shows the distinction. A second real example uses the full reconstructed T-LESS object 19 surface (23,304 original triangles) and the CAD tessellation (4,692 triangles) in published model frames. See [provenance](example/tless19-surface-source.json).
 
+## Local review tools (v0.15)
+
+Work with all 8,192 directed sample rows in the interactive map, export full precision CSV, or review up to 1,000 supplied points independently of the global samples. The optional rubric object `surface_sites` binds `reference_sha256`, `reference_mm_per_unit` and `radius_mm`. Its status is separate from the sampled score. A positive match verifies the inputs only. Each site is compared to the work at the active distance tolerance recorded in the report. Point evidence is distinct from area conformity. The optional binding does not change legacy rubric hashes. The local queue processes up to 50 aligned files in order against one frozen rubric and checks hashes and units. Exported batch results contain anonymous work codes and content hashes, which can still be matched to the original files.
+
 ## Roadmap
- reusable expert-owned project templates, independent evidence, reproducible protocol and transparent expert overrides; topology and true STEP/B-Rep checks; parameter-rebuild tests; batch comparison of anonymized submissions. Public development aims to support practical skill-assessment workflows.
+Independent validation of registration and measurement uncertainty, region-based checks, STEP/B-Rep and parameter-rebuild tests.
 
 ## Data attribution
 - GigaBot N46 v1, TU Wien: Osman Bodur, Tanmay Badhan, Sri Sai Malik Karthikeya Varma Bhupathiraju, Yigit Salih Emecen, Friedrich Bleicher. [DOI 10.48436/7qe6e-wmw04](https://researchdata.tuwien.ac.at/records/7qe6e-wmw04), CC BY 4.0. Converted finite, cropped real point map using published estimated pose; supplied STL unchanged; CAD face centroids derived separately. See [provenance](example/gigabot-source.json).
