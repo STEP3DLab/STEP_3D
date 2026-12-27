@@ -40,8 +40,11 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
     node.focus({ preventScroll: true });
     node.scrollIntoView({ block: center ? 'center' : 'start', behavior: 'instant' });
   }
-  function show(view) {
+  const positions = new Map();
+  function show(view, restore = false) {
     if (view === 'results' && !getReport()) return;
+    const from = main.dataset.view;
+    if (from !== view) positions.set(from, window.scrollY);
     if (waiting) follow = false;
     main.classList.remove('loading-series');
     if (view === 'criteria') $('criteriaCard').open = true;
@@ -50,7 +53,8 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
     menuState();
     main.dataset.view = view;
     sync();
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    const top = restore && from !== view ? positions.get(view) || 0 : 0;
+    window.scrollTo({ top, behavior: 'instant' });
     if (document.activeElement?.closest('#navigation,#mobileNav,.main')) main.focus({ preventScroll: true });
   }
   function sync() {
@@ -91,7 +95,7 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
   for (const node of all('[data-step]'))
     node.addEventListener('click', (e) => {
       e.preventDefault();
-      show(node.dataset.step);
+      show(node.dataset.step, true);
     });
   for (const node of all('[data-go]'))
     node.onclick = () => document.querySelector('[data-desk="' + node.dataset.go + '"]').click();
@@ -381,6 +385,7 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
         navBox.querySelector('[href="#' + id + '"]').click();
       };
       watch.append(btn);
+      return btn;
     }
     document.querySelector('.back-to-list').hidden = $('returnBatch').hidden;
     if (!$('demoWarning').hidden) {
@@ -421,12 +426,20 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
         ['outside', 'Размеры вне допуска'],
         ['review', 'Требуют проверки'],
       ]) {
-        if (data.counts[key])
-          action(label + ' · ' + data.counts[key], 'measurementsPanel', true, () => {
+        if (data.counts[key]) {
+          const warning = action(label + ' · ' + data.counts[key], 'measurementsPanel', true, () => {
             $('meKind').value = '';
             if ($('meFind')) $('meFind').value = '';
             document.querySelector('[data-me-filter="' + key + '"]').click();
           });
+          warning.dataset.issue = key;
+          warning.title = 'Открыть список · ' + label;
+          warning.replaceChildren(
+            make('span', 'wide-label', label),
+            make('span', 'short-label', key === 'outside' ? 'Вне допуска' : 'Проверить'),
+            make('b', '', String(data.counts[key]))
+          );
+        }
       }
       if (data.modified_after_analysis) action('Допуски изменены', 'measurementsPanel', true);
     }
@@ -449,7 +462,45 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
       };
       watch.append(poses);
     }
+    if (
+      !$('inspection').hidden &&
+      !$('measurementsPanel').hidden &&
+      $('measurementsPanel').dataset.mappable
+    ) {
+      const total = $('measurementsPanel').dataset.mappable;
+      const button = make('button', 'map-issues', '');
+      button.append(
+        make('span', 'wide-label', 'Показать на карте'),
+        make('span', 'short-label', 'На карте'),
+        make('b', '', total)
+      );
+      button.setAttribute(
+        'aria-label',
+        'Показать замечания на карте · ' + total + ' из ' + (data.counts.outside + data.counts.review)
+      );
+      button.id = 'walkIssues';
+      button.type = 'button';
+      button.title =
+        'Можно показать на карте ' +
+        total +
+        ' из ' +
+        (data.counts.outside + data.counts.review) +
+        ' замечаний. Для остальных откройте список размеров.';
+      button.setAttribute('aria-controls', 'inspection');
+      button.onclick = () => $('meWalkFirst')?.click();
+      watch.append(button);
+    }
     watch.hidden = !watch.children.length;
+    watch.classList.toggle(
+      'dim-only',
+      !!watch.children.length &&
+        Array.from(watch.children).every((b) => b.dataset.issue || b.id === 'walkIssues')
+    );
+    $('snapshot').classList.toggle(
+      'paired',
+      !$('inspection').hidden && !$('insight').hidden && $('insight').children.length === 2
+    );
+    $('snapshot').classList.toggle('few', watch.children.length > 0 && watch.children.length <= 3);
     requestAnimationFrame(markSection);
   }
   $('measurementsPanel').addEventListener('reverse-lab-tolerance', () => {
@@ -476,6 +527,7 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
     recover.hidden = true;
   };
   function beforeReset() {
+    positions.delete('results');
     if (dirty && getReport()) {
       previous = getReport();
       recover.hidden = false;
@@ -693,6 +745,7 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
     preflight,
     opening,
     guardInspection,
+    hasEdits: () => dirty,
     beforeReset,
     summary,
     saved,

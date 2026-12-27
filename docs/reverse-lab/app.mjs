@@ -1,4 +1,4 @@
-import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint,makeAssignmentPackage,readAssignmentPackage} from './core.mjs?v=180'; import {expertPageView} from './expert-table.mjs?v=180'; import {renderInspection} from './inspection.mjs?v=180'; import {mountBatch} from './batch.mjs?v=180'; import {renderMeasurements} from './measurements-ui.mjs?v=180'; import {mountDesk} from './desk.mjs?v=180'; import {mountRubricUX} from './rubric-ui.mjs?v=180'; import {mountPrintUX} from './print-ui.mjs?v=180';
+import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint,makeAssignmentPackage,readAssignmentPackage} from './core.mjs?v=190'; import {expertPageView} from './expert-table.mjs?v=190'; import {renderInspection} from './inspection.mjs?v=190'; import {mountBatch} from './batch.mjs?v=190'; import {renderMeasurements} from './measurements-ui.mjs?v=190'; import {mountDesk} from './desk.mjs?v=190'; import {mountRubricUX} from './rubric-ui.mjs?v=190'; import {mountPrintUX} from './print-ui.mjs?v=190'; import {mountVerdictTools} from './verdict-ui.mjs?v=190'; import {mountWorkbench} from './workbench.mjs?v=190';
 let desk;
 const el = (id) => document.getElementById(id);
 const formatter = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 4 });
@@ -592,7 +592,7 @@ function renderSourceSurface(r) {
 }
 function render(r, name) {
   r.input_label = name;
-  r.software = { name: 'Reverse Lab', version: '0.18' };
+  r.software = { name: 'Reverse Lab', version: '0.19' };
   r.generated_at = new Date().toISOString();
   if (
     selected('scan')?.name === 'tab-panel.stl' &&
@@ -862,7 +862,7 @@ function clearReport() {
   desk?.sync();
 }
 function createAnalysisWorker() {
-  if (typeof workerSource === 'undefined') return new Worker('./worker.js?v=180');
+  if (typeof workerSource === 'undefined') return new Worker('./worker.js?v=190');
   const url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
   try {
     return new Worker(url);
@@ -989,6 +989,31 @@ function syncFiles() {
   box.append(strong, sub);
   desk?.preflight();
 }
+// The user has reviewed both names and units in the pair dialog. Apply them
+// together so no data or registration from the previous report survives.
+function applyPair(pair, units, tolerance, icp) {
+  stop();
+  clearReport();
+  clearExample();
+  for (const id of [...fileIds, 'regFile']) el(id).value = '';
+  for (const [i, id] of ['scan', 'mesh'].entries()) {
+    const transfer = new DataTransfer();
+    transfer.items.add(pair[i]);
+    el(id).files = transfer.files;
+  }
+  el('refScale').value = '';
+  el('scale').value = units[0];
+  el('meshScale').value = units[1];
+  el('regOptions').open = false;
+  el('aligned').checked = !icp;
+  el('icp').checked = icp;
+  el('tol').value = tolerance;
+  el('radius').value = '0.15';
+  el('regTol').value = '0.1';
+  syncFiles();
+  desk.show('files');
+  el('run').onclick();
+}
 function changeInput(step = 'files') {
   batchReviewFile = null;
   stop();
@@ -1079,6 +1104,7 @@ el('newCheck').onclick = () => {
   for (const id of ['scale', 'meshScale', 'refScale']) el(id).value = '';
   el('tol').value = '0.15';
   el('radius').value = '0.15';
+  el('icp').checked = false;
   el('aligned').checked = false;
   el('regFile').value = '';
   el('regTol').value = '0.1';
@@ -2924,6 +2950,8 @@ if (typeof window !== 'undefined') {
   });
   desk = mountDesk({ selected, getReport: () => report, changeInput, closeNavigation });
   mountPrintUX({ getReport: () => report });
+  mountVerdictTools({ getReport: () => report });
+  mountWorkbench({ desk, selected, getReport: () => report, applyPair });
   mountRubricUX({ draft: rubricDraft, validate: normalizeCriteria, selected });
   const demoLink = new URL(location.href);
   demoLink.search = '?start=contest';

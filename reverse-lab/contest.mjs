@@ -175,35 +175,42 @@ export function mountContest(result, onOpen, isCurrent = () => true) {
   root.innerHTML = `
     <header>
       <h3>Конкурсная ведомость</h3><b id="juryStage"></b>
-      <div id="juryStats" role="status"></div>
+      <div class="jury-progress"><span id="juryStats" role="status"></span><progress id="juryProgress" aria-label="Принято решений"></progress></div>
     </header>
-    <progress id="juryProgress" aria-label="Принято решений"></progress>
     <div class="jury-tools">
-      <label>Конкурс и модуль<input id="juryTitle" maxlength="120" placeholder="Для ведомости"></label>
-      <label>Эксперт<input id="juryExpert" maxlength="80" placeholder="Код эксперта"></label>
-      <label>Показать<select id="juryFilter">
+      <label>Фильтр<select id="juryFilter">
         <option value="all">Все работы</option>
         <option value="pending">На проверке</option>
         <option value="accept">В зачёте</option>
         <option value="exclude">Вне зачёта</option>
         <option value="review">Есть замечания</option>
         <option value="blocked">Зачёт недоступен</option>
+        <option value="clear">Без замечаний</option>
+        <option value="priority" title="Ожидают решения и имеют замечания или блокировки">Приоритетные</option>
       </select></label>
-      <label>Код работы<input type="search" id="juryFind" placeholder="A001" maxlength="10" autocomplete="off"></label>
+      <label>Код работы<input type="search" id="juryFind" title="Введите код. Если найдена одна работа, Enter откроет её анализ." placeholder="A001" maxlength="10" autocomplete="off"></label>
       <button type="button" class="ghost" id="juryUndo" disabled>Отменить</button>
-      <button type="button" class="button" id="juryNext" title="Следующая работа без решения">Следующая ↓</button>
+      <button type="button" class="ghost" id="juryNext" title="Следующая работа без решения">Следующая ↓</button>
+      <button type="button" class="button" id="juryOpenNext"></button>
     </div>
-    <div class="jury-meta"><span id="juryFound"></span><span>Нажмите на код, чтобы открыть работу.</span></div>
+    <div id="juryCuts" role="group" aria-label="Быстрые фильтры ведомости"></div>
+    <div class="jury-meta"><span id="juryFound" role="status"></span><span class="jury-hint">Нажмите на код для просмотра работы</span></div>
     <p id="juryDraft" role="status" hidden></p>
     <div class="jury-columns" aria-hidden="true"><span>Место</span><span>Работа</span><span>Баллы</span><span>Проверка</span><span>Комментарий</span><span>Решение</span></div>
     <div id="juryList" role="region" aria-label="Работы и решения" tabindex="0"></div>
+    <div class="jury-save">
+    <div class="jury-fields">
+      <label>Конкурс и модуль<input id="juryTitle" maxlength="120" placeholder="Для ведомости"></label>
+      <label>Эксперт<input id="juryExpert" maxlength="80" placeholder="Код эксперта"></label>
+    </div>
     <div class="batch-controls">
       <button class="button" type="button" id="juryJson"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>Сохранить решения</button>
       <label class="ghost jury-import"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>Вернуть из JSON<input type="file" id="juryImport" accept=".json" /></label>
       <button type="button" id="juryCsv" class="ghost">Ведомость CSV</button>
       <button class="ghost" type="button" id="juryPrint"><svg class="icon" aria-hidden="true"><use href="#i-print"></use></svg>Печать / PDF</button>
-      <span id="juryState" role="status"></span>
     </div>
+    </div>
+    <span id="juryState" role="status"></span>
     <p id="juryHint" role="status"></p>
     <details class="jury-help"><summary>Зачёт, места и восстановление решений</summary>
       <p>Если есть замечания, укажите обоснование перед зачётом. Зачёт недоступен при блокирующих ошибках. Для исключения работы без таких ошибок укажите причину. При равных баллах работы делят место, например 1, 1, 3.</p>
@@ -213,6 +220,51 @@ export function mountContest(result, onOpen, isCurrent = () => true) {
     filter = byId('Filter'),
     find = byId('Find');
   const filterLabels = Array.from(filter.options, (option) => option.textContent);
+  // Shortcuts and the native select operate on the very same filter. All
+  // counters refer to the current code search, except for the reset button.
+  const cuts = new Map();
+  for (const [value, label] of [
+    ['all', 'Все'],
+    ['pending', 'На проверке'],
+    ['accept', 'В зачёте'],
+    ['exclude', 'Вне зачёта'],
+    ['review', 'Замечания'],
+    ['clear', 'Без замечаний'],
+    ['blocked', 'Блокировки'],
+  ]) {
+    const button = elem('button');
+    button.type = 'button';
+    button.dataset.cut = value;
+    button.setAttribute('aria-controls', 'juryList');
+    button.append(elem('span', label), elem('b'));
+    button.onclick = () => {
+      if (value === 'all') return showAll();
+      filter.value = filter.value === value ? 'all' : value;
+      lastCode = null;
+      render();
+    };
+    byId('Cuts').append(button);
+    cuts.set(value, button);
+  }
+  function updateCuts(data, search) {
+    for (const [key, button] of cuts) {
+      const reset = key === 'all';
+      const count = reset
+        ? data.processed
+        : data.rows.filter((r) => matches(r, key) && r.id.includes(search)).length;
+      const active = filter.value === key && (!reset || !search);
+      button.setAttribute('aria-pressed', String(active));
+      button.lastElementChild.textContent = String(count);
+      if (reset) button.firstElementChild.textContent = active ? 'Все' : 'Сбросить';
+      button.title = reset
+        ? 'Все работы · сбросить фильтр и поиск'
+        : active
+          ? 'Снять фильтр'
+          : button.firstElementChild.textContent + ' · ' + count;
+      button.hidden = key === 'blocked' && !active && !data.rows.some((r) => r.blocks.length);
+      button.disabled = !count && !active && !reset;
+    }
+  }
   function sheet() {
     return {
       ...rankContest(result, decisions),
@@ -311,7 +363,7 @@ export function mountContest(result, onOpen, isCurrent = () => true) {
     const status = !valid
       ? 'Задание изменилось. Восстановите задание этой серии.'
       : message ||
-        (draft ? 'Черновик · не записан' : dirty ? 'Сохраните решения в JSON со страницы серии' : '');
+        (draft ? 'Черновик · не записан' : dirty ? 'Сохраните решения в JSON до закрытия страницы' : '');
     if (field('Feedback').textContent !== status) field('Feedback').textContent = status;
     field('Feedback').dataset.tone = !valid || draft ? 'warn' : 'ok';
   }
@@ -495,6 +547,8 @@ export function mountContest(result, onOpen, isCurrent = () => true) {
   }
   byId('Title').oninput = byId('Expert').oninput = () => trackChanges();
   function matches(r, value) {
+    if (value === 'clear') return !r.blocks.length && !r.review.length;
+    if (value === 'priority') return r.decision === 'pending' && !!(r.blocks.length || r.review.length);
     if (value === 'blocked') return !!r.blocks.length;
     if (value === 'review') return !!r.review.length;
     return value === 'all' || value === r.decision;
@@ -520,16 +574,24 @@ export function mountContest(result, onOpen, isCurrent = () => true) {
     lastCode = null;
     render();
   }
-  function pendingAfter(items, code) {
+  function pendingAfter(items, code, inspect = false) {
     const start = items.findIndex((item) => item.id === 'jury-' + code) + 1;
     return [...items.slice(start), ...items.slice(0, start)].find(
-      (item) => item.dataset.decision === 'pending'
+      (item) => item.dataset.decision === 'pending' && (!inspect || !item.querySelector('button').disabled)
     );
   }
   function updateNext() {
     const next = pendingAfter(Array.from(list.children), lastCode);
+    const open = byId('OpenNext'),
+      inspect = pendingAfter(Array.from(list.children), lastCode, true);
+    open.disabled = !inspect;
+    open.textContent = inspect ? 'Открыть ' + inspect.dataset.code + ' →' : 'Нет для просмотра';
+    open.title = inspect
+      ? 'Открыть анализ следующей доступной работы без решения в этом списке'
+      : 'Доступных для просмотра работ без решения в этом списке нет';
+    open.onclick = () => inspect?.querySelector('button').click();
     byId('Next').disabled = !next;
-    byId('Next').textContent = next ? 'Далее · ' + next.dataset.code + ' ↓' : 'Нет в очереди';
+    byId('Next').textContent = next ? 'К строке ' + next.dataset.code + ' ↓' : 'Нет в очереди';
     byId('Next').title = next
       ? 'К следующей работе без решения в этом списке'
       : 'В этом списке нет работ без решения';
@@ -547,6 +609,7 @@ export function mountContest(result, onOpen, isCurrent = () => true) {
   function undoLabel() {
     const undo = byId('Undo'),
       last = history.at(-1);
+    undo.dataset.work = last?.id || '';
     undo.disabled = !last || drafts.has(last.id);
     undo.textContent = last ? 'Отмена · ' + last.id : 'Отменить';
     undo.title = last
@@ -577,12 +640,7 @@ export function mountContest(result, onOpen, isCurrent = () => true) {
         : 'Серия не завершена';
     byId('Stage').dataset.final = String(data.final);
     const done = data.approved + data.excluded;
-    byId('Stats').replaceChildren(
-      elem('span', 'Решений ' + done + ' из ' + data.total),
-      elem('span', 'На проверке ' + data.pending),
-      elem('span', 'В зачёте ' + data.approved),
-      elem('span', 'Вне зачёта ' + data.excluded)
-    );
+    byId('Stats').textContent = 'Решений ' + done + ' из ' + data.total;
     byId('Progress').max = data.total;
     byId('Progress').value = done;
     Array.from(filter.options).forEach((option, i) => {
@@ -599,8 +657,14 @@ export function mountContest(result, onOpen, isCurrent = () => true) {
     list.replaceChildren();
     byId('Hint').textContent = '';
     const search = lookup();
+    updateCuts(data, search);
     const visible = data.rows.filter((r) => matches(r, filter.value) && r.id.includes(search));
-    byId('Found').textContent = 'Показано ' + visible.length + ' из ' + data.processed;
+    byId('Found').textContent =
+      'Показано ' +
+      visible.length +
+      ' из ' +
+      data.processed +
+      (filter.value === 'priority' ? ' · Ожидают решения с замечаниями или блокировками' : '');
     for (const r of visible) {
       const item = elem('article');
       item.dataset.decision = r.decision;
@@ -616,7 +680,12 @@ export function mountContest(result, onOpen, isCurrent = () => true) {
       code.title = code.disabled ? 'Просмотр недоступен' : 'Открыть работу ' + r.id;
       code.setAttribute('aria-label', code.disabled ? r.id + ' · ' + code.title : code.title);
       code.onclick = () => onOpen(r);
-      const points = elem('b', String(contestValue(r)) + ' / 100');
+      const points = elem('b', String(contestValue(r)).replaceAll('.', ','));
+      points.append(elem('small', ' / 100'));
+      if (Number.isFinite(r.score))
+        points.style.setProperty('--points', Math.min(100, Math.max(0, r.score)) + '%');
+      else points.className = 'interval';
+
       const reason = elem('span');
       reason.id = 'jury-reason-' + r.id;
       if (r.blocks.length) reason.append(elem('b', 'Зачёт недоступен. '));
@@ -716,9 +785,11 @@ export function mountContest(result, onOpen, isCurrent = () => true) {
     render();
   };
   find.onkeydown = (e) => {
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' && !e.isComposing && !e.repeat) {
       e.preventDefault();
-      list.querySelector('article button:not(:disabled)')?.focus();
+      const code = list.querySelector('article button:not(:disabled)');
+      if (lookup() && list.querySelectorAll('article').length === 1) code?.click();
+      else code?.focus();
     }
   };
   function save(csv) {

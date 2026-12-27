@@ -1,4 +1,4 @@
-import { triangle, buildTriangleBVH } from './core.mjs?v=180';
+import { triangle, buildTriangleBVH } from './core.mjs?v=190';
 
 // The map is an extra visual probe. It does not replace the two fixed scoring
 // samples. Rasterize the frontmost facet, then query its point against the

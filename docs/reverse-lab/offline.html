@@ -30,7 +30,7 @@
         "applicationCategory": "UtilitiesApplication",
         "applicationSubCategory": "Reverse engineering; 3D scan and CAD assessment",
         "operatingSystem": "Web browser",
-        "softwareVersion": "0.18",
+        "softwareVersion": "0.19",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "license": "https://github.com/STEP3DLab/STEP_3D/blob/main/reverse-lab/LICENSE",
@@ -2562,6 +2562,99 @@ label:has(> input[type='file']:disabled) {
     display: none !important;
   }
 }
+/* A single geospatial review control. No duplicate floating toolbar on the model. */
+#inspection #insAreas {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 9px;
+  font-size: 13px;
+  min-width: 0;
+}
+#inspection #insAreas button {
+  min-height: 36px;
+  padding: 6px 10px;
+}
+#inspection #insLocate {
+  border-color: #a1cfc7;
+  color: #075d50;
+  background: #e9f6f2;
+}
+#inspection #insLocate:hover {
+  border-color: #459f8b;
+  background: #d3eee7;
+}
+#inspection #insAreaDetail {
+  color: var(--ins-sub);
+  overflow-wrap: anywhere;
+}
+#inspection #insAreaPager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+#inspection #insAreaPager button {
+  min-width: 36px;
+  padding: 4px;
+}
+#inspection #insAreaIndex {
+  font-weight: 650;
+  min-width: 106px;
+  text-align: center;
+  white-space: nowrap;
+}
+#inspection #insOcclusion {
+  font-weight: 600;
+  color: #9b4713;
+}
+#inspection .ins-caption:has(#insOcclusion:not([hidden])) :is(#insVisible, #insProbe) {
+  display: none;
+}
+@container inspection (max-width:620px) {
+  #inspection #insAreas {
+    gap: 5px 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+  #inspection #insAreaDetail {
+    flex: 1;
+    min-width: 100px;
+    line-height: 1.35;
+  }
+  #inspection #insAreas:has(#insAreaPager:not([hidden])) #insAreaDetail {
+    order: 2;
+    flex-basis: 100%;
+  }
+  #inspection #insAreaIndex {
+    min-width: 92px;
+  }
+  #inspection #insAreaPager {
+    gap: 4px;
+  }
+  #inspection #insAreas button {
+    padding: 6px;
+    min-height: 38px;
+    min-width: 38px;
+  }
+}
+@container inspection (max-width:360px) {
+  #inspection #insAreas:has(#insAreaPager:not([hidden])) #insAreaBack span {
+    display: none;
+  }
+  #inspection #insLocate {
+    flex: 1 0 100%;
+  }
+  #inspection #insAreaDetail {
+    flex-basis: 100%;
+    text-align: center;
+  }
+}
+@media print {
+  #inspection #insAreas {
+    display: none !important;
+  }
+}
 
 </style>
     <style>
@@ -3922,13 +4015,14 @@ label:has(> input[type='file']:disabled) {
 #contest .jury-tools {
   display: grid;
   align-items: end;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(195px, 1fr) minmax(90px, 0.6fr) repeat(
-      2,
-      135px
+  grid-template-columns: minmax(210px, 1.4fr) minmax(100px, 1fr) repeat(2, minmax(125px, 0.8fr)) minmax(
+      155px,
+      1fr
     );
   gap: 8px;
 }
-#contest .jury-tools label {
+#contest .jury-tools label,
+#contest .jury-fields label {
   min-width: 0;
   font-size: 12px;
   font-weight: 600;
@@ -3952,17 +4046,18 @@ label:has(> input[type='file']:disabled) {
 #contest input::placeholder {
   color: #647489;
 }
-#contest .jury-tools :is(input, select) {
+#contest .jury-tools :is(input, select),
+#contest .jury-fields input {
   margin-top: 4px;
 }
-#contest #juryNext,
+#contest #juryOpenNext,
 #contest #juryJson {
   background: #007763;
   color: white;
   box-shadow: none;
   border: 1px solid #007763;
 }
-#contest #juryNext:hover:not(:disabled),
+#contest #juryOpenNext:hover:not(:disabled),
 #contest #juryJson:hover {
   background: #005e50;
 }
@@ -4135,16 +4230,39 @@ label:has(> input[type='file']:disabled) {
 #contestPrint {
   display: none;
 }
-@container jury (max-width:895px) {
+#contest .jury-save {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  margin: 12px 0 6px;
+}
+#contest .jury-save .batch-controls {
+  margin: 0;
+}
+#contest .jury-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+  gap: 8px;
+}
+#contest #juryState:not(:empty) {
+  display: block;
+  margin: 6px 0;
+}
+@container jury (max-width:1010px) {
+  #contest .jury-save {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container jury (max-width:785px) {
   #contest .jury-tools {
-    grid-template-columns: minmax(195px, 1.5fr) minmax(0, 1fr) repeat(2, 135px);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  #contest .jury-tools label:nth-child(-n + 2) {
+  #contest .jury-tools label {
+    grid-column: span 3;
+  }
+  #contest .jury-tools button {
     grid-column: span 2;
-  }
-  #juryStats {
-    margin-left: 0;
-    flex-basis: 100%;
   }
 }
 @container jury (max-width:695px) {
@@ -4171,8 +4289,11 @@ label:has(> input[type='file']:disabled) {
   #contest .jury-tools {
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   }
-  #contest .jury-tools label:nth-child(-n + 2) {
+  #contest .jury-tools :is(label, button) {
     grid-column: auto;
+  }
+  #contest .jury-tools #juryOpenNext {
+    grid-column: 1/-1;
   }
   #contest .batch-controls {
     display: grid;
@@ -4534,6 +4655,263 @@ label:has(> input[type='file']:disabled) {
 @media print {
   #quickJury {
     display: none !important;
+  }
+}
+
+/* Worksheet shortcuts share the current #juryFilter and the code search. */
+#contest .jury-progress {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#contest #juryStats {
+  display: block;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+#contest #juryProgress {
+  margin: 0;
+  width: clamp(100px, 14cqi, 168px);
+  height: 7px;
+}
+#contest header {
+  margin-bottom: 10px;
+}
+#contest #juryCuts {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+#contest #juryCuts button {
+  --ink: #324e6e;
+  --bg-count: #e6edf5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #d5e0e8;
+  background: white;
+  color: #314b66;
+  cursor: pointer;
+  line-height: 1.2;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  min-height: 36px;
+}
+#contest #juryCuts button[hidden],
+#contest #juryOpenNext[hidden] {
+  display: none;
+}
+#contest #juryCuts [data-cut='accept'],
+#contest #juryCuts [data-cut='clear'] {
+  --ink: #086153;
+  --bg-count: #def3eb;
+}
+#contest #juryCuts [data-cut='blocked'],
+#contest #juryCuts [data-cut='exclude'] {
+  --ink: #942c3d;
+  --bg-count: #fce7eb;
+}
+#contest #juryCuts [data-cut='review'] {
+  --ink: #7e4305;
+  --bg-count: #ffefcf;
+}
+#contest #juryCuts b {
+  color: var(--ink);
+  background: var(--bg-count);
+  padding: 3px 6px;
+  border-radius: 6px;
+  min-width: 22px;
+  font-variant-numeric: tabular-nums;
+}
+#contest #juryCuts button:disabled {
+  opacity: 1;
+  color: #657689;
+  background: #f8fafc;
+  cursor: default;
+}
+#contest #juryCuts button:disabled b {
+  background: #edf1f5;
+  color: #5d7083;
+}
+#contest #juryCuts button[aria-pressed='true'] {
+  background: #153552;
+  border-color: #153552;
+  color: #fff;
+}
+#contest #juryCuts button[aria-pressed='true'] b {
+  color: #fff;
+  background: #ffffff2e;
+}
+#contest #juryCuts button:not(:disabled):hover {
+  border-color: #087a66;
+  box-shadow: 0 0 0 1px #087a66;
+}
+
+#contest .jury-meta {
+  margin: 6px 0;
+  min-height: 22px;
+}
+#contest .jury-tools #juryNext {
+  font-size: 13px;
+}
+#contest .jury-tools #juryOpenNext {
+  font-size: 13px;
+}
+#contest .jury-tools #juryUndo {
+  font-size: 13px;
+}
+#contest .jury-tools button {
+  min-height: 40px;
+}
+#juryList article > b {
+  display: block;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  position: relative;
+}
+#juryList article > b small {
+  font-weight: 500;
+  color: #52677b;
+  font-size: 11px;
+}
+#juryList article > b:not(.interval)::after {
+  content: '';
+  display: block;
+  margin-top: 4px;
+  height: 4px;
+  border-radius: 5px;
+  background: linear-gradient(to right, #3775ac var(--points), #e3ebf2 var(--points));
+}
+#juryList article[data-decision='accept'] > b::after {
+  background: linear-gradient(to right, #00826b var(--points), #e3ebf2 var(--points));
+}
+#juryList article > span {
+  position: relative;
+  padding-left: 22px;
+  color: #146456;
+  font-weight: 550;
+}
+#juryList article > span:before {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  content: '✓';
+  font-size: 12px;
+  line-height: 1;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  color: #086153;
+  background: #def3eb;
+  font-weight: 750;
+}
+#juryList article[data-reason='required'] > span::before {
+  content: '!';
+  color: #804807;
+  background: #ffedc5;
+}
+#juryList article[data-reason='blocked'] > span::before {
+  content: '×';
+  color: #932e36;
+  background: #fce6e6;
+  font-size: 16px;
+}
+#juryList article button.ghost:not(:disabled) {
+  background: #f0f9f6;
+}
+#juryList article button.ghost:hover:not(:disabled) {
+  background: #d7f0e9;
+  border-color: #388a79;
+}
+#juryList article {
+  padding-block: 7px;
+}
+@container jury (min-width:696px) {
+  #contest #juryCuts [data-cut='all'] {
+    min-width: 114px;
+  }
+}
+@container jury (max-width:920px) {
+  #contest #juryCuts button {
+    flex: 1 0 auto;
+    min-height: 40px;
+    padding-inline: 7px;
+  }
+}
+@container jury (max-width:695px) {
+  #contest .jury-hint {
+    display: none;
+  }
+  #contest .jury-progress {
+    flex: 1 0 100%;
+    gap: 8px;
+  }
+  #contest #juryProgress {
+    flex: 1;
+  }
+  #contest #juryCuts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  #contest #juryCuts button {
+    padding: 5px 7px;
+    gap: 3px;
+    justify-content: space-between;
+    text-align: left;
+    white-space: normal;
+    line-height: 1.2;
+  }
+  #contest #juryCuts b {
+    padding-inline: 3px;
+    text-align: center;
+    min-width: 20px;
+  }
+
+  #juryList article {
+    padding-block: 10px;
+  }
+}
+@container jury (max-width:440px) {
+  #contest #juryCuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #contest .jury-tools #juryNext {
+    font-size: 12px;
+  }
+  #contest .jury-tools :is(#juryFind, #juryFilter) {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  #contest .jury-fields input {
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+
+  #juryList article > b {
+    width: 100%;
+    max-width: 106px;
+    justify-self: end;
+  }
+  #juryList article:nth-child(even) {
+    background: #f7fafc;
+  }
+  #juryList article[data-decision]:focus-within {
+    background: #edf7f6;
+  }
+  #contest .jury-meta {
+    justify-content: space-between;
   }
 }
 
@@ -6775,6 +7153,1349 @@ body:has(#pdfStudio[open]) {
 }
 
 </style>
+    <style>
+#quickJury #verdictContext {
+  flex: 1 1 200px;
+  display: flex;
+  align-items: center;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+}
+#verdictContext #quickFlag {
+  flex: 0 1 auto;
+}
+#quickJury :is(#verdictInsert, #verdictUndo, #verdictExport) {
+  font: inherit;
+  font-weight: 600;
+  color: #056958;
+  cursor: pointer;
+  line-height: 1.2;
+  font-size: 12px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  min-height: 26px;
+}
+#quickJury #verdictInsert {
+  background: #fff7e7;
+  color: #854605;
+}
+#quickJury #verdictUndo {
+  background: #e5f3ef;
+  margin-left: auto;
+}
+#quickJury #verdictExport {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #cfe0e3;
+  padding-inline: 8px;
+}
+#quickJury #verdictExport svg {
+  width: 15px;
+  height: 15px;
+}
+#quickJury :is(#verdictInsert, #verdictUndo, #verdictExport):enabled:hover {
+  background: #daefe9;
+  color: #004e41;
+}
+#quickJury.verdict-clean .q-actions {
+  grid-template-columns: 158px minmax(0, 1fr) minmax(155px, auto) minmax(160px, auto);
+}
+#quickJury.verdict-clean #quickNext {
+  background: #fff;
+  color: #155847;
+  border-color: #accfc2;
+}
+#quickJury.verdict-clean #quickNext:hover {
+  background: #f0f8f6;
+}
+#verdictMessage:empty {
+  display: none;
+}
+#verdictMessage {
+  overflow-wrap: anywhere;
+}
+#verdictFacts {
+  width: min(560px, calc(100vw - 24px));
+  max-height: 80dvh;
+  padding: 16px;
+  border: 1px solid #d5e0e8;
+  color: #112c44;
+  border-radius: 16px;
+  background: #fff;
+  margin: auto;
+  box-shadow: 0 14px 90px #0e223c30;
+}
+#verdictFacts::backdrop {
+  background: #0b29455e;
+}
+#verdictFacts[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#verdictFacts header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#verdictFacts h2 {
+  font-size: 18px;
+  margin: 0;
+}
+#verdictClose {
+  font-size: 24px;
+  width: 36px;
+  height: 36px;
+  background: #eaf1f7;
+  border-radius: 10px;
+}
+#verdictFacts p {
+  font-size: 13px;
+  color: #415f76;
+  margin: 0;
+  line-height: 1.45;
+}
+#verdictItems {
+  margin-inline: -4px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px;
+  overscroll-behavior: contain;
+}
+#verdictItems button {
+  flex-shrink: 0;
+  text-align: left;
+  background: #f7fafc;
+  border: 1px solid #d0dde6;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#verdictItems :is(b, em) {
+  display: block;
+  font-size: 12px;
+  font-style: normal;
+  color: #096656;
+}
+#verdictItems em {
+  color: #963d19;
+}
+#verdictItems button:enabled:hover {
+  background: #effaf6;
+  border-color: #85bbaa;
+}
+#verdictItems button:disabled {
+  opacity: 0.72;
+}
+@container quickjury (max-width:740px) {
+  #quickJury #verdictContext {
+    flex-basis: 100%;
+    order: 4;
+    justify-content: space-between;
+  }
+  #quickJury.verdict-clean .q-actions {
+    grid-template-columns: 142px minmax(0, 1fr);
+  }
+  #quickJury :is(#verdictInsert, #verdictUndo, #verdictExport) {
+    min-height: 32px;
+  }
+}
+@container quickjury (max-width:480px) {
+  #quickJury.verdict-clean .q-actions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  #quickJury.verdict-clean #verdictAccept {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  #quickJury #verdictExport span {
+    display: none;
+  }
+  #quickJury #verdictExport {
+    padding-inline: 6px;
+  }
+  #quickJury #verdictInsert {
+    font-size: 11px;
+  }
+  #quickJury #verdictContext {
+    gap: 4px;
+  }
+  #verdictContext #quickFlag {
+    flex: 1 1 100px;
+  }
+}
+@container quickjury (max-width:355px) {
+  #quickJury .q-title {
+    gap: 3px 6px;
+  }
+  #quickJury #verdictExport {
+    padding-inline: 4px;
+  }
+  #quickJury :is(#quickState, #quickCount) {
+    font-size: 11px;
+  }
+}
+
+</style>
+    <style>
+/* Compact, keyboard-operable comparison workspace. */
+#showMetrics,
+#pairFiles,
+#snapshot .metric-ring {
+  display: none;
+}
+@media screen {
+  :root {
+    --ink: #152e43;
+    --nav: #10283d;
+    --green: #006f60;
+    --bg: #f4f7fa;
+    --line: #d6e0e9;
+  }
+  body {
+    font-variant-numeric: tabular-nums;
+  }
+  #viewTitle {
+    flex: none;
+  }
+  .topbar .top-meta {
+    flex-shrink: 0;
+  }
+  #sampleSlot:empty,
+  #sampleSlot:has(#exampleBanner[hidden]) {
+    display: none;
+  }
+  #sampleSlot {
+    min-width: 0;
+    position: relative;
+  }
+  #sampleSlot #exampleBanner {
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: var(--ink);
+    border: 0;
+  }
+  #sampleSlot details {
+    min-width: 0;
+  }
+  #sampleSlot summary {
+    border: 1px solid #d5e0e9;
+    border-radius: 8px;
+    min-height: 34px;
+    padding: 4px 9px 4px 5px;
+    color: #365771;
+    gap: 7px;
+    line-height: 1.35;
+    min-width: 0;
+    background: #f7fafc;
+  }
+  #sampleSlot #exampleTitle {
+    font-weight: 550;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #sampleSlot summary:after {
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  #sampleSlot .more {
+    display: none;
+  }
+  #sampleSlot #exampleBanner .demo-tag {
+    background: #e2eef9;
+    color: #275786;
+    font-weight: 650;
+    font-size: 12px;
+    border-radius: 5px;
+    padding: 3px 7px;
+  }
+  #sampleSlot summary:hover,
+  #sampleSlot details[open] summary {
+    border-color: #9cafc0;
+    background: #edf3f7;
+  }
+  #sampleSlot details[open] {
+    position: absolute;
+    top: -18px;
+    left: 0;
+    z-index: 25;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    width: min(460px, 68vw);
+    box-shadow: 0 12px 35px #0f304523;
+    padding: 10px;
+  }
+  #sampleSlot details[open] summary {
+    white-space: normal;
+  }
+  #sampleSlot details[open] #exampleTitle {
+    white-space: normal;
+    overflow: visible;
+  }
+  #sampleSlot #exampleDescription {
+    margin: 12px 3px;
+    line-height: 1.55;
+    font-size: 14px;
+    color: #24445b;
+  }
+  #sampleSlot .real-links {
+    gap: 7px;
+    padding: 2px;
+    flex-wrap: wrap;
+  }
+  #sampleSlot .real-links a {
+    font-size: 13px;
+    border-radius: 6px;
+    padding: 7px 9px;
+    background: #eff6f6;
+    text-decoration: none;
+  }
+  #sampleSlot .real-links a:hover {
+    background: #d9ece7;
+  }
+  #snapshot.paired {
+    margin-top: 13px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px 12px;
+    min-width: 0;
+  }
+  #snapshot.paired #insight,
+  #snapshot.paired #watchList {
+    margin-top: 0;
+    min-width: 0;
+    align-items: stretch;
+  }
+  #snapshot.paired #insight {
+    gap: 12px;
+  }
+  #snapshot .insight-item[data-dir] {
+    position: relative;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 13px 15px;
+    box-shadow: 0 2px 3px #15345104;
+    --tint: #007765;
+    --light: #daf1ea;
+  }
+  #snapshot .insight-item[data-dir='insReverse'] {
+    --tint: #305fa4;
+    --light: #e1ebf9;
+  }
+  #snapshot .insight-item[data-dir]:hover {
+    box-shadow: 0 3px 9px #102e4512;
+    border-color: var(--tint);
+  }
+  #snapshot .insight-item[data-dir][aria-pressed='true'] {
+    border-color: color-mix(in srgb, var(--tint) 48%, white);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint) 12%, white);
+  }
+  #snapshot .insight-item[data-dir]:focus-visible {
+    outline: 3px solid #3475ce;
+    outline-offset: 2px;
+  }
+  #snapshot .insight-item[data-dir] .meter {
+    display: none;
+  }
+  #snapshot .metric-ring {
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+    grid-row: 1/3;
+    position: relative;
+    border-radius: 50%;
+    height: 50px;
+    width: 50px;
+    color: var(--tint);
+    background: conic-gradient(currentColor var(--extent), var(--light) var(--extent));
+  }
+  #snapshot .metric-ring:before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border-radius: inherit;
+    background: #fff;
+    z-index: -1;
+  }
+  #snapshot .metric-ring .icon {
+    width: 21px;
+    height: 21px;
+    display: block;
+  }
+  #snapshot .insight-item[data-dir] .insight-head {
+    color: var(--ink);
+    font-weight: 630;
+    line-height: 1.25;
+  }
+  #snapshot .insight-item[data-dir] .insight-head strong {
+    font-size: 24px;
+    color: var(--tint);
+  }
+  #snapshot.paired .insight-foot {
+    font-size: 12px;
+    line-height: 1.45;
+    color: #496175;
+    grid-column: 2;
+  }
+  #snapshot.paired .insight-head small {
+    margin-left: 7px;
+    color: #50697c;
+  }
+  #inspectionNav a {
+    display: inline-flex;
+    gap: 7px;
+    flex: none;
+    align-items: center;
+  }
+  #inspectionNav .icon {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+  #inspectionNav a:not([aria-current]):hover {
+    color: #006958;
+    border-color: #96ccc2;
+  }
+  #inspectionNav a[aria-current] {
+    color: #006958;
+  }
+  #inspectionNav {
+    margin-top: 6px;
+  }
+  #inspectionNav .back-to-list {
+    flex-shrink: 0;
+    position: static;
+  }
+  #watchList button#walkIssues {
+    background: #e2f4ee;
+    color: #006653;
+    border: 1px solid #a6d7c5;
+  }
+  #watchList button#walkIssues:hover {
+    background: #c9ebdf;
+  }
+  #snapshot.paired #watchList button {
+    padding: 7px 11px;
+    min-height: 34px;
+    white-space: normal;
+  }
+  #snapshot.paired #watchList button:focus-visible {
+    outline-offset: -3px;
+  }
+  #inspection .ins-view {
+    background: #f4f7fb;
+  }
+  #inspection .ins-stage {
+    background-image: radial-gradient(#5b7d991c 0.8px, transparent 1px);
+    background-size: 18px 18px;
+    background-position: center;
+  }
+  #inspection #insSite.dimension-mode {
+    background: #eff6fb;
+    padding: 8px 10px;
+    border: 1px solid #d5e4ef;
+  }
+  #inspection #insSite.dimension-mode #insSiteValue {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  #inspection:has(#insSite.dimension-mode:not([hidden])) #insAreas {
+    display: none;
+  }
+  #inspection #issueSteps {
+    display: flex;
+    gap: 6px 14px;
+    align-items: center;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 220px;
+  }
+  #inspection .walk-details {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    flex: 1 1 270px;
+    line-height: 1.4;
+    min-width: 0;
+  }
+  #inspection .walk-row {
+    padding: 3px 0;
+    min-height: 28px;
+    background: transparent;
+    color: #185483;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    border: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .walk-status {
+    background: #ffefd7;
+    color: #874305;
+    border-radius: 5px;
+    padding: 3px 7px;
+    font-weight: 650;
+  }
+  .walk-status[data-state='outside'] {
+    color: #a62339;
+    background: #fce5eb;
+  }
+  .walk-values {
+    display: flex;
+    gap: 3px 11px;
+    flex-wrap: wrap;
+    color: #264763;
+    flex-basis: 100%;
+  }
+  .walk-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+  #inspection .walk-buttons button {
+    width: 36px;
+    font-size: 21px;
+    padding: 0;
+  }
+  #inspection .walk-buttons span {
+    min-width: 46px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 650;
+  }
+  #inspection .ins-stage:has(#insCanvas:focus-visible) #insTip {
+    z-index: 2;
+  }
+  #inspection:has(#insSite:not([hidden])) .ins-stage {
+    background-color: #f1f6f9;
+  }
+  #pairDialog {
+    padding: 22px;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    background: white;
+    box-shadow: 0 12px 64px #0a23394a;
+    border-radius: 16px;
+    width: min(606px, calc(100vw - 24px));
+    max-width: 100%;
+    max-height: 90dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  #pairDialog::backdrop {
+    background: #10263d75;
+  }
+  body:has(#pairDialog[open]) {
+    overflow: hidden;
+  }
+  .pair-title,
+  .pair-actions,
+  #pairLimit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pair-title h2 {
+    font-size: 21px;
+  }
+  #pairClose,
+  #pairSwap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    min-width: 38px;
+    border-radius: 8px;
+    background: #eef3f6;
+    color: #214868;
+  }
+  #pairClose .icon,
+  #pairSwap .icon {
+    display: block;
+    width: 19px;
+    height: 19px;
+  }
+  #pairSwap:enabled:hover,
+  #pairClose:hover {
+    background: #dcebe8;
+    color: #006356;
+  }
+  #pairHint,
+  #pairWarning {
+    font-size: 14px;
+    line-height: 1.48;
+    color: #446278;
+    margin: 8px 0 14px;
+  }
+  #pairRoles {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+  }
+  #pairRoles > div {
+    background: #f1f7f6;
+    border: 1px solid #cde3df;
+    border-radius: 11px;
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    padding: 12px;
+    gap: 6px;
+    min-width: 0;
+  }
+  #pairRoles > div:last-child {
+    background: #f0f6fc;
+    border-color: #d6e4f2;
+  }
+  #pairRoles label {
+    font-size: 13px;
+    color: #385871;
+  }
+  #pairRoles strong {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+  #pairRoles select {
+    margin-top: auto;
+    width: 100%;
+    font-size: 14px;
+    background-color: white;
+  }
+  #pairMm {
+    color: #006857;
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 38px;
+    margin-block: 4px;
+  }
+  #pairMm:hover {
+    text-decoration: underline;
+  }
+  #pairLimit {
+    font-size: 14px;
+    font-weight: 550;
+    margin: 12px 0;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  #pairTol {
+    width: 135px;
+  }
+  #pairModes {
+    margin: 14px 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: 6px;
+  }
+  #pairModes legend {
+    font-weight: 620;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  #pairModes label,
+  #pairConfirm {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  #pairModes label:has(input:checked) {
+    background: #ebf8f5;
+    border-color: #64ae9f;
+    color: #085549;
+  }
+  #pairDialog :is(input[type='radio'], input[type='checkbox']) {
+    flex: none;
+    width: 17px;
+    height: 17px;
+  }
+  #pairWarning,
+  #pairHint.pair-invalid {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #fff5e3;
+    color: #804305;
+    font-size: 13px;
+    margin: 12px 0 6px;
+  }
+  .pair-actions {
+    margin-top: 18px;
+  }
+  #openPair {
+    border-color: #a6d5ca;
+    background: #e6f4f0;
+    color: #006652;
+  }
+  #openPair:hover {
+    border-color: #53a999;
+    background: #d6ece6;
+  }
+  #inputCard .file-card:not(.selected) .file-units {
+    display: none;
+  }
+  #inputCard .file-card:not(.selected) .file-upload {
+    margin-top: auto;
+    background: #fff;
+  }
+  #inputCard .file-card .file-details {
+    min-width: 0;
+  }
+  #inputCard .file-card .file-name {
+    overflow-wrap: anywhere;
+  }
+  #inputCard .file-card.selected .file-icon {
+    background: #d7efe7;
+    color: #006350;
+  }
+  #inputCard .file-meta {
+    line-height: 1.4;
+  }
+  #inputCard .file-card .file-upload:hover {
+    border-color: #008876;
+    background: #e8f6f2;
+  }
+  #settingsCard .alignment:has(input:checked) {
+    border-color: #68ae9f;
+    background: #eef9f5;
+  }
+  #inputCard .file-card:focus-within {
+    border-color: #609bc5;
+  }
+  #navigation .example {
+    gap: 10px;
+  }
+  #navigation .example .icon {
+    width: 26px;
+    height: 26px;
+    padding: 4px;
+    border-radius: 7px;
+    background: #ffffff0b;
+  }
+  #navigation .example[aria-pressed='true'] .icon {
+    background: #69e0c722;
+  }
+  #navigation .example span {
+    min-width: 0;
+  }
+  #navigation .example b {
+    line-height: 1.25;
+  }
+  #navigation .desk-links > [aria-current] {
+    background: #126456;
+  }
+  #navigation .desk-links > [aria-current]::after {
+    display: none;
+  }
+  #navigation .desk-links > [aria-disabled='true'] {
+    opacity: 0.64;
+  }
+  #navigation .brand-row {
+    gap: 7px;
+  }
+  #navigation .version {
+    color: #b4d7da;
+    border-color: #3a586e;
+  }
+  #navigation .logo svg {
+    width: 30px;
+    height: 30px;
+  }
+  #navigation #contestLink b:after,
+  .side-note a[target]:after,
+  #cleanContest:after {
+    display: none;
+  }
+  #navigation #contestLink b:before {
+    display: none;
+  }
+}
+@media screen and (min-width: 1180px) {
+  #snapshot.paired.few {
+    grid-template-columns: minmax(0, 1fr) minmax(208px, 21%);
+    gap: 12px;
+  }
+  #snapshot.paired.few #watchList {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  #snapshot.paired.few #watchList button {
+    min-height: 26px;
+    padding: 4px 8px;
+    justify-content: space-between;
+    text-align: left;
+    line-height: 1.22;
+  }
+  #snapshot.paired.few #watchList button:only-child {
+    justify-content: center;
+    min-height: 42px;
+  }
+  #snapshot.paired.few .insight-item {
+    padding: 12px 14px;
+  }
+  #snapshot.paired.few .insight-head small {
+    display: block;
+    margin-left: 0;
+    margin-top: 3px;
+  }
+  #snapshot.paired.few .insight-foot {
+    grid-column: 1/-1;
+  }
+  #snapshot.paired.few .metric-ring {
+    grid-row: 1;
+    height: 43px;
+    width: 43px;
+  }
+}
+@media screen and (max-width: 1179px) {
+  #snapshot.paired .insight-head small {
+    display: block;
+    margin: 3px 0 0;
+  }
+  #snapshot.paired .insight-foot {
+    grid-column: 1/-1;
+  }
+  #snapshot .metric-ring {
+    grid-row: 1;
+    width: 40px;
+    height: 40px;
+  }
+  #snapshot.paired #insight {
+    gap: 8px;
+  }
+  #snapshot .insight-item[data-dir] {
+    padding: 10px;
+    gap: 5px 10px;
+  }
+  #snapshot.paired #watchList {
+    gap: 6px;
+  }
+  #snapshot.paired #watchList button {
+    padding: 6px 9px;
+  }
+  #inspectionNav {
+    gap: 15px;
+  }
+}
+@media screen and (max-width: 970px) {
+  #sampleSlot details[open] {
+    max-width: calc(100vw - 40px);
+    width: min(420px, 95vw);
+    top: calc(var(--bar) + 2px);
+    left: 20px;
+    position: fixed;
+  }
+}
+@media screen and (max-width: 720px) {
+  #sampleSlot:not(:empty):has(#exampleBanner:not([hidden])) + .top-meta {
+    margin-left: auto;
+  }
+  .topbar:has(#sampleSlot #exampleBanner:not([hidden])) #viewTitle {
+    display: none;
+  }
+  #sampleSlot summary {
+    gap: 3px;
+    padding: 2px 6px;
+    border: 0;
+  }
+  #sampleSlot details:not([open]) #exampleTitle {
+    display: none;
+  }
+  #sampleSlot details[open] #exampleTitle {
+    display: block;
+  }
+  #inspectionNav {
+    gap: 14px;
+    margin-top: 3px;
+  }
+  #inspectionNav a .icon {
+    display: none;
+  }
+  #snapshot.paired {
+    gap: 6px;
+    margin-top: 10px;
+  }
+  #snapshot.paired #watchList {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    gap: 5px;
+    scrollbar-width: none;
+    padding-bottom: 1px;
+  }
+  #snapshot.paired #watchList button {
+    padding: 5px 7px;
+    min-height: 34px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 12px;
+  }
+  #snapshot.paired #watchList #walkIssues {
+    order: -1;
+  }
+  #results .result-title h2 {
+    font-size: 20px;
+  }
+  #results .result-title {
+    gap: 6px;
+    position: relative;
+  }
+  #results .result-actions {
+    width: auto;
+    flex-shrink: 0;
+  }
+  #results .result-actions :is(a, #download, #print) {
+    font-size: 0;
+    gap: 0;
+    min-width: 36px;
+    padding: 6px;
+  }
+  #results .result-actions :is(a, #download, #print) .icon {
+    display: block;
+    height: 17px;
+    width: 17px;
+  }
+  #results .result-actions #nextWork,
+  #results .result-actions #returnBatch {
+    flex-basis: auto;
+  }
+  #results .result-title > div:first-child {
+    flex-basis: 180px;
+  }
+  #results .result-title .file-caption {
+    font-size: 12px;
+  }
+  #snapshot.paired .insight-foot {
+    display: none;
+  }
+  #snapshot.paired.show-details .insight-foot {
+    display: block;
+  }
+  #snapshot.paired .insight-head small {
+    display: inline;
+    margin-left: 5px;
+    font-size: 11px;
+  }
+  #snapshot.paired .insight-head {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 13px;
+    white-space: nowrap;
+    gap: 4px;
+  }
+  #snapshot.paired .insight-head strong {
+    font-size: 21px;
+  }
+  #snapshot.paired .metric-ring {
+    width: 29px;
+    height: 29px;
+    align-self: center;
+  }
+  #snapshot.paired .metric-ring:before {
+    inset: 4px;
+  }
+  #snapshot.paired .metric-ring .icon {
+    width: 14px;
+    height: 14px;
+  }
+  #snapshot.paired .insight-item {
+    padding: 9px;
+    display: block;
+  }
+  #snapshot.paired .insight-item .metric-ring {
+    position: absolute;
+    right: 9px;
+    bottom: 9px;
+  }
+  #snapshot.paired.show-details .insight-item .metric-ring {
+    display: none;
+  }
+  #snapshot.paired .insight-head small {
+    display: none;
+  }
+  #snapshot.paired .insight-head strong:after {
+    content: ' в допуске';
+    font-size: 10px;
+    color: #516779;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  #snapshot.paired + #showMetrics {
+    display: block;
+    color: #365a77;
+    font-weight: 550;
+    font-size: 12px;
+    margin-left: auto;
+    margin-top: 0;
+    padding: 4px 5px;
+    min-height: 28px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  #inspection.ins-workspace .ins-toolbar {
+    order: 1;
+    border-top: 1px solid var(--line);
+  }
+  #inspection .ins-caption {
+    order: 2;
+  }
+  #inspection:has(#insSite.dimension-mode:not([hidden])) .walk-buttons {
+    margin: 0;
+  }
+  #inspection #issueSteps {
+    gap: 6px;
+  }
+  #inspection #insSite.dimension-mode {
+    padding: 6px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 5px;
+  }
+  #inspection #insSite.dimension-mode #issueSteps {
+    display: contents;
+  }
+  #inspection .walk-details {
+    grid-column: 1/-1;
+  }
+  #inspection #insSite.dimension-mode #insClearSite {
+    font-size: 11px;
+    padding: 5px 7px;
+  }
+  #inputCard .file-card:not(.selected) {
+    position: relative;
+    gap: 6px;
+    padding: 11px;
+  }
+  #inputCard .file-card:not(.selected) .file-card-heading small {
+    display: none;
+  }
+  #inputCard .file-card:not(.selected) .file-meta {
+    font-size: 12px;
+  }
+  #inputCard .file-card:not(.selected) .file-icon {
+    height: 28px;
+    width: 28px;
+  }
+  #inputCard .file-upload {
+    min-height: 39px;
+  }
+  .main .hero p {
+    display: none;
+  }
+  .main .hero {
+    gap: 6px;
+  }
+  .main .hero .ghost {
+    flex: 1 1 auto;
+    padding: 7px;
+    min-height: 37px;
+    font-size: 12px;
+  }
+  .main .hero .ghost .icon {
+    display: none;
+  }
+  #pairRoles {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  #pairRoles > div {
+    display: grid;
+    grid-template-columns: 1fr minmax(95px, 40%);
+    gap: 3px 7px;
+    padding: 9px;
+  }
+  #pairRoles select {
+    grid-area: 1/2/3/3;
+    align-self: center;
+    margin: 0;
+    padding-inline: 5px;
+  }
+  #pairRoles strong {
+    font-size: 13px;
+  }
+  #pairSwap {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+  #pairDialog {
+    padding: 14px;
+  }
+  #pairDialog .pair-actions button {
+    font-size: 13px;
+    min-width: 0;
+    padding-inline: 10px;
+  }
+  #pairLimit #pairTol {
+    flex: 1;
+    max-width: 110px;
+  }
+}
+@media screen and (max-width: 480px) {
+  #snapshot.paired .insight-head strong:after {
+    content: '';
+  }
+  #snapshot.paired .insight-head small {
+    display: block;
+    margin: 2px 0 0;
+  }
+  #snapshot.paired .insight-item .metric-ring {
+    bottom: 8px;
+  }
+  #results .result-title > div:first-child {
+    flex-basis: 155px;
+  }
+  #results .result-title .file-caption {
+    max-width: 100%;
+  }
+  #results .result-actions {
+    gap: 4px;
+  }
+  #snapshot.paired #insight {
+    gap: 6px;
+  }
+}
+@media screen and (max-width: 370px) {
+  #snapshot.paired .insight-head strong {
+    font-size: 19px;
+  }
+  #snapshot.paired .insight-item {
+    padding-inline: 7px;
+  }
+  #snapshot.paired .metric-ring {
+    height: 23px;
+    width: 23px;
+  }
+  #snapshot.paired .metric-ring:before {
+    inset: 3px;
+  }
+  #results .result-title h2 {
+    font-size: 18px;
+  }
+  .topbar #sampleSlot summary {
+    padding: 2px;
+  }
+  .topbar #sampleSlot #exampleBanner .demo-tag {
+    padding: 3px 5px;
+  }
+}
+@media print {
+  #showMetrics,
+  #pairDialog,
+  #pairFiles,
+  #sampleSlot {
+    display: none !important;
+  }
+}
+
+.sample-short,
+#watchList .short-label {
+  display: none;
+}
+@media screen {
+  #watchList button:is([data-issue], .map-issues) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 1.28;
+  }
+  #watchList button:is([data-issue], .map-issues) b {
+    font-size: 12px;
+    background: #ffffffa8;
+    padding: 1px 5px;
+    min-width: 21px;
+    border-radius: 5px;
+    text-align: center;
+    line-height: 1.4;
+    margin-left: auto;
+  }
+  #watchList button[data-issue='outside'] {
+    background: #fff0ee;
+    color: #a03130;
+    border-color: #efcfcc;
+  }
+  #watchList button[data-issue]:hover {
+    border-color: currentColor;
+  }
+  #pairTol[aria-invalid='true'] {
+    border-color: #ad2c2c;
+    background: #fff2ef;
+  }
+  #pairLimit:has([aria-invalid='true'])::after {
+    content: 'Порог от 0,000001 до 1 000 000 мм';
+    color: #972727;
+    font-size: 12px;
+    flex-basis: 100%;
+  }
+}
+@media screen and (min-width: 1180px) {
+  #snapshot.paired.few #watchList.dim-only {
+    gap: 0;
+    min-width: 0;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 2px 6px;
+  }
+  #snapshot.paired.few #watchList.dim-only button {
+    border: 0;
+    border-radius: 6px;
+    min-height: 28px;
+    padding: 4px 6px;
+    line-height: 1.35;
+    gap: 7px;
+    background: transparent;
+    color: var(--ink);
+    font-weight: 550;
+  }
+  #snapshot.paired.few #watchList.dim-only button:before {
+    content: '';
+    background: #cc7508;
+    border-radius: 100%;
+    width: 7px;
+    height: 7px;
+    flex: none;
+  }
+  #snapshot.paired.few #watchList.dim-only [data-issue='outside']:before {
+    background: #bd3449;
+  }
+  #snapshot.paired.few #watchList.dim-only button b {
+    background: #fff1d9;
+    color: #754305;
+  }
+  #snapshot.paired.few #watchList.dim-only [data-issue='outside'] b {
+    background: #fce5eb;
+    color: #97243b;
+  }
+  #snapshot.paired.few #watchList.dim-only #walkIssues {
+    color: var(--green);
+    font-weight: 650;
+  }
+  #snapshot.paired.few #watchList.dim-only #walkIssues:before {
+    background: var(--green);
+  }
+  #snapshot.paired.few #watchList.dim-only #walkIssues b {
+    background: #daf1ea;
+    color: var(--green);
+  }
+  #snapshot.paired.few #watchList.dim-only button:hover {
+    background: #f1f5f8;
+  }
+}
+@media screen and (max-width: 720px) {
+  #watchList .short-label {
+    display: inline;
+  }
+  #watchList .wide-label {
+    display: none;
+  }
+  #snapshot.paired #watchList.dim-only {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 5px;
+    overflow: visible;
+  }
+  #snapshot.paired #watchList.dim-only button:is([data-issue], .map-issues) {
+    justify-content: center;
+    line-height: 1.2;
+    flex-direction: column-reverse;
+    gap: 2px;
+    padding: 5px 2px;
+    order: 0;
+    min-height: 46px;
+  }
+  #snapshot.paired #watchList.dim-only button b {
+    font-size: 15px;
+    margin: 0;
+    padding: 0;
+    line-height: 1.2;
+    background: none;
+  }
+  #snapshot.paired #watchList.dim-only button span {
+    font-size: 11px;
+    font-weight: 600;
+    white-space: normal;
+  }
+  #snapshot.paired + #showMetrics {
+    margin: 2px auto 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    text-decoration: none;
+    color: #3b5f79;
+    gap: 6px;
+    padding: 3px 6px;
+    min-height: 26px;
+  }
+  #snapshot.paired + #showMetrics:after {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    margin-bottom: 3px;
+  }
+  #snapshot.paired + #showMetrics[aria-expanded='true']:after {
+    transform: rotate(225deg);
+    margin-bottom: 0;
+  }
+  #inspectionNav {
+    margin-top: 0;
+  }
+  #sampleSlot details:not([open]) .sample-short:not(:empty) {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 650;
+    margin-inline: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #sampleSlot details:not([open]) summary {
+    flex-wrap: nowrap;
+  }
+  #inspection .ins-head {
+    margin-bottom: 7px;
+  }
+}
+@media screen and (max-width: 370px) {
+  #sampleSlot details:not([open]) .sample-short:not(:empty) {
+    display: none;
+  }
+}
+
+</style>
   </head>
   <body>
     <svg
@@ -6837,6 +8558,7 @@ body:has(#pdfStudio[open]) {
       <button id="examplesToggle" type="button" aria-expanded="false" aria-label="Меню" aria-controls="navigation"><svg class="icon" aria-hidden="true"><use href="#i-menu" /></svg></button>
       <button id="railToggle" type="button" aria-expanded="true" title="Боковая панель" aria-label="Боковая панель" aria-controls="navigation"><svg class="icon" aria-hidden="true"><use href="#i-panel" /></svg></button>
       <div id="viewTitle" aria-live="polite">Файлы и параметры</div>
+      <div id="sampleSlot"></div>
       <div class="top-meta">
         <span class="local-badge" title="Расчёт в браузере. Загруженные файлы остаются на устройстве"><svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>Файлы на устройстве</span>
         <button id="openFinder" type="button" class="ghost" aria-label="Поиск действий и примеров" title="Быстрые действия и примеры (Ctrl + K)"><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg><span>Поиск</span><kbd>Ctrl K</kbd></button>
@@ -6874,7 +8596,7 @@ body:has(#pdfStudio[open]) {
         </span>
         Reverse Lab
       </a>
-      <span class="version">0.18</span>
+      <span class="version">0.19</span>
           <button type="button" id="closeMenu" aria-label="Закрыть меню"><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg></button>
         </div>
         <nav class="desk-links" aria-label="Рабочие разделы">
@@ -6975,7 +8697,8 @@ body:has(#pdfStudio[open]) {
       <main class="main" id="start" data-view="files" tabindex="-1">
         <div class="hero">
           <div><h1>Проверка 3D-моделей</h1>
-          <p>Добавьте работу и эталон для сравнения или один файл для диагностики.</p></div>
+          <p>Для сравнения добавьте эталон. Для диагностики достаточно одного файла.</p></div>
+          <button type="button" class="ghost" id="openPair"><svg aria-hidden="true" class="icon"><use href="#i-upload" /></svg>Загрузить пару</button>
           <button id="cadStart" class="ghost" type="button"><svg class="icon" aria-hidden="true"><use href="#i-cube" /></svg>Подготовить эталон</button>
         </div>
         <section class="real-banner" id="exampleBanner" hidden>
@@ -7014,7 +8737,7 @@ body:has(#pdfStudio[open]) {
               <span class="step-pill">01</span>
               <div>
                 <h2>Исходные данные</h2>
-                <p>Перетащите файлы на карточки или выберите их на устройстве.</p>
+                <p>Перетащите два файла вместе или по одному на карточки.</p>
               </div>
             </div>
             <button type="button" id="setMM" class="ghost" hidden>Указать мм для всех</button>
@@ -7243,21 +8966,23 @@ body:has(#pdfStudio[open]) {
             <div class="result-actions">
               <button type="button" class="ghost" id="returnBatch" hidden>К ведомости</button>
               <button id="nextWork" type="button" class="ghost" hidden><svg class="icon" aria-hidden="true"><use href="#i-next" /></svg>Другая работа</button>
-              <a class="ghost edit-link" href="#settingsCard"><svg class="icon" aria-hidden="true"><use href="#i-settings" /></svg>Параметры</a>
-              <button id="download" class="ghost" type="button">
+              <a aria-label="Параметры" title="Параметры" class="ghost edit-link" href="#settingsCard"><svg class="icon" aria-hidden="true"><use href="#i-settings" /></svg>Параметры</a>
+              <button aria-label="Скачать JSON" title="Скачать JSON" id="download" class="ghost" type="button">
                 <svg class="icon"><use href="#i-download" /></svg>
                 JSON
               </button>
-              <button id="print" class="ghost" type="button">
+              <button aria-label="PDF / Печать" title="PDF / Печать" id="print" class="ghost" type="button">
                 <svg class="icon"><use href="#i-print" /></svg>
                 PDF / Печать
               </button>
             </div>
           </div>
           <section id="quickJury" hidden></section>
+          <div id="snapshot">
           <div id="insight" class="insight" hidden></div>
           <div id="metrics" class="metric-grid"></div>
           <div id="watchList" aria-label="Что проверить" hidden></div>
+          </div>
           <nav id="inspectionNav" aria-label="Разделы проверки" hidden>
             <button type="button" class="back-to-list" data-fire="returnBatch" hidden>← Ведомость</button>
             <button hidden type="button" id="backToDimension"></button>
@@ -7295,6 +9020,7 @@ body:has(#pdfStudio[open]) {
             </header>
             <div id="insSite" hidden>
               <span id="insSiteValue"></span>
+              <div id="issueSteps" hidden></div>
               <button id="insClearSite" type="button">Снять выделение</button>
             </div>
             <div class="ins-layout">
@@ -7845,8 +9571,7 @@ body:has(#pdfStudio[open]) {
                   будет проверена на этом устройстве по одной и той же шкале.
                 </p>
                 <p id="trainingSeries" class="training" hidden>
-                  <strong>Учебная ведомость</strong> · Четыре версии кронштейна с разной высотой. Откройте код
-                  работы, посмотрите карту и вернитесь к ведомости. Отметьте решения по всем строкам.
+                  <strong>Учебная ведомость</strong> · Четыре версии кронштейна. Нажмите на код, чтобы открыть работу.
                   <a id="cleanContest" target="_blank" rel="noopener">Начать свою серию</a>
                 </p>
                 <div class="batch-inputs">
@@ -8005,7 +9730,7 @@ body:has(#pdfStudio[open]) {
               MIT
             </a>
           </span>
-          <span>Reverse Lab 0.18</span>
+          <span>Reverse Lab 0.19</span>
         </footer>
       </main>
     </div>
@@ -8022,6 +9747,27 @@ body:has(#pdfStudio[open]) {
       </div>
       <div id="findList"></div>
       <div class="find-hints">↑ ↓ Выбор · Enter Открыть · Esc Закрыть</div>
+    </dialog>
+    <input id="pairFiles" type="file" accept=".stl,.step,.stp,.csv,.ply" multiple hidden />
+    <dialog id="pairDialog" aria-labelledby="pairTitle">
+      <div class="pair-title"><h2 id="pairTitle">Работа и эталон</h2><button type="button" id="pairClose" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <p class="pair-hint" id="pairHint"></p>
+      <div id="pairSetup">
+        <div id="pairRoles">
+          <div><label for="pairUnitA">Работа участника</label><strong id="pairNameA"></strong><select id="pairUnitA" aria-label="Единицы работы"></select></div>
+          <button type="button" id="pairSwap" title="Поменять файлы местами" aria-label="Поменять файлы местами"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h17l-5-5m6 13H4l5 5"/></svg></button>
+          <div><label for="pairUnitB">Эталон CAD</label><strong id="pairNameB"></strong><select id="pairUnitB" aria-label="Единицы эталона"></select></div>
+        </div>
+        <button id="pairMm" type="button">Оба файла в миллиметрах</button>
+        <label id="pairLimit">Порог отклонения, мм <input type="number" id="pairTol" value="0.15" min="0.000001" step="any" /></label>
+        <fieldset id="pairModes"><legend>Как совместить модели</legend>
+          <label><input id="pairAligned" type="radio" name="pairMode" value="aligned">Подтверждаю общую систему координат</label>
+          <label><input id="pairIcp" type="radio" name="pairMode" value="icp">Автоматически по геометрии · ICP</label>
+        </fieldset>
+        <p id="pairWarning"></p>
+        <label id="pairConfirm"><input type="checkbox" id="pairReplace">Заменить текущие файлы и расчёт</label>
+      </div>
+      <div class="pair-actions"><button type="button" class="ghost" id="pairPick">Другие файлы</button><button type="button" class="button" id="pairRun">Сравнить</button></div>
     </dialog>
     <dialog id="replaceDialog" aria-labelledby="replaceTitle">
       <h2 id="replaceTitle">Заменить текущие данные?</h2>
@@ -13156,6 +14902,34 @@ function inspectionTools(root, get) {
   csv.innerHTML = icon('M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5') + '<span>CSV</span>';
   exports.append(save, csv);
   head.append(exports, expand);
+  const strip = document.createElement('div');
+  strip.id = 'insAreas';
+  strip.setAttribute('role', 'group');
+  strip.setAttribute('aria-label', 'Просмотр наибольших отклонений двух выборок');
+  const lead = action(
+    'Locate',
+    'Приблизить максимум обеих выборок',
+    'M2 12h5m10 0h5M12 2v5m0 10v5M12 4a8 8 0 1 1-0.01 0M12 11a1 1 0 1 1-.01 0',
+    'К максимуму'
+  );
+  const detail = document.createElement('span');
+  detail.id = 'insAreaDetail';
+  const restore = action(
+    'AreaBack',
+    'Вернуться к виду до просмотра участков',
+    'M3 11l5-5M3 11l5 5M3 11h11a5 5 0 0 1 0 10h-2',
+    'Вернуть вид'
+  );
+  const pager = document.createElement('div');
+  pager.id = 'insAreaPager';
+  const prev = action('AreaPrev', 'Предыдущий участок ([)', 'M15 5l-7 7 7 7');
+  const next = action('AreaNext', 'Следующий участок (])', 'M9 5l7 7-7 7');
+  const index = document.createElement('span');
+  index.id = 'insAreaIndex';
+  index.setAttribute('role', 'status');
+  pager.append(prev, index, next);
+  strip.append(lead, restore, detail, pager);
+  head.after(strip);
   const moves = document.createElement('div');
   moves.className = 'ins-tools';
   moves.setAttribute('role', 'group');
@@ -13196,7 +14970,7 @@ function inspectionTools(root, get) {
     'aria-label',
     'Карта отклонений. Стрелки вращают, Shift и стрелки перемещают модель. Клавиши плюс и минус меняют масштаб. Home сбрасывает вид, F разворачивает карту.'
   );
-  canvas.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown Home F C');
+  canvas.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown Home F C [ ]');
   const help = action(
     'Help',
     'Как управлять картой',
@@ -13207,7 +14981,7 @@ function inspectionTools(root, get) {
   keys.id = 'insKeys';
   keys.hidden = true;
   keys.innerHTML =
-    '<strong>Управление картой</strong><dl><div><dt>Поворот</dt><dd>Перетаскивание или стрелки</dd></div><div><dt>Сдвиг</dt><dd>Два пальца, кнопка сдвига или Shift и стрелки</dd></div><div><dt>Масштаб</dt><dd>Щипок, + и − или колесо после нажатия на карту</dd></div><div><dt>Замер</dt><dd>Нажмите на поверхность</dd></div><div><dt>Точки</dt><dd>Page Up и Page Down</dd></div><div><dt>Вид</dt><dd>C для сравнения, Home для сброса, F для разворота, Esc для выхода</dd></div></dl>';
+    '<strong>Управление картой</strong><dl><div><dt>Поворот</dt><dd>Перетаскивание или стрелки</dd></div><div><dt>Сдвиг</dt><dd>Два пальца, кнопка сдвига или Shift и стрелки</dd></div><div><dt>Масштаб</dt><dd>Щипок, + и − или колесо после нажатия на карту</dd></div><div><dt>Замер</dt><dd>Нажмите на поверхность</dd></div><div><dt>Точки</dt><dd>Page Up и Page Down</dd></div><div><dt>Участки</dt><dd>[ и ] переключают участки в обеих выборках</dd></div><div><dt>Вид</dt><dd>C для сравнения, Home для сброса, F для разворота, Esc для выхода</dd></div></dl>';
   const close = action('KeysClose', 'Закрыть подсказку', 'M5 5l14 14M19 5 5 19');
   keys.prepend(close);
   viewport.append(keys);
@@ -13221,6 +14995,11 @@ function inspectionTools(root, get) {
     'В отчёт'
   );
   pin.hidden = true;
+  const status = document.createElement('span');
+  status.id = 'insOcclusion';
+  status.hidden = true;
+  status.setAttribute('role', 'status');
+  caption.prepend(status);
   caption.append(pin, clear, help);
   const records = document.createElement('details');
   records.id = 'insRecords';
@@ -13296,6 +15075,96 @@ function inspectionCSV(data) {
   return lines.join('\r\n') + '\r\n';
 }
 
+// Use a single ray through the sample for each candidate view. An opening
+// can hide the wall of a bore even if its own facet faces the viewer.
+// This is a camera heuristic only. The actual frame depth is checked again.
+function inspectionSight(mesh, point, direction, epsilon) {
+  const [x, y, z] = point,
+    [u, v, w] = direction;
+  let incidence = 0;
+  for (let f = 0; f < mesh.length; f += 9) {
+    const ax = mesh[f],
+      ay = mesh[f + 1],
+      az = mesh[f + 2],
+      bx = mesh[f + 3] - ax,
+      by = mesh[f + 4] - ay,
+      bz = mesh[f + 5] - az,
+      cx = mesh[f + 6] - ax,
+      cy = mesh[f + 7] - ay,
+      cz = mesh[f + 8] - az;
+    const px = v * cz - w * cy,
+      py = w * cx - u * cz,
+      pz = u * cy - v * cx;
+    const det = bx * px + by * py + bz * pz;
+    if (det === 0) continue;
+    const tx = x - ax,
+      ty = y - ay,
+      tz = z - az;
+    const a = (tx * px + ty * py + tz * pz) / det;
+    if (a < -1e-10 || a > 1 + 1e-10) continue;
+    const qx = ty * bz - tz * by,
+      qy = tz * bx - tx * bz,
+      qz = tx * by - ty * bx;
+    const b = (u * qx + v * qy + w * qz) / det;
+    if (b < -1e-10 || a + b > 1 + 1e-10) continue;
+    const t = (cx * qx + cy * qy + cz * qz) / det;
+    if (t > epsilon) return 0;
+    if (t < -epsilon) continue;
+    const area = Math.hypot(by * cz - bz * cy, bz * cx - bx * cz, bx * cy - by * cx);
+    if (area > 0) incidence = Math.max(incidence, Math.abs(det) / area);
+  }
+  return incidence;
+}
+function inspectionSightline(mesh, point, extent) {
+  if (!mesh) return null;
+  let best = 0,
+    view = null;
+  for (const tilt of [0, 0.64, 0.24]) {
+    for (const axis of [2, 1, 0])
+      for (const sign of [1, -1]) {
+        for (const angle of tilt === 0 ? [0] : [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2]) {
+          const d = [0, 0, 0],
+            n = Math.hypot(1, tilt);
+          d[axis] = sign / n;
+          d[(axis + 1) % 3] = (Math.cos(angle) * tilt) / n;
+          d[(axis + 2) % 3] = (Math.sin(angle) * tilt) / n;
+          const score = inspectionSight(mesh, point, d, extent * 1e-9);
+          if (score <= best) continue;
+          best = score;
+          const [x, y, z] = d,
+            r = Math.hypot(x, y);
+          view = [r > 1e-9 ? Math.atan2(x, -y) : 0, Math.atan2(z, r)];
+          if (score >= 0.9) return view;
+        }
+      }
+    if (best >= 0.43) return view;
+  }
+  return view;
+}
+
+// Greedy non-maximum suppression in shared 3D coordinates avoids showing a
+// run of neighbours from one defect. These are navigation aids, not defects.
+function inspectionAreas(groups, radius) {
+  const pool = [];
+  groups.forEach((g, source) => {
+    for (let rank = 0; rank < g.excess; rank++) {
+      pool.push({ point: g.rows[g.order[rank]], rank, source });
+    }
+  });
+  const result = [];
+  pool.sort((a, b) => b.point[3] - a.point[3]);
+  for (const area of pool) {
+    const [x, y, z] = area.point;
+    if (!result.some(({ point: p }) => (p[0] - x) ** 2 + (p[1] - y) ** 2 + (p[2] - z) ** 2 < radius ** 2))
+      result.push(area);
+  }
+  if (!result.length) {
+    const source = Number(groups[1].rows[groups[1].order[0]][3] > groups[0].rows[groups[0].order[0]][3]);
+    result.push({ point: groups[source].rows[groups[source].order[0]], source, rank: 0 });
+  }
+  return result;
+}
+
 let disposeInspection;
 function renderInspection(report, geometry, createWorker) {
   disposeInspection?.();
@@ -13368,6 +15237,124 @@ function renderInspection(report, geometry, createWorker) {
     width = 0,
     height = 0;
 
+  // One spatial stop per neighbourhood, ordered by absolute distance.
+  const extentMM = Math.max(...spans, 1e-12);
+  const areaGap = extentMM * 0.1;
+  const stops = inspectionAreas(groups, areaGap);
+  let beforeArea = null,
+    areaAt = -1;
+  const hasExcess = groups.some((g) => g.excess);
+  const lead = get('Locate'),
+    restore = get('AreaBack'),
+    pager = get('AreaPager');
+  const detail = get('AreaDetail');
+  const guide = hasExcess
+    ? 'Ориентиры в обеих выборках по убыванию отклонения. Между метками не менее ' +
+      format(areaGap) +
+      ' мм. Число дефектов определяет эксперт.'
+    : 'Максимум двух выборок в допуске.';
+  pager.title = guide;
+  pager.setAttribute('role', 'group');
+  pager.setAttribute('aria-label', guide);
+  detail.title = guide;
+  lead.title = 'Приблизить максимум двух выборок. ' + guide;
+  function refreshAreas() {
+    const active = !!beforeArea;
+    const stop = stops[Math.max(0, areaAt)];
+    lead.hidden = active;
+    restore.hidden = !active;
+    pager.hidden = !active || stops.length === 1;
+    const g = groups[stop.source],
+      delta = readDistance(stop.point[3], g.limit) + ' мм';
+    lead.querySelector('span').textContent = 'К максимуму · ' + delta;
+    lead.setAttribute('aria-label', 'К максимуму двух выборок · ' + delta + ' · ' + g.name);
+    detail.textContent = active
+      ? 'Δ ' + delta + ' · ' + g.name
+      : g.name + ' · ' + (hasExcess ? 'Меток вне допуска ' + stops.length : 'В допуске');
+    detail.dataset.state = hasExcess ? 'outside' : 'within';
+    get('AreaIndex').textContent = active ? 'Участок ' + (areaAt + 1) + ' из ' + stops.length : '';
+    get('AreaPrev').disabled = areaAt <= 0;
+    get('AreaNext').disabled = areaAt >= stops.length - 1;
+  }
+  function focusArea(index) {
+    if (index < 0 || index >= stops.length || !width || !height) return;
+    const stop = stops[index];
+    if (!beforeArea)
+      beforeArea = {
+        yaw,
+        pitch,
+        scale,
+        dx: dx / fit,
+        dy: dy / fit,
+        source: groups.indexOf(group),
+        site,
+        siteValue: get('SiteValue').textContent,
+        probe: probe && { ...probe },
+        face,
+        split,
+        divideAt,
+        rank,
+        excess: get('Excess').checked,
+        showLabel,
+        view: [...buttons].find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.insView,
+      };
+    help(false, false);
+    areaAt = index;
+    clearProbe();
+    // Switching directions ordinarily resets to the first ranked point.
+    // Keep the original camera snapshot through that temporary selection.
+    switchTo(stop.source, true);
+    if (split) divide(stop.source ? 28 : 72);
+    if (stop.sight === undefined)
+      stop.sight = inspectionSightline(geometry?.[stop.source], stop.point, extentMM);
+    [yaw, pitch] = stop.sight || views['3D'];
+    for (const b of buttons) b.setAttribute('aria-pressed', 'false');
+    dx = dy = 0;
+    refit();
+    scale = Math.min(8, Math.max(2.5, Math.min(width, height) / (3 * fit * areaGap)));
+    select(stop.rank, true, true, true);
+    refreshAreas();
+    if (
+      document.activeElement === document.body ||
+      document.activeElement === lead ||
+      document.activeElement?.disabled
+    )
+      canvas.focus({ preventScroll: true });
+    const box = canvas.getBoundingClientRect();
+    if (box.bottom > innerHeight - 60 || box.top < 80) canvas.scrollIntoView({ block: 'center' });
+  }
+  function restoreArea() {
+    const prev = beforeArea;
+    if (!prev) return;
+    beforeArea = null;
+    areaAt = -1;
+    mode(prev.face, prev.split);
+    divide(prev.divideAt);
+    get('Excess').checked = prev.excess;
+    switchTo(prev.source);
+    yaw = prev.yaw;
+    pitch = prev.pitch;
+    scale = prev.scale;
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.insView === prev.view));
+    refit();
+    dx = prev.dx * fit;
+    dy = prev.dy * fit;
+    select(prev.rank, false, prev.showLabel);
+    if (prev.site) {
+      site = prev.site;
+      get('SiteValue').textContent = prev.siteValue;
+      get('Site').hidden = false;
+    }
+    if (prev.probe && (!prev.probe.id || marks.some((m) => m.id === prev.probe.id))) showProbe(prev.probe);
+    refreshAreas();
+    requestDraw();
+    lead.focus({ preventScroll: true });
+  }
+  on(lead, 'click', () => focusArea(0));
+  on(get('AreaNext'), 'click', () => focusArea(areaAt + 1));
+  on(get('AreaPrev'), 'click', () => focusArea(areaAt - 1));
+  on(restore, 'click', restoreArea);
+  refreshAreas();
   // Screen horizontal, vertical (up), and depth toward the observer.
   function basis() {
     const c = Math.cos(yaw),
@@ -13551,8 +15538,17 @@ function renderInspection(report, geometry, createWorker) {
   on(get('Help'), 'click', () => help(keys.hidden));
   on(get('KeysClose'), 'click', () => help(false));
   on(root, 'keydown', (e) => {
-    if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
+    if (
+      e.ctrlKey ||
+      e.altKey ||
+      e.metaKey ||
+      e.isComposing ||
+      e.target.closest('input,textarea,select,[contenteditable]')
+    )
+      return;
     if (e.key === 'Escape' && !keys.hidden) help(false);
+    else if (e.code === 'BracketRight' && !e.repeat) focusArea(areaAt + 1);
+    else if (e.code === 'BracketLeft' && !e.repeat) focusArea(areaAt - 1);
     else if (e.code === 'KeyF' && !e.repeat) fullscreen(!viewer.open);
     else if (e.code === 'KeyC' && !e.repeat && geometry) mode(true, !split);
     else return;
@@ -14093,6 +16089,8 @@ function renderInspection(report, geometry, createWorker) {
       }
       ctx.restore();
     }
+    const visibility = get('Occlusion');
+    let warning = '';
     if (site) {
       // The selected CAD coordinate is distinct from the area samples and their rank.
       const offset = (axis) => axis.reduce((sum, n, i) => sum + n * (site.xyz[i] - center[i]), 0) * k;
@@ -14148,6 +16146,14 @@ function renderInspection(report, geometry, createWorker) {
             marker.depth >
             2 / painted.view.k;
         const otherSide = paintedFace && split && sideAt(marker.x) !== groups.indexOf(group);
+        const noPixel =
+          paintedFace &&
+          !Number.isFinite(
+            (split && group === groups[1] ? painted.other : painted).depth[pixelIndex(marker.x, marker.y)]
+          );
+        if (otherSide) warning = 'Метка на другой стороне разделителя';
+        else if (occluded) warning = 'Точка скрыта за поверхностью. Измените ракурс или включите «Точки».';
+        else if (noPixel) warning = 'Точка не видна. Приблизьте участок или включите «Точки».';
         const label =
           '№' +
           (index + 1) +
@@ -14159,7 +16165,9 @@ function renderInspection(report, geometry, createWorker) {
               : ' · точка работы'
             : occluded
               ? ' · за гранью'
-              : '');
+              : noPixel
+                ? ' · не видна'
+                : '');
         const size = Math.min(width - 12, Math.ceil(ctx.measureText(label).width) + 18);
         const left = Math.max(6, Math.min(width - size - 6, marker.x - size / 2));
         const top = marker.y < 44 ? marker.y + 15 : marker.y - 39;
@@ -14170,6 +16178,8 @@ function renderInspection(report, geometry, createWorker) {
         ctx.fillText(label, left + size / 2, top + 16, size - 14);
       }
     }
+    if (visibility.textContent !== warning) visibility.textContent = warning;
+    visibility.hidden = !warning;
     get('Zoom').textContent = Math.round(scale * 100) + '%';
     get('Minus').disabled = scale <= 0.25;
     get('Plus').disabled = scale >= 12;
@@ -14204,12 +16214,17 @@ function renderInspection(report, geometry, createWorker) {
     const text = format(value);
     return value > limit && text === format(limit) ? '> ' + precise.format(limit) : text;
   }
-  function select(index, focus = false, label = true, centre = false) {
+  function select(index, focus = false, label = true, centre = false, keepArea = false) {
     site = null;
     if (probe) clearProbe();
     get('Site').hidden = true;
     showLabel = label;
     rank = Math.min(visible - 1, Math.max(0, index));
+    if (!keepArea && beforeArea && (rank !== stops[areaAt].rank || group !== groups[stops[areaAt].source])) {
+      beforeArea = null;
+      areaAt = -1;
+      refreshAreas();
+    }
     const id = group.order[rank],
       point = group.rows[id];
     get('Order').textContent = number.format(rank + 1) + ' / ' + number.format(visible);
@@ -14239,11 +16254,11 @@ function renderInspection(report, geometry, createWorker) {
     }
     requestDraw();
   }
-  function filter() {
+  function filter(keepArea = false) {
     visible = get('Excess').checked ? group.excess : group.rows.length;
-    select(0, true, false);
+    select(0, true, false, false, keepArea);
   }
-  function switchTo(i) {
+  function switchTo(i, keepArea = false) {
     group = groups[i];
     get('Forward').setAttribute('aria-pressed', String(i === 0));
     get('Reverse').setAttribute('aria-pressed', String(i === 1));
@@ -14281,7 +16296,7 @@ function renderInspection(report, geometry, createWorker) {
         return row;
       })
     );
-    filter();
+    filter(keepArea);
   }
   on(get('Bands'), 'click', (e) => {
     const button = e.target.closest('button[data-band]');
@@ -14422,7 +16437,7 @@ function renderInspection(report, geometry, createWorker) {
   for (const b of buttons) on(b, 'click', () => setView(b.dataset.insView));
   on(get('Forward'), 'click', () => switchTo(0));
   on(get('Reverse'), 'click', () => switchTo(1));
-  on(get('Excess'), 'change', filter);
+  on(get('Excess'), 'change', () => filter());
   on(get('Max'), 'click', () => {
     select(0, true);
     canvas.scrollIntoView({ block: 'nearest' });
@@ -14433,6 +16448,9 @@ function renderInspection(report, geometry, createWorker) {
   on(get('Minus'), 'click', () => adjustZoom(0.8));
   on(get('Reset'), 'click', () => {
     site = null;
+    beforeArea = null;
+    areaAt = -1;
+    refreshAreas();
     clearProbe();
     get('Site').hidden = true;
     divide(50);
@@ -14441,6 +16459,9 @@ function renderInspection(report, geometry, createWorker) {
   on(get('ClearSite'), 'click', () => select(rank, true));
   on(window, 'reverse-lab-focus', ({ detail }) => {
     if (!detail?.center?.every(Number.isFinite) || !detail.normal?.every(Number.isFinite)) return;
+    beforeArea = null;
+    areaAt = -1;
+    refreshAreas();
     if (geometry) mode(true);
     get('Excess').checked = false;
     switchTo(0);
@@ -14476,6 +16497,9 @@ function renderInspection(report, geometry, createWorker) {
       if (!button) return;
       site = data.control_sites.rows[Number(button.dataset.site) - 1];
       if (!site) return;
+      beforeArea = null;
+      areaAt = -1;
+      refreshAreas();
       clearProbe();
       get('Site').hidden = false;
       get('SiteValue').textContent =
@@ -14699,35 +16723,42 @@ function mountContest(result, onOpen, isCurrent = () => true) {
   root.innerHTML = `
     <header>
       <h3>Конкурсная ведомость</h3><b id="juryStage"></b>
-      <div id="juryStats" role="status"></div>
+      <div class="jury-progress"><span id="juryStats" role="status"></span><progress id="juryProgress" aria-label="Принято решений"></progress></div>
     </header>
-    <progress id="juryProgress" aria-label="Принято решений"></progress>
     <div class="jury-tools">
-      <label>Конкурс и модуль<input id="juryTitle" maxlength="120" placeholder="Для ведомости"></label>
-      <label>Эксперт<input id="juryExpert" maxlength="80" placeholder="Код эксперта"></label>
-      <label>Показать<select id="juryFilter">
+      <label>Фильтр<select id="juryFilter">
         <option value="all">Все работы</option>
         <option value="pending">На проверке</option>
         <option value="accept">В зачёте</option>
         <option value="exclude">Вне зачёта</option>
         <option value="review">Есть замечания</option>
         <option value="blocked">Зачёт недоступен</option>
+        <option value="clear">Без замечаний</option>
+        <option value="priority" title="Ожидают решения и имеют замечания или блокировки">Приоритетные</option>
       </select></label>
-      <label>Код работы<input type="search" id="juryFind" placeholder="A001" maxlength="10" autocomplete="off"></label>
+      <label>Код работы<input type="search" id="juryFind" title="Введите код. Если найдена одна работа, Enter откроет её анализ." placeholder="A001" maxlength="10" autocomplete="off"></label>
       <button type="button" class="ghost" id="juryUndo" disabled>Отменить</button>
-      <button type="button" class="button" id="juryNext" title="Следующая работа без решения">Следующая ↓</button>
+      <button type="button" class="ghost" id="juryNext" title="Следующая работа без решения">Следующая ↓</button>
+      <button type="button" class="button" id="juryOpenNext"></button>
     </div>
-    <div class="jury-meta"><span id="juryFound"></span><span>Нажмите на код, чтобы открыть работу.</span></div>
+    <div id="juryCuts" role="group" aria-label="Быстрые фильтры ведомости"></div>
+    <div class="jury-meta"><span id="juryFound" role="status"></span><span class="jury-hint">Нажмите на код для просмотра работы</span></div>
     <p id="juryDraft" role="status" hidden></p>
     <div class="jury-columns" aria-hidden="true"><span>Место</span><span>Работа</span><span>Баллы</span><span>Проверка</span><span>Комментарий</span><span>Решение</span></div>
     <div id="juryList" role="region" aria-label="Работы и решения" tabindex="0"></div>
+    <div class="jury-save">
+    <div class="jury-fields">
+      <label>Конкурс и модуль<input id="juryTitle" maxlength="120" placeholder="Для ведомости"></label>
+      <label>Эксперт<input id="juryExpert" maxlength="80" placeholder="Код эксперта"></label>
+    </div>
     <div class="batch-controls">
       <button class="button" type="button" id="juryJson"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>Сохранить решения</button>
       <label class="ghost jury-import"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>Вернуть из JSON<input type="file" id="juryImport" accept=".json" /></label>
       <button type="button" id="juryCsv" class="ghost">Ведомость CSV</button>
       <button class="ghost" type="button" id="juryPrint"><svg class="icon" aria-hidden="true"><use href="#i-print"></use></svg>Печать / PDF</button>
-      <span id="juryState" role="status"></span>
     </div>
+    </div>
+    <span id="juryState" role="status"></span>
     <p id="juryHint" role="status"></p>
     <details class="jury-help"><summary>Зачёт, места и восстановление решений</summary>
       <p>Если есть замечания, укажите обоснование перед зачётом. Зачёт недоступен при блокирующих ошибках. Для исключения работы без таких ошибок укажите причину. При равных баллах работы делят место, например 1, 1, 3.</p>
@@ -14737,6 +16768,51 @@ function mountContest(result, onOpen, isCurrent = () => true) {
     filter = byId('Filter'),
     find = byId('Find');
   const filterLabels = Array.from(filter.options, (option) => option.textContent);
+  // Shortcuts and the native select operate on the very same filter. All
+  // counters refer to the current code search, except for the reset button.
+  const cuts = new Map();
+  for (const [value, label] of [
+    ['all', 'Все'],
+    ['pending', 'На проверке'],
+    ['accept', 'В зачёте'],
+    ['exclude', 'Вне зачёта'],
+    ['review', 'Замечания'],
+    ['clear', 'Без замечаний'],
+    ['blocked', 'Блокировки'],
+  ]) {
+    const button = elem('button');
+    button.type = 'button';
+    button.dataset.cut = value;
+    button.setAttribute('aria-controls', 'juryList');
+    button.append(elem('span', label), elem('b'));
+    button.onclick = () => {
+      if (value === 'all') return showAll();
+      filter.value = filter.value === value ? 'all' : value;
+      lastCode = null;
+      render();
+    };
+    byId('Cuts').append(button);
+    cuts.set(value, button);
+  }
+  function updateCuts(data, search) {
+    for (const [key, button] of cuts) {
+      const reset = key === 'all';
+      const count = reset
+        ? data.processed
+        : data.rows.filter((r) => matches(r, key) && r.id.includes(search)).length;
+      const active = filter.value === key && (!reset || !search);
+      button.setAttribute('aria-pressed', String(active));
+      button.lastElementChild.textContent = String(count);
+      if (reset) button.firstElementChild.textContent = active ? 'Все' : 'Сбросить';
+      button.title = reset
+        ? 'Все работы · сбросить фильтр и поиск'
+        : active
+          ? 'Снять фильтр'
+          : button.firstElementChild.textContent + ' · ' + count;
+      button.hidden = key === 'blocked' && !active && !data.rows.some((r) => r.blocks.length);
+      button.disabled = !count && !active && !reset;
+    }
+  }
   function sheet() {
     return {
       ...rankContest(result, decisions),
@@ -14835,7 +16911,7 @@ function mountContest(result, onOpen, isCurrent = () => true) {
     const status = !valid
       ? 'Задание изменилось. Восстановите задание этой серии.'
       : message ||
-        (draft ? 'Черновик · не записан' : dirty ? 'Сохраните решения в JSON со страницы серии' : '');
+        (draft ? 'Черновик · не записан' : dirty ? 'Сохраните решения в JSON до закрытия страницы' : '');
     if (field('Feedback').textContent !== status) field('Feedback').textContent = status;
     field('Feedback').dataset.tone = !valid || draft ? 'warn' : 'ok';
   }
@@ -15019,6 +17095,8 @@ function mountContest(result, onOpen, isCurrent = () => true) {
   }
   byId('Title').oninput = byId('Expert').oninput = () => trackChanges();
   function matches(r, value) {
+    if (value === 'clear') return !r.blocks.length && !r.review.length;
+    if (value === 'priority') return r.decision === 'pending' && !!(r.blocks.length || r.review.length);
     if (value === 'blocked') return !!r.blocks.length;
     if (value === 'review') return !!r.review.length;
     return value === 'all' || value === r.decision;
@@ -15044,16 +17122,24 @@ function mountContest(result, onOpen, isCurrent = () => true) {
     lastCode = null;
     render();
   }
-  function pendingAfter(items, code) {
+  function pendingAfter(items, code, inspect = false) {
     const start = items.findIndex((item) => item.id === 'jury-' + code) + 1;
     return [...items.slice(start), ...items.slice(0, start)].find(
-      (item) => item.dataset.decision === 'pending'
+      (item) => item.dataset.decision === 'pending' && (!inspect || !item.querySelector('button').disabled)
     );
   }
   function updateNext() {
     const next = pendingAfter(Array.from(list.children), lastCode);
+    const open = byId('OpenNext'),
+      inspect = pendingAfter(Array.from(list.children), lastCode, true);
+    open.disabled = !inspect;
+    open.textContent = inspect ? 'Открыть ' + inspect.dataset.code + ' →' : 'Нет для просмотра';
+    open.title = inspect
+      ? 'Открыть анализ следующей доступной работы без решения в этом списке'
+      : 'Доступных для просмотра работ без решения в этом списке нет';
+    open.onclick = () => inspect?.querySelector('button').click();
     byId('Next').disabled = !next;
-    byId('Next').textContent = next ? 'Далее · ' + next.dataset.code + ' ↓' : 'Нет в очереди';
+    byId('Next').textContent = next ? 'К строке ' + next.dataset.code + ' ↓' : 'Нет в очереди';
     byId('Next').title = next
       ? 'К следующей работе без решения в этом списке'
       : 'В этом списке нет работ без решения';
@@ -15071,6 +17157,7 @@ function mountContest(result, onOpen, isCurrent = () => true) {
   function undoLabel() {
     const undo = byId('Undo'),
       last = history.at(-1);
+    undo.dataset.work = last?.id || '';
     undo.disabled = !last || drafts.has(last.id);
     undo.textContent = last ? 'Отмена · ' + last.id : 'Отменить';
     undo.title = last
@@ -15101,12 +17188,7 @@ function mountContest(result, onOpen, isCurrent = () => true) {
         : 'Серия не завершена';
     byId('Stage').dataset.final = String(data.final);
     const done = data.approved + data.excluded;
-    byId('Stats').replaceChildren(
-      elem('span', 'Решений ' + done + ' из ' + data.total),
-      elem('span', 'На проверке ' + data.pending),
-      elem('span', 'В зачёте ' + data.approved),
-      elem('span', 'Вне зачёта ' + data.excluded)
-    );
+    byId('Stats').textContent = 'Решений ' + done + ' из ' + data.total;
     byId('Progress').max = data.total;
     byId('Progress').value = done;
     Array.from(filter.options).forEach((option, i) => {
@@ -15123,8 +17205,14 @@ function mountContest(result, onOpen, isCurrent = () => true) {
     list.replaceChildren();
     byId('Hint').textContent = '';
     const search = lookup();
+    updateCuts(data, search);
     const visible = data.rows.filter((r) => matches(r, filter.value) && r.id.includes(search));
-    byId('Found').textContent = 'Показано ' + visible.length + ' из ' + data.processed;
+    byId('Found').textContent =
+      'Показано ' +
+      visible.length +
+      ' из ' +
+      data.processed +
+      (filter.value === 'priority' ? ' · Ожидают решения с замечаниями или блокировками' : '');
     for (const r of visible) {
       const item = elem('article');
       item.dataset.decision = r.decision;
@@ -15140,7 +17228,12 @@ function mountContest(result, onOpen, isCurrent = () => true) {
       code.title = code.disabled ? 'Просмотр недоступен' : 'Открыть работу ' + r.id;
       code.setAttribute('aria-label', code.disabled ? r.id + ' · ' + code.title : code.title);
       code.onclick = () => onOpen(r);
-      const points = elem('b', String(contestValue(r)) + ' / 100');
+      const points = elem('b', String(contestValue(r)).replaceAll('.', ','));
+      points.append(elem('small', ' / 100'));
+      if (Number.isFinite(r.score))
+        points.style.setProperty('--points', Math.min(100, Math.max(0, r.score)) + '%');
+      else points.className = 'interval';
+
       const reason = elem('span');
       reason.id = 'jury-reason-' + r.id;
       if (r.blocks.length) reason.append(elem('b', 'Зачёт недоступен. '));
@@ -15240,9 +17333,11 @@ function mountContest(result, onOpen, isCurrent = () => true) {
     render();
   };
   find.onkeydown = (e) => {
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' && !e.isComposing && !e.repeat) {
       e.preventDefault();
-      list.querySelector('article button:not(:disabled)')?.focus();
+      const code = list.querySelector('article button:not(:disabled)');
+      if (lookup() && list.querySelectorAll('article').length === 1) code?.click();
+      else code?.focus();
     }
   };
   function save(csv) {
@@ -16211,6 +18306,13 @@ function renderMeasurements(data) {
     back.onclick = null;
   }
   clearBack();
+  delete panel.dataset.mappable;
+  const strip = document.getElementById('issueSteps');
+  if (strip) {
+    strip.replaceChildren();
+    strip.hidden = true;
+    strip.parentElement.classList.remove('dimension-mode');
+  }
   panel.replaceChildren();
   panel.hidden = !data?.rows?.length;
   if (panel.hidden) return;
@@ -16481,6 +18583,7 @@ function renderMeasurements(data) {
     undo = null;
     undoTol.hidden = true;
     restart();
+    refreshWalk();
     panel.dispatchEvent(new CustomEvent('reverse-lab-tolerance'));
     if (row && visible().includes(row)) goTo(row, true);
     else document.getElementById('meSettings').focus();
@@ -16522,6 +18625,7 @@ function renderMeasurements(data) {
     if (row && filter !== 'all' && filter !== row.status) filter = 'all';
     if (row) page = Math.floor(visible().indexOf(row) / size);
     show();
+    refreshWalk();
     panel.dispatchEvent(new CustomEvent('reverse-lab-tolerance'));
     if (row) focusRow(row, true);
   }
@@ -16777,6 +18881,107 @@ function renderMeasurements(data) {
     if (featured.length < rows.length || featured.length > 12)
       print.append(ce('p', '', 'Полный список измерений доступен в CSV и JSON.'));
   }
+  // The walk only includes individual features with a known axis and
+  // position. For a missing match we show the location on the reference.
+  function featureOf(row) {
+    const v = row.evidence.reference ?? row.evidence.source;
+    return v?.center?.every(Number.isFinite) &&
+      v.normal?.every(Number.isFinite) &&
+      Number.isFinite(v.radius ?? v.area)
+      ? v
+      : null;
+  }
+  function issues() {
+    return rows
+      .filter((r) => marked(r) && featureOf(r))
+      .sort((a, b) => priority[a.status] - priority[b.status] || a.id - b.id);
+  }
+  function refreshWalk() {
+    delete panel.dataset.mappable;
+    if (!strip) return;
+    const total = compare ? issues().length : 0;
+    if (total) panel.dataset.mappable = String(total);
+    if (!strip.hidden) {
+      document.getElementById('insClearSite').click();
+      strip.hidden = true;
+    }
+  }
+  // The panel is replaced between reports. Its own launch button is rebuilt
+  // on each render to avoid retaining listeners from previous calculations.
+  const walk = button('Открыть первое замечание на карте', () => inspectRow(issues()[0]));
+  walk.id = 'meWalkFirst';
+  walk.hidden = true;
+  panel.append(walk);
+  refreshWalk();
+  function inspectRow(row) {
+    if (!row) return;
+    const feature = featureOf(row);
+    if (!feature) return;
+    const detail = {
+      center: [...feature.center],
+      normal: [...feature.normal],
+      radius: feature.radius ?? Math.sqrt(feature.area / Math.PI),
+      label: row.label,
+    };
+    function reveal() {
+      if (document.getElementById('insViewer')?.open) document.getElementById('insExpand').click();
+      clearBack();
+      if (!visible().includes(row)) clearFilters();
+      goTo(row, true);
+    }
+    if (back) {
+      back.textContent = '← Размер №' + row.id;
+      back.title = 'Вернуться к измерению «' + row.label + '»';
+      back.setAttribute('aria-controls', 'measurementsPanel');
+      back.hidden = false;
+      back.onclick = reveal;
+      back.parentElement.scrollLeft = 0;
+    }
+    const items = issues();
+    const i = items.indexOf(row);
+    if (strip) {
+      strip.parentElement.classList.toggle('dimension-mode', i >= 0);
+      strip.replaceChildren();
+      strip.hidden = i < 0;
+      if (i >= 0) {
+        const info = ce('div', 'walk-details');
+        const status = ce('span', 'walk-status', statusText[row.status]);
+        status.dataset.state = row.status;
+        const show = button('№' + row.id + ' · ' + row.label, reveal, 'walk-row');
+        show.title = 'Перейти к строке и допуску';
+        const summary = ce('div', 'walk-values');
+        if (row.delta != null) {
+          summary.append(
+            ce('span', '', 'Эталон ' + fmt(row.nominal)),
+            ce('span', '', 'Работа ' + fmt(row.actual)),
+            ce('b', '', 'Δ ' + (row.delta > 1e-10 ? '+' : '') + fmt(row.delta)),
+            ce('span', '', 'Допуск ±' + fmt(row.tolerance) + ' мм')
+          );
+        } else summary.append(ce('span', '', row.reason || 'Необходимо проверить элемент вручную.'));
+        info.append(status, show, summary);
+        const buttons = ce('div', 'walk-buttons');
+        const step = (direction) => inspectRow(items[(i + direction + items.length) % items.length]);
+        for (const [delta, text, hint] of [
+          [-1, '‹', 'Предыдущее замечание на карте'],
+          [1, '›', 'Следующее замечание на карте'],
+        ]) {
+          const arrow = button(text, () => step(delta));
+          arrow.disabled = items.length < 2;
+          arrow.setAttribute('aria-label', hint);
+          arrow.title = hint;
+          arrow.id = delta < 0 ? 'issuePrev' : 'issueNext';
+          buttons.append(arrow);
+          if (delta < 0) {
+            const pos = ce('span', '', i + 1 + ' / ' + items.length);
+            pos.title = 'Замечания с известным положением на карте';
+            buttons.append(pos);
+          }
+        }
+        strip.append(info, buttons);
+      }
+    }
+    window.dispatchEvent(new CustomEvent('reverse-lab-focus', { detail }));
+  }
   function detail(row) {
     const box = ce('div', 'me-proof'),
       content = ce('div', 'me-numbers'),
@@ -16880,26 +19085,7 @@ function renderMeasurements(data) {
       box.append(loc);
       const feature = e.reference ?? e.source;
       if (compare && feature?.center?.every(Number.isFinite) && feature.normal?.every(Number.isFinite)) {
-        const focus = button('Показать на карте', () => {
-          const detail = {
-            center: [...feature.center],
-            normal: [...feature.normal],
-            radius: feature.radius ?? Math.sqrt(feature.area / Math.PI),
-            label: row.label,
-          };
-          if (back) {
-            back.textContent = '← Размер №' + row.id;
-            back.title = 'Вернуться к измерению «' + row.label + '»';
-            back.setAttribute('aria-controls', 'meEvidence');
-            back.hidden = false;
-            back.onclick = () => {
-              clearBack();
-              focusRow(row, true);
-            };
-            back.parentElement.scrollLeft = 0;
-          }
-          window.dispatchEvent(new CustomEvent('reverse-lab-focus', { detail }));
-        });
+        const focus = button('Показать на карте', () => inspectRow(row));
         focus.id = 'meFocus';
         focus.setAttribute('aria-controls', 'inspection');
         loc.append(focus);
@@ -17676,8 +19862,11 @@ function mountDesk({ selected, getReport, changeInput, closeNavigation }) {
     node.focus({ preventScroll: true });
     node.scrollIntoView({ block: center ? 'center' : 'start', behavior: 'instant' });
   }
-  function show(view) {
+  const positions = new Map();
+  function show(view, restore = false) {
     if (view === 'results' && !getReport()) return;
+    const from = main.dataset.view;
+    if (from !== view) positions.set(from, window.scrollY);
     if (waiting) follow = false;
     main.classList.remove('loading-series');
     if (view === 'criteria') $('criteriaCard').open = true;
@@ -17686,7 +19875,8 @@ function mountDesk({ selected, getReport, changeInput, closeNavigation }) {
     menuState();
     main.dataset.view = view;
     sync();
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    const top = restore && from !== view ? positions.get(view) || 0 : 0;
+    window.scrollTo({ top, behavior: 'instant' });
     if (document.activeElement?.closest('#navigation,#mobileNav,.main')) main.focus({ preventScroll: true });
   }
   function sync() {
@@ -17727,7 +19917,7 @@ function mountDesk({ selected, getReport, changeInput, closeNavigation }) {
   for (const node of all('[data-step]'))
     node.addEventListener('click', (e) => {
       e.preventDefault();
-      show(node.dataset.step);
+      show(node.dataset.step, true);
     });
   for (const node of all('[data-go]'))
     node.onclick = () => document.querySelector('[data-desk="' + node.dataset.go + '"]').click();
@@ -18017,6 +20207,7 @@ function mountDesk({ selected, getReport, changeInput, closeNavigation }) {
         navBox.querySelector('[href="#' + id + '"]').click();
       };
       watch.append(btn);
+      return btn;
     }
     document.querySelector('.back-to-list').hidden = $('returnBatch').hidden;
     if (!$('demoWarning').hidden) {
@@ -18057,12 +20248,20 @@ function mountDesk({ selected, getReport, changeInput, closeNavigation }) {
         ['outside', 'Размеры вне допуска'],
         ['review', 'Требуют проверки'],
       ]) {
-        if (data.counts[key])
-          action(label + ' · ' + data.counts[key], 'measurementsPanel', true, () => {
+        if (data.counts[key]) {
+          const warning = action(label + ' · ' + data.counts[key], 'measurementsPanel', true, () => {
             $('meKind').value = '';
             if ($('meFind')) $('meFind').value = '';
             document.querySelector('[data-me-filter="' + key + '"]').click();
           });
+          warning.dataset.issue = key;
+          warning.title = 'Открыть список · ' + label;
+          warning.replaceChildren(
+            make('span', 'wide-label', label),
+            make('span', 'short-label', key === 'outside' ? 'Вне допуска' : 'Проверить'),
+            make('b', '', String(data.counts[key]))
+          );
+        }
       }
       if (data.modified_after_analysis) action('Допуски изменены', 'measurementsPanel', true);
     }
@@ -18085,7 +20284,45 @@ function mountDesk({ selected, getReport, changeInput, closeNavigation }) {
       };
       watch.append(poses);
     }
+    if (
+      !$('inspection').hidden &&
+      !$('measurementsPanel').hidden &&
+      $('measurementsPanel').dataset.mappable
+    ) {
+      const total = $('measurementsPanel').dataset.mappable;
+      const button = make('button', 'map-issues', '');
+      button.append(
+        make('span', 'wide-label', 'Показать на карте'),
+        make('span', 'short-label', 'На карте'),
+        make('b', '', total)
+      );
+      button.setAttribute(
+        'aria-label',
+        'Показать замечания на карте · ' + total + ' из ' + (data.counts.outside + data.counts.review)
+      );
+      button.id = 'walkIssues';
+      button.type = 'button';
+      button.title =
+        'Можно показать на карте ' +
+        total +
+        ' из ' +
+        (data.counts.outside + data.counts.review) +
+        ' замечаний. Для остальных откройте список размеров.';
+      button.setAttribute('aria-controls', 'inspection');
+      button.onclick = () => $('meWalkFirst')?.click();
+      watch.append(button);
+    }
     watch.hidden = !watch.children.length;
+    watch.classList.toggle(
+      'dim-only',
+      !!watch.children.length &&
+        Array.from(watch.children).every((b) => b.dataset.issue || b.id === 'walkIssues')
+    );
+    $('snapshot').classList.toggle(
+      'paired',
+      !$('inspection').hidden && !$('insight').hidden && $('insight').children.length === 2
+    );
+    $('snapshot').classList.toggle('few', watch.children.length > 0 && watch.children.length <= 3);
     requestAnimationFrame(markSection);
   }
   $('measurementsPanel').addEventListener('reverse-lab-tolerance', () => {
@@ -18112,6 +20349,7 @@ function mountDesk({ selected, getReport, changeInput, closeNavigation }) {
     recover.hidden = true;
   };
   function beforeReset() {
+    positions.delete('results');
     if (dirty && getReport()) {
       previous = getReport();
       recover.hidden = false;
@@ -18329,6 +20567,7 @@ function mountDesk({ selected, getReport, changeInput, closeNavigation }) {
     preflight,
     opening,
     guardInspection,
+    hasEdits: () => dirty,
     beforeReset,
     summary,
     saved,
@@ -18812,6 +21051,586 @@ function mountPrintUX({ getReport }) {
     document.body.classList.remove('printing-individual');
     sheet.replaceChildren();
   });
+}
+
+// The worksheet owns drafts, history, exports and validation. These shortcuts
+// dispatch the same user actions without a second copy of the decision map.
+function mountVerdictTools({ getReport = () => null } = {}) {
+  const $ = (id) => document.getElementById(id);
+  const card = $('quickJury');
+  if (!card || $('verdictFacts')) return;
+
+  const create = (tag, text, id) => {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (id) node.id = id;
+    if (tag === 'button') node.type = 'button';
+    return node;
+  };
+  const button = (id, text) => create('button', text, id);
+  const facts = create('dialog', '', 'verdictFacts');
+  facts.setAttribute('aria-labelledby', 'verdictHeading');
+  const heading = create('h2', '', 'verdictHeading');
+  const close = button('verdictClose', '×');
+  close.setAttribute('aria-label', 'Закрыть список');
+  close.onclick = () => facts.close();
+  const header = create('header');
+  header.append(heading, close);
+  const items = create('div', '', 'verdictItems');
+  facts.append(
+    header,
+    create('p', 'Выберите факт для комментария и дополните его обоснованием. Решение и баллы не изменятся.'),
+    items
+  );
+  document.body.append(facts);
+  const fmt = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 6, useGrouping: false });
+  const mm = (n) => (Number.isFinite(n) ? fmt.format(n) : '—');
+  const code = () => $('quickCode')?.textContent;
+  function activeReport() {
+    const report = getReport();
+    return report?.expert_review?.work_code === code() ? report : null;
+  }
+  function evidence(report) {
+    const lines = [];
+    const edited = report?.measurements?.modified_after_analysis;
+    for (const row of report?.measurements?.rows || []) {
+      if (!['outside', 'review'].includes(row.status)) continue;
+      const label = '№' + row.id + ' · ' + row.label;
+      const change = Number.isFinite(row.delta)
+        ? ' · Δ ' + (row.delta > 0 ? '+' : '') + mm(row.delta) + ' мм'
+        : '';
+      const tolerance = Number.isFinite(row.tolerance)
+        ? ' · ' + (edited ? 'текущий допуск ' : 'допуск ') + '±' + mm(row.tolerance) + ' мм'
+        : '';
+      const result = row.status === 'outside' ? 'Вне допуска' : 'Требует проверки';
+      lines.push({
+        tag: result,
+        text: label + ' · ' + mm(row.nominal) + ' → ' + mm(row.actual) + ' мм' + change + tolerance,
+      });
+    }
+    for (const point of report?.surface_probes || []) {
+      const direction = point.direction === 'source_to_reference' ? 'работа → CAD' : 'CAD → работа';
+      lines.push({
+        tag: 'Карта · видимый пиксель',
+        text:
+          'Замер №' +
+          point.id +
+          ' · ' +
+          direction +
+          ' · XYZ ' +
+          point.xyz_mm.map(mm).join(' / ') +
+          ' мм · Δ ' +
+          mm(point.distance_mm) +
+          ' мм · порог ' +
+          mm(point.threshold_mm) +
+          ' мм',
+      });
+    }
+    if ($('quickFlag').dataset.flag !== 'clear') {
+      for (const note of $('quickFlag').textContent.split(' · ')) {
+        if (note.trim()) lines.push({ tag: 'Ведомость', text: 'Замечание «' + note.trim() + '»' });
+      }
+    }
+    return lines;
+  }
+  function chooseFact() {
+    const report = activeReport(),
+      id = code(),
+      note = $('quickNote');
+    const before = note.value;
+    const pos = before.trimEnd();
+    heading.textContent = 'В комментарий · ' + id;
+    items.replaceChildren();
+    for (const { text, tag } of evidence(report)) {
+      const option = create('button');
+      const value = pos + (pos ? ' · ' : '') + text;
+      const blocked = before.includes(text)
+        ? 'Уже добавлено'
+        : value.length > note.maxLength
+          ? 'Не поместится · сократите комментарий'
+          : '';
+      option.disabled = !!blocked;
+      option.append(create('b', tag), create('span', text));
+      if (blocked) option.append(create('em', blocked));
+      option.onclick = () => {
+        facts.close();
+        if (
+          card.hidden ||
+          code() !== id ||
+          note !== $('quickNote') ||
+          note.disabled ||
+          activeReport() !== report ||
+          note.value !== before ||
+          option.disabled
+        )
+          return;
+        note.value = value;
+        note.dispatchEvent(new Event('input', { bubbles: true }));
+        note.focus();
+        note.setSelectionRange(value.length, value.length);
+      };
+      items.append(option);
+    }
+    if (items.childElementCount) facts.showModal();
+  }
+  function isClean() {
+    const rpt = getReport();
+    if (!rpt || rpt?.expert_review?.work_code !== code()) return false;
+    return (
+      !card.hidden &&
+      $('quickFlag').dataset.flag === 'clear' &&
+      $('quickState').dataset.choice === 'pending' &&
+      $('quickChoice').value === 'pending' &&
+      !$('quickChoice').disabled &&
+      !$('quickChoice').querySelector('[value=accept]').disabled &&
+      $('quickDiscard').hidden &&
+      !$('quickNote').value &&
+      $('quickSave').disabled &&
+      !$('quickNext').disabled &&
+      !rpt.measurements?.modified_after_analysis &&
+      !rpt.measurements?.counts?.outside &&
+      !rpt.measurements?.counts?.review &&
+      !rpt.surface_probes?.some((p) => !p.within_threshold) &&
+      !['repeat', 'discuss'].includes(rpt.expert_review?.decision) &&
+      rpt.criteria_report?.score === 100
+    );
+  }
+  let processing = false;
+  // Require a deliberate press on an unedited 100-point work. This merely
+  // selects accept and invokes the guarded save-and-next path in contest.mjs.
+  function accept(event) {
+    if (processing || event.detail > 1 || !isClean()) return;
+    processing = true;
+    const id = code(),
+      select = $('quickChoice');
+    try {
+      select.value = 'accept';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      if (code() === id && !card.hidden && !$('quickSave').disabled && select.value === 'accept')
+        $('quickNext').click();
+    } finally {
+      processing = false;
+    }
+  }
+  const lastId = () => $('juryUndo')?.dataset.work || $('juryUndo')?.textContent.match(/A\d{3,}/)?.[0];
+  function undo() {
+    if (
+      !$('juryUndo') ||
+      $('juryUndo').disabled ||
+      $('verdictUndo').dataset.work !== lastId() ||
+      lastId() === code() ||
+      $('quickChoice').disabled
+    )
+      return;
+    $('juryUndo').click();
+    $('quickChoice').focus({ preventScroll: true });
+  }
+  function install() {
+    const backup = button('verdictExport', '');
+    backup.innerHTML =
+      '<svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>Решения</span>';
+    backup.title = 'Скачать JSON ведомости без черновиков';
+    backup.setAttribute('aria-label', backup.title);
+    const signal = create('span', '', 'verdictMessage');
+    signal.setAttribute('role', 'status');
+    backup.onclick = () => {
+      if ($('juryJson').disabled) return;
+      $('juryJson').click();
+      signal.textContent =
+        $('juryHint').textContent ||
+        (!$('juryDraft').hidden ? 'JSON выгружен без черновиков' : 'JSON ведомости выгружен');
+    };
+    $('quickCount').after(backup);
+    const chooser = button('verdictInsert', '+ В комментарий');
+    chooser.title = 'Вставить данные измерения или замечание в комментарий жюри';
+    chooser.setAttribute('aria-haspopup', 'dialog');
+    chooser.onclick = chooseFact;
+    const flag = $('quickFlag'),
+      line = create('div', '', 'verdictContext');
+    flag.before(line);
+    line.append(flag, chooser);
+    const fast = button('verdictAccept', 'В зачёт и далее');
+    fast.className = 'button';
+    fast.onclick = accept;
+    $('quickSave').after(fast);
+    const back = button('verdictUndo', '');
+    back.onclick = undo;
+    $('quickUndo').after(back, signal);
+    for (const id of [
+      'quickChoice',
+      'quickNote',
+      'quickSave',
+      'quickNext',
+      'quickUndo',
+      'quickDiscard',
+      'verdictUndo',
+      'verdictAccept',
+    ]) {
+      const n = $(id);
+      n.addEventListener(n.tagName === 'BUTTON' ? 'click' : 'input', () => {
+        signal.textContent = '';
+      });
+    }
+  }
+  function sync() {
+    if (card.hidden || !$('quickCode')) {
+      if (facts.open) facts.close();
+      return;
+    }
+    if (!$('verdictAccept')) install();
+    const fast = $('verdictAccept'),
+      back = $('verdictUndo'),
+      insert = $('verdictInsert');
+    const active = code(),
+      last = lastId(),
+      rpt = activeReport();
+    const clean = isClean();
+    fast.hidden = !clean;
+    $('quickSave').hidden = clean;
+    card.classList.toggle('verdict-clean', clean);
+    if (clean) {
+      fast.title = 'Записать зачёт по ' + active + ' и перейти дальше';
+      fast.setAttribute('aria-label', fast.title);
+    }
+    insert.hidden =
+      $('quickFlag').dataset.flag === 'clear' &&
+      !rpt?.surface_probes?.length &&
+      !rpt?.measurements?.counts?.outside &&
+      !rpt?.measurements?.counts?.review;
+    insert.disabled = $('quickChoice').disabled;
+    back.hidden = !last || last === active || $('juryUndo').disabled || $('quickChoice').disabled;
+    if (!back.hidden) {
+      back.textContent = 'Отменить запись · ' + last;
+      back.dataset.work = last;
+      back.title = $('juryUndo').title;
+    }
+    const message = $('verdictMessage');
+    if (message.dataset.code !== active) message.textContent = '';
+    message.dataset.code = active;
+    $('verdictExport').disabled = $('juryJson').disabled;
+  }
+  // The card is recreated for each series. Observe only fields managed by
+  // contest.mjs so that updating our own labels never triggers another render.
+  const obs = new MutationObserver((changes) => {
+    if (
+      changes.some(
+        ({ target }) =>
+          target === card || /^(quick(Code|State|Flag|Choice|Discard|Next)|jury(Undo|State))$/.test(target.id)
+      )
+    )
+      sync();
+  });
+  const options = {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['disabled', 'hidden', 'data-choice', 'data-flag', 'data-work', 'data-dirty'],
+  };
+  obs.observe(card, options);
+  obs.observe($('contest'), options);
+  $('reviewPanel')?.addEventListener('input', sync);
+  $('measurementsPanel')?.addEventListener('reverse-lab-tolerance', sync);
+  window.addEventListener('reverse-lab-probes', sync);
+  sync();
+}
+
+// UI conveniences do not modify measurement, ranking or comparison data.
+function mountWorkbench({ desk, selected, getReport, applyPair }) {
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, content) => {
+    const node = document.createElement(tag);
+    node.className = cls;
+    if (content != null) node.textContent = content;
+    return node;
+  };
+  const makeIcon = (key) => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const use = document.createElementNS(svg.namespaceURI, 'use');
+    svg.setAttribute('class', 'icon');
+    svg.setAttribute('aria-hidden', 'true');
+    use.setAttribute('href', '#i-' + key);
+    svg.append(use);
+    return svg;
+  };
+  // Keep the example's provenance close to its name, including in the compact header.
+  const source = $('exampleBanner'),
+    slot = $('sampleSlot'),
+    detail = source.querySelector('details');
+  const shortName = el('span', 'sample-short');
+  source.querySelector('.demo-tag').after(shortName);
+  function exampleName() {
+    const title = $('exampleTitle').textContent;
+    shortName.textContent = title.includes('STEP')
+      ? 'STEP'
+      : title.includes('T-LESS')
+        ? 'T-LESS'
+        : title.includes('ICP')
+          ? 'ICP'
+          : title.includes('GigaBot')
+            ? 'GigaBot'
+            : '';
+  }
+  new MutationObserver(exampleName).observe($('exampleTitle'), { childList: true });
+  exampleName();
+  const place = document.createComment('example banner');
+  source.before(place);
+  const main = $('start');
+  function placeExample() {
+    const report = main.dataset.view === 'results';
+    detail.open = false;
+    if (report && source.parentElement !== slot) slot.append(source);
+    if (!report && source.parentElement === slot) place.after(source);
+  }
+  new MutationObserver(placeExample).observe(main, { attributes: true, attributeFilter: ['data-view'] });
+  placeExample();
+  document.addEventListener('pointerdown', (e) => {
+    if (!source.contains(e.target)) detail.open = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && detail.open) {
+      detail.open = false;
+      detail.querySelector('summary').focus();
+    }
+  });
+  const targets = {
+    inspection: 'scan',
+    measurementsPanel: 'list',
+    geometryDetails: 'cube',
+    reviewPanel: 'edit',
+    registrationPanel: 'target',
+    criteriaOutcome: 'grid',
+  };
+  for (const a of document.querySelectorAll('#inspectionNav a')) {
+    const name = targets[a.hash.slice(1)];
+    if (name) a.prepend(makeIcon(name));
+  }
+  // Surface cards act as direction selectors. All numeric labels still come
+  // from renderInsight and remain available even if the canvas is unavailable.
+  const insight = $('insight');
+  const dirs = ['insForward', 'insReverse'];
+  function syncCards() {
+    for (const card of insight.querySelectorAll('[data-dir]')) {
+      card.setAttribute('aria-pressed', $(card.dataset.dir).getAttribute('aria-pressed') || 'false');
+    }
+  }
+  function decorate() {
+    const report = getReport();
+    if (!report?.surface_comparison?.reference_to_source || $('inspection').hidden) return;
+    const sc = report.surface_comparison;
+    const metrics = [sc.source_to_reference, sc.reference_to_source];
+    Array.from(insight.children).forEach((card, i) => {
+      if (card.dataset.dir || !metrics[i]) return;
+      const m = metrics[i],
+        id = dirs[i],
+        foot = card.querySelector('.insight-foot');
+      card.dataset.dir = id;
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
+      card.title = 'Открыть на карте · ' + card.getAttribute('aria-label');
+      const ring = el('span', 'metric-ring');
+      ring.setAttribute('aria-hidden', 'true');
+      ring.style.setProperty('--extent', 360 * Math.min(1, Math.max(0, m.within)) + 'deg');
+      ring.append(makeIcon(i ? 'cube' : 'scan'));
+      card.prepend(ring);
+      // The detail line is revealed on small screens by the shared summary control.
+      foot.title =
+        'RMS — среднеквадратичное отклонение. P95 — 95-й процентиль расстояний. Максимум по выборке.';
+      card.onclick = () => {
+        $(id).click();
+        $('toMap').click();
+        $('insCanvas').focus({ preventScroll: true });
+      };
+      card.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          card.click();
+        }
+      };
+    });
+    syncCards();
+  }
+  new MutationObserver(decorate).observe(insight, { childList: true });
+  for (const id of dirs)
+    new MutationObserver(syncCards).observe($(id), { attributes: true, attributeFilter: ['aria-pressed'] });
+  const more = el('button', 'metric-toggle', 'Отклонения · RMS, P95 и максимум');
+  more.type = 'button';
+  more.id = 'showMetrics';
+  more.setAttribute('aria-controls', 'insight');
+  more.setAttribute('aria-expanded', 'false');
+  more.onclick = () => {
+    const active = $('snapshot').classList.toggle('show-details');
+    more.textContent = active ? 'Свернуть показатели' : 'Отклонения · RMS, P95 и максимум';
+    more.setAttribute('aria-expanded', String(active));
+  };
+  $('snapshot').after(more);
+  // A location tag is reused by dimensions and control sites. Avoid leaving
+  // dimension actions beside an unrelated control point.
+  const site = $('insSite'),
+    steps = $('issueSteps');
+  function resetSite() {
+    if (site.hidden || !site.classList.contains('dimension-mode')) {
+      site.classList.remove('dimension-mode');
+      steps.hidden = true;
+    }
+  }
+  new MutationObserver(resetSite).observe(site, { attributes: true, attributeFilter: ['hidden'] });
+  $('controlRows').addEventListener(
+    'click',
+    (e) => {
+      if (e.target.closest('[data-site]')) {
+        site.classList.remove('dimension-mode');
+        resetSite();
+      }
+    },
+    true
+  );
+
+  const dialog = $('pairDialog'),
+    input = $('pairFiles'),
+    hint = $('pairHint');
+  const units = [$('pairUnitA'), $('pairUnitB')];
+  let pair = [],
+    unitValues = [],
+    needsConsent = false;
+  const mesh = (f) => /\.(stp|step|stl)$/i.test(f.name);
+  const step = (f) => /\.(stp|step)$/i.test(f.name);
+  function openPicker() {
+    input.value = '';
+    input.click();
+  }
+  $('openPair').onclick = $('pairPick').onclick = openPicker;
+  $('pairClose').onclick = () => dialog.close();
+  dialog.addEventListener('close', () => {
+    pair = [];
+    unitValues = [];
+    input.value = '';
+  });
+  function ready() {
+    const tol = $('pairTol').valueAsNumber;
+    const ok = Number.isFinite(tol) && tol >= 1e-6 && tol <= 1e6;
+    $('pairTol').setCustomValidity(ok ? '' : 'Укажите порог от 0,000001 до 1 000 000 мм.');
+    $('pairRun').disabled = !(
+      ok &&
+      pair.length === 2 &&
+      units.every((s) => s.value) &&
+      ($('pairAligned').checked || $('pairIcp').checked) &&
+      (!needsConsent || $('pairReplace').checked)
+    );
+    $('pairMm').hidden = units.every((s) => s.disabled || s.value === '1');
+    $('pairMm').textContent = units.some((s) => s.disabled)
+      ? 'Указать мм для файла без единиц'
+      : 'Оба файла в миллиметрах';
+  }
+  function drawRoles() {
+    pair.forEach((f, i) => {
+      const s = units[i];
+      s.disabled = step(f);
+      s.replaceChildren();
+      if (s.disabled) s.add(new Option('Из STEP → мм', '1'));
+      else
+        for (const [val, text] of [
+          ['', 'Единицы…'],
+          ['1', 'мм'],
+          ['10', 'см'],
+          ['1000', 'м'],
+        ])
+          s.add(new Option(text, val));
+      s.value = unitValues[i];
+      $('pairName' + (i ? 'B' : 'A')).textContent = f.name;
+    });
+    $('pairSwap').disabled = !mesh(pair[0]);
+    ready();
+  }
+  $('pairSwap').onclick = () => {
+    if (!pair.every(mesh)) return;
+    pair.reverse();
+    unitValues.reverse();
+    $('pairAligned').checked = $('pairIcp').checked = false;
+    drawRoles();
+  };
+  for (const [i, s] of units.entries())
+    s.onchange = () => {
+      unitValues[i] = s.value;
+      ready();
+    };
+  $('pairMm').onclick = () => {
+    unitValues = ['1', '1'];
+    drawRoles();
+  };
+  dialog.addEventListener('input', ready);
+  $('pairTol').oninput = () => {
+    ready();
+    $('pairTol').setAttribute('aria-invalid', String(!$('pairTol').checkValidity()));
+  };
+  function stage(files) {
+    if (!files.length) return;
+    const invalid =
+      files.length !== 2
+        ? 'Выберите ровно два файла. Для проверки нескольких участников откройте «Серия работ».'
+        : files.some((f) => !/\.(stp|step|stl|csv|ply)$/i.test(f.name))
+          ? 'Поддерживаются STL, STEP, STP, PLY и CSV.'
+          : !files.some(mesh)
+            ? 'Нужен эталон в формате STL, STEP или STP.'
+            : files.some((f) => !f.size || f.size > (step(f) ? 16 : 64) * 1048576)
+              ? 'Пустой или слишком большой файл. Лимит для STEP — 16 МБ, для остальных файлов — 64 МБ.'
+              : '';
+    pair = [];
+    $('pairSetup').hidden = $('pairRun').hidden = !!invalid;
+    hint.textContent = invalid || 'Проверьте назначение файлов и единицы. Расчёт пройдёт на этом устройстве.';
+    hint.classList.toggle('pair-invalid', !!invalid);
+    if (!invalid) {
+      pair = mesh(files[1]) ? files : files.reverse();
+      unitValues = pair.map((f) => (step(f) ? '1' : ''));
+      $('pairTol').removeAttribute('aria-invalid');
+      $('pairTol').value = source.hidden && $('tol').value ? $('tol').value : '0.15';
+      $('pairAligned').checked = $('pairIcp').checked = $('pairReplace').checked = false;
+      needsConsent =
+        desk.hasEdits() ||
+        (source.hidden && !!(getReport() || ['scan', 'mesh', 'ref', 'regFile'].some((id) => selected(id))));
+      $('pairConfirm').hidden = !needsConsent;
+      $('pairWarning').hidden = !needsConsent;
+      $('pairWarning').textContent = desk.hasEdits()
+        ? 'После замены прошлый отчёт можно скачать с экрана файлов. Сохраните его до следующей замены.'
+        : 'Контрольные точки и файл реперов будут сняты. Задание и ведомость сохранятся.';
+      drawRoles();
+    }
+    if (!dialog.open) dialog.showModal();
+  }
+  input.onchange = () => stage(Array.from(input.files));
+  $('pairRun').onclick = () => {
+    ready();
+    if ($('pairRun').disabled || pair.length !== 2 || !mesh(pair[1])) return;
+    const roles = [...pair],
+      scales = units.map((s) => s.value),
+      limit = $('pairTol').value,
+      icp = $('pairIcp').checked;
+    dialog.close();
+    applyPair(roles, scales, limit, icp);
+  };
+  const canDrop = (e) =>
+    ['files', 'results'].includes(main.dataset.view) &&
+    !document.querySelector('dialog[open]') &&
+    e.dataTransfer?.types.includes('Files') &&
+    !e.target.closest('#batchPanel,#criteriaCard');
+  document.addEventListener(
+    'dragover',
+    (e) => {
+      if (canDrop(e)) e.preventDefault();
+    },
+    true
+  );
+  document.addEventListener(
+    'drop',
+    (e) => {
+      if (!canDrop(e)) return;
+      e.preventDefault();
+      const files = Array.from(e.dataTransfer.files);
+      if (files.length < 2) return;
+      e.stopPropagation();
+      stage(files);
+    },
+    true
+  );
 }
 
 let desk;
@@ -19407,7 +22226,7 @@ function renderSourceSurface(r) {
 }
 function render(r, name) {
   r.input_label = name;
-  r.software = { name: 'Reverse Lab', version: '0.18' };
+  r.software = { name: 'Reverse Lab', version: '0.19' };
   r.generated_at = new Date().toISOString();
   if (
     selected('scan')?.name === 'tab-panel.stl' &&
@@ -19677,7 +22496,7 @@ function clearReport() {
   desk?.sync();
 }
 function createAnalysisWorker() {
-  if (typeof workerSource === 'undefined') return new Worker('./worker.js?v=180');
+  if (typeof workerSource === 'undefined') return new Worker('./worker.js?v=190');
   const url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
   try {
     return new Worker(url);
@@ -19804,6 +22623,31 @@ function syncFiles() {
   box.append(strong, sub);
   desk?.preflight();
 }
+// The user has reviewed both names and units in the pair dialog. Apply them
+// together so no data or registration from the previous report survives.
+function applyPair(pair, units, tolerance, icp) {
+  stop();
+  clearReport();
+  clearExample();
+  for (const id of [...fileIds, 'regFile']) el(id).value = '';
+  for (const [i, id] of ['scan', 'mesh'].entries()) {
+    const transfer = new DataTransfer();
+    transfer.items.add(pair[i]);
+    el(id).files = transfer.files;
+  }
+  el('refScale').value = '';
+  el('scale').value = units[0];
+  el('meshScale').value = units[1];
+  el('regOptions').open = false;
+  el('aligned').checked = !icp;
+  el('icp').checked = icp;
+  el('tol').value = tolerance;
+  el('radius').value = '0.15';
+  el('regTol').value = '0.1';
+  syncFiles();
+  desk.show('files');
+  el('run').onclick();
+}
 function changeInput(step = 'files') {
   batchReviewFile = null;
   stop();
@@ -19894,6 +22738,7 @@ el('newCheck').onclick = () => {
   for (const id of ['scale', 'meshScale', 'refScale']) el(id).value = '';
   el('tol').value = '0.15';
   el('radius').value = '0.15';
+  el('icp').checked = false;
   el('aligned').checked = false;
   el('regFile').value = '';
   el('regTol').value = '0.1';
@@ -21739,6 +24584,8 @@ if (typeof window !== 'undefined') {
   });
   desk = mountDesk({ selected, getReport: () => report, changeInput, closeNavigation });
   mountPrintUX({ getReport: () => report });
+  mountVerdictTools({ getReport: () => report });
+  mountWorkbench({ desk, selected, getReport: () => report, applyPair });
   mountRubricUX({ draft: rubricDraft, validate: normalizeCriteria, selected });
   const demoLink = new URL(location.href);
   demoLink.search = '?start=contest';

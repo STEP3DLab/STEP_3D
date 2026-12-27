@@ -1,4 +1,4 @@
-import { heatPoint } from './heatmap.mjs?v=180';
+import { heatPoint } from './heatmap.mjs?v=190';
 // The same section is used inline and in the native dialog. It keeps its
 // camera, selected point, map worker and listeners when it changes parents.
 function inspectionTools(root, get) {
@@ -33,6 +33,34 @@ function inspectionTools(root, get) {
   csv.innerHTML = icon('M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5') + '<span>CSV</span>';
   exports.append(save, csv);
   head.append(exports, expand);
+  const strip = document.createElement('div');
+  strip.id = 'insAreas';
+  strip.setAttribute('role', 'group');
+  strip.setAttribute('aria-label', 'Просмотр наибольших отклонений двух выборок');
+  const lead = action(
+    'Locate',
+    'Приблизить максимум обеих выборок',
+    'M2 12h5m10 0h5M12 2v5m0 10v5M12 4a8 8 0 1 1-0.01 0M12 11a1 1 0 1 1-.01 0',
+    'К максимуму'
+  );
+  const detail = document.createElement('span');
+  detail.id = 'insAreaDetail';
+  const restore = action(
+    'AreaBack',
+    'Вернуться к виду до просмотра участков',
+    'M3 11l5-5M3 11l5 5M3 11h11a5 5 0 0 1 0 10h-2',
+    'Вернуть вид'
+  );
+  const pager = document.createElement('div');
+  pager.id = 'insAreaPager';
+  const prev = action('AreaPrev', 'Предыдущий участок ([)', 'M15 5l-7 7 7 7');
+  const next = action('AreaNext', 'Следующий участок (])', 'M9 5l7 7-7 7');
+  const index = document.createElement('span');
+  index.id = 'insAreaIndex';
+  index.setAttribute('role', 'status');
+  pager.append(prev, index, next);
+  strip.append(lead, restore, detail, pager);
+  head.after(strip);
   const moves = document.createElement('div');
   moves.className = 'ins-tools';
   moves.setAttribute('role', 'group');
@@ -73,7 +101,7 @@ function inspectionTools(root, get) {
     'aria-label',
     'Карта отклонений. Стрелки вращают, Shift и стрелки перемещают модель. Клавиши плюс и минус меняют масштаб. Home сбрасывает вид, F разворачивает карту.'
   );
-  canvas.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown Home F C');
+  canvas.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown Home F C [ ]');
   const help = action(
     'Help',
     'Как управлять картой',
@@ -84,7 +112,7 @@ function inspectionTools(root, get) {
   keys.id = 'insKeys';
   keys.hidden = true;
   keys.innerHTML =
-    '<strong>Управление картой</strong><dl><div><dt>Поворот</dt><dd>Перетаскивание или стрелки</dd></div><div><dt>Сдвиг</dt><dd>Два пальца, кнопка сдвига или Shift и стрелки</dd></div><div><dt>Масштаб</dt><dd>Щипок, + и − или колесо после нажатия на карту</dd></div><div><dt>Замер</dt><dd>Нажмите на поверхность</dd></div><div><dt>Точки</dt><dd>Page Up и Page Down</dd></div><div><dt>Вид</dt><dd>C для сравнения, Home для сброса, F для разворота, Esc для выхода</dd></div></dl>';
+    '<strong>Управление картой</strong><dl><div><dt>Поворот</dt><dd>Перетаскивание или стрелки</dd></div><div><dt>Сдвиг</dt><dd>Два пальца, кнопка сдвига или Shift и стрелки</dd></div><div><dt>Масштаб</dt><dd>Щипок, + и − или колесо после нажатия на карту</dd></div><div><dt>Замер</dt><dd>Нажмите на поверхность</dd></div><div><dt>Точки</dt><dd>Page Up и Page Down</dd></div><div><dt>Участки</dt><dd>[ и ] переключают участки в обеих выборках</dd></div><div><dt>Вид</dt><dd>C для сравнения, Home для сброса, F для разворота, Esc для выхода</dd></div></dl>';
   const close = action('KeysClose', 'Закрыть подсказку', 'M5 5l14 14M19 5 5 19');
   keys.prepend(close);
   viewport.append(keys);
@@ -98,6 +126,11 @@ function inspectionTools(root, get) {
     'В отчёт'
   );
   pin.hidden = true;
+  const status = document.createElement('span');
+  status.id = 'insOcclusion';
+  status.hidden = true;
+  status.setAttribute('role', 'status');
+  caption.prepend(status);
   caption.append(pin, clear, help);
   const records = document.createElement('details');
   records.id = 'insRecords';
@@ -173,6 +206,96 @@ export function inspectionCSV(data) {
   return lines.join('\r\n') + '\r\n';
 }
 
+// Use a single ray through the sample for each candidate view. An opening
+// can hide the wall of a bore even if its own facet faces the viewer.
+// This is a camera heuristic only. The actual frame depth is checked again.
+function inspectionSight(mesh, point, direction, epsilon) {
+  const [x, y, z] = point,
+    [u, v, w] = direction;
+  let incidence = 0;
+  for (let f = 0; f < mesh.length; f += 9) {
+    const ax = mesh[f],
+      ay = mesh[f + 1],
+      az = mesh[f + 2],
+      bx = mesh[f + 3] - ax,
+      by = mesh[f + 4] - ay,
+      bz = mesh[f + 5] - az,
+      cx = mesh[f + 6] - ax,
+      cy = mesh[f + 7] - ay,
+      cz = mesh[f + 8] - az;
+    const px = v * cz - w * cy,
+      py = w * cx - u * cz,
+      pz = u * cy - v * cx;
+    const det = bx * px + by * py + bz * pz;
+    if (det === 0) continue;
+    const tx = x - ax,
+      ty = y - ay,
+      tz = z - az;
+    const a = (tx * px + ty * py + tz * pz) / det;
+    if (a < -1e-10 || a > 1 + 1e-10) continue;
+    const qx = ty * bz - tz * by,
+      qy = tz * bx - tx * bz,
+      qz = tx * by - ty * bx;
+    const b = (u * qx + v * qy + w * qz) / det;
+    if (b < -1e-10 || a + b > 1 + 1e-10) continue;
+    const t = (cx * qx + cy * qy + cz * qz) / det;
+    if (t > epsilon) return 0;
+    if (t < -epsilon) continue;
+    const area = Math.hypot(by * cz - bz * cy, bz * cx - bx * cz, bx * cy - by * cx);
+    if (area > 0) incidence = Math.max(incidence, Math.abs(det) / area);
+  }
+  return incidence;
+}
+function inspectionSightline(mesh, point, extent) {
+  if (!mesh) return null;
+  let best = 0,
+    view = null;
+  for (const tilt of [0, 0.64, 0.24]) {
+    for (const axis of [2, 1, 0])
+      for (const sign of [1, -1]) {
+        for (const angle of tilt === 0 ? [0] : [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2]) {
+          const d = [0, 0, 0],
+            n = Math.hypot(1, tilt);
+          d[axis] = sign / n;
+          d[(axis + 1) % 3] = (Math.cos(angle) * tilt) / n;
+          d[(axis + 2) % 3] = (Math.sin(angle) * tilt) / n;
+          const score = inspectionSight(mesh, point, d, extent * 1e-9);
+          if (score <= best) continue;
+          best = score;
+          const [x, y, z] = d,
+            r = Math.hypot(x, y);
+          view = [r > 1e-9 ? Math.atan2(x, -y) : 0, Math.atan2(z, r)];
+          if (score >= 0.9) return view;
+        }
+      }
+    if (best >= 0.43) return view;
+  }
+  return view;
+}
+
+// Greedy non-maximum suppression in shared 3D coordinates avoids showing a
+// run of neighbours from one defect. These are navigation aids, not defects.
+function inspectionAreas(groups, radius) {
+  const pool = [];
+  groups.forEach((g, source) => {
+    for (let rank = 0; rank < g.excess; rank++) {
+      pool.push({ point: g.rows[g.order[rank]], rank, source });
+    }
+  });
+  const result = [];
+  pool.sort((a, b) => b.point[3] - a.point[3]);
+  for (const area of pool) {
+    const [x, y, z] = area.point;
+    if (!result.some(({ point: p }) => (p[0] - x) ** 2 + (p[1] - y) ** 2 + (p[2] - z) ** 2 < radius ** 2))
+      result.push(area);
+  }
+  if (!result.length) {
+    const source = Number(groups[1].rows[groups[1].order[0]][3] > groups[0].rows[groups[0].order[0]][3]);
+    result.push({ point: groups[source].rows[groups[source].order[0]], source, rank: 0 });
+  }
+  return result;
+}
+
 let disposeInspection;
 export function renderInspection(report, geometry, createWorker) {
   disposeInspection?.();
@@ -245,6 +368,124 @@ export function renderInspection(report, geometry, createWorker) {
     width = 0,
     height = 0;
 
+  // One spatial stop per neighbourhood, ordered by absolute distance.
+  const extentMM = Math.max(...spans, 1e-12);
+  const areaGap = extentMM * 0.1;
+  const stops = inspectionAreas(groups, areaGap);
+  let beforeArea = null,
+    areaAt = -1;
+  const hasExcess = groups.some((g) => g.excess);
+  const lead = get('Locate'),
+    restore = get('AreaBack'),
+    pager = get('AreaPager');
+  const detail = get('AreaDetail');
+  const guide = hasExcess
+    ? 'Ориентиры в обеих выборках по убыванию отклонения. Между метками не менее ' +
+      format(areaGap) +
+      ' мм. Число дефектов определяет эксперт.'
+    : 'Максимум двух выборок в допуске.';
+  pager.title = guide;
+  pager.setAttribute('role', 'group');
+  pager.setAttribute('aria-label', guide);
+  detail.title = guide;
+  lead.title = 'Приблизить максимум двух выборок. ' + guide;
+  function refreshAreas() {
+    const active = !!beforeArea;
+    const stop = stops[Math.max(0, areaAt)];
+    lead.hidden = active;
+    restore.hidden = !active;
+    pager.hidden = !active || stops.length === 1;
+    const g = groups[stop.source],
+      delta = readDistance(stop.point[3], g.limit) + ' мм';
+    lead.querySelector('span').textContent = 'К максимуму · ' + delta;
+    lead.setAttribute('aria-label', 'К максимуму двух выборок · ' + delta + ' · ' + g.name);
+    detail.textContent = active
+      ? 'Δ ' + delta + ' · ' + g.name
+      : g.name + ' · ' + (hasExcess ? 'Меток вне допуска ' + stops.length : 'В допуске');
+    detail.dataset.state = hasExcess ? 'outside' : 'within';
+    get('AreaIndex').textContent = active ? 'Участок ' + (areaAt + 1) + ' из ' + stops.length : '';
+    get('AreaPrev').disabled = areaAt <= 0;
+    get('AreaNext').disabled = areaAt >= stops.length - 1;
+  }
+  function focusArea(index) {
+    if (index < 0 || index >= stops.length || !width || !height) return;
+    const stop = stops[index];
+    if (!beforeArea)
+      beforeArea = {
+        yaw,
+        pitch,
+        scale,
+        dx: dx / fit,
+        dy: dy / fit,
+        source: groups.indexOf(group),
+        site,
+        siteValue: get('SiteValue').textContent,
+        probe: probe && { ...probe },
+        face,
+        split,
+        divideAt,
+        rank,
+        excess: get('Excess').checked,
+        showLabel,
+        view: [...buttons].find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.insView,
+      };
+    help(false, false);
+    areaAt = index;
+    clearProbe();
+    // Switching directions ordinarily resets to the first ranked point.
+    // Keep the original camera snapshot through that temporary selection.
+    switchTo(stop.source, true);
+    if (split) divide(stop.source ? 28 : 72);
+    if (stop.sight === undefined)
+      stop.sight = inspectionSightline(geometry?.[stop.source], stop.point, extentMM);
+    [yaw, pitch] = stop.sight || views['3D'];
+    for (const b of buttons) b.setAttribute('aria-pressed', 'false');
+    dx = dy = 0;
+    refit();
+    scale = Math.min(8, Math.max(2.5, Math.min(width, height) / (3 * fit * areaGap)));
+    select(stop.rank, true, true, true);
+    refreshAreas();
+    if (
+      document.activeElement === document.body ||
+      document.activeElement === lead ||
+      document.activeElement?.disabled
+    )
+      canvas.focus({ preventScroll: true });
+    const box = canvas.getBoundingClientRect();
+    if (box.bottom > innerHeight - 60 || box.top < 80) canvas.scrollIntoView({ block: 'center' });
+  }
+  function restoreArea() {
+    const prev = beforeArea;
+    if (!prev) return;
+    beforeArea = null;
+    areaAt = -1;
+    mode(prev.face, prev.split);
+    divide(prev.divideAt);
+    get('Excess').checked = prev.excess;
+    switchTo(prev.source);
+    yaw = prev.yaw;
+    pitch = prev.pitch;
+    scale = prev.scale;
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.insView === prev.view));
+    refit();
+    dx = prev.dx * fit;
+    dy = prev.dy * fit;
+    select(prev.rank, false, prev.showLabel);
+    if (prev.site) {
+      site = prev.site;
+      get('SiteValue').textContent = prev.siteValue;
+      get('Site').hidden = false;
+    }
+    if (prev.probe && (!prev.probe.id || marks.some((m) => m.id === prev.probe.id))) showProbe(prev.probe);
+    refreshAreas();
+    requestDraw();
+    lead.focus({ preventScroll: true });
+  }
+  on(lead, 'click', () => focusArea(0));
+  on(get('AreaNext'), 'click', () => focusArea(areaAt + 1));
+  on(get('AreaPrev'), 'click', () => focusArea(areaAt - 1));
+  on(restore, 'click', restoreArea);
+  refreshAreas();
   // Screen horizontal, vertical (up), and depth toward the observer.
   function basis() {
     const c = Math.cos(yaw),
@@ -428,8 +669,17 @@ export function renderInspection(report, geometry, createWorker) {
   on(get('Help'), 'click', () => help(keys.hidden));
   on(get('KeysClose'), 'click', () => help(false));
   on(root, 'keydown', (e) => {
-    if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
+    if (
+      e.ctrlKey ||
+      e.altKey ||
+      e.metaKey ||
+      e.isComposing ||
+      e.target.closest('input,textarea,select,[contenteditable]')
+    )
+      return;
     if (e.key === 'Escape' && !keys.hidden) help(false);
+    else if (e.code === 'BracketRight' && !e.repeat) focusArea(areaAt + 1);
+    else if (e.code === 'BracketLeft' && !e.repeat) focusArea(areaAt - 1);
     else if (e.code === 'KeyF' && !e.repeat) fullscreen(!viewer.open);
     else if (e.code === 'KeyC' && !e.repeat && geometry) mode(true, !split);
     else return;
@@ -970,6 +1220,8 @@ export function renderInspection(report, geometry, createWorker) {
       }
       ctx.restore();
     }
+    const visibility = get('Occlusion');
+    let warning = '';
     if (site) {
       // The selected CAD coordinate is distinct from the area samples and their rank.
       const offset = (axis) => axis.reduce((sum, n, i) => sum + n * (site.xyz[i] - center[i]), 0) * k;
@@ -1025,6 +1277,14 @@ export function renderInspection(report, geometry, createWorker) {
             marker.depth >
             2 / painted.view.k;
         const otherSide = paintedFace && split && sideAt(marker.x) !== groups.indexOf(group);
+        const noPixel =
+          paintedFace &&
+          !Number.isFinite(
+            (split && group === groups[1] ? painted.other : painted).depth[pixelIndex(marker.x, marker.y)]
+          );
+        if (otherSide) warning = 'Метка на другой стороне разделителя';
+        else if (occluded) warning = 'Точка скрыта за поверхностью. Измените ракурс или включите «Точки».';
+        else if (noPixel) warning = 'Точка не видна. Приблизьте участок или включите «Точки».';
         const label =
           '№' +
           (index + 1) +
@@ -1036,7 +1296,9 @@ export function renderInspection(report, geometry, createWorker) {
               : ' · точка работы'
             : occluded
               ? ' · за гранью'
-              : '');
+              : noPixel
+                ? ' · не видна'
+                : '');
         const size = Math.min(width - 12, Math.ceil(ctx.measureText(label).width) + 18);
         const left = Math.max(6, Math.min(width - size - 6, marker.x - size / 2));
         const top = marker.y < 44 ? marker.y + 15 : marker.y - 39;
@@ -1047,6 +1309,8 @@ export function renderInspection(report, geometry, createWorker) {
         ctx.fillText(label, left + size / 2, top + 16, size - 14);
       }
     }
+    if (visibility.textContent !== warning) visibility.textContent = warning;
+    visibility.hidden = !warning;
     get('Zoom').textContent = Math.round(scale * 100) + '%';
     get('Minus').disabled = scale <= 0.25;
     get('Plus').disabled = scale >= 12;
@@ -1081,12 +1345,17 @@ export function renderInspection(report, geometry, createWorker) {
     const text = format(value);
     return value > limit && text === format(limit) ? '> ' + precise.format(limit) : text;
   }
-  function select(index, focus = false, label = true, centre = false) {
+  function select(index, focus = false, label = true, centre = false, keepArea = false) {
     site = null;
     if (probe) clearProbe();
     get('Site').hidden = true;
     showLabel = label;
     rank = Math.min(visible - 1, Math.max(0, index));
+    if (!keepArea && beforeArea && (rank !== stops[areaAt].rank || group !== groups[stops[areaAt].source])) {
+      beforeArea = null;
+      areaAt = -1;
+      refreshAreas();
+    }
     const id = group.order[rank],
       point = group.rows[id];
     get('Order').textContent = number.format(rank + 1) + ' / ' + number.format(visible);
@@ -1116,11 +1385,11 @@ export function renderInspection(report, geometry, createWorker) {
     }
     requestDraw();
   }
-  function filter() {
+  function filter(keepArea = false) {
     visible = get('Excess').checked ? group.excess : group.rows.length;
-    select(0, true, false);
+    select(0, true, false, false, keepArea);
   }
-  function switchTo(i) {
+  function switchTo(i, keepArea = false) {
     group = groups[i];
     get('Forward').setAttribute('aria-pressed', String(i === 0));
     get('Reverse').setAttribute('aria-pressed', String(i === 1));
@@ -1158,7 +1427,7 @@ export function renderInspection(report, geometry, createWorker) {
         return row;
       })
     );
-    filter();
+    filter(keepArea);
   }
   on(get('Bands'), 'click', (e) => {
     const button = e.target.closest('button[data-band]');
@@ -1299,7 +1568,7 @@ export function renderInspection(report, geometry, createWorker) {
   for (const b of buttons) on(b, 'click', () => setView(b.dataset.insView));
   on(get('Forward'), 'click', () => switchTo(0));
   on(get('Reverse'), 'click', () => switchTo(1));
-  on(get('Excess'), 'change', filter);
+  on(get('Excess'), 'change', () => filter());
   on(get('Max'), 'click', () => {
     select(0, true);
     canvas.scrollIntoView({ block: 'nearest' });
@@ -1310,6 +1579,9 @@ export function renderInspection(report, geometry, createWorker) {
   on(get('Minus'), 'click', () => adjustZoom(0.8));
   on(get('Reset'), 'click', () => {
     site = null;
+    beforeArea = null;
+    areaAt = -1;
+    refreshAreas();
     clearProbe();
     get('Site').hidden = true;
     divide(50);
@@ -1318,6 +1590,9 @@ export function renderInspection(report, geometry, createWorker) {
   on(get('ClearSite'), 'click', () => select(rank, true));
   on(window, 'reverse-lab-focus', ({ detail }) => {
     if (!detail?.center?.every(Number.isFinite) || !detail.normal?.every(Number.isFinite)) return;
+    beforeArea = null;
+    areaAt = -1;
+    refreshAreas();
     if (geometry) mode(true);
     get('Excess').checked = false;
     switchTo(0);
@@ -1353,6 +1628,9 @@ export function renderInspection(report, geometry, createWorker) {
       if (!button) return;
       site = data.control_sites.rows[Number(button.dataset.site) - 1];
       if (!site) return;
+      beforeArea = null;
+      areaAt = -1;
+      refreshAreas();
       clearProbe();
       get('Site').hidden = false;
       get('SiteValue').textContent =

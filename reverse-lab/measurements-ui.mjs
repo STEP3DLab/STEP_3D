@@ -10,6 +10,13 @@ export function renderMeasurements(data) {
     back.onclick = null;
   }
   clearBack();
+  delete panel.dataset.mappable;
+  const strip = document.getElementById('issueSteps');
+  if (strip) {
+    strip.replaceChildren();
+    strip.hidden = true;
+    strip.parentElement.classList.remove('dimension-mode');
+  }
   panel.replaceChildren();
   panel.hidden = !data?.rows?.length;
   if (panel.hidden) return;
@@ -280,6 +287,7 @@ export function renderMeasurements(data) {
     undo = null;
     undoTol.hidden = true;
     restart();
+    refreshWalk();
     panel.dispatchEvent(new CustomEvent('reverse-lab-tolerance'));
     if (row && visible().includes(row)) goTo(row, true);
     else document.getElementById('meSettings').focus();
@@ -321,6 +329,7 @@ export function renderMeasurements(data) {
     if (row && filter !== 'all' && filter !== row.status) filter = 'all';
     if (row) page = Math.floor(visible().indexOf(row) / size);
     show();
+    refreshWalk();
     panel.dispatchEvent(new CustomEvent('reverse-lab-tolerance'));
     if (row) focusRow(row, true);
   }
@@ -576,6 +585,107 @@ export function renderMeasurements(data) {
     if (featured.length < rows.length || featured.length > 12)
       print.append(ce('p', '', 'Полный список измерений доступен в CSV и JSON.'));
   }
+  // The walk only includes individual features with a known axis and
+  // position. For a missing match we show the location on the reference.
+  function featureOf(row) {
+    const v = row.evidence.reference ?? row.evidence.source;
+    return v?.center?.every(Number.isFinite) &&
+      v.normal?.every(Number.isFinite) &&
+      Number.isFinite(v.radius ?? v.area)
+      ? v
+      : null;
+  }
+  function issues() {
+    return rows
+      .filter((r) => marked(r) && featureOf(r))
+      .sort((a, b) => priority[a.status] - priority[b.status] || a.id - b.id);
+  }
+  function refreshWalk() {
+    delete panel.dataset.mappable;
+    if (!strip) return;
+    const total = compare ? issues().length : 0;
+    if (total) panel.dataset.mappable = String(total);
+    if (!strip.hidden) {
+      document.getElementById('insClearSite').click();
+      strip.hidden = true;
+    }
+  }
+  // The panel is replaced between reports. Its own launch button is rebuilt
+  // on each render to avoid retaining listeners from previous calculations.
+  const walk = button('Открыть первое замечание на карте', () => inspectRow(issues()[0]));
+  walk.id = 'meWalkFirst';
+  walk.hidden = true;
+  panel.append(walk);
+  refreshWalk();
+  function inspectRow(row) {
+    if (!row) return;
+    const feature = featureOf(row);
+    if (!feature) return;
+    const detail = {
+      center: [...feature.center],
+      normal: [...feature.normal],
+      radius: feature.radius ?? Math.sqrt(feature.area / Math.PI),
+      label: row.label,
+    };
+    function reveal() {
+      if (document.getElementById('insViewer')?.open) document.getElementById('insExpand').click();
+      clearBack();
+      if (!visible().includes(row)) clearFilters();
+      goTo(row, true);
+    }
+    if (back) {
+      back.textContent = '← Размер №' + row.id;
+      back.title = 'Вернуться к измерению «' + row.label + '»';
+      back.setAttribute('aria-controls', 'measurementsPanel');
+      back.hidden = false;
+      back.onclick = reveal;
+      back.parentElement.scrollLeft = 0;
+    }
+    const items = issues();
+    const i = items.indexOf(row);
+    if (strip) {
+      strip.parentElement.classList.toggle('dimension-mode', i >= 0);
+      strip.replaceChildren();
+      strip.hidden = i < 0;
+      if (i >= 0) {
+        const info = ce('div', 'walk-details');
+        const status = ce('span', 'walk-status', statusText[row.status]);
+        status.dataset.state = row.status;
+        const show = button('№' + row.id + ' · ' + row.label, reveal, 'walk-row');
+        show.title = 'Перейти к строке и допуску';
+        const summary = ce('div', 'walk-values');
+        if (row.delta != null) {
+          summary.append(
+            ce('span', '', 'Эталон ' + fmt(row.nominal)),
+            ce('span', '', 'Работа ' + fmt(row.actual)),
+            ce('b', '', 'Δ ' + (row.delta > 1e-10 ? '+' : '') + fmt(row.delta)),
+            ce('span', '', 'Допуск ±' + fmt(row.tolerance) + ' мм')
+          );
+        } else summary.append(ce('span', '', row.reason || 'Необходимо проверить элемент вручную.'));
+        info.append(status, show, summary);
+        const buttons = ce('div', 'walk-buttons');
+        const step = (direction) => inspectRow(items[(i + direction + items.length) % items.length]);
+        for (const [delta, text, hint] of [
+          [-1, '‹', 'Предыдущее замечание на карте'],
+          [1, '›', 'Следующее замечание на карте'],
+        ]) {
+          const arrow = button(text, () => step(delta));
+          arrow.disabled = items.length < 2;
+          arrow.setAttribute('aria-label', hint);
+          arrow.title = hint;
+          arrow.id = delta < 0 ? 'issuePrev' : 'issueNext';
+          buttons.append(arrow);
+          if (delta < 0) {
+            const pos = ce('span', '', i + 1 + ' / ' + items.length);
+            pos.title = 'Замечания с известным положением на карте';
+            buttons.append(pos);
+          }
+        }
+        strip.append(info, buttons);
+      }
+    }
+    window.dispatchEvent(new CustomEvent('reverse-lab-focus', { detail }));
+  }
   function detail(row) {
     const box = ce('div', 'me-proof'),
       content = ce('div', 'me-numbers'),
@@ -679,26 +789,7 @@ export function renderMeasurements(data) {
       box.append(loc);
       const feature = e.reference ?? e.source;
       if (compare && feature?.center?.every(Number.isFinite) && feature.normal?.every(Number.isFinite)) {
-        const focus = button('Показать на карте', () => {
-          const detail = {
-            center: [...feature.center],
-            normal: [...feature.normal],
-            radius: feature.radius ?? Math.sqrt(feature.area / Math.PI),
-            label: row.label,
-          };
-          if (back) {
-            back.textContent = '← Размер №' + row.id;
-            back.title = 'Вернуться к измерению «' + row.label + '»';
-            back.setAttribute('aria-controls', 'meEvidence');
-            back.hidden = false;
-            back.onclick = () => {
-              clearBack();
-              focusRow(row, true);
-            };
-            back.parentElement.scrollLeft = 0;
-          }
-          window.dispatchEvent(new CustomEvent('reverse-lab-focus', { detail }));
-        });
+        const focus = button('Показать на карте', () => inspectRow(row));
         focus.id = 'meFocus';
         focus.setAttribute('aria-controls', 'inspection');
         loc.append(focus);

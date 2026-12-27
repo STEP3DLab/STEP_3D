@@ -27,13 +27,13 @@ write("worker.js", worker)
 html = read("index.html")
 version = re.search(r'<script type="module" src="\./app\.mjs\?v=([0-9]+)"></script>',html).group(1)
 app = read("app.mjs").split("\n", 1)[1]
-for name in ("workspace", "inspection", "batch", "measurements", "contest", "rubric", "studio", "print-ui"):
+for name in ("workspace", "inspection", "batch", "measurements", "contest", "rubric", "studio", "print-ui", "verdict-ui", "workbench"):
     pattern = rf'<link\s+rel="stylesheet"\s+href="\./{name}\.css\?v={version}"\s*/?>'
     tag = re.search(pattern, html)
     if not tag:
         raise ValueError(f"Missing stylesheet {name}")
     html = replace_once(html, tag.group(), "<style>\n" + read(name + ".css") + "\n</style>")
-for name in ("inspection", "contest", "batch", "measurements-ui", "rubric-ui", "desk", "print-ui"):
+for name in ("inspection", "contest", "batch", "measurements-ui", "rubric-ui", "desk", "print-ui", "verdict-ui", "workbench"):
     view += "\n" + module(name)
 if not all(key in app for key in ("workerSource", "embeddedFiles", f"worker.js?v={version}")):
     raise ValueError("Offline hooks and worker version must match index.html")

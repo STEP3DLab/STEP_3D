@@ -1,4 +1,4 @@
-import { mountContest } from './contest.mjs?v=180';
+import { mountContest } from './contest.mjs?v=190';
 // Serial local processing. Only the current scan and one set of references stay in memory.
 // Keep the original file names out of the computation and all downloadable results.
 const batchByteLimit = 64 * 1024 * 1024;

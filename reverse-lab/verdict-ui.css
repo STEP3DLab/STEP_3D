@@ -1,0 +1,187 @@
+#quickJury #verdictContext {
+  flex: 1 1 200px;
+  display: flex;
+  align-items: center;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+}
+#verdictContext #quickFlag {
+  flex: 0 1 auto;
+}
+#quickJury :is(#verdictInsert, #verdictUndo, #verdictExport) {
+  font: inherit;
+  font-weight: 600;
+  color: #056958;
+  cursor: pointer;
+  line-height: 1.2;
+  font-size: 12px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  min-height: 26px;
+}
+#quickJury #verdictInsert {
+  background: #fff7e7;
+  color: #854605;
+}
+#quickJury #verdictUndo {
+  background: #e5f3ef;
+  margin-left: auto;
+}
+#quickJury #verdictExport {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #cfe0e3;
+  padding-inline: 8px;
+}
+#quickJury #verdictExport svg {
+  width: 15px;
+  height: 15px;
+}
+#quickJury :is(#verdictInsert, #verdictUndo, #verdictExport):enabled:hover {
+  background: #daefe9;
+  color: #004e41;
+}
+#quickJury.verdict-clean .q-actions {
+  grid-template-columns: 158px minmax(0, 1fr) minmax(155px, auto) minmax(160px, auto);
+}
+#quickJury.verdict-clean #quickNext {
+  background: #fff;
+  color: #155847;
+  border-color: #accfc2;
+}
+#quickJury.verdict-clean #quickNext:hover {
+  background: #f0f8f6;
+}
+#verdictMessage:empty {
+  display: none;
+}
+#verdictMessage {
+  overflow-wrap: anywhere;
+}
+#verdictFacts {
+  width: min(560px, calc(100vw - 24px));
+  max-height: 80dvh;
+  padding: 16px;
+  border: 1px solid #d5e0e8;
+  color: #112c44;
+  border-radius: 16px;
+  background: #fff;
+  margin: auto;
+  box-shadow: 0 14px 90px #0e223c30;
+}
+#verdictFacts::backdrop {
+  background: #0b29455e;
+}
+#verdictFacts[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#verdictFacts header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#verdictFacts h2 {
+  font-size: 18px;
+  margin: 0;
+}
+#verdictClose {
+  font-size: 24px;
+  width: 36px;
+  height: 36px;
+  background: #eaf1f7;
+  border-radius: 10px;
+}
+#verdictFacts p {
+  font-size: 13px;
+  color: #415f76;
+  margin: 0;
+  line-height: 1.45;
+}
+#verdictItems {
+  margin-inline: -4px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px;
+  overscroll-behavior: contain;
+}
+#verdictItems button {
+  flex-shrink: 0;
+  text-align: left;
+  background: #f7fafc;
+  border: 1px solid #d0dde6;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#verdictItems :is(b, em) {
+  display: block;
+  font-size: 12px;
+  font-style: normal;
+  color: #096656;
+}
+#verdictItems em {
+  color: #963d19;
+}
+#verdictItems button:enabled:hover {
+  background: #effaf6;
+  border-color: #85bbaa;
+}
+#verdictItems button:disabled {
+  opacity: 0.72;
+}
+@container quickjury (max-width:740px) {
+  #quickJury #verdictContext {
+    flex-basis: 100%;
+    order: 4;
+    justify-content: space-between;
+  }
+  #quickJury.verdict-clean .q-actions {
+    grid-template-columns: 142px minmax(0, 1fr);
+  }
+  #quickJury :is(#verdictInsert, #verdictUndo, #verdictExport) {
+    min-height: 32px;
+  }
+}
+@container quickjury (max-width:480px) {
+  #quickJury.verdict-clean .q-actions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  #quickJury.verdict-clean #verdictAccept {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  #quickJury #verdictExport span {
+    display: none;
+  }
+  #quickJury #verdictExport {
+    padding-inline: 6px;
+  }
+  #quickJury #verdictInsert {
+    font-size: 11px;
+  }
+  #quickJury #verdictContext {
+    gap: 4px;
+  }
+  #verdictContext #quickFlag {
+    flex: 1 1 100px;
+  }
+}
+@container quickjury (max-width:355px) {
+  #quickJury .q-title {
+    gap: 3px 6px;
+  }
+  #quickJury #verdictExport {
+    padding-inline: 4px;
+  }
+  #quickJury :is(#quickState, #quickCount) {
+    font-size: 11px;
+  }
+}

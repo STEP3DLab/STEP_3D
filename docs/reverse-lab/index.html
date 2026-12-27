@@ -30,7 +30,7 @@
         "applicationCategory": "UtilitiesApplication",
         "applicationSubCategory": "Reverse engineering; 3D scan and CAD assessment",
         "operatingSystem": "Web browser",
-        "softwareVersion": "0.18",
+        "softwareVersion": "0.19",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "license": "https://github.com/STEP3DLab/STEP_3D/blob/main/reverse-lab/LICENSE",
@@ -38,14 +38,16 @@
       }
     </script>
     <link rel="icon" href="./reverse-lab-mark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./workspace.css?v=180" />
-    <link rel="stylesheet" href="./inspection.css?v=180" />
-    <link rel="stylesheet" href="./batch.css?v=180" />
-    <link rel="stylesheet" href="./measurements.css?v=180" />
-    <link rel="stylesheet" href="./contest.css?v=180" />
-    <link rel="stylesheet" href="./rubric.css?v=180" />
-    <link rel="stylesheet" href="./studio.css?v=180" />
-    <link rel="stylesheet" href="./print-ui.css?v=180" />
+    <link rel="stylesheet" href="./workspace.css?v=190" />
+    <link rel="stylesheet" href="./inspection.css?v=190" />
+    <link rel="stylesheet" href="./batch.css?v=190" />
+    <link rel="stylesheet" href="./measurements.css?v=190" />
+    <link rel="stylesheet" href="./contest.css?v=190" />
+    <link rel="stylesheet" href="./rubric.css?v=190" />
+    <link rel="stylesheet" href="./studio.css?v=190" />
+    <link rel="stylesheet" href="./print-ui.css?v=190" />
+    <link rel="stylesheet" href="./verdict-ui.css?v=190" />
+    <link rel="stylesheet" href="./workbench.css?v=190" />
   </head>
   <body>
     <svg
@@ -108,6 +110,7 @@
       <button id="examplesToggle" type="button" aria-expanded="false" aria-label="Меню" aria-controls="navigation"><svg class="icon" aria-hidden="true"><use href="#i-menu" /></svg></button>
       <button id="railToggle" type="button" aria-expanded="true" title="Боковая панель" aria-label="Боковая панель" aria-controls="navigation"><svg class="icon" aria-hidden="true"><use href="#i-panel" /></svg></button>
       <div id="viewTitle" aria-live="polite">Файлы и параметры</div>
+      <div id="sampleSlot"></div>
       <div class="top-meta">
         <span class="local-badge" title="Расчёт в браузере. Загруженные файлы остаются на устройстве"><svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>Файлы на устройстве</span>
         <button id="openFinder" type="button" class="ghost" aria-label="Поиск действий и примеров" title="Быстрые действия и примеры (Ctrl + K)"><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg><span>Поиск</span><kbd>Ctrl K</kbd></button>
@@ -145,7 +148,7 @@
         </span>
         Reverse Lab
       </a>
-      <span class="version">0.18</span>
+      <span class="version">0.19</span>
           <button type="button" id="closeMenu" aria-label="Закрыть меню"><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg></button>
         </div>
         <nav class="desk-links" aria-label="Рабочие разделы">
@@ -236,7 +239,7 @@
         </div>
         <div class="side-note">
           <a href="./about.html" target="_blank" rel="noopener">О платформе</a>
-          <a id="offlineLink" href="./offline.html" download="Reverse-Lab-0.18.html">Офлайн ↓</a>
+          <a id="offlineLink" href="./offline.html" download="Reverse-Lab-0.19.html">Офлайн ↓</a>
           <a href="https://github.com/STEP3DLab/STEP_3D/tree/main/reverse-lab" target="_blank" rel="noopener">
             GitHub
           </a>
@@ -246,7 +249,8 @@
       <main class="main" id="start" data-view="files" tabindex="-1">
         <div class="hero">
           <div><h1>Проверка 3D-моделей</h1>
-          <p>Добавьте работу и эталон для сравнения или один файл для диагностики.</p></div>
+          <p>Для сравнения добавьте эталон. Для диагностики достаточно одного файла.</p></div>
+          <button type="button" class="ghost" id="openPair"><svg aria-hidden="true" class="icon"><use href="#i-upload" /></svg>Загрузить пару</button>
           <button id="cadStart" class="ghost" type="button"><svg class="icon" aria-hidden="true"><use href="#i-cube" /></svg>Подготовить эталон</button>
         </div>
         <section class="real-banner" id="exampleBanner" hidden>
@@ -285,7 +289,7 @@
               <span class="step-pill">01</span>
               <div>
                 <h2>Исходные данные</h2>
-                <p>Перетащите файлы на карточки или выберите их на устройстве.</p>
+                <p>Перетащите два файла вместе или по одному на карточки.</p>
               </div>
             </div>
             <button type="button" id="setMM" class="ghost" hidden>Указать мм для всех</button>
@@ -514,21 +518,23 @@
             <div class="result-actions">
               <button type="button" class="ghost" id="returnBatch" hidden>К ведомости</button>
               <button id="nextWork" type="button" class="ghost" hidden><svg class="icon" aria-hidden="true"><use href="#i-next" /></svg>Другая работа</button>
-              <a class="ghost edit-link" href="#settingsCard"><svg class="icon" aria-hidden="true"><use href="#i-settings" /></svg>Параметры</a>
-              <button id="download" class="ghost" type="button">
+              <a aria-label="Параметры" title="Параметры" class="ghost edit-link" href="#settingsCard"><svg class="icon" aria-hidden="true"><use href="#i-settings" /></svg>Параметры</a>
+              <button aria-label="Скачать JSON" title="Скачать JSON" id="download" class="ghost" type="button">
                 <svg class="icon"><use href="#i-download" /></svg>
                 JSON
               </button>
-              <button id="print" class="ghost" type="button">
+              <button aria-label="PDF / Печать" title="PDF / Печать" id="print" class="ghost" type="button">
                 <svg class="icon"><use href="#i-print" /></svg>
                 PDF / Печать
               </button>
             </div>
           </div>
           <section id="quickJury" hidden></section>
+          <div id="snapshot">
           <div id="insight" class="insight" hidden></div>
           <div id="metrics" class="metric-grid"></div>
           <div id="watchList" aria-label="Что проверить" hidden></div>
+          </div>
           <nav id="inspectionNav" aria-label="Разделы проверки" hidden>
             <button type="button" class="back-to-list" data-fire="returnBatch" hidden>← Ведомость</button>
             <button hidden type="button" id="backToDimension"></button>
@@ -566,6 +572,7 @@
             </header>
             <div id="insSite" hidden>
               <span id="insSiteValue"></span>
+              <div id="issueSteps" hidden></div>
               <button id="insClearSite" type="button">Снять выделение</button>
             </div>
             <div class="ins-layout">
@@ -1116,8 +1123,7 @@
                   будет проверена на этом устройстве по одной и той же шкале.
                 </p>
                 <p id="trainingSeries" class="training" hidden>
-                  <strong>Учебная ведомость</strong> · Четыре версии кронштейна с разной высотой. Откройте код
-                  работы, посмотрите карту и вернитесь к ведомости. Отметьте решения по всем строкам.
+                  <strong>Учебная ведомость</strong> · Четыре версии кронштейна. Нажмите на код, чтобы открыть работу.
                   <a id="cleanContest" target="_blank" rel="noopener">Начать свою серию</a>
                 </p>
                 <div class="batch-inputs">
@@ -1276,7 +1282,7 @@
               MIT
             </a>
           </span>
-          <span>Reverse Lab 0.18</span>
+          <span>Reverse Lab 0.19</span>
         </footer>
       </main>
     </div>
@@ -1294,6 +1300,27 @@
       <div id="findList"></div>
       <div class="find-hints">↑ ↓ Выбор · Enter Открыть · Esc Закрыть</div>
     </dialog>
+    <input id="pairFiles" type="file" accept=".stl,.step,.stp,.csv,.ply" multiple hidden />
+    <dialog id="pairDialog" aria-labelledby="pairTitle">
+      <div class="pair-title"><h2 id="pairTitle">Работа и эталон</h2><button type="button" id="pairClose" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <p class="pair-hint" id="pairHint"></p>
+      <div id="pairSetup">
+        <div id="pairRoles">
+          <div><label for="pairUnitA">Работа участника</label><strong id="pairNameA"></strong><select id="pairUnitA" aria-label="Единицы работы"></select></div>
+          <button type="button" id="pairSwap" title="Поменять файлы местами" aria-label="Поменять файлы местами"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h17l-5-5m6 13H4l5 5"/></svg></button>
+          <div><label for="pairUnitB">Эталон CAD</label><strong id="pairNameB"></strong><select id="pairUnitB" aria-label="Единицы эталона"></select></div>
+        </div>
+        <button id="pairMm" type="button">Оба файла в миллиметрах</button>
+        <label id="pairLimit">Порог отклонения, мм <input type="number" id="pairTol" value="0.15" min="0.000001" step="any" /></label>
+        <fieldset id="pairModes"><legend>Как совместить модели</legend>
+          <label><input id="pairAligned" type="radio" name="pairMode" value="aligned">Подтверждаю общую систему координат</label>
+          <label><input id="pairIcp" type="radio" name="pairMode" value="icp">Автоматически по геометрии · ICP</label>
+        </fieldset>
+        <p id="pairWarning"></p>
+        <label id="pairConfirm"><input type="checkbox" id="pairReplace">Заменить текущие файлы и расчёт</label>
+      </div>
+      <div class="pair-actions"><button type="button" class="ghost" id="pairPick">Другие файлы</button><button type="button" class="button" id="pairRun">Сравнить</button></div>
+    </dialog>
     <dialog id="replaceDialog" aria-labelledby="replaceTitle">
       <h2 id="replaceTitle">Заменить текущие данные?</h2>
       <p>Открытый расчёт и файлы будут сброшены. Задание и ведомость останутся в этой вкладке.</p>
@@ -1303,7 +1330,7 @@
         <button class="button" value="replace">Продолжить</button>
       </form>
     </dialog>
-    <script type="module" src="./app.mjs?v=180"></script>
+    <script type="module" src="./app.mjs?v=190"></script>
     <section id="contestPrint"></section>
   </body>
 </html>

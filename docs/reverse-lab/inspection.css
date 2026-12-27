@@ -843,3 +843,96 @@
     display: none !important;
   }
 }
+/* A single geospatial review control. No duplicate floating toolbar on the model. */
+#inspection #insAreas {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 9px;
+  font-size: 13px;
+  min-width: 0;
+}
+#inspection #insAreas button {
+  min-height: 36px;
+  padding: 6px 10px;
+}
+#inspection #insLocate {
+  border-color: #a1cfc7;
+  color: #075d50;
+  background: #e9f6f2;
+}
+#inspection #insLocate:hover {
+  border-color: #459f8b;
+  background: #d3eee7;
+}
+#inspection #insAreaDetail {
+  color: var(--ins-sub);
+  overflow-wrap: anywhere;
+}
+#inspection #insAreaPager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+#inspection #insAreaPager button {
+  min-width: 36px;
+  padding: 4px;
+}
+#inspection #insAreaIndex {
+  font-weight: 650;
+  min-width: 106px;
+  text-align: center;
+  white-space: nowrap;
+}
+#inspection #insOcclusion {
+  font-weight: 600;
+  color: #9b4713;
+}
+#inspection .ins-caption:has(#insOcclusion:not([hidden])) :is(#insVisible, #insProbe) {
+  display: none;
+}
+@container inspection (max-width:620px) {
+  #inspection #insAreas {
+    gap: 5px 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+  #inspection #insAreaDetail {
+    flex: 1;
+    min-width: 100px;
+    line-height: 1.35;
+  }
+  #inspection #insAreas:has(#insAreaPager:not([hidden])) #insAreaDetail {
+    order: 2;
+    flex-basis: 100%;
+  }
+  #inspection #insAreaIndex {
+    min-width: 92px;
+  }
+  #inspection #insAreaPager {
+    gap: 4px;
+  }
+  #inspection #insAreas button {
+    padding: 6px;
+    min-height: 38px;
+    min-width: 38px;
+  }
+}
+@container inspection (max-width:360px) {
+  #inspection #insAreas:has(#insAreaPager:not([hidden])) #insAreaBack span {
+    display: none;
+  }
+  #inspection #insLocate {
+    flex: 1 0 100%;
+  }
+  #inspection #insAreaDetail {
+    flex-basis: 100%;
+    text-align: center;
+  }
+}
+@media print {
+  #inspection #insAreas {
+    display: none !important;
+  }
+}

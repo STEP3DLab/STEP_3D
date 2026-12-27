@@ -1,4 +1,4 @@
-import { getCriteriaMetrics } from './core.mjs?v=180';
+import { getCriteriaMetrics } from './core.mjs?v=190';
 // Build the preview and A4 pages from the same whitelisted fields. Never clone
 // application markup into the report: hidden panels can contain personal data.
 export function mountPrintUX({ getReport }) {
