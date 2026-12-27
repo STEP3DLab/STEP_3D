@@ -1,0 +1,15 @@
+import assert from'node:assert/strict';import fs from'node:fs';import{normalizeCriteria,evaluateCriteria,criteriaFingerprint,analyzeSubmission}from'./core.mjs';
+let sha='a'.repeat(64),ref='b'.repeat(64);
+let c={schema:'reverse-lab-rubric-1',name:'Тест',mesh_sha256:sha,mesh_mm_per_unit:1,rules:[{id:'rms',label:'RMS',metric:'rms',limit:1,weight:30,critical:false},{id:'within',label:'Доля',metric:'within',limit:80,weight:30,critical:false,distance_threshold_mm:.2},{id:'cover',label:'Покрытие',metric:'coverage',limit:80,weight:20,critical:false,radius_mm:1,reference_sha256:ref,reference_mm_per_unit:1},{id:'max',label:'Max',metric:'max',limit:2,weight:20,critical:true}]};
+let r={source:{mesh_sha256:sha,mesh_mm_per_unit:1,reference_sha256:ref,reference_mm_per_unit:1},comparison:{rms:.9,within:.82,max:3,threshold_mm:.2},site_coverage:{interval:[.79,.81],unique_sites:100,threshold_mm:1}};
+let out=evaluateCriteria(c,r);assert.deepEqual(out.score_interval,[60,80]);assert.equal(out.score,null);assert.equal(out.disposition,'CRITICAL_FAIL');assert.equal(out.rows[2].status,'UNKNOWN');assert.equal(out.rows[3].status,'FAIL');
+let m=evaluateCriteria(c,{...r,source:{...r.source,mesh_mm_per_unit:10}});assert.equal(m.rows[0].status,'UNKNOWN');assert.equal(m.rows[1].status,'UNKNOWN');assert.equal(m.rows[3].status,'UNKNOWN');
+assert.equal(evaluateCriteria(c,{...r,comparison:{...r.comparison,threshold_mm:.3}}).rows[1].status,'UNKNOWN');
+assert.equal(evaluateCriteria(c,{...r,source:{...r.source,reference_sha256:sha}}).rows[2].status,'UNKNOWN');
+assert.equal(evaluateCriteria(c,{...r,site_coverage:{...r.site_coverage,interval:[.8,.8]}}).score,80);
+assert.equal(await criteriaFingerprint(c),await criteriaFingerprint(normalizeCriteria(c)));assert.notEqual(await criteriaFingerprint({...c,name:'Другой'}),await criteriaFingerprint(c));
+for(const bad of [{...c,rules:c.rules.slice(0,2)},{...c,mesh_sha256:null},{...c,mesh_mm_per_unit:2},{...c,rules:c.rules.map((r,i)=>i===0?{...r,critical:'yes'}:r)},{...c,rules:c.rules.map((r,i)=>i===0?{...r,metric:'eval(alert(1))'}:r)}])assert.throws(()=>normalizeCriteria(bad));
+const ab=p=>Uint8Array.from(fs.readFileSync('example/'+p)).buffer;
+let rr=await analyzeSubmission({scan:ab('gigabot-scan.ply'),scanName:'gigabot-scan.ply',mesh:ab('gigabot-cad.stl'),scale:1,meshScale:1,aligned:true,tol:1});
+let actual={schema:'reverse-lab-rubric-1',name:'Демонстрационное задание',mesh_sha256:rr.source.mesh_sha256,mesh_mm_per_unit:1,rules:[{id:'rms',label:'RMS',metric:'rms',limit:1.5,weight:30,critical:false},{id:'p95',label:'P95',metric:'p95',limit:2,weight:20,critical:false},{id:'within',label:'Доля',metric:'within',limit:80,weight:30,critical:false,distance_threshold_mm:1},{id:'max',label:'Max',metric:'max',limit:3,weight:20,critical:true}]};
+let a=evaluateCriteria(actual,rr);assert.equal(a.score,50);assert.equal(a.critical_fail,true);assert.equal(a.rows[3].status,'FAIL');console.log('PASS criteria: immutable schema, digest, unit/hash match, fixed threshold, unknown interval, critical gate; real GigaBot 50/100 illustrative, critical max fails')

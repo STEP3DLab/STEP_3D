@@ -59,7 +59,7 @@ function nearestTriangle(root,p,work={nodes:0,pairs:0,pruned:0},maxNodes=MAX_NOD
 function analyze(points,mesh,scale,meshScale,tol){if(!(points instanceof Float64Array)||!points.length||points.length%3)fail('Некорректные точки');if(scale!==null&&![1,10,1000].includes(scale))fail('Некорректные единицы');let n=points.length/3,lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity],set=n<=250000?new Set():null,preview=[],stride=Math.max(1,Math.ceil(n/3500));let units=scale?'мм':'исходные единицы',dist=null,ts=null,tree=null,work={nodes:0,pairs:0,pruned:0};if(mesh){if(!scale||![1,10,1000].includes(meshScale)||!(Number.isFinite(tol)&&tol>0))fail('Укажите единицы и положительный порог');ts=mesh.map(t=>triangle(t.map(v=>meshCoord(v*meshScale))));tree=buildTriangleBVH(ts);dist=new Float64Array(n)}
  let sum=0,inside=0,max=-1,critical=null,criticalIndex=-1;for(let i=0;i<n;i++){let p=[0,1,2].map(k=>coord(points[i*3+k]*(scale??1)));p.forEach((v,k)=>{lo[k]=Math.min(lo[k],v);hi[k]=Math.max(hi[k],v)});if(set)set.add(p.join(','));let dd=null;if(ts){p.forEach(meshCoord);let d=nearestTriangle(tree,p,work);dd=Math.sqrt(d);dist[i]=dd;sum+=d;if(dd<=tol)inside++;if(dd>max){max=dd;critical=[...p,dd];criticalIndex=i}}if(i%stride===0)preview.push([...p,dd]);}
  let metrics=null;if(dist){dist.sort();metrics={triangles:ts.length,rms:Math.sqrt(sum/n),p95:dist[Math.ceil(.95*n)-1],max,within:inside/n,threshold_mm:tol,method:'bounded_triangle_bvh',evaluated_pairs:work.pairs,possible_pairs:n*ts.length,node_visits:work.nodes,pruned_subtrees:work.pruned,numerical_certification:'not_verified'};if(critical&&criticalIndex%stride!==0)preview.push(critical)}
- return {schema:'reverse-lab-web-0.7',point_count:n,duplicate_count:set?n-set.size:null,units,minimum:lo,maximum:hi,span:hi.map((x,i)=>x-lo[i]),comparison:metrics,preview,mesh_preview_indices:mesh?mesh.map((_,i)=>i).filter(i=>i%Math.max(1,Math.ceil(mesh.length/5000))===0):[],mesh_preview:mesh?mesh.filter((_,i)=>i%Math.max(1,Math.ceil(mesh.length/5000))===0).map(t=>t.map(v=>v*meshScale)):[],coverage:'UNKNOWN',physical_accuracy:'UNKNOWN',competence:'UNKNOWN'};
+ return {schema:'reverse-lab-web-0.8',point_count:n,duplicate_count:set?n-set.size:null,units,minimum:lo,maximum:hi,span:hi.map((x,i)=>x-lo[i]),comparison:metrics,preview,mesh_preview_indices:mesh?mesh.map((_,i)=>i).filter(i=>i%Math.max(1,Math.ceil(mesh.length/5000))===0):[],mesh_preview:mesh?mesh.filter((_,i)=>i%Math.max(1,Math.ceil(mesh.length/5000))===0).map(t=>t.map(v=>v*meshScale)):[],coverage:'UNKNOWN',physical_accuracy:'UNKNOWN',competence:'UNKNOWN'};
 }
 function demo(mask=false){let p=[],sites=[];for(let x=0;x<=40;x++)for(let y=0;y<=20;y++){sites.push(x,y,0);if(mask&&x>10&&x<30&&y>5&&y<15)continue;p.push(x,y,.1)}let mesh=[[0,0,0,40,0,0,40,20,0],[0,0,0,40,20,0,0,20,0]],scan=new Float64Array(p),r=analyze(scan,mesh,1,1,.15);r.site_coverage=scanCoverage(scan,new Float64Array(sites),.15);return r}
 
@@ -218,6 +218,62 @@ async function analyzeSubmission(v){
  if(v.ref&&!blocked){let sites=parseScan(v.ref,v.refName);r.site_coverage=scanCoverage(scaledPoints(calcScan,scale),scaledPoints(sites,v.refScale),v.radius)}
  if(reg)r.registration=reg.report;
  r.source={type:'user_file',scan_sha256:await sha(v.scan),mesh_sha256:v.mesh?await sha(v.mesh):null,reference_sha256:v.ref?await sha(v.ref):null,registration_sha256:v.registration?await sha(v.registration):null,scan_mm_per_unit:v.scale,mesh_mm_per_unit:v.mesh?v.meshScale:null,reference_mm_per_unit:v.ref?v.refScale:null,reference_independence:'not_verified',prealignment_status:reg?(blocked?'landmark_diagnostic_blocked':'landmark_diagnostic_within_threshold'):v.mesh||v.ref?'declared_by_user_not_verified':'not_required',geometry_comparison_blocked:blocked};if(r.source.scan_sha256==='1f0c2d90c0a03424706bb0f2709cf90a504363c3ef62f7225c0e16edcc2d8c0b'&&r.source.mesh_sha256==='bc0881ba4d7fe0e907d6476b3dcab133e74f12261f5c564e17d94f675b9c685c'&&v.scale===1&&v.meshScale===1&&!v.registration){r.source.type='public_benchmark';r.source.dataset='T-LESS, object 19';r.source.dataset_url='https://cmp.felk.cvut.cz/t-less/';r.source.license='CC BY 4.0';r.source.scan_representation='all vertices of reconstructed Primesense RGB-D mesh, not raw range points';r.source.prealignment_status='published model frames; physical registration not verified';}if(r.source.scan_sha256==='f3a8d6ba55236d40588d953a278bc282a0f2e5aa4f4300072f6e07f5835ab2ef'&&r.source.mesh_sha256==='e45c2016ce9b3cc923398164f916414ca7262b2e713ff1ca1cf5d4a895c5923a'&&v.scale===1&&v.meshScale===1&&!v.registration){r.source.type='public_benchmark';r.source.dataset='GigaBot N46 v1';r.source.dataset_url='https://researchdata.tuwien.ac.at/records/7qe6e-wmw04';r.source.license='CC BY 4.0';r.source.scan_representation='real stereo depth points, finite and fixed crop, no distance-based removal';r.source.prealignment_status='publisher estimated T_camera_object inverted; physical accuracy not verified';if(r.source.reference_sha256==='f224d7fd990404856e8dcc10342c2e2cbdbafb785e0d66489e114d226e42ff22'&&v.refScale===1)r.source.reference_independence='CAD triangle centroids; not independent measurements; unequal face areas';}return r;
+}
+
+// Config is data only. No executable expressions, weights must add to 100.
+// All numerical criteria use stated diagnostics, not physical conformity.
+const criteriaMetrics={
+ rms:{label:'RMS расстояния скан→CAD, мм',op:'max',unit:'мм',min:0},
+ p95:{label:'P95 расстояния скан→CAD, мм',op:'max',unit:'мм',min:0},
+ max:{label:'Максимум расстояния скан→CAD, мм',op:'max',unit:'мм',min:0},
+ within:{label:'Доля скана в пороге, %',op:'min',unit:'%',min:0,max:100,setting:'distance_threshold_mm'},
+ point_count:{label:'Количество измеренных точек',op:'min',unit:'шт.',min:0},
+ duplicates:{label:'Количество повторных точек',op:'max',unit:'шт.',min:0},
+ registration:{label:'Максимальный контрольный остаток реперов, мм',op:'max',unit:'мм',min:0},
+ coverage:{label:'Наблюдаемость загруженных эталонных точек, %',op:'min',unit:'%',min:0,max:100,setting:'radius_mm',reference:true}
+};
+function getCriteriaMetrics(){return criteriaMetrics}
+function normalizeCriteria(c){
+ if(!c||typeof c!=='object'||c.schema!=='reverse-lab-rubric-1'||typeof c.name!=='string'||!c.name.trim()||c.name.length>120||!Array.isArray(c.rules)||c.rules.length<1||c.rules.length>20)fail('Некорректное задание: 1–20 критериев и название');
+ const ids=new Set(),rules=c.rules.map((r,i)=>{
+  if(!r||!Object.hasOwn(criteriaMetrics,r.metric)||typeof r.id!=='string'||!/^[A-Za-z0-9_-]{1,40}$/.test(r.id)||ids.has(r.id)||typeof r.label!=='string'||!r.label.trim()||r.label.length>120||!Number.isFinite(r.weight)||!Number.isInteger(r.weight)||r.weight<1||r.weight>100||typeof r.critical!=='boolean'||!Number.isFinite(r.limit))fail('Некорректный критерий '+(i+1));ids.add(r.id);const spec=criteriaMetrics[r.metric];if(r.limit<spec.min||r.limit>(spec.max??1e12))fail('Недопустимый порог критерия '+(i+1));
+  const result={id:r.id,label:r.label.trim(),metric:r.metric,limit:r.limit,weight:r.weight,critical:r.critical};
+  if(spec.setting){if(!Number.isFinite(r[spec.setting])||r[spec.setting]<=0||r[spec.setting]>1e9)fail('Укажите радиус/порог для критерия '+(i+1));result[spec.setting]=r[spec.setting]}
+  if(spec.reference){if(typeof r.reference_sha256!=='string'||!/^([a-f0-9]{64})$/.test(r.reference_sha256))fail('Для наблюдаемости требуется SHA-256 заранее выбранного эталона');result.reference_sha256=r.reference_sha256;if(![1,10,1000].includes(r.reference_mm_per_unit))fail('Укажите единицы контрольного эталона');result.reference_mm_per_unit=r.reference_mm_per_unit}
+  return result
+ });
+ if(rules.reduce((a,r)=>a+r.weight,0)!==100)fail('Сумма весов должна быть ровно 100');
+ let mesh_sha256=c.mesh_sha256??null;if(mesh_sha256!==null&&(typeof mesh_sha256!=='string'||!/^[a-f0-9]{64}$/.test(mesh_sha256)))fail('Неверный SHA-256 эталонного STL');
+ if(rules.some(r=>['rms','p95','max','within'].includes(r.metric))&&(!mesh_sha256||![1,10,1000].includes(c.mesh_mm_per_unit)))fail('Для критериев сравнения требуется привязка к эталонному STL и его единицам');
+ let mesh_mm_per_unit=mesh_sha256?c.mesh_mm_per_unit:null;if(mesh_sha256&&![1,10,1000].includes(mesh_mm_per_unit))fail('Неверные единицы эталонного STL');const refs=rules.filter(r=>r.metric==='coverage');if(refs.some(r=>r.reference_sha256!==refs[0].reference_sha256||r.reference_mm_per_unit!==refs[0].reference_mm_per_unit))fail('Один контрольный файл и его единицы на задание');return{schema:c.schema,name:c.name.trim(),mesh_sha256,mesh_mm_per_unit,rules}
+}
+async function criteriaFingerprint(config){const c=normalizeCriteria(config);const b=new TextEncoder().encode(JSON.stringify(c));return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('')}
+function evaluateCriteria(config,report){
+ const c=normalizeCriteria(config),rows=[];let min=0,max=0,criticalFail=false,criticalUnknown=false,unknown=0;
+ const sourceOK=!c.mesh_sha256||(report?.source?.mesh_sha256===c.mesh_sha256&&report?.source?.mesh_mm_per_unit===c.mesh_mm_per_unit);
+ for(const rule of c.rules){
+  const k=rule.metric,spec=criteriaMetrics[k];let lo=null,hi=null,reason='Нет необходимых данных';
+  if(k==='point_count'&&Number.isFinite(report?.point_count))lo=hi=report.point_count;
+  else if(k==='duplicates'&&Number.isFinite(report?.duplicate_count))lo=hi=report.duplicate_count;
+  else if(k==='registration'&&Number.isFinite(report?.registration?.check?.max))lo=hi=report.registration.check.max;
+  else if(['rms','p95','max','within'].includes(k)){
+   const v=report?.comparison;
+   if(!sourceOK)reason='Эталон STL не соответствует зафиксированному SHA-256';
+   else if(v&&k==='within'&&v.threshold_mm!==rule.distance_threshold_mm)reason='Порог сравнения не совпадает с заданием';
+   else if(v&&Number.isFinite(v[k]))lo=hi=k==='within'?100*v[k]:v[k];
+  }else if(k==='coverage'){
+   const v=report?.site_coverage;
+   if((report?.source?.reference_sha256!==rule.reference_sha256||report?.source?.reference_mm_per_unit!==rule.reference_mm_per_unit))reason='Контрольный набор не совпадает с заданием';
+   else if(v?.threshold_mm!==rule.radius_mm)reason='Радиус не совпадает с заданием';
+   else if(v?.interval&&v.unique_sites!=null&&v.interval.every(Number.isFinite)){lo=v.interval[0]*100;hi=v.interval[1]*100}
+  }
+  let status='UNKNOWN';
+  if(lo!==null){if(spec.op==='max'){if(hi<=rule.limit)status='PASS';else if(lo>rule.limit)status='FAIL'}else{if(lo>=rule.limit)status='PASS';else if(hi<rule.limit)status='FAIL'}reason=status==='UNKNOWN'?'Интервал пересекает границу критерия':status==='PASS'?'Выполнено по выбранной метрике':'Порог не выполнен по выбранной метрике'}
+  if(status==='PASS'){min+=rule.weight;max+=rule.weight}else if(status==='UNKNOWN'){max+=rule.weight;unknown++}
+  if(rule.critical&&status==='FAIL')criticalFail=true;if(rule.critical&&status==='UNKNOWN')criticalUnknown=true;
+  rows.push({...rule,op:spec.op,unit:spec.unit,status,interval:lo===null?null:[lo,hi],reason,points:status==='PASS'?[rule.weight,rule.weight]:status==='FAIL'?[0,0]:[0,rule.weight]})
+ }
+ return{schema:'reverse-lab-rubric-report-1',rubric:c,score_interval:[min,max],score:unknown?null:min,unknown,critical_fail:criticalFail,critical_unknown:criticalUnknown,disposition:criticalFail?'CRITICAL_FAIL':criticalUnknown||unknown?'REVIEW_REQUIRED':'DIAGNOSTIC_COMPLETE',rows,physical_accuracy:'UNKNOWN',competence:'UNKNOWN',note:'Диагностическая проверка критериев задания; не официальный итог конкурса. Независимость, подлинность и момент фиксации задания требуют организационного контроля.'}
 }
 
 self.onmessage=async e=>{try{self.postMessage({report:await analyzeSubmission(e.data)})}catch(err){self.postMessage({error:err.message})}};

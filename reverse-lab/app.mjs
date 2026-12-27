@@ -1,4 +1,4 @@
-import {analyzeSubmission,pickProjectedTriangle} from './core.mjs?v=070';
+import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint} from './core.mjs?v=080';
 const el=id=>document.getElementById(id);
 const fmt=x=>x==null?'—':new Intl.NumberFormat('ru-RU',{maximumFractionDigits:4}).format(x);
 const fmtResidual=n=>n>0&&n<.0001?'<0,0001':fmt(n);
@@ -9,6 +9,7 @@ const selectIds=['scale','meshScale','refScale','tol','radius','aligned'];
 const planes={XY:[0,1],XZ:[0,2],YZ:[1,2]};
 const reducedMotion=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 let worker=null,report=null,generation=0,scanPlane='XY',covPlane='XY';
+let criteriaDraft=[],criteriaFrozen=null,criteriaSeq=0,criteriaRunSeq=0,criteriaPending=0,criteriaId=0;
 let lastInput=null,expertWorker=null,expertSerial=0,expertMode='auto',expertPicks=[],expertLabels=[],expertReport=null,orbitProjection=null;
 let builtIn={},exampleReady=false,quietRender=false,orbitYaw=.62,orbitPitch=-.38,orbitLayer='both',orbitDrag=null;
 const selected=id=>el(id).files?.[0]??builtIn[id];
@@ -112,13 +113,13 @@ function render(r,name){
  const c=r.comparison;
  text('detail','Диапазон координат: '+r.minimum.map(fmt).join(' / ')+' … '+r.maximum.map(fmt).join(' / ')+' ('+r.units+'). '+(r.duplicate_count==null?'Дубликаты не вычислены из-за объема данных. ':'')+(c?'BVH: '+fmt(c.evaluated_pairs)+' из '+fmt(c.possible_pairs)+' возможных пар; '+fmt(c.node_visits)+' посещений узлов. Без скрытой выборки или частичного результата.':''));
  const provenance={schema:r.schema,source:r.source,units:r.units,comparison:r.comparison?{method:c.method,threshold_mm:c.threshold_mm,evaluated_pairs:c.evaluated_pairs,possible_pairs:c.possible_pairs,numerical_certification:c.numerical_certification}:null,registration:r.registration??null,physical_accuracy:r.physical_accuracy,competence:r.competence};
- text('provenance',JSON.stringify(provenance,null,2));renderCoverage(r.site_coverage);
+ text('provenance',JSON.stringify(provenance,null,2));renderCoverage(r.site_coverage);renderCriteriaOutcome();
  state('Анализ завершён.',r.source?.geometry_comparison_blocked?'warn':'done');currentStep('results');if(!quietRender)el('results').scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'});quietRender=false;if(r.comparison&&r.point_count<=100000&&lastInput)runExpert();
 }
 function stop(){generation++;if(worker)worker.terminate();worker=null;el('run').disabled=false;el('cancel').disabled=true}
 function busy(msg){state(msg,'busy');el('run').disabled=true;el('cancel').disabled=false}
-function clearReport(){cancelExpert();lastInput=null;expertPicks=[];expertLabels=[];expertReport=null;report=null;document.querySelector('.main').classList.remove('has-result');el('results').hidden=true;el('coveragePanel').hidden=true;el('registrationPanel').hidden=true}
-function begin(data,name){stop();clearReport();lastInput=data;busy('Идёт расчёт на устройстве…');let w;try{w=new Worker('./worker.js?v=070')}catch(e){fallback(data,name,generation);return}worker=w;w.onmessage=e=>{if(worker!==w)return;stop();if(e.data.error){state(e.data.error,'warn')}else render(e.data.report,name)};w.onerror=e=>{e.preventDefault();if(worker!==w)return;w.terminate();worker=null;fallback(data,name,generation)};w.postMessage(data)}
+function clearReport(){el('criteriaOutcome').hidden=true;cancelExpert();lastInput=null;expertPicks=[];expertLabels=[];expertReport=null;report=null;document.querySelector('.main').classList.remove('has-result');el('results').hidden=true;el('coveragePanel').hidden=true;el('registrationPanel').hidden=true}
+function begin(data,name){stop();clearReport();lastInput=data;criteriaRunSeq=++criteriaSeq;busy('Идёт расчёт на устройстве…');let w;try{w=new Worker('./worker.js?v=080')}catch(e){fallback(data,name,generation);return}worker=w;w.onmessage=e=>{if(worker!==w)return;stop();if(e.data.error){state(e.data.error,'warn')}else render(e.data.report,name)};w.onerror=e=>{e.preventDefault();if(worker!==w)return;w.terminate();worker=null;fallback(data,name,generation)};w.postMessage(data)}
 function syncFiles(){
  let n=0;
  for(const id of fileIds){const f=selected(id),card=document.querySelector('[data-file="'+id+'"]'),nm=document.querySelector('[data-name="'+id+'"]'),btn=document.querySelector('[data-clear="'+id+'"]'),upload=document.querySelector('[data-upload-text="'+id+'"]');if(f)n++;card.classList.toggle('selected',!!f);nm.textContent=f?f.name+' · '+bytes(f.size):'Файл не выбран';nm.classList.toggle('loaded',!!f);btn.hidden=!f;upload.textContent=f?'Заменить файл':initialText[id]}
@@ -186,7 +187,7 @@ function pickPoint(e){
 }
 function removePoint(index){expertPicks.splice(index,1);expertLabels.splice(index,1);invalidateExpert()}
 function showExpertRows(){
- const r=expertReport,manual=expertMode==='manual',root=el('expertRows');root.replaceChildren();el('expertStats').replaceChildren();el('expertResults').hidden=!(manual&&expertPicks.length||r);el('expertExport').disabled=!r?.rows?.length;
+ const r=expertReport,manual=expertMode==='manual',root=el('expertRows');root.replaceChildren();el('expertStats').replaceChildren();el('expertResults').hidden=!(manual&&expertPicks.length||r);el('expertExport').disabled=!r?.rows?.length;el('expertSitesExport').disabled=!(manual&&expertPicks.length||r?.rows?.length);
  if(r&&r.unique_sites!=null){for(const [v,cls] of [[fmt(r.unique_sites)+' точек',''],[fmt(r.detected)+' найдены','good'],[fmt(r.missing)+' не найдены','bad'],[fmt(r.borderline)+' на границе','']]){let e=document.createElement('span');e.className='expert-chip '+cls;e.textContent=v;el('expertStats').append(e)}}
  let rows=manual?expertPicks.map((p,i)=>({xyz:p.xyz,...r?.rows?.[i],id:i+1})):r?.rows??[];
  for(let i=0;i<rows.length;i++){let p=rows[i],tr=document.createElement('tr');let name=document.createElement('td');if(manual){let input=document.createElement('input');input.value=expertLabels[i]??('Точка '+(i+1));input.maxLength=80;input.setAttribute('aria-label','Название точки '+(i+1));input.addEventListener('input',()=>{expertLabels[i]=input.value;if(report?.expert_study)report.expert_study.labels=expertLabels.slice()});name.append(input)}else name.textContent='A'+(i+1);tr.append(name);
@@ -199,7 +200,7 @@ async function runExpert(){
  if(!report?.comparison||!lastInput)return;cancelExpert();expertReport=null;delete report.expert_study;showExpertRows();drawOrbit();const serial=expertSerial,radius=Number(el('expertRadius').value),count=Number(el('expertCount').value);
  if(!(radius>=1e-9&&radius<=1e9)||expertMode==='manual'&&!expertPicks.length){text('expertStatus','Укажите радиус и контрольные точки.');refreshExpert();return}
  const data={...lastInput,expert:{mode:expertMode,count,radius,picks:expertPicks.map(p=>({facet:p.facet,weights:p.weights}))}};text('expertStatus','Расчёт контрольных точек…');el('expertRun').disabled=true;
- try{const w=new Worker('./worker.js?v=070');expertWorker=w;w.onmessage=e=>{if(serial!==expertSerial)return;w.terminate();if(e.data.error){expertWorker=null;text('expertStatus',e.data.error);refreshExpert()}else expertDone(e.data.report,serial)};w.onerror=e=>{e.preventDefault();if(serial!==expertSerial)return;w.terminate();expertWorker=null;expertFallback(data,serial)};w.postMessage(data)}
+ try{const w=new Worker('./worker.js?v=080');expertWorker=w;w.onmessage=e=>{if(serial!==expertSerial)return;w.terminate();if(e.data.error){expertWorker=null;text('expertStatus',e.data.error);refreshExpert()}else expertDone(e.data.report,serial)};w.onerror=e=>{e.preventDefault();if(serial!==expertSerial)return;w.terminate();expertWorker=null;expertFallback(data,serial)};w.postMessage(data)}
  catch(e){expertFallback(data,serial)}
 }
 async function expertFallback(data,serial){await new Promise(r=>setTimeout(r,25));if(serial!==expertSerial)return;try{if(!data.demo&&data.scan.byteLength>16*1024*1024)throw Error('Для большого скана нужен фоновый вычислитель.');expertDone(await analyzeSubmission(data),serial)}catch(e){if(serial===expertSerial){text('expertStatus',e.message);refreshExpert()}}}
@@ -207,3 +208,54 @@ el('expertAuto').onclick=()=>changeExpertMode('auto');el('expertManual').onclick
 el('expertUndo').onclick=()=>{if(expertPicks.length)removePoint(expertPicks.length-1)};el('expertClear').onclick=()=>{expertPicks=[];expertLabels=[];invalidateExpert()};
 el('expertCount').addEventListener('change',()=>{invalidateExpert();if(expertMode==='auto')runExpert()});el('expertRadius').addEventListener('change',invalidateExpert);
 el('expertExport').onclick=()=>{if(!expertReport?.rows?.length)return;const csv=['id,label,x_mm,y_mm,z_mm,nearest_within_radius_mm,status,radius_mm,facet',...expertReport.rows.map((r,i)=>[i+1,('"'+String(expertMode==='manual'?expertLabels[i]:'A'+(i+1)).replace(/^[=+@\-\t\r]/,m=>"'"+m).replace(/"/g,'""')+'"'),...r.xyz,r.distance_mm??'',r.status,expertReport.threshold_mm,r.facet].join(','))].join('\n');const u=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='reverse-lab-control-points.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+
+const metricSpecs=getCriteriaMetrics();
+function draftID(){return 'C'+(++criteriaId)}
+function blankRule(metric='rms'){return{id:draftID(),label:metricSpecs[metric].label,metric,limit:metric==='point_count'?1000:metric==='within'||metric==='coverage'?80:1,weight:25,critical:false,distance_threshold_mm:1,radius_mm:3}}
+function isRubricBusy(){return !!criteriaFrozen||criteriaPending>0}
+function criteriaMsg(m){text('criteriaStatus',m)}
+function syncCriteriaSum(){let sum=criteriaDraft.reduce((n,r)=>n+(Number(r.weight)||0),0);text('criteriaSum','Вес: '+sum+' / 100');el('criteriaSum').className=sum===100?'':'invalid'}
+function renderCriteriaDraft(){
+ const locked=!!criteriaFrozen,root=el('criteriaRows');root.replaceChildren();el('criteriaName').disabled=locked;el('criteriaMeshScale').disabled=locked;el('criteriaRefScale').disabled=locked;for(const id of ['criteriaBind','criteriaExample','criteriaImport','criteriaAdd','criteriaFreeze'])el(id).disabled=locked;el('criteriaUnlock').hidden=!locked;el('criteriaLockState').className='criteria-state'+(locked?' locked':'');text('criteriaLockState',locked?'Зафиксировано':'Черновик');
+ const make=(cap,child)=>{let l=document.createElement('label'),t=document.createElement('span');t.textContent=cap;l.append(t,child);return l};
+ for(let i=0;i<criteriaDraft.length;i++){const r=criteriaDraft[i],spec=metricSpecs[r.metric],row=document.createElement('div');row.className='criteria-rule';
+  function input(key,type='text'){let x=document.createElement('input');x.type=type;x.value=r[key]??'';x.disabled=locked;if(type==='number'){x.min='0';x.step='any'}else x.maxLength=120;x.setAttribute('aria-label',key+' '+(i+1));x.addEventListener('input',()=>{r[key]=type==='number'?Number(x.value):x.value;syncCriteriaSum()});return x}
+  let label=input('label'),sel=document.createElement('select');sel.disabled=locked;sel.setAttribute('aria-label','Метрика критерия '+(i+1));for(const [v,spec] of Object.entries(metricSpecs)){let opt=document.createElement('option');opt.value=v;opt.textContent=spec.label;sel.append(opt)}sel.value=r.metric;sel.addEventListener('change',()=>{r.metric=sel.value;r.label=metricSpecs[r.metric].label;r.limit=blankRule(r.metric).limit;renderCriteriaDraft()});
+  const lim=input('limit','number'),w=input('weight','number');w.min='1';w.max='100';w.step='1';
+  row.append(make('Название',label),make('Метрика',sel),make((spec.op==='max'?'≤ ':'≥ ')+spec.unit,lim),make('Вес',w));
+  if(spec.setting)row.append(make(spec.setting==='radius_mm'?'Радиус, мм':'Порог, мм',input(spec.setting,'number')));else{let empty=document.createElement('span');row.append(empty)}
+  let ck=document.createElement('input');ck.type='checkbox';ck.checked=r.critical;ck.disabled=locked;ck.addEventListener('change',()=>r.critical=ck.checked);let cl=document.createElement('label');cl.className='critical';cl.append(ck,document.createTextNode('Критический'));row.append(cl);
+  if(!locked){let b=document.createElement('button');b.type='button';b.className='remove';b.textContent='Удалить';b.addEventListener('click',()=>{criteriaDraft.splice(i,1);renderCriteriaDraft()});row.append(b)}root.append(row)
+ }syncCriteriaSum()
+}
+function rubricDraft(){return{schema:'reverse-lab-rubric-1',name:el('criteriaName').value,mesh_sha256:el('criteriaMesh').value||null,mesh_mm_per_unit:el('criteriaMeshScale').value?Number(el('criteriaMeshScale').value):null,rules:criteriaDraft.map(r=>({...r,...(metricSpecs[r.metric].reference?{reference_sha256:el('criteriaRef').value,reference_mm_per_unit:el('criteriaRefScale').value?Number(el('criteriaRefScale').value):null}: {})}))}}
+async function bindCriteria(){
+ if(isRubricBusy())return;const mesh=selected('mesh'),ref=selected('ref');if(!mesh&&!ref){criteriaMsg('Выберите эталонный STL или контрольные точки.');return}
+ try{criteriaPending++;const hash=async f=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer())),v=>v.toString(16).padStart(2,'0')).join('');el('criteriaMesh').value=mesh?await hash(mesh):'';el('criteriaRef').value=ref?await hash(ref):'';el('criteriaMeshScale').value=mesh?el('meshScale').value:'';el('criteriaRefScale').value=ref?el('refScale').value:'';criteriaMsg('Эталонные файлы привязаны к заданию по SHA-256.')}catch(e){criteriaMsg(e.message)}finally{criteriaPending--}
+}
+function setExampleRubric(){if(isRubricBusy())return;el('criteriaName').value='Демонстрационное задание: скан и CAD';criteriaDraft=[{...blankRule('rms'),limit:1.5,weight:30},{...blankRule('p95'),limit:2,weight:20},{...blankRule('within'),limit:80,weight:30,distance_threshold_mm:report?.comparison?.threshold_mm??1},{...blankRule('max'),limit:3,weight:20,critical:true}];renderCriteriaDraft();bindCriteria()}
+async function freezeCriteria(){
+ if(isRubricBusy())return;try{const config=normalizeCriteria(rubricDraft()),seq=criteriaSeq;criteriaPending++;const sha=await criteriaFingerprint(config);criteriaFrozen={config,sha,freezeSeq:seq};criteriaDraft=config.rules.map(r=>({...r}));renderCriteriaDraft();criteriaMsg('Зафиксировано. SHA-256: '+sha+'. '+(report?'Текущая проверка выполнена до фиксации; протокол носит демонстрационный характер. Перезапустите проверку.':'Готово к проверке новой работы.'));renderCriteriaOutcome()}catch(e){criteriaMsg(e.message)}finally{criteriaPending=Math.max(0,criteriaPending-1)}
+}
+function newRubric(){criteriaFrozen=null;criteriaMsg('Создан изменяемый черновик. Старый протокол не является новым заданием.');if(report)delete report.criteria_report;el('criteriaOutcome').hidden=true;renderCriteriaDraft()}
+function renderCriteriaOutcome(){
+ el('criteriaOutcome').hidden=!criteriaFrozen||!report;if(!criteriaFrozen||!report)return;
+ const result=evaluateCriteria(criteriaFrozen.config,report);result.rubric_sha256=criteriaFrozen.sha;result.fixed_before_analysis=criteriaRunSeq>criteriaFrozen.freezeSeq;report.criteria_report=result;
+ text('criteriaOutcomeName',result.rubric.name);text('criteriaScore',(result.score===null?result.score_interval.join('–'):result.score)+' / 100');
+ let state=result.critical_fail?'Критический критерий не выполнен.':result.disposition==='REVIEW_REQUIRED'?'Есть критерии без достаточных данных. Требуется экспертная проверка.':'Все критерии диагностически определены.';
+ if(!result.fixed_before_analysis)state='Демонстрационный протокол: критерии зафиксированы после текущей проверки. '+state;
+ text('criteriaDisposition',state+' Баллы не являются официальным итогом конкурса.');
+ const root=el('criteriaOutcomeRows');root.replaceChildren();for(const r of result.rows){let row=document.createElement('tr');let td=(v,cls)=>{let cell=document.createElement('td');cell.textContent=v;if(cls)cell.className=cls;row.append(cell)};
+ td(r.label+(r.critical?' ⚑':''));td((r.op==='max'?'≤ ':'≥ ')+fmt(r.limit)+' '+r.unit);td(r.interval?((r.interval[0]===r.interval[1]?fmt(r.interval[0]):r.interval.map(fmt).join('–'))+' '+r.unit):'—');td((r.status==='PASS'?'Выполнен':r.status==='FAIL'?'Не выполнен':'Не определён')+' · '+r.reason,r.status);td(r.points[0]===r.points[1]?fmt(r.points[0])+' / '+r.weight:r.points.join('–')+' / '+r.weight);root.append(row)}
+ text('criteriaHash','SHA-256 задания: '+criteriaFrozen.sha+'. '+(result.fixed_before_analysis?'Зафиксировано до этого запуска.':'Фиксация после запуска.'));
+}
+function rubricDownload(obj,name){const u=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+el('criteriaOpen').onclick=()=>{el('criteriaCard').open=true;el('criteriaCard').scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'})};
+el('criteriaBind').onclick=bindCriteria;el('criteriaExample').onclick=setExampleRubric;el('criteriaAdd').onclick=()=>{if(!isRubricBusy()&&criteriaDraft.length<20){criteriaDraft.push(blankRule());renderCriteriaDraft()}};
+el('criteriaFreeze').onclick=freezeCriteria;el('criteriaUnlock').onclick=newRubric;
+el('criteriaExport').onclick=()=>{try{rubricDownload(criteriaFrozen?criteriaFrozen.config:normalizeCriteria(rubricDraft()),'reverse-lab-assignment.json')}catch(e){criteriaMsg(e.message)}};
+el('criteriaReportExport').onclick=()=>{if(report?.criteria_report)rubricDownload(report.criteria_report,'reverse-lab-assessment.json')};
+el('criteriaImport').addEventListener('change',async()=>{if(isRubricBusy())return;const f=el('criteriaImport').files?.[0];if(!f)return;try{if(f.size>131072)throw Error('Файл задания больше 128 КБ');const c=normalizeCriteria(JSON.parse(await f.text()));criteriaDraft=c.rules.map(r=>({...r}));el('criteriaName').value=c.name;el('criteriaMesh').value=c.mesh_sha256??'';el('criteriaRef').value=c.rules.find(r=>r.reference_sha256)?.reference_sha256??'';el('criteriaMeshScale').value=c.mesh_mm_per_unit==null?'':String(c.mesh_mm_per_unit);el('criteriaRefScale').value=c.rules.find(r=>r.reference_mm_per_unit)?.reference_mm_per_unit?.toString()??'';criteriaId=Math.max(criteriaId,...criteriaDraft.map(r=>Number(r.id.replace(/^C/,''))||0));renderCriteriaDraft();criteriaMsg('Задание импортировано как черновик. Проверьте критерии и зафиксируйте.')}catch(e){criteriaMsg(e.message)}finally{el('criteriaImport').value=''}});
+renderCriteriaDraft();
+
+el('expertSitesExport').onclick=()=>{const points=expertMode==='manual'?expertPicks.map(p=>p.xyz):expertReport?.rows?.map(p=>p.xyz);if(!points?.length)return;const csv='x,y,z\n'+points.map(p=>p.join(',')).join('\n')+'\n',u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='reverse-lab-reference-sites-mm.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
