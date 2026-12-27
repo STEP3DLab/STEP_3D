@@ -59,7 +59,7 @@ function nearestTriangle(root,p,work={nodes:0,pairs:0,pruned:0},maxNodes=MAX_NOD
 function analyze(points,mesh,scale,meshScale,tol){if(!(points instanceof Float64Array)||!points.length||points.length%3)fail('Некорректные точки');if(scale!==null&&![1,10,1000].includes(scale))fail('Некорректные единицы');let n=points.length/3,lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity],set=n<=250000?new Set():null,preview=[],stride=Math.max(1,Math.ceil(n/3500));let units=scale?'мм':'исходные единицы',dist=null,ts=null,tree=null,work={nodes:0,pairs:0,pruned:0};if(mesh){if(!scale||![1,10,1000].includes(meshScale)||!(Number.isFinite(tol)&&tol>0))fail('Укажите единицы и положительный порог');ts=mesh.map(t=>triangle(t.map(v=>meshCoord(v*meshScale))));tree=buildTriangleBVH(ts);dist=new Float64Array(n)}
  let sum=0,inside=0,max=-1,critical=null,criticalIndex=-1;for(let i=0;i<n;i++){let p=[0,1,2].map(k=>coord(points[i*3+k]*(scale??1)));p.forEach((v,k)=>{lo[k]=Math.min(lo[k],v);hi[k]=Math.max(hi[k],v)});if(set)set.add(p.join(','));let dd=null;if(ts){p.forEach(meshCoord);let d=nearestTriangle(tree,p,work);dd=Math.sqrt(d);dist[i]=dd;sum+=d;if(dd<=tol)inside++;if(dd>max){max=dd;critical=[...p,dd];criticalIndex=i}}if(i%stride===0)preview.push([...p,dd]);}
  let metrics=null;if(dist){dist.sort();metrics={triangles:ts.length,rms:Math.sqrt(sum/n),p95:dist[Math.ceil(.95*n)-1],max,within:inside/n,threshold_mm:tol,method:'bounded_triangle_bvh',evaluated_pairs:work.pairs,possible_pairs:n*ts.length,node_visits:work.nodes,pruned_subtrees:work.pruned,numerical_certification:'not_verified'};if(critical&&criticalIndex%stride!==0)preview.push(critical)}
- return {schema:'reverse-lab-web-0.8.1',point_count:n,duplicate_count:set?n-set.size:null,units,minimum:lo,maximum:hi,span:hi.map((x,i)=>x-lo[i]),comparison:metrics,preview,mesh_preview_indices:mesh?mesh.map((_,i)=>i).filter(i=>i%Math.max(1,Math.ceil(mesh.length/5000))===0):[],mesh_preview:mesh?mesh.filter((_,i)=>i%Math.max(1,Math.ceil(mesh.length/5000))===0).map(t=>t.map(v=>v*meshScale)):[],coverage:'UNKNOWN',physical_accuracy:'UNKNOWN',competence:'UNKNOWN'};
+ return {schema:'reverse-lab-web-0.9',point_count:n,duplicate_count:set?n-set.size:null,units,minimum:lo,maximum:hi,span:hi.map((x,i)=>x-lo[i]),comparison:metrics,preview,mesh_preview_indices:mesh?mesh.map((_,i)=>i).filter(i=>i%Math.max(1,Math.ceil(mesh.length/5000))===0):[],mesh_preview:mesh?mesh.filter((_,i)=>i%Math.max(1,Math.ceil(mesh.length/5000))===0).map(t=>t.map(v=>v*meshScale)):[],coverage:'UNKNOWN',physical_accuracy:'UNKNOWN',competence:'UNKNOWN'};
 }
 function demo(mask=false){let p=[],sites=[];for(let x=0;x<=40;x++)for(let y=0;y<=20;y++){sites.push(x,y,0);if(mask&&x>10&&x<30&&y>5&&y<15)continue;p.push(x,y,.1)}let mesh=[[0,0,0,40,0,0,40,20,0],[0,0,0,40,20,0,0,20,0]],scan=new Float64Array(p),r=analyze(scan,mesh,1,1,.15);r.site_coverage=scanCoverage(scan,new Float64Array(sites),.15);return r}
 
@@ -188,6 +188,20 @@ function expertDemoGeometry(v){
  else{mesh=[[0,0,0,40,0,0,40,20,0],[0,0,0,40,20,0,0,20,0]];for(let x=0;x<=40;x++)for(let y=0;y<=20;y++){if(v.masked&&x>10&&x<30&&y>5&&y<15)continue;p.push(x,y,.1)}}
  return{scan:new Float64Array(p),mesh}
 }
+// Prepare a reference model without reading any participant scan. This is not a measurement.
+async function prepareCAD(v){
+ if(!v.mesh||![1,10,1000].includes(v.meshScale))fail('Для подготовки задания выберите STL и его единицы');
+ const mesh=parseSTL(v.mesh).map(t=>t.map(x=>meshCoord(x*v.meshScale))),min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+ for(const t of mesh){triangle(t);for(let j=0;j<9;j++){let i=j%3;min[i]=Math.min(min[i],t[j]);max[i]=Math.max(max[i],t[j])}}
+ const stride=Math.max(1,Math.ceil(mesh.length/5000)),indices=mesh.map((_,i)=>i).filter(i=>i%stride===0);
+ const cfg=v.expert;if(cfg){
+  if(!['auto','manual'].includes(cfg.mode)||!(cfg.radius>=1e-9&&cfg.radius<=1e9))fail('Выберите режим и положительный радиус');
+  const picks=cfg.mode==='auto'?automaticControlPoints(mesh,cfg.count):cfg.picks,{details}=validateControlPicks(mesh,picks,cfg.mode==='manual'?100:1000);
+  return{mode:cfg.mode,cad_only:true,unique_sites:details.length,rows:details.map((d,i)=>({id:i+1,xyz:d.point,facet:d.facet,weights:d.weights,status:'planned',distance_mm:null})),threshold_mm:cfg.radius,status:'PLANNED',physical_accuracy:'UNKNOWN',competence:'UNKNOWN',independence:'CAD-derived planned sites; not measured'};
+ }
+ const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',v.mesh)),x=>x.toString(16).padStart(2,'0')).join('');
+ return{schema:'reverse-lab-cad-preparation-1',cad_only:true,mesh_triangles:mesh.length,mesh_preview:indices.map(i=>mesh[i]),mesh_preview_indices:indices,preview:[],minimum:min,maximum:max,span:max.map((x,i)=>x-min[i]),units:'мм',point_count:null,duplicate_count:null,comparison:null,site_coverage:null,registration:null,physical_accuracy:'UNKNOWN',competence:'UNKNOWN',source:{type:'cad_preparation',mesh_sha256:sha,mesh_mm_per_unit:v.meshScale,scan_sha256:null,reference_sha256:null,geometry_comparison_blocked:true}};
+}
 async function analyzeExpertPoints(v){
  let scan,mesh,scale=v.scale;
  if(v.demo){({scan,mesh}=expertDemoGeometry(v))}
@@ -207,6 +221,7 @@ async function analyzeExpertPoints(v){
 }
 
 async function analyzeSubmission(v){
+ if(v.cadOnly)return prepareCAD(v);
  if(v.expert)return analyzeExpertPoints(v);
  const sha=async buf=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('');
  if(v.demo){if(v.registered)return registeredDemo();let r=v.large?largeDemo():demo(v.masked);r.source={type:'synthetic',masked:!!v.masked,large:!!v.large};return r}
@@ -249,6 +264,7 @@ function normalizeCriteria(c){
 }
 async function criteriaFingerprint(config){const c=normalizeCriteria(config);const b=new TextEncoder().encode(JSON.stringify(c));return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('')}
 function evaluateCriteria(config,report){
+ if(report?.cad_only)fail('Подготовка CAD не оценивает работу участника');
  const c=normalizeCriteria(config),rows=[];let min=0,max=0,criticalFail=false,criticalUnknown=false,unknown=0;
  const sourceOK=!c.mesh_sha256||(report?.source?.mesh_sha256===c.mesh_sha256&&report?.source?.mesh_mm_per_unit===c.mesh_mm_per_unit);
  for(const rule of c.rules){

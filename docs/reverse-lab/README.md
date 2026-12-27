@@ -14,8 +14,11 @@ Open the [public application](https://step3dlab.github.io/STEP_3D/reverse-lab/).
 ## Assignment criteria (v0.8)
 Experts can draft, import/export and lock a 100-point diagnostic rubric, binding the exact STL/reference-site file hashes and units. Threshold, weight and critical status are editable before lock. The protocol is explicit about missing data and whether the rubric was locked before the current run. An illustrative demo is not an official competition scale. Selected points can be exported as a reusable x,y,z reference CSV. The file-based prototype has no server signature or jury authentication.
 
+## CAD-only assignment preparation (v0.9)
+Select an STL and its units, then choose «Подготовить задание по STL». This mode ignores a selected participant scan, renders only CAD and assigns automatic or manual control sites without declaring them measured. Export the validated CSV or bind it to a draft rubric with «Привязать точки к заданию». Set a coverage rule and its weight, freeze the rubric and then load/assess a participant scan using the exact same reference. The CAD preparation report has no score, comparison or observed/missing claims.
+
 ## Roadmap
-CAD-only assignment setup before participant scans, reusable expert-owned project templates, independent evidence, reproducible protocol and transparent expert overrides; topology and true STEP/B-Rep checks; parameter-rebuild tests; batch comparison of anonymized submissions. Public development aims to support practical skill-assessment workflows.
+ reusable expert-owned project templates, independent evidence, reproducible protocol and transparent expert overrides; topology and true STEP/B-Rep checks; parameter-rebuild tests; batch comparison of anonymized submissions. Public development aims to support practical skill-assessment workflows.
 
 ## Data attribution
 - GigaBot N46 v1, TU Wien: Osman Bodur, Tanmay Badhan, Sri Sai Malik Karthikeya Varma Bhupathiraju, Yigit Salih Emecen, Friedrich Bleicher. [DOI 10.48436/7qe6e-wmw04](https://researchdata.tuwien.ac.at/records/7qe6e-wmw04), CC BY 4.0. Converted finite, cropped real point map using published estimated pose; supplied STL unchanged; CAD face centroids derived separately. See [provenance](example/gigabot-source.json).
