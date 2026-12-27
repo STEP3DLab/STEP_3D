@@ -15,6 +15,9 @@ For skills competitions, technical colleges, training centers, engineering teams
 ## Run
 Open the [public application](https://step3dlab.github.io/STEP_3D/reverse-lab/). The real TU Wien example opens automatically. Choose «Свои файлы» for PLY/CSV + STL or add control-point data independently. Use a static HTTP server for local development (e.g. `python -m http.server 8000` from this folder). No API key, account or backend is needed; uploaded files are processed on the user's device.
 
+## Development / reproducible build
+The view-only module `expert-table.mjs` has no geometry or scoring dependencies. Browser entry `app.mjs` uses ES modules; `core.mjs` owns the diagnostic algorithms. Run `python build-offline.py` from this directory to generate the classic worker and standalone HTML from the same public source and demo data. The build is deterministic, checks expected source transformations, and does not send files to a server. Run `node test-expert-table.mjs`, `node test-expert-table-ui.cjs`, `node test-topology.mjs`, `node test-package.mjs`, and `node test-offline-ui.cjs` for regression checks.
+
 ## Current functionality
 - Diagnostic scan intake, explicit units, unsigned scan-to-STL distances (RMS, P95, maximum and threshold fraction).
 - Proper rigid landmark registration with separate check correspondence points.
@@ -33,6 +36,9 @@ Once locked, an assignment can be exported as a self-contained JSON package with
 
 ## Reference STL topology (v0.11)
 Exact-coordinate welding on raw STL coordinates, exact binary64 collinearity, unoriented duplicate count, edge incidence/orientation, edge- and vertex-connected face components, vertex links (cycle or path). Incidence is computed after excluding exact degenerate and duplicate copies. CAD-only mode reports malformed surface topology and disables control-point preparation when triangles are unsuitable for distance calculations. This is diagnosis of the reference, not a participant score, a proof of solid validity, or a self-intersection check.
+
+## Efficient expert review (v0.12)
+Result metrics and the criterion protocol summary precede the detailed 3D view. Control-point tables are collapsed by default and use the pure presentation-only `expert-table.mjs` paginator (20 per page, filters by observation state). Manual labels and removal operate on the original rows, never filtered indices. CSV/JSON preserve all points, regardless of filter or page. The visible table is a review aid rather than the authoritative result.
 
 ## Roadmap
  reusable expert-owned project templates, independent evidence, reproducible protocol and transparent expert overrides; topology and true STEP/B-Rep checks; parameter-rebuild tests; batch comparison of anonymized submissions. Public development aims to support practical skill-assessment workflows.

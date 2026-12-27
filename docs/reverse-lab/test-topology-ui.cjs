@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const core=fs.readFileSync('core.mjs','utf8').replace(/export (async )?function /g,(_,a)=>(a||'')+'function ');
-const app=fs.readFileSync('app.mjs','utf8').split('\n').slice(1).join('\n'),workerSource=fs.readFileSync('worker.js','utf8');
+const app=fs.readFileSync('expert-table.mjs','utf8').replace('export function ','function ')+'\n'+fs.readFileSync('app.mjs','utf8').split('\n').slice(1).join('\n'),workerSource=fs.readFileSync('worker.js','utf8');
 function page(fallback=false){
  const elements=new Map(),sets=new Map(),query=new Map(),ctx2d={clearRect(){},fillRect(){},strokeRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},fillText(){}};
  function e(){return{dataset:{},hidden:false,disabled:false,children:[],textContent:'',value:'',files:[],checked:false,width:720,height:390,attributes:{},style:{},classList:{toggle(){},add(){},remove(){}},addEventListener(k,f){this['on'+k]=f},setAttribute(k,v){this.attributes[k]=v},getAttribute(k){return this.attributes[k]},removeAttribute(k){delete this.attributes[k]},append(...n){this.children.push(...n)},replaceChildren(...n){this.children=n},getContext(){return ctx2d},getBoundingClientRect(){return{left:0,top:0,width:this.width,height:this.height}},scrollIntoView(){},click(){this.onclick?.({preventDefault(){}})}}}
