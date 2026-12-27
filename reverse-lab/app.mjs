@@ -1,4 +1,4 @@
-import {analyzeSubmission} from './core.mjs?v=040';
+import {analyzeSubmission} from './core.mjs?v=041';
 const el=id=>document.getElementById(id);
 const fmt=x=>x==null?'—':new Intl.NumberFormat('ru-RU',{maximumFractionDigits:4}).format(x);
 const bytes=n=>n<1024?n+' Б':n<1048576?fmt(n/1024)+' КБ':fmt(n/1048576)+' МБ';
@@ -50,11 +50,20 @@ function renderCoverage(cov){
  text('coverageText','Радиус: '+fmt(cov.threshold_mm)+' мм. '+(cov.status==='UNKNOWN'?'У границы порога есть численно неопределённые точки; указана диагностическая вилка.':'Все заданные точки классифицированы.')+(cov.duplicate_sites?' Повторы эталона исключены: '+fmt(cov.duplicate_sites)+'.':''));
  drawCoverage()
 }
+function renderInsight(r){
+ const root=el('insight');root.replaceChildren();let items=[];
+ function bar(label,value,fraction,note,kind){const card=document.createElement('div'),head=document.createElement('div'),l=document.createElement('span'),v=document.createElement('strong'),meter=document.createElement('div'),fill=document.createElement('span'),foot=document.createElement('div');card.className='insight-item';card.dataset.kind=kind;head.className='insight-head';l.textContent=label;v.textContent=value;head.append(l,v);meter.className='meter';meter.setAttribute('aria-hidden','true');fill.style.width=Math.max(0,Math.min(100,fraction*100))+'%';meter.append(fill);foot.className='insight-foot';foot.textContent=note;card.append(head,meter,foot);return card}
+ const c=r.comparison,cv=r.site_coverage;
+ if(c)items.push(bar('Точки в пределах порога',fmt(c.within*100)+'%',c.within,'Скан → STL · порог '+fmt(c.threshold_mm)+' мм','distance'));
+ if(cv&&cv.unique_sites!=null)items.push(bar('Наблюдаемые контрольные точки',cv.fraction==null?fmt(cv.interval[0]*100)+'–'+fmt(cv.interval[1]*100)+'%':fmt(cv.fraction*100)+'%',cv.interval[0],fmt(cv.detected)+' из '+fmt(cv.unique_sites)+' · '+fmt(cv.missing)+' не найдены','coverage'));
+ root.hidden=!items.length;root.classList.toggle('one',items.length===1);root.replaceChildren(...items);
+ if(c&&cv?.unique_sites!=null&&cv.missing>0){const note=document.createElement('div');note.className='insight-note';note.textContent='Близость к STL не означает полноту скана: '+fmt(cv.missing)+' контрольных точек не найдены. ';const a=document.createElement('a');a.href='#coveragePanel';a.textContent='Открыть карту';note.append(a);root.append(note)}
+}
 function render(r,name){
- report=r;scanPlane='XY';covPlane='XY';text('name',name);el('results').hidden=false;let data=[
+ report=r;document.querySelector('.main').classList.add('has-result');scanPlane='XY';covPlane='XY';text('name',name);el('results').hidden=false;let data=[
  ['Точек',fmt(r.point_count)],['Дубликатов',fmt(r.duplicate_count)],['Габарит X',fmt(r.span[0])+' '+r.units],['Габарит Y / Z',fmt(r.span[1])+' / '+fmt(r.span[2])+' '+r.units]];
  if(r.comparison){let c=r.comparison;data.push(['RMS',fmt(c.rms)+' мм'],['P95',fmt(c.p95)+' мм'],['Максимум',fmt(c.max)+' мм'],['В пороге',fmt(c.within*100)+'%'])}
- metrics('metrics',data);drawScan();
+ renderInsight(r);metrics('metrics',data);drawScan();
  text('interpret',r.comparison?'Односторонние расстояния до STL. Это диагностический показатель, не метрологически сертифицированный результат. Пропуски проверяются отдельно по эталонным точкам.':'Проверены структура и координаты скана. Без поверхности сравнения нельзя оценить отклонения от CAD.');
  const c=r.comparison;
  text('detail','Диапазон координат: '+r.minimum.map(fmt).join(' / ')+' … '+r.maximum.map(fmt).join(' / ')+' ('+r.units+'). '+(r.duplicate_count==null?'Дубликаты не вычислены из-за объема данных. ':'')+(c?'BVH: '+fmt(c.evaluated_pairs)+' из '+fmt(c.possible_pairs)+' возможных пар; '+fmt(c.node_visits)+' посещений узлов. Без скрытой выборки или частичного результата.':''));
@@ -64,12 +73,12 @@ function render(r,name){
 }
 function stop(){generation++;if(worker)worker.terminate();worker=null;el('run').disabled=false;el('cancel').disabled=true}
 function busy(msg){state(msg,'busy');el('run').disabled=true;el('cancel').disabled=false}
-function clearReport(){report=null;el('results').hidden=true;el('coveragePanel').hidden=true}
-function begin(data,name){stop();clearReport();busy('Идёт расчёт на устройстве…');let w;try{w=new Worker('./worker.js?v=040')}catch(e){fallback(data,name,generation);return}worker=w;w.onmessage=e=>{if(worker!==w)return;stop();if(e.data.error){state(e.data.error,'warn')}else render(e.data.report,name)};w.onerror=e=>{e.preventDefault();if(worker!==w)return;w.terminate();worker=null;fallback(data,name,generation)};w.postMessage(data)}
+function clearReport(){report=null;document.querySelector('.main').classList.remove('has-result');el('results').hidden=true;el('coveragePanel').hidden=true}
+function begin(data,name){stop();clearReport();busy('Идёт расчёт на устройстве…');let w;try{w=new Worker('./worker.js?v=041')}catch(e){fallback(data,name,generation);return}worker=w;w.onmessage=e=>{if(worker!==w)return;stop();if(e.data.error){state(e.data.error,'warn')}else render(e.data.report,name)};w.onerror=e=>{e.preventDefault();if(worker!==w)return;w.terminate();worker=null;fallback(data,name,generation)};w.postMessage(data)}
 function syncFiles(){
  let n=0;
  for(const id of fileIds){const f=el(id).files?.[0],card=document.querySelector('[data-file="'+id+'"]'),nm=document.querySelector('[data-name="'+id+'"]'),btn=document.querySelector('[data-clear="'+id+'"]'),upload=document.querySelector('[data-upload-text="'+id+'"]');if(f)n++;card.classList.toggle('selected',!!f);nm.textContent=f?f.name+' · '+bytes(f.size):'Файл не выбран';nm.classList.toggle('loaded',!!f);btn.hidden=!f;upload.textContent=f?'Заменить файл':initialText[id]}
- const box=el('runCaption');box.replaceChildren();let strong=document.createElement('b'),sub=document.createElement('span');const scan=el('scan').files?.[0],mesh=el('mesh').files?.[0],ref=el('ref').files?.[0];strong.textContent=!scan?'Добавьте скан':n===1?'Готов к диагностике скана':'Выбрано файлов: '+n;sub.textContent=!scan?'Выберите собственные файлы или готовый пример.':(mesh||ref)?'Проверьте единицы, пороги и совмещение.':'Без эталона будет выполнена проверка структуры облака.';box.append(strong,sub)
+ document.querySelector('.main').classList.toggle('has-input',!!el('scan').files?.[0]);const box=el('runCaption');box.replaceChildren();let strong=document.createElement('b'),sub=document.createElement('span');const scan=el('scan').files?.[0],mesh=el('mesh').files?.[0],ref=el('ref').files?.[0];strong.textContent=!scan?'Добавьте скан':n===1?'Готов к диагностике скана':'Выбрано файлов: '+n;sub.textContent=!scan?'Выберите собственные файлы или готовый пример.':(mesh||ref)?'Проверьте единицы, пороги и совмещение.':'Без эталона будет выполнена проверка структуры облака.';box.append(strong,sub)
 }
 function changeInput(step='files'){stop();clearReport();syncFiles();state();currentStep(step)}
 for(const id of fileIds)el(id).addEventListener('change',()=>changeInput());
