@@ -1,0 +1,46 @@
+{
+  "source": "GigaBot N46 v1, TU Wien; Osman Bodur, Tanmay Badhan, Sri Sai Malik Karthikeya Varma Bhupathiraju, Yigit Salih Emecen, Friedrich Bleicher",
+  "doi": "10.48436/7qe6e-wmw04",
+  "source_url": "https://researchdata.tuwien.ac.at/records/7qe6e-wmw04",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "frame": "02_upright_a",
+  "physical_part": "3D-printed plastic test block; nominal cylinder diameter 60 mm, hex head AF40 mm, total height 100 mm",
+  "camera": "Ensenso N46",
+  "raw_pixels": 147136,
+  "finite_camera_points": 116305,
+  "crop_points": 1829,
+  "crop_lo_mm": [
+    -34.0,
+    -33.97798538208008,
+    4.0
+  ],
+  "crop_hi_mm": [
+    34.0,
+    33.97798538208008,
+    104.0
+  ],
+  "transform": "inverse of publisher estimated T_camera_object; camera metres to model millimetres. No further fitting. No physical ground-truth alignment.",
+  "translation_camera_m": [
+    0.099177,
+    -0.124264,
+    0.866696
+  ],
+  "quaternion_xyzw_normalized": [
+    0.6717750662051155,
+    0.7340810723455284,
+    -0.058522005767490254,
+    0.0801150078955347
+  ],
+  "cad_triangles": 512,
+  "reference_sites": 512,
+  "reference_definition": "one centroid per CAD triangle, unequal triangle areas; CAD-derived, not independent metrological evidence",
+  "sha256": {
+    "scan.npz": "f8bd87f17cffa0df9b1347cb3bcc3bbb5e124d30215f9a9aae80bcc3cb461a7b",
+    "model.stl": "e45c2016ce9b3cc923398164f916414ca7262b2e713ff1ca1cf5d4a895c5923a",
+    "labels.csv": "c826b78f3662b98e2e72992b22df05d75f6a725394204ad9c7b977cf1006bb19",
+    "gigabot-scan.ply": "f3a8d6ba55236d40588d953a278bc282a0f2e5aa4f4300072f6e07f5835ab2ef",
+    "gigabot-cad.stl": "e45c2016ce9b3cc923398164f916414ca7262b2e713ff1ca1cf5d4a895c5923a",
+    "gigabot-sites.ply": "f224d7fd990404856e8dcc10342c2e2cbdbafb785e0d66489e114d226e42ff22"
+  }
+}

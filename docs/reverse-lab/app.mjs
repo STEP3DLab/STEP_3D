@@ -1,6 +1,7 @@
-import {analyzeSubmission} from './core.mjs?v=050';
+import {analyzeSubmission} from './core.mjs?v=060';
 const el=id=>document.getElementById(id);
 const fmt=x=>x==null?'—':new Intl.NumberFormat('ru-RU',{maximumFractionDigits:4}).format(x);
+const fmtResidual=n=>n>0&&n<.0001?'<0,0001':fmt(n);
 const bytes=n=>n<1024?n+' Б':n<1048576?fmt(n/1024)+' КБ':fmt(n/1048576)+' МБ';
 const fileIds=['scan','mesh','ref'];
 const initialText={scan:'Выбрать скан',mesh:'Выбрать STL',ref:'Выбрать эталон'};
@@ -8,12 +9,39 @@ const selectIds=['scale','meshScale','refScale','tol','radius','aligned'];
 const planes={XY:[0,1],XZ:[0,2],YZ:[1,2]};
 const reducedMotion=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 let worker=null,report=null,generation=0,scanPlane='XY',covPlane='XY';
+let builtIn={},exampleReady=false,quietRender=false,orbitYaw=.62,orbitPitch=-.38,orbitLayer='both',orbitDrag=null;
+const selected=id=>el(id).files?.[0]??builtIn[id];
+function clearExample(){builtIn={};exampleReady=false;quietRender=false;document.querySelector('.main').classList.remove('example-ready');el('exampleBanner').hidden=true}
+function drawOrbit(){
+ if(!report)return;
+ const canvas=el('orbitPlot'),ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,mesh=report.mesh_preview??[],pts=report.preview,hasMesh=mesh.length>0;
+ el('orbitCard').hidden=!pts.length; if(!pts.length)return;
+ if(!hasMesh&&orbitLayer==='cad')orbitLayer='scan';
+ for(const b of document.querySelectorAll('[data-layer]')){b.disabled=b.dataset.layer==='cad'&&!hasMesh;b.setAttribute('aria-pressed',String(b.dataset.layer===orbitLayer))}
+ const mn=[...report.minimum],mx=[...report.maximum];
+ for(const t of mesh)for(let i=0;i<9;i++){let k=i%3;mn[k]=Math.min(mn[k],t[i]);mx[k]=Math.max(mx[k],t[i])}
+ const center=mn.map((q,i)=>(q+mx[i])/2),extent=Math.max(1e-12,Math.hypot(...mx.map((q,i)=>q-mn[i]))),k=Math.min(w,h)*.82/extent;
+ const cy=Math.cos(orbitYaw),sy=Math.sin(orbitYaw),cp=Math.cos(orbitPitch),sp=Math.sin(orbitPitch);
+ const project=p=>{let x=p[0]-center[0],y=p[1]-center[1],z=p[2]-center[2];let a=cy*x-sy*y,b=sy*x+cy*y;return[w/2+k*a,h/2-k*(cp*z-sp*b),cp*b+sp*z]};
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#f3f6fa';ctx.fillRect(0,0,w,h);
+ if(hasMesh&&orbitLayer!=='scan'){
+  let tris=mesh.map(t=>[project(t.slice(0,3)),project(t.slice(3,6)),project(t.slice(6,9))]);tris.sort((a,b)=>a.reduce((v,p)=>v+p[2],0)-b.reduce((v,p)=>v+p[2],0));
+  for(let t of tris){ctx.beginPath();ctx.moveTo(t[0][0],t[0][1]);ctx.lineTo(t[1][0],t[1][1]);ctx.lineTo(t[2][0],t[2][1]);ctx.lineTo(t[0][0],t[0][1]);if(ctx.fill){ctx.fillStyle=orbitLayer==='cad'?'#9aaec3':'#d6e0e9';ctx.fill()}ctx.strokeStyle=orbitLayer==='cad'?'#788da3':'#a2b3c4';ctx.lineWidth=.4;ctx.stroke()}
+ }
+ if(orbitLayer!=='cad'){
+  const p=pts.map(q=>({v:project(q),d:q[3]})).sort((a,b)=>a.v[2]-b.v[2]);
+  for(const q of p){ctx.fillStyle=q.d==null?'#2869a8':q.d<=report.comparison.threshold_mm?'#108978':'#ce4140';ctx.fillRect(q.v[0]-1.4,q.v[1]-1.4,2.8,2.8)}
+ }
+ text('orbitLegend',fmt(pts.length)+' точек и '+fmt(mesh.length)+' граней для визуализации. '+(report.comparison?'Зелёный ≤ '+fmt(report.comparison.threshold_mm)+' мм; красный — вне порога. ':'')+'Метрики по всем загруженным точкам. Вращайте модель.');
+}
+function orbitMove(y,p){orbitYaw+=y;orbitPitch=Math.max(-1.5,Math.min(1.5,orbitPitch+p));drawOrbit()}
+
 const text=(id,value)=>{el(id).textContent=value};
 function state(msg='',kind=''){el('status').className='status'+(kind?' '+kind:'');text('status',msg)}
 function currentStep(step){
  for(const a of document.querySelectorAll('[data-step]')){
   if(a.dataset.step===step)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');
-  a.dataset.complete=String((a.dataset.step==='files'&&!!el('scan').files?.[0])||(a.dataset.step==='settings'&&!!report));
+  a.dataset.complete=String((a.dataset.step==='files'&&!!selected('scan'))||(a.dataset.step==='settings'&&!!report));
   if(a.dataset.step==='results')a.setAttribute('aria-disabled',String(!report));
  }
 }
@@ -65,7 +93,7 @@ function renderRegistration(reg){
  s.className=ok?'reg-ok':'uncertain';
  metrics('regMetrics',[
  ['Расчётных реперов',fmt(reg.fit.count)],['Проверочных реперов',fmt(reg.check.count)],
- ['RMS расчёта',fmt(reg.fit.rms)+' мм'],['Максимум проверки',fmt(reg.check.max)+' мм']]);
+ ['RMS расчёта',fmtResidual(reg.fit.rms)+' мм'],['Максимум проверки',fmtResidual(reg.check.max)+' мм']]);
  text('regInterpret',ok?'Жёсткое преобразование выполнено. Остатки расчётных и проверочных реперов в заданном пороге '+fmt(reg.threshold_mm)+' мм. Это не метрологическая аттестация; независимость соответствий не подтверждена.':'Совмещение не подтверждено по заданным точкам, сравнение со STL и эталонными точками не выполнялось. Порог '+fmt(reg.threshold_mm)+' мм. Показана исходная геометрия скана.');
  text('regResid',reg.fit.values.map(r=>'fit · '+r.id+': '+fmt(r.mm)+' мм').concat(reg.check.values.map(r=>'check · '+r.id+': '+fmt(r.mm)+' мм')).join('\n'))
 }
@@ -73,37 +101,61 @@ function render(r,name){
  report=r;document.querySelector('.main').classList.add('has-result');scanPlane='XY';covPlane='XY';text('name',name);el('results').hidden=false;let data=[
  ['Точек',fmt(r.point_count)],['Дубликатов',fmt(r.duplicate_count)],['Габарит X',fmt(r.span[0])+' '+r.units],['Габарит Y / Z',fmt(r.span[1])+' / '+fmt(r.span[2])+' '+r.units]];
  if(r.comparison){let c=r.comparison;data.push(['RMS',fmt(c.rms)+' мм'],['P95',fmt(c.p95)+' мм'],['Максимум',fmt(c.max)+' мм'],['В пороге',fmt(c.within*100)+'%'])}
- renderRegistration(r.registration);renderInsight(r);metrics('metrics',data);drawScan();
- text('interpret',r.source?.geometry_comparison_blocked?'Сравнение остановлено: остатки реперов не подтверждают совмещение. Диагностические сведения относятся к исходному скану.':r.comparison?'Односторонние расстояния до STL. Это диагностический показатель, не метрологически сертифицированный результат. Пропуски проверяются отдельно по эталонным точкам.':'Проверены структура и координаты скана. Без поверхности сравнения нельзя оценить отклонения от CAD.');
+ renderRegistration(r.registration);renderInsight(r);metrics('metrics',data);orbitYaw=.62;orbitPitch=-.38;orbitLayer='both';drawOrbit();drawScan();
+ text('interpret',r.source?.dataset==='GigaBot N46 v1'?'Суммарные отклонения измеренных точек от CAD STL после опубликованного оценочного совмещения. Контрольные точки — центры граней CAD, не независимый эталон и не процент всей поверхности.':r.source?.geometry_comparison_blocked?'Сравнение остановлено: остатки реперов не подтверждают совмещение. Диагностические сведения относятся к исходному скану.':r.comparison?'Односторонние расстояния до STL. Это диагностический показатель, не метрологически сертифицированный результат. Пропуски проверяются отдельно по эталонным точкам.':'Проверены структура и координаты скана. Без поверхности сравнения нельзя оценить отклонения от CAD.');
  const c=r.comparison;
  text('detail','Диапазон координат: '+r.minimum.map(fmt).join(' / ')+' … '+r.maximum.map(fmt).join(' / ')+' ('+r.units+'). '+(r.duplicate_count==null?'Дубликаты не вычислены из-за объема данных. ':'')+(c?'BVH: '+fmt(c.evaluated_pairs)+' из '+fmt(c.possible_pairs)+' возможных пар; '+fmt(c.node_visits)+' посещений узлов. Без скрытой выборки или частичного результата.':''));
  const provenance={schema:r.schema,source:r.source,units:r.units,comparison:r.comparison?{method:c.method,threshold_mm:c.threshold_mm,evaluated_pairs:c.evaluated_pairs,possible_pairs:c.possible_pairs,numerical_certification:c.numerical_certification}:null,registration:r.registration??null,physical_accuracy:r.physical_accuracy,competence:r.competence};
  text('provenance',JSON.stringify(provenance,null,2));renderCoverage(r.site_coverage);
- state('Анализ завершён.',r.source?.geometry_comparison_blocked?'warn':'done');currentStep('results');el('results').scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'});
+ state('Анализ завершён.',r.source?.geometry_comparison_blocked?'warn':'done');currentStep('results');if(!quietRender)el('results').scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'});quietRender=false;
 }
 function stop(){generation++;if(worker)worker.terminate();worker=null;el('run').disabled=false;el('cancel').disabled=true}
 function busy(msg){state(msg,'busy');el('run').disabled=true;el('cancel').disabled=false}
 function clearReport(){report=null;document.querySelector('.main').classList.remove('has-result');el('results').hidden=true;el('coveragePanel').hidden=true;el('registrationPanel').hidden=true}
-function begin(data,name){stop();clearReport();busy('Идёт расчёт на устройстве…');let w;try{w=new Worker('./worker.js?v=050')}catch(e){fallback(data,name,generation);return}worker=w;w.onmessage=e=>{if(worker!==w)return;stop();if(e.data.error){state(e.data.error,'warn')}else render(e.data.report,name)};w.onerror=e=>{e.preventDefault();if(worker!==w)return;w.terminate();worker=null;fallback(data,name,generation)};w.postMessage(data)}
+function begin(data,name){stop();clearReport();busy('Идёт расчёт на устройстве…');let w;try{w=new Worker('./worker.js?v=060')}catch(e){fallback(data,name,generation);return}worker=w;w.onmessage=e=>{if(worker!==w)return;stop();if(e.data.error){state(e.data.error,'warn')}else render(e.data.report,name)};w.onerror=e=>{e.preventDefault();if(worker!==w)return;w.terminate();worker=null;fallback(data,name,generation)};w.postMessage(data)}
 function syncFiles(){
  let n=0;
- for(const id of fileIds){const f=el(id).files?.[0],card=document.querySelector('[data-file="'+id+'"]'),nm=document.querySelector('[data-name="'+id+'"]'),btn=document.querySelector('[data-clear="'+id+'"]'),upload=document.querySelector('[data-upload-text="'+id+'"]');if(f)n++;card.classList.toggle('selected',!!f);nm.textContent=f?f.name+' · '+bytes(f.size):'Файл не выбран';nm.classList.toggle('loaded',!!f);btn.hidden=!f;upload.textContent=f?'Заменить файл':initialText[id]}
- document.querySelector('.main').classList.toggle('has-input',!!el('scan').files?.[0]);const reg=el('regFile').files?.[0];text('regFilename',reg?reg.name+' · '+bytes(reg.size):'Файл не выбран');text('regUploadText',reg?'Заменить реперы':'Выбрать реперы');el('regClear').hidden=!reg;const box=el('runCaption');box.replaceChildren();let strong=document.createElement('b'),sub=document.createElement('span');const scan=el('scan').files?.[0],mesh=el('mesh').files?.[0],ref=el('ref').files?.[0];strong.textContent=!scan?'Добавьте скан':n===1?'Готов к диагностике скана':'Выбрано файлов: '+n;sub.textContent=!scan?'Выберите собственные файлы или готовый пример.':(mesh||ref)?'Проверьте единицы, пороги и совмещение.':'Без эталона будет выполнена проверка структуры облака.';box.append(strong,sub)
+ for(const id of fileIds){const f=selected(id),card=document.querySelector('[data-file="'+id+'"]'),nm=document.querySelector('[data-name="'+id+'"]'),btn=document.querySelector('[data-clear="'+id+'"]'),upload=document.querySelector('[data-upload-text="'+id+'"]');if(f)n++;card.classList.toggle('selected',!!f);nm.textContent=f?f.name+' · '+bytes(f.size):'Файл не выбран';nm.classList.toggle('loaded',!!f);btn.hidden=!f;upload.textContent=f?'Заменить файл':initialText[id]}
+ document.querySelector('.main').classList.toggle('has-input',!!selected('scan'));const reg=el('regFile').files?.[0];text('regFilename',reg?reg.name+' · '+bytes(reg.size):'Файл не выбран');text('regUploadText',reg?'Заменить реперы':'Выбрать реперы');el('regClear').hidden=!reg;const box=el('runCaption');box.replaceChildren();let strong=document.createElement('b'),sub=document.createElement('span');const scan=selected('scan'),mesh=selected('mesh'),ref=selected('ref');strong.textContent=!scan?'Добавьте скан':n===1?'Готов к диагностике скана':'Выбрано файлов: '+n;sub.textContent=!scan?'Выберите собственные файлы или готовый пример.':(mesh||ref)?'Проверьте единицы, пороги и совмещение.':'Без эталона будет выполнена проверка структуры облака.';box.append(strong,sub)
 }
 function changeInput(step='files'){stop();clearReport();syncFiles();state();currentStep(step)}
-for(const id of fileIds)el(id).addEventListener('change',()=>changeInput());
+for(const id of fileIds)el(id).addEventListener('change',()=>{delete builtIn[id];if(id==='scan'||id==='mesh'){exampleReady=false;document.querySelector('.main').classList.remove('example-ready');el('exampleBanner').hidden=true;el('aligned').checked=false;el(id==='scan'?'scale':'meshScale').value=''}changeInput()});
 for(const id of selectIds)el(id).addEventListener('change',()=>changeInput('settings'));el('regTol').addEventListener('change',()=>changeInput('settings'));el('regFile').addEventListener('change',()=>{if(el('regFile').files?.[0])el('aligned').checked=false;changeInput('settings')});el('regClear').onclick=()=>{el('regFile').value='';changeInput('settings')};
-for(const b of document.querySelectorAll('[data-clear]'))b.addEventListener('click',()=>{el(b.dataset.clear).value='';changeInput()});
+for(const b of document.querySelectorAll('[data-clear]'))b.addEventListener('click',()=>{el(b.dataset.clear).value='';delete builtIn[b.dataset.clear];if(b.dataset.clear==='scan'||b.dataset.clear==='mesh'){exampleReady=false;document.querySelector('.main').classList.remove('example-ready');el('exampleBanner').hidden=true;el('aligned').checked=false}changeInput()});
 for(const a of document.querySelectorAll('[data-step]'))a.addEventListener('click',e=>{if(a.getAttribute('aria-disabled')==='true'){e.preventDefault();return}currentStep(a.dataset.step)});
 for(const b of document.querySelectorAll('[data-plane]'))b.addEventListener('click',()=>{scanPlane=b.dataset.plane;drawScan()});
 for(const b of document.querySelectorAll('[data-cov-plane]'))b.addEventListener('click',()=>{covPlane=b.dataset.covPlane;drawCoverage()});
-el('newCheck').onclick=()=>{stop();clearReport();for(const id of fileIds)el(id).value='';for(const id of ['scale','meshScale','refScale'])el(id).value='';el('tol').value='0.15';el('radius').value='0.15';el('aligned').checked=false;el('regFile').value='';el('regTol').value='0.1';el('regOptions').open=false;syncFiles();state();currentStep('files');el('inputCard').scrollIntoView({behavior:reducedMotion()?'auto':'smooth'})};
-el('run').onclick=async()=>{stop();const gen=generation;clearReport();let scan=el('scan').files[0],mesh=el('mesh').files[0],ref=el('ref').files[0],reg=el('regFile').files[0],regTol=Number(el('regTol').value),scale=el('scale').value?Number(el('scale').value):null,meshScale=Number(el('meshScale').value),refScale=Number(el('refScale').value),tol=Number(el('tol').value),radius=Number(el('radius').value),aligned=el('aligned').checked;
+el('newCheck').onclick=()=>{clearExample();stop();clearReport();for(const id of fileIds)el(id).value='';for(const id of ['scale','meshScale','refScale'])el(id).value='';el('tol').value='0.15';el('radius').value='0.15';el('aligned').checked=false;el('regFile').value='';el('regTol').value='0.1';el('regOptions').open=false;syncFiles();state();currentStep('files');el('inputCard').scrollIntoView({behavior:reducedMotion()?'auto':'smooth'})};
+el('run').onclick=async()=>{stop();const gen=generation;clearReport();let scan=selected('scan'),mesh=selected('mesh'),ref=selected('ref'),reg=el('regFile').files[0],regTol=Number(el('regTol').value),scale=el('scale').value?Number(el('scale').value):null,meshScale=Number(el('meshScale').value),refScale=Number(el('refScale').value),tol=Number(el('tol').value),radius=Number(el('radius').value),aligned=el('aligned').checked;
  try{if(!scan)throw Error('Выберите облако точек.');if([scan,mesh,ref].some(f=>f&&f.size>67108864))throw Error('Ограничение 64 МБ на файл.');if((mesh||ref)&&((!aligned&&!reg)||!scale))throw Error('Подтвердите совмещение и единицы скана.');if(reg&&aligned)throw Error('Выберите один способ совмещения: реперы или готовое совмещение.');if(reg&&(!scale||reg.size>262144||!(regTol>=1e-6&&regTol<=1e6)))throw Error('Реперы: укажите единицы скана, порог от 0,000001 до 1 000 000 мм и файл до 256 КБ.');if(mesh&&(!meshScale||!Number.isFinite(tol)||tol<=0))throw Error('Укажите единицы STL и порог.');if(ref&&(!refScale||!Number.isFinite(radius)||radius<=0))throw Error('Укажите единицы эталонных точек и радиус.');
  busy('Читаю файлы…');let s=await scan.arrayBuffer(),m=mesh?await mesh.arrayBuffer():null,f=ref?await ref.arrayBuffer():null,g=reg?await reg.arrayBuffer():null;if(gen!==generation)return;begin({scan:s,scanName:scan.name,mesh:m,scale,meshScale,tol,ref:f,refName:ref?.name,refScale,radius,registration:g,regTol,aligned},scan.name+(mesh?' + '+mesh.name:'')+(ref?' + '+ref.name:'')+(reg?' + '+reg.name:''))}catch(e){if(gen!==generation)return;stop();state(e.message,'warn')}};
-el('demo').onclick=()=>begin({demo:true,masked:false},'Синтетический пример · плоскость 40 × 20 мм · смещение 0,1 мм');el('masked').onclick=()=>begin({demo:true,masked:true},'Синтетический пример · отсутствует часть плоскости');el('large').onclick=()=>begin({demo:true,large:true},'Синтетический пример · 20 000 точек · 5 000 треугольников · порог 0,1 мм');
-el('regDemo').onclick=()=>begin({demo:true,registered:true},'Синтетический пример · 90° поворот и перенос · 4 расчётных и 2 проверочных репера');el('cancel').onclick=()=>{stop();state('Расчёт отменён.')};
+el('demo').onclick=()=>{clearExample();syncFiles();begin({demo:true,masked:false},'Синтетический пример · плоскость 40 × 20 мм · смещение 0,1 мм')};el('masked').onclick=()=>{clearExample();syncFiles();begin({demo:true,masked:true},'Синтетический пример · отсутствует часть плоскости')};el('large').onclick=()=>{clearExample();syncFiles();begin({demo:true,large:true},'Синтетический пример · 20 000 точек · 5 000 треугольников · порог 0,1 мм')};
+el('regDemo').onclick=()=>{clearExample();syncFiles();begin({demo:true,registered:true},'Синтетический пример · 90° поворот и перенос · 4 расчётных и 2 проверочных репера')};el('cancel').onclick=()=>{stop();state('Расчёт отменён.')};
 el('download').onclick=()=>{if(!report)return;const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='reverse-lab-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 el('print').onclick=()=>window.print();
 async function fallback(data,name,gen){if(gen!==generation)return;busy('Расчёт в основном потоке…');await new Promise(r=>setTimeout(r,30));if(gen!==generation)return;try{if(!data.demo&&(data.scan.byteLength>16*1024*1024||(data.mesh&&data.mesh.byteLength>8*1024*1024)||(data.ref&&data.ref.byteLength>8*1024*1024)))throw Error('Фоновый вычислитель недоступен. Для крупных файлов откройте сайт в обычном браузере.');const r=await analyzeSubmission(data);if(gen!==generation)return;stop();render(r,name)}catch(e){if(gen!==generation)return;stop();state(e.message,'warn')}}
 syncFiles();currentStep('files');
+const examplesData={
+ giga:{paths:['./example/gigabot-scan.ply','./example/gigabot-cad.stl','./example/gigabot-sites.ply'],title:'Тестовая деталь · GigaBot N46',description:'Реальная деталь высотой 100 мм, напечатанная из пластика. Ensenso N46: 1 829 измеренных точек после удаления NaN и пространственной обрезки лотка. CAD STL · 512 треугольников; контрольные точки — их центры, не независимые измерения. Совмещение по оценке авторов, без дополнительной подгонки.',source:'https://researchdata.tuwien.ac.at/records/7qe6e-wmw04',credit:'Источник · Bodur et al., TU Wien',meta:'./example/gigabot-source.json',tol:'1',radius:'3'},
+ tless:{paths:['./example/tless19-scan.ply','./example/tless19-cad.stl'],title:'Промышленная деталь · T-LESS №19',description:'11 654 вершины реконструкции по реальным RGB-D измерениям Primesense; CAD из того же набора, 4 692 треугольника. Сопоставление в опубликованных системах координат, без подгонки. Не исходный сырой скан и не метрологический эталон.',source:'https://cmp.felk.cvut.cz/t-less/',credit:'Источник · Hodaň et al., WACV 2017',meta:'./example/source.json',tol:'1',radius:'3'}
+};
+async function loadRealExample(auto=false,key='giga'){
+ stop();clearReport();clearExample();for(const id of fileIds)el(id).value='';el('regFile').value='';el('regOptions').open=false;syncFiles();const gen=generation;
+ busy('Загружаю тестовую деталь…');
+ try{
+  const info=examplesData[key],paths=info.paths;
+  const files=await Promise.all(paths.map(async path=>{const r=await fetch(path,{credentials:'same-origin'});if(!r.ok)throw Error('Не удалось загрузить тестовую деталь ('+r.status+').');return new File([await r.arrayBuffer()],path.split('/').pop())}));
+  if(gen!==generation)return;
+  builtIn={scan:files[0],mesh:files[1],ref:files[2]};text('exampleTitle',info.title);text('exampleDescription',info.description);text('exampleSource',info.credit);el('exampleSource').href=info.source;el('exampleScanLink').href=paths[0];el('exampleCADLink').href=paths[1];el('exampleMetaLink').href=info.meta;exampleReady=true;quietRender=auto;el('exampleBanner').hidden=false;document.querySelector('.main').classList.add('example-ready');el('scale').value='1';el('meshScale').value='1';el('tol').value=info.tol;el('radius').value=info.radius;el('refScale').value=files[2]?'1':'';el('aligned').checked=true;syncFiles();el('run').onclick();
+ }catch(e){if(gen!==generation)return;stop();state(e.message+' Можно выбрать свои файлы.','warn')}
+}
+el('realDemo').onclick=()=>loadRealExample(false,'giga');el('tlessDemo').onclick=()=>loadRealExample(false,'tless');
+el('ownFiles').onclick=()=>el('newCheck').onclick();
+for(const b of document.querySelectorAll('[data-layer]'))b.onclick=()=>{orbitLayer=b.dataset.layer;drawOrbit()};
+el('orbitLeft').onclick=()=>orbitMove(-.25,0);el('orbitRight').onclick=()=>orbitMove(.25,0);el('orbitUp').onclick=()=>orbitMove(0,-.2);el('orbitDown').onclick=()=>orbitMove(0,.2);el('orbitReset').onclick=()=>{orbitYaw=.62;orbitPitch=-.38;drawOrbit()};
+const orbitCanvas=el('orbitPlot');
+orbitCanvas.addEventListener('pointerdown',e=>{orbitDrag=[e.clientX,e.clientY];orbitCanvas.setPointerCapture?.(e.pointerId)});
+orbitCanvas.addEventListener('pointermove',e=>{if(orbitDrag){orbitMove((e.clientX-orbitDrag[0])*.009,(e.clientY-orbitDrag[1])*.009);orbitDrag=[e.clientX,e.clientY]}});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])orbitCanvas.addEventListener(event,()=>orbitDrag=null);
+orbitCanvas.addEventListener('keydown',e=>{const d={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,-.2],ArrowDown:[0,.2]}[e.key];if(d){e.preventDefault();orbitMove(...d)}});
+if(typeof location!=='undefined'&&typeof fetch==='function'&&new URLSearchParams(location.search).get('start')!=='empty')loadRealExample(true);

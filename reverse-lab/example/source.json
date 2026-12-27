@@ -1,0 +1,21 @@
+{
+  "source": "T-LESS, Hodaň et al., WACV 2017",
+  "source_url": "https://cmp.felk.cvut.cz/t-less/",
+  "data_url": "https://huggingface.co/datasets/bop-benchmark/tless/tree/main",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "object_id": 19,
+  "units": "mm",
+  "cad_source": "models_cad/obj_000019.ply",
+  "scan_source": "models_reconst/obj_000019.ply",
+  "scan_description": "All vertices of the real Primesense RGB-D reconstruction, not raw range samples; no additional alignment, scale, or sampling. Float32 coordinates preserved. CAD triangle conversion to STL.",
+  "original_scan_sha256": "653f87a6af74f0d70fa1f8378f671a5ac0d6f298fb16692b8d44463b9a2163ea",
+  "original_cad_sha256": "4f3aba5a945e004ea8129c2a7796747e8b2140ccd41bb8fc2f39bb09f90d9567",
+  "archive_sha256": "6a29c59766b8d2af05e62e71739f0ca7243ad81bc3c7f9a24925504a8cb37928",
+  "scan_points": 11654,
+  "cad_triangles": 4692,
+  "tless19-cad.stl_sha256": "bc0881ba4d7fe0e907d6476b3dcab133e74f12261f5c564e17d94f675b9c685c",
+  "tless19-scan.ply_sha256": "1f0c2d90c0a03424706bb0f2709cf90a504363c3ef62f7225c0e16edcc2d8c0b",
+  "authors": "T. Hodaň, P. Haluza, Š. Obdržálek, J. Matas, M. Lourakis, X. Zabulis",
+  "citation": "T-LESS: An RGB-D Dataset for 6D Pose Estimation of Texture-less Objects, WACV 2017"
+}
