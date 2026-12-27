@@ -59,7 +59,7 @@ export function nearestTriangle(root,p,work={nodes:0,pairs:0,pruned:0},maxNodes=
 export function analyze(points,mesh,scale,meshScale,tol){if(!(points instanceof Float64Array)||!points.length||points.length%3)fail('Некорректные точки');if(scale!==null&&![1,10,1000].includes(scale))fail('Некорректные единицы');let n=points.length/3,lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity],set=n<=250000?new Set():null,preview=[],stride=Math.max(1,Math.ceil(n/3500));let units=scale?'мм':'исходные единицы',dist=null,ts=null,tree=null,work={nodes:0,pairs:0,pruned:0};if(mesh){if(!scale||![1,10,1000].includes(meshScale)||!(Number.isFinite(tol)&&tol>0))fail('Укажите единицы и положительный порог');ts=mesh.map(t=>triangle(t.map(v=>meshCoord(v*meshScale))));tree=buildTriangleBVH(ts);dist=new Float64Array(n)}
  let sum=0,inside=0,max=-1,critical=null,criticalIndex=-1;for(let i=0;i<n;i++){let p=[0,1,2].map(k=>coord(points[i*3+k]*(scale??1)));p.forEach((v,k)=>{lo[k]=Math.min(lo[k],v);hi[k]=Math.max(hi[k],v)});if(set)set.add(p.join(','));let dd=null;if(ts){p.forEach(meshCoord);let d=nearestTriangle(tree,p,work);dd=Math.sqrt(d);dist[i]=dd;sum+=d;if(dd<=tol)inside++;if(dd>max){max=dd;critical=[...p,dd];criticalIndex=i}}if(i%stride===0)preview.push([...p,dd]);}
  let metrics=null;if(dist){dist.sort();metrics={triangles:ts.length,rms:Math.sqrt(sum/n),p95:dist[Math.ceil(.95*n)-1],max,within:inside/n,threshold_mm:tol,method:'bounded_triangle_bvh',evaluated_pairs:work.pairs,possible_pairs:n*ts.length,node_visits:work.nodes,pruned_subtrees:work.pruned,numerical_certification:'not_verified'};if(critical&&criticalIndex%stride!==0)preview.push(critical)}
- return {schema:'reverse-lab-web-0.9.1',point_count:n,duplicate_count:set?n-set.size:null,units,minimum:lo,maximum:hi,span:hi.map((x,i)=>x-lo[i]),comparison:metrics,preview,mesh_preview_indices:mesh?mesh.map((_,i)=>i).filter(i=>i%Math.max(1,Math.ceil(mesh.length/5000))===0):[],mesh_preview:mesh?mesh.filter((_,i)=>i%Math.max(1,Math.ceil(mesh.length/5000))===0).map(t=>t.map(v=>v*meshScale)):[],coverage:'UNKNOWN',physical_accuracy:'UNKNOWN',competence:'UNKNOWN'};
+ return {schema:'reverse-lab-web-0.10',point_count:n,duplicate_count:set?n-set.size:null,units,minimum:lo,maximum:hi,span:hi.map((x,i)=>x-lo[i]),comparison:metrics,preview,mesh_preview_indices:mesh?mesh.map((_,i)=>i).filter(i=>i%Math.max(1,Math.ceil(mesh.length/5000))===0):[],mesh_preview:mesh?mesh.filter((_,i)=>i%Math.max(1,Math.ceil(mesh.length/5000))===0).map(t=>t.map(v=>v*meshScale)):[],coverage:'UNKNOWN',physical_accuracy:'UNKNOWN',competence:'UNKNOWN'};
 }
 export function demo(mask=false){let p=[],sites=[];for(let x=0;x<=40;x++)for(let y=0;y<=20;y++){sites.push(x,y,0);if(mask&&x>10&&x<30&&y>5&&y<15)continue;p.push(x,y,.1)}let mesh=[[0,0,0,40,0,0,40,20,0],[0,0,0,40,20,0,0,20,0]],scan=new Float64Array(p),r=analyze(scan,mesh,1,1,.15);r.site_coverage=scanCoverage(scan,new Float64Array(sites),.15);return r}
 
@@ -290,4 +290,53 @@ export function evaluateCriteria(config,report){
   rows.push({...rule,op:spec.op,unit:spec.unit,status,interval:lo===null?null:[lo,hi],reason,points:status==='PASS'?[rule.weight,rule.weight]:status==='FAIL'?[0,0]:[0,rule.weight]})
  }
  return{schema:'reverse-lab-rubric-report-1',rubric:c,score_interval:[min,max],score:unknown?null:min,unknown,critical_fail:criticalFail,critical_unknown:criticalUnknown,disposition:criticalFail?'CRITICAL_FAIL':criticalUnknown||unknown?'REVIEW_REQUIRED':'DIAGNOSTIC_COMPLETE',rows,physical_accuracy:'UNKNOWN',competence:'UNKNOWN',note:'Диагностическая проверка критериев задания; не официальный итог конкурса. Независимость, подлинность и момент фиксации задания требуют организационного контроля.'}
+}
+
+// Portable, self-contained expert assignment. No participant data is admitted.
+const PACKAGE_LIMIT=16*1024*1024,PACKAGE_STL_LIMIT=8*1024*1024,PACKAGE_REF_LIMIT=2*1024*1024;
+function exactKeys(o,keys){return !!o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k))}
+async function packageHash(buffer){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buffer)),x=>x.toString(16).padStart(2,'0')).join('')}
+function packageEncode(buffer){const bytes=new Uint8Array(buffer);let chunks=[];for(let i=0;i<bytes.length;i+=16384)chunks.push(String.fromCharCode(...bytes.subarray(i,i+16384)));return btoa(chunks.join(''))}
+function packageDecode(data,limit){
+ if(typeof data!=='string'||!data.length||data.length%4||data.length>4*Math.ceil(limit/3)||/[^A-Za-z0-9+/=]/.test(data))fail('Некорректный или слишком большой файл в пакете');
+ const pad=data.endsWith('==')?2:data.endsWith('=')?1:0;
+ if(data.slice(0,data.length-pad).includes('=')||data.length/4*3-pad>limit)fail('Некорректный размер файла в пакете');
+ const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+ if(packageEncode(bytes.buffer)!==data)fail('Неканоническая кодировка файла в пакете');return bytes.buffer
+}
+function packageSpec(config){
+ const ref=config.rules.find(r=>r.metric==='coverage');
+ return {mesh:config.mesh_sha256?{hash:config.mesh_sha256,scale:config.mesh_mm_per_unit,limit:PACKAGE_STL_LIMIT}:null,
+ ref:ref?{hash:ref.reference_sha256,scale:ref.reference_mm_per_unit,limit:PACKAGE_REF_LIMIT}:null}
+}
+function verifyPackageGeometry(buffer,name,scale,kind){
+ if(kind==='mesh'){for(const t of parseSTL(buffer)){const mm=t.map(x=>x*scale);if(mm.some(x=>Math.abs(x)>1e6))fail('Координаты STL вне диапазона');triangle(mm)}}
+ else{const p=parseScan(buffer,name);for(const x of p)if(Math.abs(x*scale)>1e6)fail('Координаты контрольных точек вне диапазона')}
+}
+export async function makeAssignmentPackage(config,sha,files){
+ const c=normalizeCriteria(config);if(await criteriaFingerprint(c)!==sha)fail('Хеш зафиксированного задания не совпадает');
+ const spec=packageSpec(c),out={schema:'reverse-lab-assignment-package-1',rubric:c,rubric_sha256:sha,files:{mesh:null,ref:null}};
+ for(const kind of ['mesh','ref']){
+  const s=spec[kind];if(!s)continue;const f=files?.[kind],buffer=f?.buffer;
+  if(!(buffer instanceof ArrayBuffer)||!buffer.byteLength||buffer.byteLength>s.limit)fail(kind==='mesh'?'Нужен связанный STL до 8 МБ':'Нужен связанный CSV/PLY до 2 МБ');
+  const name=kind==='mesh'?'reference.stl':/\.csv$/i.test(f.name)?'control.csv':/\.ply$/i.test(f.name)?'control.ply':null;
+  if(!name||await packageHash(buffer)!==s.hash)fail('Файл не совпадает с заданием: '+kind);
+  verifyPackageGeometry(buffer,name,s.scale,kind);out.files[kind]={name,sha256:s.hash,mm_per_unit:s.scale,bytes:buffer.byteLength,data:packageEncode(buffer)}
+ }
+ return out
+}
+export async function readAssignmentPackage(raw){
+ if(typeof raw!=='string'||raw.length>PACKAGE_LIMIT||new TextEncoder().encode(raw).byteLength>PACKAGE_LIMIT)fail('Пакет больше 16 МБ');
+ let p;try{p=JSON.parse(raw)}catch{fail('Некорректный JSON пакета')}
+ if(!exactKeys(p,['schema','rubric','rubric_sha256','files'])||p.schema!=='reverse-lab-assignment-package-1'||!exactKeys(p.files,['mesh','ref']))fail('Неизвестный формат пакета задания');
+ const c=normalizeCriteria(p.rubric);
+ if(JSON.stringify(c)!==JSON.stringify(p.rubric)||await criteriaFingerprint(c)!==p.rubric_sha256)fail('Конфигурация или хеш задания не совпадают');
+ const spec=packageSpec(c),out={config:c,sha:p.rubric_sha256,files:{}};
+ for(const kind of ['mesh','ref']){
+  const s=spec[kind],f=p.files[kind];if(!s){if(f!==null)fail('Файл не предусмотрен заданием');continue}
+  if(!exactKeys(f,['name','sha256','mm_per_unit','bytes','data'])||f.sha256!==s.hash||f.mm_per_unit!==s.scale||!Number.isInteger(f.bytes)||f.bytes<1||f.bytes>s.limit||!(kind==='mesh'?f.name==='reference.stl':['control.csv','control.ply'].includes(f.name)))fail('Метаданные эталона не совпадают с заданием');
+  const buffer=packageDecode(f.data,s.limit);if(buffer.byteLength!==f.bytes||await packageHash(buffer)!==s.hash)fail('Файл повреждён или заменён: '+kind);
+  verifyPackageGeometry(buffer,f.name,s.scale,kind);out.files[kind]={name:f.name,buffer,scale:s.scale}
+ }
+ return out
 }

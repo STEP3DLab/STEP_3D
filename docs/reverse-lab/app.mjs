@@ -1,4 +1,4 @@
-import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint} from './core.mjs?v=091';
+import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint,makeAssignmentPackage,readAssignmentPackage} from './core.mjs?v=100';
 const el=id=>document.getElementById(id);
 const fmt=x=>x==null?'—':new Intl.NumberFormat('ru-RU',{maximumFractionDigits:4}).format(x);
 const fmtResidual=n=>n>0&&n<.0001?'<0,0001':fmt(n);
@@ -128,7 +128,7 @@ function renderCAD(r,name){
 function stop(){generation++;if(worker)worker.terminate();worker=null;el('run').disabled=false;el('cadOnly').disabled=false;el('cancel').disabled=true}
 function busy(msg){state(msg,'busy');el('run').disabled=true;el('cadOnly').disabled=true;el('cancel').disabled=false}
 function clearReport(){el('criteriaOutcome').hidden=true;cancelExpert();lastInput=null;expertPicks=[];expertLabels=[];expertReport=null;report=null;document.querySelector('.main').classList.remove('has-result');el('results').hidden=true;el('coveragePanel').hidden=true;el('registrationPanel').hidden=true}
-function begin(data,name){stop();clearReport();lastInput=data;if(!data.cadOnly)criteriaRunSeq=++criteriaSeq;busy('Идёт расчёт на устройстве…');let w;try{w=new Worker('./worker.js?v=091')}catch(e){fallback(data,name,generation);return}worker=w;w.onmessage=e=>{if(worker!==w)return;stop();if(e.data.error){state(e.data.error,'warn')}else render(e.data.report,name)};w.onerror=e=>{e.preventDefault();if(worker!==w)return;w.terminate();worker=null;fallback(data,name,generation)};w.postMessage(data)}
+function begin(data,name){stop();clearReport();lastInput=data;if(!data.cadOnly)criteriaRunSeq=++criteriaSeq;busy('Идёт расчёт на устройстве…');let w;try{w=new Worker('./worker.js?v=100')}catch(e){fallback(data,name,generation);return}worker=w;w.onmessage=e=>{if(worker!==w)return;stop();if(e.data.error){state(e.data.error,'warn')}else render(e.data.report,name)};w.onerror=e=>{e.preventDefault();if(worker!==w)return;w.terminate();worker=null;fallback(data,name,generation)};w.postMessage(data)}
 function syncFiles(){
  let n=0;
  for(const id of fileIds){const f=selected(id),card=document.querySelector('[data-file="'+id+'"]'),nm=document.querySelector('[data-name="'+id+'"]'),btn=document.querySelector('[data-clear="'+id+'"]'),upload=document.querySelector('[data-upload-text="'+id+'"]');if(f)n++;card.classList.toggle('selected',!!f);nm.textContent=f?f.name+' · '+bytes(f.size):'Файл не выбран';nm.classList.toggle('loaded',!!f);btn.hidden=!f;upload.textContent=f?'Заменить файл':initialText[id]}
@@ -211,7 +211,7 @@ async function runExpert(){
  if((!report?.comparison&&!report?.cad_only)||!lastInput)return;cancelExpert();expertReport=null;delete report.expert_study;showExpertRows();drawOrbit();const serial=expertSerial,radius=Number(el('expertRadius').value),count=Number(el('expertCount').value);
  if(!(radius>=1e-9&&radius<=1e9)||expertMode==='manual'&&!expertPicks.length){text('expertStatus','Укажите радиус и контрольные точки.');refreshExpert();return}
  const data={...lastInput,expert:{mode:expertMode,count,radius,picks:expertPicks.map(p=>({facet:p.facet,weights:p.weights}))}};text('expertStatus',report.cad_only?'Назначение контрольных точек…':'Расчёт контрольных точек…');el('expertRun').disabled=true;
- try{const w=new Worker('./worker.js?v=091');expertWorker=w;w.onmessage=e=>{if(serial!==expertSerial)return;w.terminate();if(e.data.error){expertWorker=null;text('expertStatus',e.data.error);refreshExpert()}else expertDone(e.data.report,serial)};w.onerror=e=>{e.preventDefault();if(serial!==expertSerial)return;w.terminate();expertWorker=null;expertFallback(data,serial)};w.postMessage(data)}
+ try{const w=new Worker('./worker.js?v=100');expertWorker=w;w.onmessage=e=>{if(serial!==expertSerial)return;w.terminate();if(e.data.error){expertWorker=null;text('expertStatus',e.data.error);refreshExpert()}else expertDone(e.data.report,serial)};w.onerror=e=>{e.preventDefault();if(serial!==expertSerial)return;w.terminate();expertWorker=null;expertFallback(data,serial)};w.postMessage(data)}
  catch(e){expertFallback(data,serial)}
 }
 async function expertFallback(data,serial){await new Promise(r=>setTimeout(r,25));if(serial!==expertSerial)return;try{if(!data.demo&&((data.scan?.byteLength??0)>16*1024*1024||(data.mesh?.byteLength??0)>8*1024*1024))throw Error('Для большого скана нужен фоновый вычислитель.');expertDone(await analyzeSubmission(data),serial)}catch(e){if(serial===expertSerial){text('expertStatus',e.message);refreshExpert()}}}
@@ -227,7 +227,7 @@ function isRubricBusy(){return !!criteriaFrozen||criteriaPending>0}
 function criteriaMsg(m){text('criteriaStatus',m)}
 function syncCriteriaSum(){let sum=criteriaDraft.reduce((n,r)=>n+(Number(r.weight)||0),0);text('criteriaSum','Вес: '+sum+' / 100');el('criteriaSum').className=sum===100?'':'invalid'}
 function renderCriteriaDraft(){
- const locked=!!criteriaFrozen,root=el('criteriaRows');root.replaceChildren();el('criteriaName').disabled=locked;el('criteriaMeshScale').disabled=locked;el('criteriaRefScale').disabled=locked;for(const id of ['criteriaBind','criteriaExample','criteriaImport','criteriaAdd','criteriaFreeze'])el(id).disabled=locked;el('criteriaUnlock').hidden=!locked;if(report?.cad_only)el('expertApply').disabled=locked||!expertReport?.rows?.length;el('criteriaLockState').className='criteria-state'+(locked?' locked':'');text('criteriaLockState',locked?'Зафиксировано':'Черновик');
+ const locked=!!criteriaFrozen,root=el('criteriaRows');root.replaceChildren();el('criteriaName').disabled=locked;el('criteriaMeshScale').disabled=locked;el('criteriaRefScale').disabled=locked;for(const id of ['criteriaBind','criteriaExample','criteriaImport','packageImport','criteriaAdd','criteriaFreeze'])el(id).disabled=locked;el('criteriaUnlock').hidden=!locked;el('packageExport').disabled=!locked;if(report?.cad_only)el('expertApply').disabled=locked||!expertReport?.rows?.length;el('criteriaLockState').className='criteria-state'+(locked?' locked':'');text('criteriaLockState',locked?'Зафиксировано':'Черновик');
  const make=(cap,child)=>{let l=document.createElement('label'),t=document.createElement('span');t.textContent=cap;l.append(t,child);return l};
  for(let i=0;i<criteriaDraft.length;i++){const r=criteriaDraft[i],spec=metricSpecs[r.metric],row=document.createElement('div');row.className='criteria-rule';
   function input(key,type='text'){let x=document.createElement('input');x.type=type;x.value=r[key]??'';x.disabled=locked;if(type==='number'){x.min='0';x.step='any'}else x.maxLength=120;x.setAttribute('aria-label',key+' '+(i+1));x.addEventListener('input',()=>{r[key]=type==='number'?Number(x.value):x.value;syncCriteriaSum()});return x}
@@ -267,6 +267,27 @@ el('criteriaFreeze').onclick=freezeCriteria;el('criteriaUnlock').onclick=newRubr
 el('criteriaExport').onclick=()=>{try{rubricDownload(criteriaFrozen?criteriaFrozen.config:normalizeCriteria(rubricDraft()),'reverse-lab-assignment.json')}catch(e){criteriaMsg(e.message)}};
 el('criteriaReportExport').onclick=()=>{if(report?.criteria_report)rubricDownload(report.criteria_report,'reverse-lab-assessment.json')};
 el('criteriaImport').addEventListener('change',async()=>{if(isRubricBusy())return;const f=el('criteriaImport').files?.[0];if(!f)return;try{if(f.size>131072)throw Error('Файл задания больше 128 КБ');const c=normalizeCriteria(JSON.parse(await f.text()));criteriaDraft=c.rules.map(r=>({...r}));el('criteriaName').value=c.name;el('criteriaMesh').value=c.mesh_sha256??'';el('criteriaRef').value=c.rules.find(r=>r.reference_sha256)?.reference_sha256??'';el('criteriaMeshScale').value=c.mesh_mm_per_unit==null?'':String(c.mesh_mm_per_unit);el('criteriaRefScale').value=c.rules.find(r=>r.reference_mm_per_unit)?.reference_mm_per_unit?.toString()??'';criteriaId=Math.max(criteriaId,...criteriaDraft.map(r=>Number(r.id.replace(/^C/,''))||0));renderCriteriaDraft();criteriaMsg('Задание импортировано как черновик. Проверьте критерии и зафиксируйте.')}catch(e){criteriaMsg(e.message)}finally{el('criteriaImport').value=''}});
+async function exportPackage(){
+ if(!criteriaFrozen||criteriaPending)return;
+ const frozen=criteriaFrozen,mesh=selected('mesh'),ref=selected('ref');
+ try{criteriaPending++;const files={};for(const [kind,f,needed,limit] of [['mesh',mesh,!!frozen.config.mesh_sha256,8*1048576],['ref',ref,frozen.config.rules.some(r=>r.metric==='coverage'),2*1048576]]){if(!needed)continue;if(!f||f.size>limit)throw Error('Нужен связанный эталон в допустимом размере. Можно экспортировать только критерии JSON.');files[kind]={name:f.name,buffer:await f.arrayBuffer()}}
+ const bundle=await makeAssignmentPackage(frozen.config,frozen.sha,files);if(criteriaFrozen!==frozen)throw Error('Задание изменено во время экспорта');rubricDownload(bundle,'reverse-lab-package.json');criteriaMsg('Пакет задания сохранён. Только критерии и связанные эталоны; без скана участника.')}
+ catch(e){criteriaMsg(e.message)}finally{criteriaPending--}
+}
+async function importPackage(f){
+ if(isRubricBusy()||!f)return false;const gen=generation;
+ try{criteriaPending++;if(f.size>16*1048576)throw Error('Пакет больше 16 МБ');const p=await readAssignmentPackage(await f.text());if(gen!==generation)throw Error('Файлы изменились во время импорта; повторите импорт');
+ const next={};for(const [kind,entry] of Object.entries(p.files))next[kind]=new File([entry.buffer],entry.name);
+ // Commit only after every hash, file and criterion was verified.
+ stop();clearReport();clearExample();for(const id of fileIds)el(id).value='';builtIn=next;el('regFile').value='';el('regTol').value='0.1';el('regOptions').open=false;el('scale').value='';el('aligned').checked=false;
+ const c=p.config;criteriaDraft=c.rules.map(r=>({...r}));el('criteriaName').value=c.name;el('criteriaMesh').value=c.mesh_sha256??'';el('criteriaRef').value=c.rules.find(r=>r.reference_sha256)?.reference_sha256??'';el('criteriaMeshScale').value=c.mesh_mm_per_unit==null?'':String(c.mesh_mm_per_unit);el('criteriaRefScale').value=c.rules.find(r=>r.reference_mm_per_unit)?.reference_mm_per_unit?.toString()??'';
+ el('meshScale').value=next.mesh?String(p.files.mesh.scale):'';el('refScale').value=next.ref?String(p.files.ref.scale):'';
+ const thresholds=[...new Set(c.rules.filter(r=>r.metric==='within').map(r=>r.distance_threshold_mm))],radii=[...new Set(c.rules.filter(r=>r.metric==='coverage').map(r=>r.radius_mm))];
+ el('tol').value=String(thresholds[0]??0.15);el('radius').value=String(radii[0]??0.15);criteriaId=Math.max(criteriaId,...criteriaDraft.map(r=>Number(r.id.replace(/^C/,''))||0));renderCriteriaDraft();syncFiles();state();currentStep('files');
+ criteriaMsg('Пакет проверен по SHA-256. Эталоны и черновик восстановлены; скан участника очищен. Проверьте критерии и зафиксируйте задание снова.'+(thresholds.length>1||radii.length>1?' В задании несколько порогов или радиусов: текущая проверка учитывает только выбранные значения; несовпадающие критерии остаются неопределёнными.':''));
+ return true}catch(e){criteriaMsg(e.message);return false}finally{criteriaPending--;el('packageImport').value=''}
+}
+el('packageExport').onclick=exportPackage;el('packageImport').addEventListener('change',()=>importPackage(el('packageImport').files?.[0]));
 renderCriteriaDraft();
 
 el('expertSitesExport').onclick=()=>{const points=report?.cad_only?expertReport?.rows?.map(p=>p.xyz):expertMode==='manual'?expertPicks.map(p=>p.xyz):expertReport?.rows?.map(p=>p.xyz);if(!points?.length)return;const csv='x,y,z\n'+points.map(p=>p.join(',')).join('\n')+'\n',u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='reverse-lab-reference-sites-mm.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};

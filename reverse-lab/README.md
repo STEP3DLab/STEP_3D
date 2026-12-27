@@ -17,6 +17,9 @@ Experts can draft, import/export and lock a 100-point diagnostic rubric, binding
 ## CAD-only assignment preparation (v0.9)
 Select an STL and its units, then choose «Подготовить задание по STL». This mode ignores a selected participant scan, renders only CAD and assigns automatic or manual control sites without declaring them measured. Export the validated CSV or bind it to a draft rubric with «Привязать точки к заданию». Set a coverage rule and its weight, freeze the rubric and then load/assess a participant scan using the exact same reference. The CAD preparation report has no score, comparison or observed/missing claims.
 
+## Portable assignment package (v0.10)
+Once locked, an assignment can be exported as a self-contained JSON package with the exact reference STL (up to 8 MiB) and bound control-point CSV/PLY (up to 2 MiB). The participant scan and previous results are not included. Import validates canonical base64, geometry, exact SHA-256 hashes, size and units before replacing the current files; it reopens the rubric as a draft for review and re-locking. The package checks integrity, not organizer identity or time of creation. Multiple differing thresholds/radii need separate evaluation runs; criteria for other values remain UNKNOWN. The existing rubric-only JSON remains available for large references.
+
 ## Roadmap
  reusable expert-owned project templates, independent evidence, reproducible protocol and transparent expert overrides; topology and true STEP/B-Rep checks; parameter-rebuild tests; batch comparison of anonymized submissions. Public development aims to support practical skill-assessment workflows.
 
