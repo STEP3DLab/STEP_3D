@@ -20,6 +20,9 @@ Select an STL and its units, then choose «Подготовить задание
 ## Portable assignment package (v0.10)
 Once locked, an assignment can be exported as a self-contained JSON package with the exact reference STL (up to 8 MiB) and bound control-point CSV/PLY (up to 2 MiB). The participant scan and previous results are not included. Import validates canonical base64, geometry, exact SHA-256 hashes, size and units before replacing the current files; it reopens the rubric as a draft for review and re-locking. The package checks integrity, not organizer identity or time of creation. Multiple differing thresholds/radii need separate evaluation runs; criteria for other values remain UNKNOWN. The existing rubric-only JSON remains available for large references.
 
+## Reference STL topology (v0.11)
+Exact-coordinate welding on raw STL coordinates, exact binary64 collinearity, unoriented duplicate count, edge incidence/orientation, edge- and vertex-connected face components, vertex links (cycle or path). Incidence is computed after excluding exact degenerate and duplicate copies. CAD-only mode reports malformed surface topology and disables control-point preparation when triangles are unsuitable for distance calculations. This is diagnosis of the reference, not a participant score, a proof of solid validity, or a self-intersection check.
+
 ## Roadmap
  reusable expert-owned project templates, independent evidence, reproducible protocol and transparent expert overrides; topology and true STEP/B-Rep checks; parameter-rebuild tests; batch comparison of anonymized submissions. Public development aims to support practical skill-assessment workflows.
 

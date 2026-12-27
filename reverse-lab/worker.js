@@ -59,7 +59,7 @@ function nearestTriangle(root,p,work={nodes:0,pairs:0,pruned:0},maxNodes=MAX_NOD
 function analyze(points,mesh,scale,meshScale,tol){if(!(points instanceof Float64Array)||!points.length||points.length%3)fail('Некорректные точки');if(scale!==null&&![1,10,1000].includes(scale))fail('Некорректные единицы');let n=points.length/3,lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity],set=n<=250000?new Set():null,preview=[],stride=Math.max(1,Math.ceil(n/3500));let units=scale?'мм':'исходные единицы',dist=null,ts=null,tree=null,work={nodes:0,pairs:0,pruned:0};if(mesh){if(!scale||![1,10,1000].includes(meshScale)||!(Number.isFinite(tol)&&tol>0))fail('Укажите единицы и положительный порог');ts=mesh.map(t=>triangle(t.map(v=>meshCoord(v*meshScale))));tree=buildTriangleBVH(ts);dist=new Float64Array(n)}
  let sum=0,inside=0,max=-1,critical=null,criticalIndex=-1;for(let i=0;i<n;i++){let p=[0,1,2].map(k=>coord(points[i*3+k]*(scale??1)));p.forEach((v,k)=>{lo[k]=Math.min(lo[k],v);hi[k]=Math.max(hi[k],v)});if(set)set.add(p.join(','));let dd=null;if(ts){p.forEach(meshCoord);let d=nearestTriangle(tree,p,work);dd=Math.sqrt(d);dist[i]=dd;sum+=d;if(dd<=tol)inside++;if(dd>max){max=dd;critical=[...p,dd];criticalIndex=i}}if(i%stride===0)preview.push([...p,dd]);}
  let metrics=null;if(dist){dist.sort();metrics={triangles:ts.length,rms:Math.sqrt(sum/n),p95:dist[Math.ceil(.95*n)-1],max,within:inside/n,threshold_mm:tol,method:'bounded_triangle_bvh',evaluated_pairs:work.pairs,possible_pairs:n*ts.length,node_visits:work.nodes,pruned_subtrees:work.pruned,numerical_certification:'not_verified'};if(critical&&criticalIndex%stride!==0)preview.push(critical)}
- return {schema:'reverse-lab-web-0.10',point_count:n,duplicate_count:set?n-set.size:null,units,minimum:lo,maximum:hi,span:hi.map((x,i)=>x-lo[i]),comparison:metrics,preview,mesh_preview_indices:mesh?mesh.map((_,i)=>i).filter(i=>i%Math.max(1,Math.ceil(mesh.length/5000))===0):[],mesh_preview:mesh?mesh.filter((_,i)=>i%Math.max(1,Math.ceil(mesh.length/5000))===0).map(t=>t.map(v=>v*meshScale)):[],coverage:'UNKNOWN',physical_accuracy:'UNKNOWN',competence:'UNKNOWN'};
+ return {schema:'reverse-lab-web-0.11',point_count:n,duplicate_count:set?n-set.size:null,units,minimum:lo,maximum:hi,span:hi.map((x,i)=>x-lo[i]),comparison:metrics,preview,mesh_preview_indices:mesh?mesh.map((_,i)=>i).filter(i=>i%Math.max(1,Math.ceil(mesh.length/5000))===0):[],mesh_preview:mesh?mesh.filter((_,i)=>i%Math.max(1,Math.ceil(mesh.length/5000))===0).map(t=>t.map(v=>v*meshScale)):[],coverage:'UNKNOWN',physical_accuracy:'UNKNOWN',competence:'UNKNOWN'};
 }
 function demo(mask=false){let p=[],sites=[];for(let x=0;x<=40;x++)for(let y=0;y<=20;y++){sites.push(x,y,0);if(mask&&x>10&&x<30&&y>5&&y<15)continue;p.push(x,y,.1)}let mesh=[[0,0,0,40,0,0,40,20,0],[0,0,0,40,20,0,0,20,0]],scan=new Float64Array(p),r=analyze(scan,mesh,1,1,.15);r.site_coverage=scanCoverage(scan,new Float64Array(sites),.15);return r}
 
@@ -191,16 +191,16 @@ function expertDemoGeometry(v){
 // Prepare a reference model without reading any participant scan. This is not a measurement.
 async function prepareCAD(v){
  if(!v.mesh||![1,10,1000].includes(v.meshScale))fail('Для подготовки задания выберите STL и его единицы');
- const mesh=parseSTL(v.mesh).map(t=>t.map(x=>meshCoord(x*v.meshScale))),min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
- for(const t of mesh){triangle(t);for(let j=0;j<9;j++){let i=j%3;min[i]=Math.min(min[i],t[j]);max[i]=Math.max(max[i],t[j])}}
+ const raw=parseSTL(v.mesh),mesh=raw.map(t=>t.map(x=>meshCoord(x*v.meshScale))),min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+ let invalid=0;for(const t of mesh){try{triangle(t)}catch{invalid++}for(let j=0;j<9;j++){let i=j%3;min[i]=Math.min(min[i],t[j]);max[i]=Math.max(max[i],t[j])}}
  const stride=Math.max(1,Math.ceil(mesh.length/5000)),indices=mesh.map((_,i)=>i).filter(i=>i%stride===0);
- const cfg=v.expert;if(cfg){
+ const cfg=v.expert;if(cfg){if(invalid)fail('Геометрия STL содержит вырожденные или плохо обусловленные грани; назначение точек недоступно');
   if(!['auto','manual'].includes(cfg.mode)||!(cfg.radius>=1e-9&&cfg.radius<=1e9))fail('Выберите режим и положительный радиус');
   const picks=cfg.mode==='auto'?automaticControlPoints(mesh,cfg.count):cfg.picks,{details}=validateControlPicks(mesh,picks,cfg.mode==='manual'?100:1000);
   return{mode:cfg.mode,cad_only:true,unique_sites:details.length,rows:details.map((d,i)=>({id:i+1,xyz:d.point,facet:d.facet,weights:d.weights,status:'planned',distance_mm:null})),threshold_mm:cfg.radius,status:'PLANNED',physical_accuracy:'UNKNOWN',competence:'UNKNOWN',independence:'CAD-derived planned sites; not measured'};
  }
  const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',v.mesh)),x=>x.toString(16).padStart(2,'0')).join('');
- return{schema:'reverse-lab-cad-preparation-1',cad_only:true,mesh_triangles:mesh.length,mesh_preview:indices.map(i=>mesh[i]),mesh_preview_indices:indices,preview:[],minimum:min,maximum:max,span:max.map((x,i)=>x-min[i]),units:'мм',point_count:null,duplicate_count:null,comparison:null,site_coverage:null,registration:null,physical_accuracy:'UNKNOWN',competence:'UNKNOWN',source:{type:'cad_preparation',mesh_sha256:sha,mesh_mm_per_unit:v.meshScale,scan_sha256:null,reference_sha256:null,geometry_comparison_blocked:true}};
+ return{schema:'reverse-lab-cad-preparation-1',cad_only:true,mesh_triangles:mesh.length,mesh_topology:diagnoseSTL(raw),mesh_invalid_for_distance:invalid,mesh_preview:indices.map(i=>mesh[i]),mesh_preview_indices:indices,preview:[],minimum:min,maximum:max,span:max.map((x,i)=>x-min[i]),units:'мм',point_count:null,duplicate_count:null,comparison:null,site_coverage:null,registration:null,physical_accuracy:'UNKNOWN',competence:'UNKNOWN',source:{type:'cad_preparation',mesh_sha256:sha,mesh_mm_per_unit:v.meshScale,scan_sha256:null,reference_sha256:null,geometry_comparison_blocked:true}};
 }
 async function analyzeExpertPoints(v){
  let scan,mesh,scale=v.scale;
@@ -229,7 +229,7 @@ async function analyzeSubmission(v){
  if(v.registration&&v.aligned)fail('Выберите один способ совмещения');
  let scan=parseScan(v.scan,v.scanName),reg=null,calcScan=scan,scale=v.scale,blocked=false;
  if(v.registration){if(![1,10,1000].includes(scale))fail('Укажите единицы скана');reg=fitLandmarks(parseLandmarks(v.registration),v.regTol);blocked=reg.report.status!=='OK';if(!blocked){calcScan=transformScan(scan,scale,reg.apply);scale=1}}
- let r=analyze(calcScan,blocked||!v.mesh?null:parseSTL(v.mesh),scale,v.meshScale,v.tol);
+ const mesh=v.mesh?parseSTL(v.mesh):null;let r=analyze(calcScan,blocked?null:mesh,scale,v.meshScale,v.tol);if(mesh)r.mesh_topology=diagnoseSTL(mesh);
  if(v.ref&&!blocked){let sites=parseScan(v.ref,v.refName);r.site_coverage=scanCoverage(scaledPoints(calcScan,scale),scaledPoints(sites,v.refScale),v.radius)}
  if(reg)r.registration=reg.report;
  r.source={type:'user_file',scan_sha256:await sha(v.scan),mesh_sha256:v.mesh?await sha(v.mesh):null,reference_sha256:v.ref?await sha(v.ref):null,registration_sha256:v.registration?await sha(v.registration):null,scan_mm_per_unit:v.scale,mesh_mm_per_unit:v.mesh?v.meshScale:null,reference_mm_per_unit:v.ref?v.refScale:null,reference_independence:'not_verified',prealignment_status:reg?(blocked?'landmark_diagnostic_blocked':'landmark_diagnostic_within_threshold'):v.mesh||v.ref?'declared_by_user_not_verified':'not_required',geometry_comparison_blocked:blocked};if(r.source.scan_sha256==='1f0c2d90c0a03424706bb0f2709cf90a504363c3ef62f7225c0e16edcc2d8c0b'&&r.source.mesh_sha256==='bc0881ba4d7fe0e907d6476b3dcab133e74f12261f5c564e17d94f675b9c685c'&&v.scale===1&&v.meshScale===1&&!v.registration){r.source.type='public_benchmark';r.source.dataset='T-LESS, object 19';r.source.dataset_url='https://cmp.felk.cvut.cz/t-less/';r.source.license='CC BY 4.0';r.source.scan_representation='all vertices of reconstructed Primesense RGB-D mesh, not raw range points';r.source.prealignment_status='published model frames; physical registration not verified';}if(r.source.scan_sha256==='f3a8d6ba55236d40588d953a278bc282a0f2e5aa4f4300072f6e07f5835ab2ef'&&r.source.mesh_sha256==='e45c2016ce9b3cc923398164f916414ca7262b2e713ff1ca1cf5d4a895c5923a'&&v.scale===1&&v.meshScale===1&&!v.registration){r.source.type='public_benchmark';r.source.dataset='GigaBot N46 v1';r.source.dataset_url='https://researchdata.tuwien.ac.at/records/7qe6e-wmw04';r.source.license='CC BY 4.0';r.source.scan_representation='real stereo depth points, finite and fixed crop, no distance-based removal';r.source.prealignment_status='publisher estimated T_camera_object inverted; physical accuracy not verified';if(r.source.reference_sha256==='f224d7fd990404856e8dcc10342c2e2cbdbafb785e0d66489e114d226e42ff22'&&v.refScale===1)r.source.reference_independence='CAD triangle centroids; not independent measurements; unequal face areas';}return r;
@@ -339,6 +339,53 @@ async function readAssignmentPackage(raw){
   verifyPackageGeometry(buffer,f.name,s.scale,kind);out.files[kind]={name:f.name,buffer,scale:s.scale}
  }
  return out
+}
+
+// Topology of the supplied triangle soup, without geometric repair.
+// Exact welding in RAW input coordinates, not rounded/scaled coordinates.
+function diagnoseSTL(mesh){
+ if(!Array.isArray(mesh)||!mesh.length||mesh.length>MAX_TRI)fail('Требуется 1–100 000 треугольников');
+ const ids=new Map(),vertices=[],seen=new Map(),edges=new Map(),links=[],valid=[],parent=[],firstFace=[],pointParent=[],bits=new DataView(new ArrayBuffer(8));
+ const evidence={duplicate_faces:[],degenerate_faces:[],ill_conditioned_faces:[],boundary_edges:[],nonmanifold_edges:[],orientation_conflicts:[],nonmanifold_vertices:[]};
+ const sample=(k,v)=>{if(evidence[k].length<20)evidence[k].push(v)};
+ function vertex(t,i){let p=t.slice(i,i+3);p.forEach(coord);let key=p.join(',');if(!ids.has(key)){ids.set(key,vertices.length);vertices.push(p);links.push([])}return ids.get(key)}
+ function root(p,x){while(p[x]>=0){if(p[p[x]]>=0)p[x]=p[p[x]];x=p[x]}return x}
+ function join(p,a,b){a=root(p,a);b=root(p,b);if(a===b)return;if(p[a]>p[b])[a,b]=[b,a];p[a]+=p[b];p[b]=a}
+ function dyadic(x){bits.setFloat64(0,x);let b=bits.getBigUint64(0),e=Number((b>>52n)&2047n),m=(b&((1n<<52n)-1n))|(e?1n<<52n:0n);return[b>>63n?-m:m,e?e-1075:-1074]}
+ function dif(a,b,c){if(a===b&&a===c)return[0n,0n];if([a,b,c].every(Number.isSafeInteger))return[BigInt(b)-BigInt(a),BigInt(c)-BigInt(a)];let p=[a,b,c].map(dyadic),e=Math.min(...p.filter(([m])=>m!==0n).map(x=>x[1]));let [x,y,z]=p.map(([m,k])=>m===0n?0n:m<<BigInt(k-e));return[y-x,z-x]}
+ function collinear(a,b,c){let [ux,vx]=dif(a[0],b[0],c[0]),[uy,vy]=dif(a[1],b[1],c[1]),[uz,vz]=dif(a[2],b[2],c[2]);return ux*vy===uy*vx&&ux*vz===uz*vx&&uy*vz===uz*vy}
+ let duplicate=0,degenerate=0,ill=0;
+ for(let i=0;i<mesh.length;i++){
+  const t=mesh[i];if(!Array.isArray(t)||t.length!==9)fail('Некорректный треугольник');
+  let a=vertex(t,0),b=vertex(t,3),c=vertex(t,6),key=[a,b,c].sort((x,y)=>x-y).join(','),prev=seen.get(key);
+  let bad=prev?prev.bad:a===b||b===c||a===c||collinear(vertices[a],vertices[b],vertices[c]);
+  if(bad){degenerate++;sample('degenerate_faces',i+1)}else{try{triangle(t)}catch{ill++;sample('ill_conditioned_faces',i+1)}}
+  if(prev){duplicate++;sample('duplicate_faces',[prev.i+1,i+1]);continue}seen.set(key,{i,bad});if(bad)continue;
+  const f=valid.length;valid.push(i);parent.push(-1);pointParent.push(-1);
+  for(const [x,y,z] of [[a,b,c],[b,c,a],[c,a,b]]){
+   links[x].push([y,z]);if(firstFace[x]!==undefined)join(pointParent,f,firstFace[x]);else firstFace[x]=f;
+   const lo=Math.min(x,y),hi=Math.max(x,y),k=lo+','+hi;let e=edges.get(k);
+   if(!e){e={lo,hi,count:0,forward:0,face:f};edges.set(k,e)}else join(parent,f,e.face);
+   e.count++;if(x===lo)e.forward++;
+  }
+ }
+ let boundary=0,nonmanifold=0,orientation=0,vertexBad=0,active=0;
+ for(const e of edges.values()){
+  const example=()=>[vertices[e.lo],vertices[e.hi]];
+  if(e.count===1){boundary++;sample('boundary_edges',example())}
+  else if(e.count>2){nonmanifold++;sample('nonmanifold_edges',example())}
+  else if(e.forward===0||e.forward===2){orientation++;sample('orientation_conflicts',example())}
+ }
+ for(let i=0;i<links.length;i++){
+  if(!links[i].length)continue;active++;const adj=new Map();
+  for(const [a,b] of links[i]){if(!adj.has(a))adj.set(a,[]);if(!adj.has(b))adj.set(b,[]);adj.get(a).push(b);adj.get(b).push(a)}
+  let ones=0,bad=false;for(const ns of adj.values()){if(ns.length===1)ones++;else if(ns.length!==2)bad=true}
+  if(ones!==0&&ones!==2)bad=true;
+  const stack=[adj.keys().next().value],visited=new Set(stack);while(stack.length){for(const x of adj.get(stack.pop()))if(!visited.has(x)){visited.add(x);stack.push(x)}}
+  if(visited.size!==adj.size)bad=true;if(bad){vertexBad++;sample('nonmanifold_vertices',vertices[i])}
+ }
+ const components=p=>p.reduce((n,x)=>n+(x<0?1:0),0);
+ return{schema:'reverse-lab-stl-diagnostic-1',method:'exact raw-coordinate weld; unoriented duplicate/degenerate removal before incidence; binary64 exact collinearity',triangles:mesh.length,unique_valid_faces:valid.length,unique_vertices:vertices.length,active_vertices:active,edges:edges.size,duplicate_faces:duplicate,degenerate_faces:degenerate,ill_conditioned_faces_raw:ill,boundary_edges:boundary,nonmanifold_edges:nonmanifold,orientation_conflicts:orientation,nonmanifold_vertices:vertexBad,edge_components:components(parent),vertex_components:components(pointParent),closed_oriented_edge_and_link_conditions:!!valid.length&&!duplicate&&!degenerate&&!boundary&&!nonmanifold&&!orientation&&!vertexBad,example_indices_one_based:true,examples_raw_coordinates:evidence,solid_validity:'UNKNOWN',self_intersections:'NOT_TESTED'};
 }
 
 self.onmessage=async e=>{try{self.postMessage({report:await analyzeSubmission(e.data)})}catch(err){self.postMessage({error:err.message})}};
