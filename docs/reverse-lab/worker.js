@@ -59,7 +59,7 @@ function nearestTriangle(root,p,work={nodes:0,pairs:0,pruned:0},maxNodes=MAX_NOD
 function analyze(points,mesh,scale,meshScale,tol){if(!(points instanceof Float64Array)||!points.length||points.length%3)fail('Некорректные точки');if(scale!==null&&![1,10,1000].includes(scale))fail('Некорректные единицы');let n=points.length/3,lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity],set=n<=250000?new Set():null,preview=[],stride=Math.max(1,Math.ceil(n/3500));let units=scale?'мм':'исходные единицы',dist=null,ts=null,tree=null,work={nodes:0,pairs:0,pruned:0};if(mesh){if(!scale||![1,10,1000].includes(meshScale)||!(Number.isFinite(tol)&&tol>0))fail('Укажите единицы и положительный порог');ts=mesh.map(t=>triangle(t.map(v=>meshCoord(v*meshScale))));tree=buildTriangleBVH(ts);dist=new Float64Array(n)}
  let sum=0,inside=0,max=-1,critical=null;for(let i=0;i<n;i++){let p=[0,1,2].map(k=>coord(points[i*3+k]*(scale??1)));p.forEach((v,k)=>{lo[k]=Math.min(lo[k],v);hi[k]=Math.max(hi[k],v)});if(set)set.add(p.join(','));let dd=null;if(ts){p.forEach(meshCoord);let d=nearestTriangle(tree,p,work);dd=Math.sqrt(d);dist[i]=dd;sum+=d;if(dd<=tol)inside++;if(dd>max){max=dd;critical=[...p,dd]}}if(i%stride===0)preview.push([...p,dd]);}
  let metrics=null;if(dist){dist.sort();metrics={triangles:ts.length,rms:Math.sqrt(sum/n),p95:dist[Math.ceil(.95*n)-1],max,within:inside/n,threshold_mm:tol,method:'bounded_triangle_bvh',evaluated_pairs:work.pairs,possible_pairs:n*ts.length,node_visits:work.nodes,pruned_subtrees:work.pruned,numerical_certification:'not_verified'};if(critical)preview.push(critical)}
- return {schema:'reverse-lab-web-0.4.1',point_count:n,duplicate_count:set?n-set.size:null,units,minimum:lo,maximum:hi,span:hi.map((x,i)=>x-lo[i]),comparison:metrics,preview,coverage:'UNKNOWN',physical_accuracy:'UNKNOWN',competence:'UNKNOWN'};
+ return {schema:'reverse-lab-web-0.5',point_count:n,duplicate_count:set?n-set.size:null,units,minimum:lo,maximum:hi,span:hi.map((x,i)=>x-lo[i]),comparison:metrics,preview,coverage:'UNKNOWN',physical_accuracy:'UNKNOWN',competence:'UNKNOWN'};
 }
 function demo(mask=false){let p=[],sites=[];for(let x=0;x<=40;x++)for(let y=0;y<=20;y++){sites.push(x,y,0);if(mask&&x>10&&x<30&&y>5&&y<15)continue;p.push(x,y,.1)}let mesh=[[0,0,0,40,0,0,40,20,0],[0,0,0,40,20,0,0,20,0]],scan=new Float64Array(p),r=analyze(scan,mesh,1,1,.15);r.site_coverage=scanCoverage(scan,new Float64Array(sites),.15);return r}
 
@@ -94,13 +94,73 @@ function scanCoverage(scan,sites,r,budget=30_000_000){
  return {status:amb?'UNKNOWN':'OK',reason:amb?'Есть точки на численной границе порога':null,threshold_mm:r,unique_sites:unique,duplicate_sites:m-unique,detected:hits,missing:miss,borderline:amb,interval:[hits/unique,(hits+amb)/unique],fraction:amb?null:hits/unique,numerical_review_band_mm:[lo,hi],cell_width_mm:w,work_units:budget-left,preview,minimum:min,maximum:max};
 }
 const scaledPoints=(pts,scale)=>{if(![1,10,1000].includes(scale))fail('Укажите единицы всех облаков');return Float64Array.from(pts,v=>coord(v*scale))};
+// Proper rigid registration: fixed matched landmarks only, no fitted scale or reflection.
+// Numerical conditioning guard and review margin are heuristic diagnostics, not certified uncertainty.
+function parseLandmarks(buf){
+ checkBuffer(buf);if(buf.byteLength>256*1024)fail('Файл реперов должен быть до 256 КБ');
+ const rows=lines(dec.decode(buf).trim()),head=rows.shift().split(',').map(s=>s.trim().toLowerCase());
+ if(head.join(',')!=='id,set,sx,sy,sz,tx,ty,tz'||rows.length<6||rows.length>200)fail('CSV реперов: id,set,sx,sy,sz,tx,ty,tz; 6–200 записей');
+ const ids=new Set();
+ return rows.map(line=>{const a=line.split(',').map(x=>x.trim());if(a.length!==8||!/^[A-Za-z0-9_-]{1,48}$/.test(a[0])||ids.has(a[0])||!['fit','check'].includes(a[1]))fail('Некорректный или повторный ID репера, либо набор fit/check');ids.add(a[0]);const p=a.slice(2).map(s=>meshCoord(number(s)));return{id:a[0],set:a[1],s:p.slice(0,3),t:p.slice(3)}})
+}
+function regJacobi(M){
+ const n=M.length,scale=Math.max(...M.flat().map(Math.abs));if(!(scale>0&&Number.isFinite(scale)))fail('Вырожденная матрица регистрации');
+ const A=M.map(r=>r.map(x=>x/scale)),V=A.map((r,i)=>r.map((_,j)=>+(i===j)));
+ for(let step=0;step<=128;step++){let p=0,q=1,off=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(Math.abs(A[i][j])>off){p=i;q=j;off=Math.abs(A[i][j])}
+ if(off<=32*Number.EPSILON)return{d:A.map((r,i)=>r[i]),V};if(step===128)fail('Численная итерация регистрации не сошлась');
+ const b=A[p][q],delta=(A[q][q]-A[p][p])/2,u=delta===0?1:b/(delta+Math.sign(delta)*Math.hypot(delta,b)),c=1/Math.hypot(1,u),s=u*c;
+ A[p][p]-=u*b;A[q][q]+=u*b;A[p][q]=A[q][p]=0;
+ for(let k=0;k<n;k++){if(k!==p&&k!==q){const x=A[k][p],y=A[k][q];A[k][p]=A[p][k]=c*x-s*y;A[k][q]=A[q][k]=s*x+c*y}const x=V[k][p],y=V[k][q];V[k][p]=c*x-s*y;V[k][q]=s*x+c*y}
+ }
+}
+function fitLandmarks(rows,tol){
+ if(!Array.isArray(rows)||rows.length>200||rows.length<6||!(Number.isFinite(tol)&&tol>=1e-6&&tol<=1e6))fail('Некорректные реперы или порог (1e-6…1e6 мм)');
+ const ids=new Set(),point=(p)=>Array.isArray(p)&&p.length===3&&p.every(x=>Number.isFinite(x)&&Math.abs(x)<=1e6);
+ for(const r of rows){if(!r||typeof r.id!=='string'||ids.has(r.id)||!['fit','check'].includes(r.set)||!point(r.s)||!point(r.t))fail('Некорректные или повторные реперы');ids.add(r.id)}
+ const f=rows.filter(r=>r.set==='fit'),h=rows.filter(r=>r.set==='check');if(f.length<4||h.length<2)fail('Требуются минимум 4 расчётных и 2 проверочных репера');
+ const norm=v=>Math.hypot(...v),zero=()=>Array.from({length:3},()=>[0,0,0]);
+ for(const k of ['s','t'])for(let i=0;i<rows.length;i++)for(let j=0;j<i;j++)if(norm(sub(rows[i][k],rows[j][k]))<=1e-6)fail('Совпадающие или слишком близкие реперы в одном кадре');
+ function prepare(P){
+ const origin=P[0],n=P.length,mean=[0,0,0],offsets=P.map(p=>sub(p,origin));for(let v of offsets)for(let k=0;k<3;k++)mean[k]+=v[k]/n;
+ const center=p=>sub(sub(p,origin),mean),pts=offsets.map(v=>sub(v,mean));let spread=0;for(const p of pts)spread=Math.max(spread,...p.map(Math.abs));if(!(spread>0))fail('Нулевой размах реперов');
+ const U=pts.map(v=>v.map(x=>x/spread)),C=zero();for(let v of U)for(let i=0;i<3;i++)for(let j=i;j<3;j++)C[i][j]+=v[i]*v[j]/n;for(let i=0;i<3;i++)for(let j=i+1;j<3;j++)C[j][i]=C[i][j];
+ const {d}=regJacobi(C),ratio=Math.min(...d)/Math.max(...d);if(!(ratio>1e-8))fail('Расчётные реперы должны быть пространственно распределены, не в плоскости');
+ return {origin,mean,center,U,ratio}
+ }
+ const X=prepare(f.map(r=>r.s)),Y=prepare(f.map(r=>r.t)),S=zero(),n=f.length;
+ for(let k=0;k<n;k++)for(let i=0;i<3;i++)for(let j=0;j<3;j++)S[i][j]+=X.U[k][i]*Y.U[k][j]/n;
+ const [[a,b,c],[d,e,g],[i,j,k]]=S; // source-centered * target-centered^T
+ const {d:evals,V}=regJacobi([[a+e+k,g-j,i-c,b-d],[g-j,a-e-k,b+d,c+i],[i-c,b+d,-a+e-k,g+j],[b-d,c+i,g+j,-a-e+k]]);
+ const [best,second]=[0,1,2,3].sort((a,b)=>evals[b]-evals[a]);if(!(evals[best]-evals[second]>1e-8*Math.max(...evals.map(Math.abs))))fail('Поворот не определяется однозначно');
+ const Q=V.map(r=>r[best]),qn=norm(Q),[w,x,y,z]=Q.map(v=>v/qn);
+ const R=[[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y)],[2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x)],[2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)]];
+ const rot=p=>R.map(r=>dot(r,p)),det=dot(R[0],cross(R[1],R[2]));
+ if(!(Math.abs(det-1)<1e-8)||R.some((row,i)=>R.some((b,j)=>Math.abs(dot(row,b)-(i===j?1:0))>1e-8)))fail('Неустойчивая матрица поворота');
+ const apply=p=>{if(!point(p))fail('Координаты скана при регистрации вне диапазона ±1 000 000 мм');const v=rot(X.center(p)).map((q,i)=>Y.origin[i]+(Y.mean[i]+q));return v.map(meshCoord)};
+ const calc=rs=>{let values=rs.map(r=>({id:r.id,mm:norm(sub(rot(X.center(r.s)),Y.center(r.t)))}));return{count:values.length,rms:Math.sqrt(values.reduce((acc,r)=>acc+r.mm*r.mm,0)/values.length),max:Math.max(...values.map(r=>r.mm)),values}};
+ const fit=calc(f),check=calc(h),largest=Math.max(fit.max,check.max);
+ let maxCoord=1;for(const r of rows)for(const p of [r.s,r.t])for(const x of p)maxCoord=Math.max(maxCoord,Math.abs(x));
+ const review=Math.max(1e-8,256*Number.EPSILON*maxCoord),status=largest>tol+review?'FAIL':largest<tol-review?'OK':'UNKNOWN';
+ // t for report; centered calculation used for all points to limit cancellation.
+ const T=rot(X.center([0,0,0])).map((q,i)=>Y.origin[i]+(Y.mean[i]+q));
+ const report={method:'proper_rigid_horn_landmarks',status,fit,check,threshold_mm:tol,numerical_review_mm:review,rotation:R,translation_mm:T,determinant:det,fit_condition_ratio:[X.ratio,Y.ratio],scale_fitted:false,independence:'declared_not_verified',physical_accuracy:'UNKNOWN',competence:'UNKNOWN'};
+ return{report,apply}
+}
+function transformScan(pts,scale,apply){if(![1,10,1000].includes(scale))fail('Укажите единицы скана');const out=new Float64Array(pts.length);for(let i=0;i<pts.length;i+=3){let p=apply([pts[i]*scale,pts[i+1]*scale,pts[i+2]*scale]);out.set(p,i)}return out}
+const demoRows=()=>[[0,0,0],[10,0,0],[0,10,0],[0,0,10],[5,5,5],[10,5,2]].map((p,i)=>({id:(i<4?'F':'C')+(i+1),set:i<4?'fit':'check',s:p,t:[10-p[1],20+p[0],30+p[2]]}));
+function registeredDemo(){const rows=demoRows(),reg=fitLandmarks(rows,.1),p=[],sites=[];for(let x=10;x<=30;x++)for(let y=20;y<=40;y++){sites.push(x,y,30);p.push(y-20,10-x,.1)}let transformed=transformScan(new Float64Array(p),1,reg.apply),mesh=[[10,20,30,30,20,30,30,40,30],[10,20,30,30,40,30,10,40,30]],r=analyze(transformed,mesh,1,1,.15);r.site_coverage=scanCoverage(transformed,new Float64Array(sites),.15);r.registration=reg.report;r.source={type:'synthetic',registration_demo:true};return r}
+
 async function analyzeSubmission(v){
  const sha=async buf=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('');
- if(v.demo){let r=v.large?largeDemo():demo(v.masked);r.source={type:'synthetic',masked:!!v.masked,large:!!v.large};return r}
- if((v.mesh||v.ref)&&v.aligned!==true)fail('Подтвердите совмещение координатных систем');
- let scan=parseScan(v.scan,v.scanName),r=analyze(scan,v.mesh?parseSTL(v.mesh):null,v.scale,v.meshScale,v.tol);
- if(v.ref){let sites=parseScan(v.ref,v.refName);r.site_coverage=scanCoverage(scaledPoints(scan,v.scale),scaledPoints(sites,v.refScale),v.radius)}
- r.source={type:'user_file',scan_sha256:await sha(v.scan),mesh_sha256:v.mesh?await sha(v.mesh):null,reference_sha256:v.ref?await sha(v.ref):null,scan_mm_per_unit:v.scale,mesh_mm_per_unit:v.mesh?v.meshScale:null,reference_mm_per_unit:v.ref?v.refScale:null,reference_independence:'not_verified',prealignment_status:v.mesh||v.ref?'declared_by_user_not_verified':'not_required'};return r;
+ if(v.demo){if(v.registered)return registeredDemo();let r=v.large?largeDemo():demo(v.masked);r.source={type:'synthetic',masked:!!v.masked,large:!!v.large};return r}
+ if((v.mesh||v.ref)&&v.aligned!==true&&!v.registration)fail('Подтвердите совмещение координатных систем');
+ if(v.registration&&v.aligned)fail('Выберите один способ совмещения');
+ let scan=parseScan(v.scan,v.scanName),reg=null,calcScan=scan,scale=v.scale,blocked=false;
+ if(v.registration){if(![1,10,1000].includes(scale))fail('Укажите единицы скана');reg=fitLandmarks(parseLandmarks(v.registration),v.regTol);blocked=reg.report.status!=='OK';if(!blocked){calcScan=transformScan(scan,scale,reg.apply);scale=1}}
+ let r=analyze(calcScan,blocked||!v.mesh?null:parseSTL(v.mesh),scale,v.meshScale,v.tol);
+ if(v.ref&&!blocked){let sites=parseScan(v.ref,v.refName);r.site_coverage=scanCoverage(scaledPoints(calcScan,scale),scaledPoints(sites,v.refScale),v.radius)}
+ if(reg)r.registration=reg.report;
+ r.source={type:'user_file',scan_sha256:await sha(v.scan),mesh_sha256:v.mesh?await sha(v.mesh):null,reference_sha256:v.ref?await sha(v.ref):null,registration_sha256:v.registration?await sha(v.registration):null,scan_mm_per_unit:v.scale,mesh_mm_per_unit:v.mesh?v.meshScale:null,reference_mm_per_unit:v.ref?v.refScale:null,reference_independence:'not_verified',prealignment_status:reg?(blocked?'landmark_diagnostic_blocked':'landmark_diagnostic_within_threshold'):v.mesh||v.ref?'declared_by_user_not_verified':'not_required',geometry_comparison_blocked:blocked};return r;
 }
 
 self.onmessage=async e=>{try{self.postMessage({report:await analyzeSubmission(e.data)})}catch(err){self.postMessage({error:err.message})}};
