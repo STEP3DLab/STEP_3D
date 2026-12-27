@@ -1,4 +1,4 @@
-import { heatPoint } from './heatmap.mjs?v=190';
+import { heatPoint } from './heatmap.mjs?v=200';
 // The same section is used inline and in the native dialog. It keeps its
 // camera, selected point, map worker and listeners when it changes parents.
 function inspectionTools(root, get) {
@@ -397,16 +397,20 @@ export function renderInspection(report, geometry, createWorker) {
     pager.hidden = !active || stops.length === 1;
     const g = groups[stop.source],
       delta = readDistance(stop.point[3], g.limit) + ' мм';
-    lead.querySelector('span').textContent = 'К максимуму · ' + delta;
+    lead.querySelector('span').textContent =
+      (report.feature_inspection ? 'Пик выборки · ' : 'К максимуму · ') + delta;
     lead.setAttribute('aria-label', 'К максимуму двух выборок · ' + delta + ' · ' + g.name);
     detail.textContent = active
       ? 'Δ ' + delta + ' · ' + g.name
-      : g.name + ' · ' + (hasExcess ? 'Меток вне допуска ' + stops.length : 'В допуске');
+      : hasExcess
+        ? g.name + ' · Меток вне допуска ' + stops.length
+        : 'Обе выборки в допуске';
     detail.dataset.state = hasExcess ? 'outside' : 'within';
     get('AreaIndex').textContent = active ? 'Участок ' + (areaAt + 1) + ' из ' + stops.length : '';
     get('AreaPrev').disabled = areaAt <= 0;
     get('AreaNext').disabled = areaAt >= stops.length - 1;
   }
+  on(window, 'reverse-lab-features', refreshAreas);
   function focusArea(index) {
     if (index < 0 || index >= stops.length || !width || !height) return;
     const stop = stops[index];
@@ -1241,7 +1245,7 @@ export function renderInspection(report, geometry, createWorker) {
       ctx.stroke();
       ctx.fillStyle = '#102942';
       ctx.textAlign = 'left';
-      const label = site.label || 'К' + site.id,
+      const label = site.shortLabel || site.label || 'К' + site.id,
         len = ctx.measureText(label).width + 14;
       const left = x + len + 14 > width ? x - len - 14 : x + 14;
       scaleBackdrop(left, y - 12, len, 24);
@@ -1361,7 +1365,7 @@ export function renderInspection(report, geometry, createWorker) {
     get('Order').textContent = number.format(rank + 1) + ' / ' + number.format(visible);
     get('Prev').disabled = rank <= 0;
     get('Next').disabled = rank >= visible - 1;
-    get('Number').textContent = 'Точка №' + (id + 1);
+    get('Number').textContent = 'В выборке · №' + (id + 1);
     for (const [b, row] of [...get('Bands').children].entries()) {
       if (group.band[id] === b) row.setAttribute('aria-current', 'true');
       else row.removeAttribute('aria-current');
@@ -1595,7 +1599,13 @@ export function renderInspection(report, geometry, createWorker) {
     refreshAreas();
     if (geometry) mode(true);
     get('Excess').checked = false;
-    switchTo(0);
+    const byMesh = Number.isInteger(detail.featureSource);
+    if (byMesh) {
+      get('Site').classList.remove('dimension-mode');
+      document.getElementById('issueSteps').hidden = true;
+      document.getElementById('backToDimension').hidden = true;
+    }
+    switchTo(detail.featureSource === 1 ? 1 : 0);
     const [nx, ny, nz] = detail.normal;
     const a = Math.hypot(nx, ny);
     yaw = a < 1e-8 ? 0 : Math.atan2(nx, -ny);
@@ -1611,12 +1621,16 @@ export function renderInspection(report, geometry, createWorker) {
     dx = -pos(u);
     dy = pos(v);
     site = { xyz: detail.center, label: detail.label, status: 'review' };
+    if (byMesh) {
+      site.shortLabel = 'Δ ' + format(detail.distance) + ' мм';
+      site.status = detail.distance > group.limit ? 'outside' : 'within';
+    }
     get('Site').hidden = false;
     get('SiteValue').textContent =
       detail.label +
-      ' · центр в мм ' +
+      (byMesh ? ' · XYZ в мм ' : ' · центр в мм ') +
       site.xyz.map(format).join(' / ') +
-      '. Метка показывает положение элемента.';
+      (byMesh ? '. Метка указывает точку сетки.' : '. Метка показывает положение элемента.');
     requestDraw();
     root.scrollIntoView({ block: 'start' });
     canvas.focus({ preventScroll: true });

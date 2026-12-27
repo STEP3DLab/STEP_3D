@@ -1,4 +1,4 @@
-import { getCriteriaMetrics } from './core.mjs?v=190';
+import { getCriteriaMetrics } from './core.mjs?v=200';
 // Build the preview and A4 pages from the same whitelisted fields. Never clone
 // application markup into the report: hidden panels can contain personal data.
 export function mountPrintUX({ getReport }) {
@@ -328,6 +328,30 @@ export function mountPrintUX({ getReport }) {
       note(reg, read('regInterpret'), r.registration.status !== 'OK');
     }
     plot(page);
+    if (r.feature_inspection) {
+      const extra = section(page, 'Мелкие детали · дополнительная проверка', 'paper-card');
+      table(
+        extra,
+        ['Направление', 'Проверок', 'Вне порога', 'Макс., мм', 'X / Y / Z, мм'],
+        r.feature_inspection.directions.map((d, i) => [
+          [
+            i ? 'CAD → работа' : 'Работа → CAD',
+            d.count,
+            d.outside,
+            fmt(d.max_mm),
+            d.worst.xyz_mm.map(fmt).join(' / '),
+          ],
+          d.outside ? 'outside' : 'within',
+        ]),
+        'paper-feature-table'
+      );
+      note(
+        extra,
+        'Порог ' +
+          fmt(r.feature_inspection.threshold_mm) +
+          ' мм. Вершины, середины рёбер и центры граней. Число проверок вне порога не равно числу дефектов. На баллы не влияет.'
+      );
+    }
     if (!r.cad_only) {
       const final = section(
         page,

@@ -198,6 +198,13 @@ export function mountContest(result, onOpen, isCurrent = () => true) {
     <p id="juryDraft" role="status" hidden></p>
     <div class="jury-columns" aria-hidden="true"><span>Место</span><span>Работа</span><span>Баллы</span><span>Проверка</span><span>Комментарий</span><span>Решение</span></div>
     <div id="juryList" role="region" aria-label="Работы и решения" tabindex="0"></div>
+    <details id="juryCheck">
+      <summary>Сверка ведомости <span id="juryCheckStatus"></span></summary>
+      <p id="juryCheckInfo"></p>
+      <div id="juryCheckGroups" role="group" aria-label="Группы работ во всей серии"></div>
+      <div id="juryCheckList" role="region" aria-label="Перейти к строке ведомости" tabindex="0"></div>
+    </details>
+    <p id="juryExportInfo" role="status" hidden></p>
     <div class="jury-save">
     <div class="jury-fields">
       <label>Конкурс и модуль<input id="juryTitle" maxlength="120" placeholder="Для ведомости"></label>
@@ -284,7 +291,129 @@ export function mountContest(result, onOpen, isCurrent = () => true) {
   const field = (key) => quick.querySelector('#quick' + key);
   const canInspect = (row) => !result.rows[row.index].error || result.rows[row.index].error === 'ALIGNMENT';
   let active;
+  // This view never creates decisions or recalculates places. Each row refers to
+  // the full worksheet, even when the main queue has an active search or filter.
+  const check = byId('Check'),
+    groups = byId('CheckGroups'),
+    entries = byId('CheckList');
+  const missingReasons = new Map();
+  let group = 'all';
+  const categories = {
+    all: 'Все',
+    pending: 'На проверке',
+    draft: 'Черновики',
+    required: 'Нужно обоснование',
+    noted: 'С комментарием',
+    error: 'Ошибка файла или расчёта',
+    blocked: 'Блокировки',
+    excluded: 'Вне зачёта',
+    tie: 'Делят место',
+  };
+  for (const [key, label] of Object.entries(categories)) {
+    const button = elem('button');
+    button.type = 'button';
+    button.dataset.group = key;
+    button.setAttribute('aria-controls', 'juryCheckList');
+    button.append(elem('span', label), elem('b'));
+    button.onclick = () => {
+      group = key;
+      reconcile(sheet());
+      entries.scrollTop = 0;
+    };
+    groups.append(button);
+  }
+  function reconcile(data) {
+    const status = [
+      !data.complete && 'Серия не завершена',
+      data.pending > 0 && 'На проверке · ' + data.pending,
+      !data.approved && !data.pending && 'Нет работ в зачёте',
+      data.final && 'Итоговая',
+      drafts.size > 0 && 'Черновики · ' + drafts.size,
+    ]
+      .filter(Boolean)
+      .join('   /   ');
+    if (byId('CheckStatus').textContent !== status) byId('CheckStatus').textContent = status;
+    check.dataset.final = String(data.final);
+    if (!check.open) return;
+    byId('CheckInfo').textContent = [
+      'Обработано ' + data.processed + ' из ' + data.total + '. В зачёте ' + data.approved + '.',
+      !data.complete && 'Места не присвоены. Для итогов повторите полную серию.',
+      !data.approved && 'Для итоговой ведомости нужна хотя бы одна работа в зачёте.',
+      'Группы могут пересекаться. Нажмите на код, чтобы перейти к работе.',
+    ]
+      .filter(Boolean)
+      .join(' ');
+    const places = new Map();
+    for (const { place } of data.rows) if (place !== null) places.set(place, (places.get(place) || 0) + 1);
+    const rows = data.rows.map((row) => {
+      const draft = drafts.get(row.id);
+      const pending = row.decision === 'pending';
+      const action = draft?.action || missingReasons.get(row.id) || decisions[row.id]?.action || row.decision;
+      const missing =
+        !(draft?.note ?? row.note).trim() &&
+        needsNote(row, action) &&
+        !(action === 'accept' && row.blocks.length);
+      const needAccept = pending && !row.blocks.length && row.review.length > 0 && !row.note;
+      const flags = {
+        all: true,
+        pending,
+        draft: !!draft,
+        required: missing || (!draft && needAccept),
+        noted: !!row.note,
+        error: !canInspect(row),
+        blocked: !!row.blocks.length,
+        excluded: row.decision === 'exclude',
+        tie: places.get(row.place) > 1,
+      };
+      const reasons = [
+        draft && 'Черновик не записан',
+        missing
+          ? action === 'accept'
+            ? 'Для зачёта нужно обоснование'
+            : 'Для исключения нужна причина'
+          : !draft && needAccept && 'Для зачёта нужно обоснование',
+        ...row.blocks,
+        ...row.review,
+        row.note && (needsNote(row, row.decision) ? 'Есть обоснование' : 'Есть комментарий'),
+        flags.tie && 'Делят место ' + row.place + ' · ' + contestValue(row) + ' / 100',
+      ].filter(Boolean);
+      return { id: row.id, decision: row.decision, flags, detail: reasons.join(' · ') };
+    });
+    if (!rows.some((r) => r.flags[group])) group = 'all';
+    for (const button of groups.children) {
+      const key = button.dataset.group;
+      const count = rows.filter((r) => r.flags[key]).length;
+      button.lastElementChild.textContent = String(count);
+      button.hidden = !count;
+      button.setAttribute('aria-pressed', String(group === key));
+    }
+    const offset = entries.scrollTop;
+    entries.replaceChildren();
+    for (const { id, decision, flags, detail } of rows.filter((r) => r.flags[group])) {
+      const button = elem('button');
+      button.type = 'button';
+      button.dataset.work = id;
+      button.append(elem('strong', id), elem('b', contestLabels[decision]), elem('span', detail));
+      button.onclick = () => {
+        reveal(id);
+        focusRow(id, flags.draft ? 'button' : flags.required ? 'input' : 'select');
+      };
+      entries.append(button);
+    }
+    entries.scrollTop = offset;
+  }
+  check.ontoggle = () => reconcile(sheet());
   function showDraftState() {
+    const warning = drafts.size
+      ? 'Незаписанные черновики — ' +
+        drafts.size +
+        '. В JSON, CSV и печать войдут только решения из ведомости.'
+      : '';
+    for (const info of [byId('ExportInfo'), quick && field('ExportInfo')]) {
+      if (!info || info.textContent === warning) continue;
+      info.hidden = !warning;
+      info.textContent = warning;
+    }
     const hint = byId('Draft');
     hint.hidden = !drafts.size;
     hint.textContent = drafts.size
@@ -423,6 +552,7 @@ export function mountContest(result, onOpen, isCurrent = () => true) {
       history.push({ id: active, action: row.decision, note: row.note, card: true });
       decisions[active] = { action: entry.action, note: entry.note.trim() };
       drafts.delete(active);
+      missingReasons.delete(active);
       render();
       syncCard('Записано в ведомость · ' + active);
     }
@@ -465,6 +595,7 @@ export function mountContest(result, onOpen, isCurrent = () => true) {
         </div>
         <div class="q-feedback">
           <span id="quickFeedback" role="status"></span>
+          <span id="quickExportInfo" hidden></span>
           <button type="button" id="quickDiscard" hidden>Сбросить черновик</button>
           <button type="button" id="quickUndo" hidden>Отменить запись</button>
         </div>
@@ -540,6 +671,7 @@ export function mountContest(result, onOpen, isCurrent = () => true) {
       else removeContestGuard();
     }
     showDraftState();
+    reconcile(sheet());
     syncCard();
     const state = byId('State');
     state.textContent = dirty ? 'Есть несохранённые изменения' : savedLabel;
@@ -622,6 +754,7 @@ export function mountContest(result, onOpen, isCurrent = () => true) {
     const previous = history.pop();
     if (!previous) return;
     const { id, action, note } = previous;
+    missingReasons.delete(id);
     const currentNote = decisions[id].note;
     decisions[id] = { action, note: previous.card ? note : currentNote.trim() ? currentNote : note };
     const row = sheet().rows.find((r) => r.id === id);
@@ -721,6 +854,8 @@ export function mountContest(result, onOpen, isCurrent = () => true) {
       const decide = (action, missing = false) => {
         history.push({ id: r.id, action: r.decision, note: decisions[r.id]?.note || '' });
         decisions[r.id] = { action, note: note.value };
+        if (missing) missingReasons.set(r.id, r.decision);
+        else missingReasons.delete(r.id);
         if (missing && !matches({ ...r, decision: action }, filter.value)) filter.value = 'all';
         render(r.id, missing);
       };
@@ -731,7 +866,9 @@ export function mountContest(result, onOpen, isCurrent = () => true) {
         }
         note.removeAttribute('aria-invalid');
         reason.querySelector('em')?.remove();
-        (decisions[r.id] ??= { action: 'pending' }).note = note.value;
+        if (note.value.trim()) missingReasons.delete(r.id);
+        // Typing must not activate an invalid decision imported without its justification.
+        decisions[r.id] = { action: r.decision, note: note.value };
         trackChanges();
       };
       note.onkeydown = (e) => {
@@ -741,8 +878,11 @@ export function mountContest(result, onOpen, isCurrent = () => true) {
         }
       };
       choose.onchange = () => {
-        if (needsNote(r, choose.value) && !note.value.trim()) requireNote();
-        else decide(choose.value);
+        if (needsNote(r, choose.value) && !note.value.trim()) {
+          if (r.decision === 'pending') missingReasons.set(r.id, choose.value);
+          requireNote();
+          reconcile(sheet());
+        } else decide(choose.value);
       };
       item.append(place, code, points, reason, note, choose);
       draftBadge(item, r.id);
@@ -833,6 +973,7 @@ export function mountContest(result, onOpen, isCurrent = () => true) {
       const next = restoreContest(result, saved);
       if (dirty && !window.confirm('Заменить решения и черновики карточек данными из JSON?')) return;
       drafts.clear();
+      missingReasons.clear();
       decisions = next;
       byId('Title').value = String(saved.title || '').slice(0, 120);
       byId('Expert').value = String(saved.expert || '').slice(0, 80);

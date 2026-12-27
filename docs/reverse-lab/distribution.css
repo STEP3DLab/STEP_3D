@@ -1,0 +1,288 @@
+#distribution {
+  container: distribution / inline-size;
+  color: #132d46;
+  margin: 14px 0;
+  padding: 0 14px;
+  min-width: 0;
+  border: 1px solid #d8e3eb;
+  background: white;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+#distribution[hidden],
+#distribution [hidden] {
+  display: none !important;
+}
+#distribution summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  cursor: pointer;
+  padding: 12px 0;
+  list-style: none;
+  color: inherit;
+}
+#distribution summary::-webkit-details-marker {
+  display: none;
+}
+#distribution summary strong {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  margin-right: auto;
+}
+#distribution .ds-badge {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #e8f5f2;
+  color: #006456;
+  font-weight: 650;
+}
+#distribution .ds-body {
+  border-top: 1px solid #d8e3eb;
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+#distribution .ds-controls,
+#distribution label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0;
+  color: #38556b;
+  font: inherit;
+}
+#distribution :is(input, select, button.ghost) {
+  font: inherit;
+  width: auto;
+  color: #132d46;
+  background: white;
+  border: 1px solid #aebfcb;
+  min-height: 36px;
+  border-radius: 7px;
+  padding: 5px 8px;
+  cursor: pointer;
+  line-height: 1.25;
+}
+#distribution input {
+  width: 8em;
+  max-width: 100%;
+  cursor: text;
+}
+#distribution button.ghost {
+  font-weight: 600;
+}
+#distribution button.ghost:enabled:hover {
+  background: #e8f5f2;
+  border-color: #76b3a8;
+}
+#distribution button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#distribution :is(summary, input, select, button):focus-visible {
+  outline: 3px solid #2877c1;
+  outline-offset: 1px;
+  z-index: 1;
+}
+#distribution #dsDownload {
+  margin-left: auto;
+  color: #006456;
+}
+#distribution #dsError {
+  margin: 8px 0;
+  color: #932627;
+}
+#distribution #dsReadout {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 12px 0;
+  border-radius: 8px;
+  background: #f1f6fa;
+  padding: 10px 0;
+  font-weight: 600;
+}
+#distribution #dsReadout:empty {
+  display: none;
+}
+#distribution #dsReadout div {
+  padding: 0 10px;
+  display: grid;
+  gap: 2px;
+}
+#distribution #dsReadout div + div {
+  border-left: 1px solid #d8e3eb;
+}
+#distribution #dsReadout strong {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+#distribution #dsReadout small {
+  font-weight: 500;
+  color: #486278;
+  font-size: 12px;
+}
+#distribution .ds-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+#distribution .ds-chart h4 {
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+#distribution .ds-graph {
+  display: flex;
+  height: 110px;
+  border-top: 1px solid #d8e3eb;
+  border-bottom: 1px solid #aebfcb;
+  background: linear-gradient(to bottom, transparent 49%, #e0e8ee 49%, #e0e8ee 50%, transparent 50%);
+}
+#distribution .ds-bin {
+  display: flex;
+  align-items: flex-end;
+  flex: 1;
+  min-width: 0;
+  padding: 0 1px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+#distribution .ds-bin i {
+  width: 100%;
+  pointer-events: none;
+  border-radius: 3px 3px 0 0;
+}
+#distribution .ds-bin:last-child {
+  background-color: #fff1f4;
+}
+#distribution .ds-bin.ds-report {
+  border-right: 1px dashed #364e66;
+}
+#distribution .ds-bin:hover,
+#distribution .ds-bin:focus-visible {
+  background-color: #dbeaf2;
+}
+#distribution .ds-bin[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px #132d46;
+  z-index: 1;
+}
+#distribution .ds-ticks {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px var(--ds-step) 0 0;
+  color: #486278;
+  font-size: 12px;
+}
+#distribution .ds-note {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 6px 0;
+  min-height: 1.4em;
+}
+#distribution .ds-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  color: #486278;
+  font-size: 12px;
+  border-top: 1px solid #d8e3eb;
+  padding-top: 6px;
+}
+#distribution .ds-metrics b {
+  display: block;
+  color: #132d46;
+}
+#distribution .ds-body p {
+  margin: 10px 0 0;
+  line-height: 1.4;
+  font-size: 12px;
+  color: #486278;
+}
+@container distribution (max-width: 580px) {
+  #distribution .ds-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #distribution .ds-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #distribution .ds-controls label {
+    grid-column: 1/-1;
+    justify-content: space-between;
+  }
+  #distribution #dsRestore {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  #distribution #dsDownload {
+    margin: 0;
+  }
+  #distribution #dsReadout div {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  #distribution #dsReadout small {
+    font-size: 11px;
+  }
+  #distribution #dsReadout strong {
+    font-size: 16px;
+  }
+  #distribution .ds-controls input {
+    font-size: 16px;
+  }
+}
+@container distribution (max-width:340px) {
+  #distribution #dsReadout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+  #distribution #dsReadout div {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #distribution #dsReadout div + div {
+    border: 0;
+  }
+  #distribution #dsReadout strong {
+    order: 1;
+    margin-left: auto;
+    font-size: 14px;
+  }
+  #distribution .ds-metrics {
+    font-size: 11px;
+  }
+}
+@media print {
+  #distribution {
+    display: none !important;
+  }
+}
+#distribution summary::before {
+  content: '';
+  height: 7px;
+  width: 7px;
+  border: solid #006456;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+  margin: 0 6px 0 2px;
+}
+#distribution[open] summary::before {
+  transform: rotate(135deg);
+}
+#distribution summary::after {
+  display: none;
+}
+#distribution #dsThreshold {
+  width: 8em;
+  min-width: 0;
+}
+#distribution :is(summary, input, select, button) {
+  scroll-margin-block: 130px 88px;
+}

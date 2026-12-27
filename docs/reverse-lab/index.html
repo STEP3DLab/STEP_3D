@@ -30,7 +30,7 @@
         "applicationCategory": "UtilitiesApplication",
         "applicationSubCategory": "Reverse engineering; 3D scan and CAD assessment",
         "operatingSystem": "Web browser",
-        "softwareVersion": "0.19",
+        "softwareVersion": "0.20",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "license": "https://github.com/STEP3DLab/STEP_3D/blob/main/reverse-lab/LICENSE",
@@ -38,16 +38,18 @@
       }
     </script>
     <link rel="icon" href="./reverse-lab-mark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./workspace.css?v=190" />
-    <link rel="stylesheet" href="./inspection.css?v=190" />
-    <link rel="stylesheet" href="./batch.css?v=190" />
-    <link rel="stylesheet" href="./measurements.css?v=190" />
-    <link rel="stylesheet" href="./contest.css?v=190" />
-    <link rel="stylesheet" href="./rubric.css?v=190" />
-    <link rel="stylesheet" href="./studio.css?v=190" />
-    <link rel="stylesheet" href="./print-ui.css?v=190" />
-    <link rel="stylesheet" href="./verdict-ui.css?v=190" />
-    <link rel="stylesheet" href="./workbench.css?v=190" />
+    <link rel="stylesheet" href="./workspace.css?v=200" />
+    <link rel="stylesheet" href="./inspection.css?v=200" />
+    <link rel="stylesheet" href="./batch.css?v=200" />
+    <link rel="stylesheet" href="./measurements.css?v=200" />
+    <link rel="stylesheet" href="./contest.css?v=200" />
+    <link rel="stylesheet" href="./rubric.css?v=200" />
+    <link rel="stylesheet" href="./studio.css?v=200" />
+    <link rel="stylesheet" href="./print-ui.css?v=200" />
+    <link rel="stylesheet" href="./verdict-ui.css?v=200" />
+    <link rel="stylesheet" href="./workbench.css?v=200" />
+    <link rel="stylesheet" href="./distribution.css?v=200" />
+    <link rel="stylesheet" href="./feature-ui.css?v=200" />
   </head>
   <body>
     <svg
@@ -57,6 +59,7 @@
       style="position: absolute"
       aria-hidden="true"
     >
+      <symbol id="i-histogram" viewBox="0 0 24 24"><path d="M3 3v18h18M7 17v-6m6 6V5m6 12V9"/></symbol>
       <symbol id="i-cube" viewBox="0 0 24 24">
         <path d="M12 2.8 21 8v8l-9 5.2L3 16V8zM3 8l9 5 9-5M12 13v8M7.5 5.4 16.5 10.6" />
       </symbol>
@@ -148,7 +151,7 @@
         </span>
         Reverse Lab
       </a>
-      <span class="version">0.19</span>
+      <span class="version">0.20</span>
           <button type="button" id="closeMenu" aria-label="Закрыть меню"><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg></button>
         </div>
         <nav class="desk-links" aria-label="Рабочие разделы">
@@ -239,7 +242,7 @@
         </div>
         <div class="side-note">
           <a href="./about.html" target="_blank" rel="noopener">О платформе</a>
-          <a id="offlineLink" href="./offline.html" download="Reverse-Lab-0.19.html">Офлайн ↓</a>
+          <a id="offlineLink" href="./offline.html" download="Reverse-Lab-0.20.html">Офлайн ↓</a>
           <a href="https://github.com/STEP3DLab/STEP_3D/tree/main/reverse-lab" target="_blank" rel="noopener">
             GitHub
           </a>
@@ -544,6 +547,8 @@
             <a href="#registrationPanel">Совмещение</a>
             <a href="#controlSummary">Контрольные точки</a>
             <a href="#measurementsPanel" id="toDims">Размеры</a>
+            <a href="#featureCheck">Мелкие детали</a>
+            <a href="#distribution">Гистограмма</a>
             <a href="#criteriaOutcome">Баллы</a>
             <a href="#cadInfo">STEP</a>
             <a href="#geometryDetails">Геометрия</a>
@@ -672,6 +677,8 @@
               <span class="ins-help">Перетаскивайте для вращения. Сдвиг — двумя пальцами или с Shift.</span>
             </p>
           </section>
+          <section id="featureCheck" aria-labelledby="featureTitle" hidden></section>
+          <details id="distribution" hidden></details>
           <div id="primaryOrbit"></div>
           <section class="registration-result" id="registrationPanel" hidden>
             <div class="reg-result-head">
@@ -1282,7 +1289,7 @@
               MIT
             </a>
           </span>
-          <span>Reverse Lab 0.19</span>
+          <span>Reverse Lab 0.20</span>
         </footer>
       </main>
     </div>
@@ -1330,7 +1337,7 @@
         <button class="button" value="replace">Продолжить</button>
       </form>
     </dialog>
-    <script type="module" src="./app.mjs?v=190"></script>
+    <script type="module" src="./app.mjs?v=200"></script>
     <section id="contestPrint"></section>
   </body>
 </html>

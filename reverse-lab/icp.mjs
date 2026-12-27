@@ -1,4 +1,4 @@
-import { triangle, buildTriangleBVH, surfaceSamples } from './core.mjs?v=190';
+import { triangle, buildTriangleBVH, surfaceSamples } from './core.mjs?v=200';
 
 // All lengths in this module are in mm. Fit against full target facets, never
 // against the decimated viewer mesh or vertex nearest neighbours.

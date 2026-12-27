@@ -58,6 +58,8 @@ export function mountWorkbench({ desk, selected, getReport, applyPair }) {
   });
   const targets = {
     inspection: 'scan',
+    featureCheck: 'target',
+    distribution: 'histogram',
     measurementsPanel: 'list',
     geometryDetails: 'cube',
     reviewPanel: 'edit',

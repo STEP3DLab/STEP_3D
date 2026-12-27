@@ -1,8 +1,16 @@
 import { analyzeSubmission } from './core.mjs';
 import { createHeatRenderer } from './heatmap.mjs';
+import { inspectMeshFeatures } from './supplemental.mjs';
 let renderHeat;
 self.onmessage = async ({ data }) => {
   try {
+    if (data.inspectFeatures) {
+      const features = inspectMeshFeatures(data.meshes, data.threshold, (done, total) =>
+        self.postMessage({ progress: { done, total } })
+      );
+      self.postMessage({ features });
+      return;
+    }
     if (data.heat) {
       if (data.meshes) renderHeat = createHeatRenderer(data.meshes);
       const frame = renderHeat(data.heat);

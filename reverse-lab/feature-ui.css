@@ -1,0 +1,110 @@
+#featureCheck {
+  margin: 14px 0;
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#featureCheck header,
+.feature-spot,
+.feature-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#featureCheck h3 {
+  font-size: 19px;
+}
+#featureCheck h4 {
+  font-size: 15px;
+}
+#featureCheck header p,
+#featureCheck .feature-limit,
+.feature-spot small {
+  color: var(--sub);
+  font-size: 13px;
+  display: block;
+  margin-top: 4px;
+}
+#featureCheck .feature-limit {
+  margin-top: 12px;
+}
+#featureCheck progress {
+  width: 100%;
+  accent-color: var(--green);
+  height: 12px;
+}
+#featureCheck #featureStatus:not(:empty) {
+  padding: 9px 12px;
+  margin: 14px 0;
+  background: var(--soft);
+  color: #085449;
+  border-radius: 9px;
+  font-weight: 600;
+}
+#featureCheck #featureStatus.feature-warn,
+#featureCheck:is([data-state='failed'], [data-state='cancelled']) #featureStatus:not(:empty) {
+  background: #fff3df;
+  color: #84460a;
+}
+#featureResults {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 315px), 1fr));
+  gap: 12px;
+}
+.feature-direction {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+}
+.feature-direction strong {
+  color: var(--green);
+  font-size: 16px;
+}
+.feature-direction[data-alert='true'] strong {
+  color: var(--danger);
+}
+.feature-direction p {
+  margin-top: 4px;
+  color: var(--sub);
+}
+.feature-direction dl {
+  margin: 10px 0 12px;
+  padding: 10px 0;
+  border-block: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 6px;
+  row-gap: 4px;
+  font-size: 13px;
+}
+.feature-direction dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 650;
+}
+.feature-spot {
+  margin-top: auto;
+}
+.feature-spot span {
+  font-weight: 600;
+  flex: 1 1 155px;
+}
+.feature-spot button,
+#featureRun {
+  min-height: 44px;
+}
+@media (max-width: 550px) {
+  #featureRun {
+    width: 100%;
+  }
+  .feature-direction {
+    padding: 12px;
+  }
+}

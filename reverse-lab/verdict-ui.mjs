@@ -53,6 +53,21 @@ export function mountVerdictTools({ getReport = () => null } = {}) {
         text: label + ' · ' + mm(row.nominal) + ' → ' + mm(row.actual) + ' мм' + change + tolerance,
       });
     }
+    report?.feature_inspection?.directions.forEach((d, i) => {
+      if (!d.outside) return;
+      lines.push({
+        tag: 'Мелкие детали',
+        text:
+          (i ? 'CAD → работа' : 'Работа → CAD') +
+          ' · сетка · XYZ ' +
+          d.worst.xyz_mm.map(mm).join(' / ') +
+          ' мм · Δ ' +
+          mm(d.max_mm) +
+          ' мм · порог ' +
+          mm(report.feature_inspection.threshold_mm) +
+          ' мм',
+      });
+    });
     for (const point of report?.surface_probes || []) {
       const direction = point.direction === 'source_to_reference' ? 'работа → CAD' : 'CAD → работа';
       lines.push({
@@ -135,6 +150,8 @@ export function mountVerdictTools({ getReport = () => null } = {}) {
       !rpt.measurements?.modified_after_analysis &&
       !rpt.measurements?.counts?.outside &&
       !rpt.measurements?.counts?.review &&
+      !rpt.feature_inspection?.directions.some((d) => d.outside) &&
+      !['running', 'cancelled', 'failed'].includes($('featureCheck')?.dataset.state) &&
       !rpt.surface_probes?.some((p) => !p.within_threshold) &&
       !['repeat', 'discuss'].includes(rpt.expert_review?.decision) &&
       rpt.criteria_report?.score === 100
@@ -239,6 +256,7 @@ export function mountVerdictTools({ getReport = () => null } = {}) {
     }
     insert.hidden =
       $('quickFlag').dataset.flag === 'clear' &&
+      !rpt?.feature_inspection?.directions.some((d) => d.outside) &&
       !rpt?.surface_probes?.length &&
       !rpt?.measurements?.counts?.outside &&
       !rpt?.measurements?.counts?.review;
@@ -276,5 +294,6 @@ export function mountVerdictTools({ getReport = () => null } = {}) {
   $('reviewPanel')?.addEventListener('input', sync);
   $('measurementsPanel')?.addEventListener('reverse-lab-tolerance', sync);
   window.addEventListener('reverse-lab-probes', sync);
+  window.addEventListener('reverse-lab-features', sync);
   sync();
 }

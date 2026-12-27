@@ -1,4 +1,4 @@
-import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint,makeAssignmentPackage,readAssignmentPackage} from './core.mjs?v=190'; import {expertPageView} from './expert-table.mjs?v=190'; import {renderInspection} from './inspection.mjs?v=190'; import {mountBatch} from './batch.mjs?v=190'; import {renderMeasurements} from './measurements-ui.mjs?v=190'; import {mountDesk} from './desk.mjs?v=190'; import {mountRubricUX} from './rubric-ui.mjs?v=190'; import {mountPrintUX} from './print-ui.mjs?v=190'; import {mountVerdictTools} from './verdict-ui.mjs?v=190'; import {mountWorkbench} from './workbench.mjs?v=190';
+import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint,makeAssignmentPackage,readAssignmentPackage} from './core.mjs?v=200'; import {expertPageView} from './expert-table.mjs?v=200'; import {renderInspection} from './inspection.mjs?v=200'; import {mountBatch} from './batch.mjs?v=200'; import {renderMeasurements} from './measurements-ui.mjs?v=200'; import {mountDesk} from './desk.mjs?v=200'; import {mountRubricUX} from './rubric-ui.mjs?v=200'; import {mountPrintUX} from './print-ui.mjs?v=200'; import {mountVerdictTools} from './verdict-ui.mjs?v=200'; import {mountWorkbench} from './workbench.mjs?v=200'; import {renderDistribution} from './distribution.mjs?v=200'; import {renderFeatureCheck} from './feature-ui.mjs?v=200';
 let desk;
 const el = (id) => document.getElementById(id);
 const formatter = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 4 });
@@ -384,7 +384,7 @@ function renderInsight(r) {
     l.textContent = label;
     if (r.scan_representation === 'stl_sampled_surface' && desk) {
       const hint = document.createElement('small');
-      hint.textContent = 'В допуске';
+      hint.textContent = 'Точек в допуске';
       l.append(hint);
     }
     v.textContent = value;
@@ -416,7 +416,7 @@ function renderInsight(r) {
         preciseDistance(metrics.max) +
         ' мм';
       const item = bar(label, percent(metrics.within), metrics.within, foot, kind);
-      item.setAttribute('aria-label', label + '. В допуске ' + percent(metrics.within) + '. ' + foot);
+      item.setAttribute('aria-label', label + '. В допуске по выборке ' + percent(metrics.within) + '. ' + foot);
       items.push(item);
     }
     root.hidden = !items.length;
@@ -592,7 +592,7 @@ function renderSourceSurface(r) {
 }
 function render(r, name) {
   r.input_label = name;
-  r.software = { name: 'Reverse Lab', version: '0.19' };
+  r.software = { name: 'Reverse Lab', version: '0.20' };
   r.generated_at = new Date().toISOString();
   if (
     selected('scan')?.name === 'tab-panel.stl' &&
@@ -843,6 +843,8 @@ function clearReport() {
   el('judgeJump').hidden = true;
 
   if (typeof renderInspection === 'function') renderInspection(null);
+  if (typeof renderDistribution === 'function') renderDistribution(null);
+  if (typeof renderFeatureCheck === 'function') renderFeatureCheck(null);
   resetReview();
   el('controlSummary').hidden = true;
   el('geometryDetails').open = false;
@@ -862,7 +864,7 @@ function clearReport() {
   desk?.sync();
 }
 function createAnalysisWorker() {
-  if (typeof workerSource === 'undefined') return new Worker('./worker.js?v=190');
+  if (typeof workerSource === 'undefined') return new Worker('./worker.js?v=200');
   const url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
   try {
     return new Worker(url);
@@ -2541,6 +2543,8 @@ function arrangeResult(r) {
   const geometry = r.map_geometry;
   delete r.map_geometry;
   if (typeof renderInspection === 'function') renderInspection(r, geometry, createAnalysisWorker);
+  if (typeof renderDistribution === 'function') renderDistribution(r);
+  if (typeof renderFeatureCheck === 'function') renderFeatureCheck(r, geometry, createAnalysisWorker);
   if (typeof renderMeasurements === 'function') renderMeasurements(r.measurements);
   el('toMap').hidden = !paired;
   el('toDims').hidden = !r.measurements?.rows?.length;

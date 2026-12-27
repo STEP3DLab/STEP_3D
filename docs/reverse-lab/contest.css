@@ -1028,3 +1028,117 @@
     justify-content: space-between;
   }
 }
+
+#juryCheck {
+  margin: 12px 0 0;
+  background: #f5f8fb;
+  border: 1px solid #d5e0e8;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+#juryCheck summary {
+  padding: 11px 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+#juryCheck summary:hover {
+  color: #006451;
+}
+#juryCheckStatus {
+  margin-inline-start: 10px;
+  color: #80500f;
+  font-weight: 550;
+}
+#juryCheck[data-final='true'] #juryCheckStatus {
+  color: #006451;
+}
+#juryCheckInfo {
+  margin: 0 12px 10px;
+  color: #425871;
+  font-size: inherit;
+}
+#juryCheckGroups {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 10px;
+  gap: 5px;
+}
+#juryCheck button {
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  background: white;
+  border: 1px solid #ccd9e2;
+  min-height: 36px;
+  border-radius: 8px;
+  text-align: left;
+  min-width: 0;
+  padding: 6px 10px;
+}
+#juryCheck button:hover {
+  background: #e4f6ef;
+  border-color: #007763;
+}
+#juryCheckGroups button:not([hidden]) {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#juryCheckGroups button[aria-pressed='true'] {
+  background: #006451;
+  color: white;
+  border-color: #006451;
+}
+#juryCheckList {
+  margin: 8px 6px 6px;
+  padding: 4px;
+  max-height: min(34vh, 286px);
+  overflow: auto;
+}
+#juryCheckList button {
+  display: grid;
+  grid-template-columns: 52px 114px minmax(0, 1fr);
+  width: 100%;
+  gap: 4px;
+  align-items: center;
+  min-height: 42px;
+  border-color: transparent;
+}
+#juryCheckList button + button {
+  margin-top: 4px;
+}
+#juryCheckList strong {
+  color: #006451;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#juryCheckList span {
+  color: #425871;
+  overflow-wrap: anywhere;
+}
+#juryExportInfo,
+#quickExportInfo {
+  color: #80500f;
+  background: #fff3d9;
+  padding: 6px 10px;
+  border-radius: 8px;
+  margin: 6px 0;
+  font-size: 13px;
+}
+@container jury (max-width:560px) {
+  #juryCheckStatus {
+    display: block;
+    margin-inline-start: 0;
+  }
+  #juryCheckList button {
+    grid-template-columns: 52px 1fr;
+  }
+  #juryCheckList span {
+    grid-column: 1 / -1;
+  }
+  #juryCheckGroups button {
+    font-size: 12px;
+    min-height: 40px;
+  }
+}

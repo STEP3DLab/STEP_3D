@@ -328,7 +328,14 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
     const visible = anchors.filter((a) => !a.hidden && a.id !== 'judgeJump');
     const line = navBox.getBoundingClientRect().bottom + 24;
     let current = visible[0];
-    for (const a of visible) if ($(a.hash.slice(1)).getBoundingClientRect().top <= line) current = a;
+    let closest = -Infinity;
+    for (const a of visible) {
+      const top = $(a.hash.slice(1)).getBoundingClientRect().top;
+      if (top <= line && top >= closest) {
+        closest = top;
+        current = a;
+      }
+    }
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4)
       current = visible.at(-1);
     for (const a of visible) {
@@ -413,6 +420,23 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
       action('Сравнение ограничено · проверьте сетку', 'geometryDetails', true);
     if (/Порог близок/.test($('cadInfo').textContent))
       action('Порог близок к погрешности STEP', 'cadInfo', true);
+    const extra = r.feature_inspection;
+    if (extra?.directions.some((d) => d.outside)) {
+      const max = Math.max(...extra.directions.map((d) => d.max_mm));
+      const btn = action(
+        'Сетка · до ' + max.toLocaleString('ru-RU', { maximumSignificantDigits: 6 }) + ' мм',
+        'featureCheck',
+        true
+      );
+      btn.id = 'showFeatureMax';
+      btn.title = 'Показать на карте наибольшее отклонение среди проверенных точек сеток';
+      btn.onclick = () => {
+        const i = extra.directions.findIndex((d) => d.max_mm === max);
+        $('featureResults')
+          .querySelector('[data-direction="' + i + '"]')
+          .click();
+      };
+    }
     const sites = r.surface_comparison?.control_sites;
     if (sites)
       action(
@@ -506,6 +530,9 @@ export function mountDesk({ selected, getReport, changeInput, closeNavigation })
   $('measurementsPanel').addEventListener('reverse-lab-tolerance', () => {
     dirty = true;
     summary();
+  });
+  window.addEventListener('reverse-lab-features', (e) => {
+    if (e.detail === 'done') summary();
   });
   window.addEventListener('reverse-lab-probes', () => {
     dirty = true;
