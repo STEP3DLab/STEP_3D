@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { runBatch, batchCsvText } from './batch.mjs';
+import { runBatch, batchCsvText, makeReviewBuffer } from './batch.mjs';
 import { criteriaFingerprint, evaluateCriteria, analyzeSubmission } from './core.mjs';
 
 const services = { criteriaFingerprint, evaluateCriteria, analyzeSubmission };
@@ -152,6 +152,26 @@ const surface = {
   frozen: await freeze(cad, [surfaceRule], { surface_sites: surfaceSites }),
 };
 const result = await runBatch(surface, services);
+const previews = makeReviewBuffer();
+const same = await runBatch(surface, services, { previews });
+assert.deepEqual(same, result);
+const fresh = {
+ scan: await half.arrayBuffer(), mesh: await cad.arrayBuffer(), ref: await ref.arrayBuffer(),
+ scanName: 'A001.stl', aligned: true, icp: false, scale: 1, meshScale: 1, refScale: 1,
+ radius: 0.2, tol: result.distance_threshold_mm
+};
+const viewed = await previews.review('A001', fresh);
+assert.equal(viewed.map_geometry.length, 2);
+assert.equal(viewed.source.scan_sha256, result.rows[0].scan_sha256);
+viewed.map_geometry = null;
+viewed.comparison.threshold_mm = 999;
+const reopened = await previews.review('A001', fresh);
+assert.equal(reopened.map_geometry.length, 2);
+assert.equal(reopened.comparison.threshold_mm, result.distance_threshold_mm);
+assert.equal(await previews.review('A003', fresh), null);
+for (const change of [{ scanName: 'A002.stl' }, { scan: fresh.mesh }, { ref: fresh.scan }, { mesh: fresh.scan },
+ { scale: 10 }, { meshScale: 10 }, { refScale: 10 }, { radius: 1 }, { icp: true }, { tol: 2 }])
+ await assert.rejects(previews.review('A001', { ...fresh, ...change }));
 const first = result.rows[0];
 assert.equal(first.score, 100);
 assert.equal(first.status, 'REVIEW_REQUIRED');

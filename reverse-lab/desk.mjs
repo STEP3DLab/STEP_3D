@@ -293,11 +293,12 @@ export function mountDesk({
           'aligned',
           'Укажите способ совмещения',
           mesh
-            ? 'Подтвердите координаты, выберите ICP или загрузите реперы.'
+            ? 'Подтвердите координаты, выберите ICP, базы или загрузите реперы.'
             : 'Подтвердите координаты или загрузите реперы.',
           'К совмещению',
         ];
     }
+    $('chooseDatums').hidden = !(model && mesh && !reg && !waiting && !$('criteriaFreeze').hidden && (!issue || issue[0] === 'aligned'));
     const [target, title, detail, action] =
       issue ||
       (cadMode
@@ -423,10 +424,10 @@ export function mountDesk({
     }
     const reg = r.registration;
     if (reg) {
-      const icp = reg.method === 'rigid_icp',
+      const icp = reg.method === 'rigid_icp', datum = reg.method === 'datum_planes',
         ok = reg.status === 'OK';
       action(
-        ok
+        datum ? 'Базы A / B / C · проверить' : ok
           ? icp
             ? 'ICP · проверьте ориентацию'
             : 'Реперы · проверено'
@@ -434,7 +435,7 @@ export function mountDesk({
             ? 'ICP · совмещение не подтверждено'
             : 'Проверьте совмещение',
         'registrationPanel',
-        !ok || icp
+        !ok || icp || datum
       );
     }
     if (r.source?.geometry_comparison_blocked || r.mesh_invalid_for_distance)
@@ -744,6 +745,10 @@ export function mountDesk({
           'Серия',
           'эксперт'
         );
+      if (!$('metrologyPanel').hidden) {
+        for(const b of document.querySelectorAll('.mt-tabs button:not([hidden])'))
+          add(b.textContent,()=>{show('results');b.click();$('toMetro').click()},'Метрология','базы сечения карта контроль');
+      }
       add('Оценочный лист · Excel', () => $('openSheet').click(), 'Жюри', 'Профессионалы чемпионат форма ведомость xlsx субкритерии');
       add('Начать новую проверку', () => $('newCheck').click(), 'Действие', 'свои файлы');
     }
@@ -804,6 +809,7 @@ export function mountDesk({
     opening,
     guardInspection,
     hasEdits: () => dirty,
+    markEdited(){dirty=true;$('reportHint').textContent='Изменения в этой вкладке';},
     beforeReset,
     summary,
     saved,

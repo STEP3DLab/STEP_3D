@@ -1,4 +1,5 @@
-import { getCriteriaMetrics } from './core.mjs?v=220';
+import { metrologyEvidence } from './metrology.mjs?v=230';
+import { getCriteriaMetrics } from './core.mjs?v=230';
 // Build the preview and A4 pages from the same whitelisted fields. Never clone
 // application markup into the report: hidden panels can contain personal data.
 export function mountPrintUX({ getReport }) {
@@ -413,6 +414,25 @@ export function mountPrintUX({ getReport }) {
       const extra = section(page, read('expertResultTitle'), 'paper-card');
       note(extra, Array.from($('expertStats').children, (c) => c.textContent).join(' · '));
       note(extra, read('expertDistanceNote'));
+    }
+    const additional = metrologyEvidence(r, privateMode());
+    if (additional.length) {
+      if (checked('pdfChart') && r.sections && $('sectionTools')?.sectionFigures) {
+        for (const [i, svg] of $('sectionTools').sectionFigures().entries()) {
+          const plane = r.sections.planes[i];
+          const chart = section(page, 'Сечение ' + plane.id + ' · ' + plane.plane, 'paper-card paper-sections');
+          chart.append(svg);
+          note(chart, 'Сплошная линия — работа, пунктир — CAD. Все координаты и размеры в мм.');
+        }
+      }
+      if (checked('pdfChart') && r.signed_deviations?.sample_signs && $('signedMap')) {
+        const view = section(page, 'Знаковые отклонения · работа → CAD', 'paper-card');
+        picture(view, 'signedMap');
+        note(view, 'Снаружи +, внутри −. Порог ±' + fmt(r.signed_deviations.threshold_mm) + ' мм. Показаны точки выборки.');
+      }
+      const m = section(page, 'Метрология · материалы для эксперта');
+      table(m, ['Показатель', 'Значение', 'Ед.'], additional.map(({name, value, unit}) => [[name, value, unit]]), 'paper-metrology-table');
+      note(m, 'Эти данные не влияют на баллы автоматически. Проверьте соответствие заданию.');
     }
     dimensions(page, r.measurements);
     const meta = section(page, 'Основания и ограничения');

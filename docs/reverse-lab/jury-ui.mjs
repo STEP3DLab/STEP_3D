@@ -1,6 +1,7 @@
-import { regionalJuryScheme, checkJuryScheme, assessJuryRow } from './jury-scheme.mjs?v=220';
-import { importJuryScheme } from './sheet-import.mjs?v=220';
-import { exportJurySheet } from './sheet-export.mjs?v=220';
+import { metrologyEvidence } from './metrology.mjs?v=230';
+import { regionalJuryScheme, checkJuryScheme, assessJuryRow } from './jury-scheme.mjs?v=230';
+import { importJuryScheme } from './sheet-import.mjs?v=230';
+import { exportJurySheet } from './sheet-export.mjs?v=230';
 
 // Explicit, immutable snapshot. Switching to another model never changes a participant's sheet.
 export function juryEvidence(report) {
@@ -16,7 +17,9 @@ export function juryEvidence(report) {
   put('Версия Reverse Lab', report.software?.version);
   put(
     'Совмещение',
-    report.registration?.method === 'rigid_icp'
+    report.registration?.method === 'datum_planes'
+      ? 'По трём плоскостям A / B / C · проверьте соответствие заданию'
+      : report.registration?.method === 'rigid_icp'
       ? 'ICP · проверьте базы отдельно'
       : report.registration
         ? 'По реперам · сверьте с заданными базами'
@@ -44,7 +47,7 @@ export function juryEvidence(report) {
     put('Контроль особенностей сетки', 'Дополнительный результат не приложен');
   put(
     'Значение результатов',
-    'Расстояния по выборке, без подтверждения точности средств измерений. Проверьте сечения, базирование и объём отдельно.'
+    'Расстояния по выборке, без подтверждения точности средств измерений. Сверьте с заданием сечения, базирование и объём.'
   );
   const dims = report.measurements?.rows || [];
   const state = { within: 'В допуске', outside: 'Вне допуска', review: 'Проверить вручную', info: 'Для сведения' };
@@ -72,6 +75,7 @@ export function juryEvidence(report) {
   }
   if (dims.length > 100)
     put('Продолжение', 'Включены первые 100 из ' + dims.length + ' размеров. Остальные смотрите в отчёте JSON.');
+  values.push(...metrologyEvidence(report));
   put('SHA-256 работы', src.scan_sha256);
   put('SHA-256 эталона', src.mesh_sha256);
   put('SHA-256 реперов', src.registration_sha256);
@@ -367,9 +371,18 @@ export function mountJurySheet({ getReport, closeNavigation }) {
         )
       )
         return;
-      if (work().evidence.some((x) => x.name === 'Дата расчёта UTC' && x.value === getReport()?.generated_at))
-        return message('Этот расчёт уже приложен к работе.', true);
-      work().evidence.push(...evidence);
+      const previous = work().evidence.findIndex(
+        (x) => x.name === 'Дата расчёта UTC' && x.value === getReport()?.generated_at
+      );
+      if (previous >= 1) {
+        const first = previous - 1;
+        const next = work().evidence.findIndex((x, i) => i > previous && x.name === 'Работа');
+        const count = (next === -1 ? work().evidence.length : next) - first;
+        if (JSON.stringify(work().evidence.slice(first, first + count)) === JSON.stringify(evidence))
+          return message('Этот расчёт уже приложен к работе.', true);
+        if (!confirm('Обновить приложенный расчёт с учётом изменений в измерениях?')) return;
+        work().evidence.splice(first, count, ...evidence);
+      } else work().evidence.push(...evidence);
       showEvidence();
       $('jsEvidence').open = true;
       dirty = true;
@@ -425,8 +438,9 @@ export function mountJurySheet({ getReport, closeNavigation }) {
   function showEvidence() {
     const list = work().evidence;
     const count = list.filter((entry) => entry.name === 'Работа').length;
-    $('jsAttach').hidden = !state.locked || !getReport()?.comparison || count >= 3;
-    $('jsAttach').textContent = count ? 'Приложить расчёт ' + (count + 1) : 'Приложить измерения';
+    const attached = list.some((x) => x.name === 'Дата расчёта UTC' && x.value === getReport()?.generated_at);
+    $('jsAttach').hidden = !state.locked || !getReport()?.comparison || (count >= 3 && !attached);
+    $('jsAttach').textContent = attached ? 'Обновить измерения' : count ? 'Приложить расчёт ' + (count + 1) : 'Приложить измерения';
     $('jsEvidence').hidden = !list.length;
     $('jsEvidenceTitle').textContent =
       'Измерения · ' +

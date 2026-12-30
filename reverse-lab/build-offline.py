@@ -35,7 +35,7 @@ if (!Array.prototype.at) Object.defineProperty(Array.prototype, 'at', {
   }
 });
 """
-core = compat + "\n".join(module(name) for name in ("step", "icp", "measurements", "core", "heatmap"))
+core = compat + "\n".join(module(name) for name in ("step", "icp", "measurements", "datum", "core", "heatmap", "signed"))
 view = strip_exports(read("expert-table.mjs"))
 worker = core + "\n" + module("supplemental") + "\n" + module("worker")
 write("worker.js", worker)
@@ -44,12 +44,12 @@ entry = re.search(r'<script defer src="\./app\.js\?v=([0-9]+)"[^>]*></script>',h
 version = entry.group(1)
 app = read("app.mjs").split("\n", 1)[1]
 styles = ("workspace", "inspection", "batch", "measurements", "contest", "rubric", "studio",
-          "print-ui", "verdict-ui", "workbench", "distribution", "feature-ui", "modern", "jury")
+          "print-ui", "verdict-ui", "workbench", "distribution", "feature-ui", "modern", "jury", "metrology", "datum", "sections", "signed")
 css = "\n".join(read(name + ".css") for name in styles) + "\n:root { --rl-ui-build: " + version + "; }\n"
 write("app.css", css)
 html = replace_once(html, f'<link rel="stylesheet" href="./app.css?v={version}" />',
                     "<style>\n" + css + "</style>")
-for name in ("inspection", "contest", "batch", "measurements-ui", "rubric-ui", "desk", "print-ui", "verdict-ui", "workbench", "distribution", "feature-ui", "jury-scheme", "sheet-import", "sheet-export", "jury-ui"):
+for name in ("inspection", "contest", "batch", "measurements-ui", "rubric-ui", "desk", "print-ui", "verdict-ui", "workbench", "distribution", "feature-ui", "jury-scheme", "sheet-import", "sheet-export", "sections", "sections-ui", "datum-ui", "signed-ui", "volume", "verification", "metrology", "jury-ui"):
     view += "\n" + module(name)
 if not all(key in app for key in ("workerSource", "embeddedFiles", f"worker.js?v={version}")):
     raise ValueError("Offline hooks and worker version must match index.html")
@@ -70,7 +70,7 @@ if (getComputedStyle(document.documentElement).getPropertyValue('--rl-ui-build')
 }
 """
 # The training series should run even if a network filters CAD files.
-training = {name: data for name, data in assets.items() if name.endswith("/icp-cad.stl")}
+training = {name: data for name, data in assets.items() if name.endswith(("/icp-cad.stl","/icp-work.stl","/plate-work.step","/plate.step","/gigabot-cad.stl","/gigabot-scan.ply","/gigabot-sites.ply"))}
 write("app.js", "const workerSource="+emit(worker)+";\nconst trainingFiles="+emit(training)+";\n"+bundle)
 script = "const workerSource="+emit(worker)+";\nconst embeddedFiles="+emit(assets)+";\n"+bundle
 html=replace_once(html,entry.group(0),"<script>\n"+script+"\n</script>")
@@ -79,5 +79,6 @@ html=replace_once(html,'id="rlLaunchBackup" href="./offline.html">Автоном
 html=html.replace('href="./registration-template.csv"','href="data:text/csv;base64,'+base64.b64encode((ROOT/"registration-template.csv").read_bytes()).decode()+'"')
 html=html.replace('href="./about.html"','href="https://step3dlab.github.io/STEP_3D/reverse-lab/about.html"')
 html = re.sub(r'<a id="offlineLink"[^>]*>[^<]+</a>', '<span>Офлайн</span>', html)
+html=html.replace('href="./validation.html"', 'href="https://step3dlab.github.io/STEP_3D/reverse-lab/validation.html"')
 write("offline.html",html)
 print(f"Generated worker and offline HTML; {len(assets)} embedded demo files.")

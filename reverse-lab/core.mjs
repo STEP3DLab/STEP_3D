@@ -1,6 +1,7 @@
-import { fitICP } from './icp.mjs?v=220';
-import { measureFeatures } from './measurements.mjs?v=220';
-import { isStepBuffer, parseStep } from './step.mjs?v=220';
+import { fitDatums } from './datum.mjs?v=230';
+import { fitICP } from './icp.mjs?v=230';
+import { measureFeatures } from './measurements.mjs?v=230';
+import { isStepBuffer, parseStep } from './step.mjs?v=230';
 
 const MAX_BYTES = 64 * 1024 * 1024,
   MAX_POINTS = 2_000_000,
@@ -1106,7 +1107,7 @@ export async function prepareCAD(v) {
   };
 }
 function checkRegistrationChoice(v) {
-  if ([v.registration, v.aligned, v.icp].filter(Boolean).length > 1) fail('Выберите один способ совмещения');
+  if ([v.registration, v.aligned, v.icp, v.datums, v.prepareDatums].filter(Boolean).length > 1) fail('Выберите один способ совмещения');
   if (v.icp && (!v.mesh || ![1, 10, 1000].includes(v.meshScale) || !(v.tol > 0 && Number.isFinite(v.tol))))
     fail('Для ICP нужны эталон, единицы и порог');
 }
@@ -1155,6 +1156,8 @@ export async function analyzeExpertPoints(v) {
 }
 
 export async function analyzeSubmission(v) {
+  if ((v.datums || v.prepareDatums) && (v.cadOnly || v.expert || v.demo || v.surfaceDemo || !v.mesh || !/\.(stl|step|stp)$/i.test(v.scanName ?? '')))
+    fail('Базирование требует две поверхности STL или STEP.');
   if (v.cadOnly) return prepareCAD(v);
   if (v.surfaceDemo) return surfaceDemo();
   if (/\.(stl|step|stp)$/i.test(v.scanName ?? '')) {
@@ -1622,7 +1625,7 @@ export function evaluateCriteria(config, report) {
     unknown,
     critical_fail: criticalFail,
     critical_unknown: criticalUnknown,
-    registration_review: report?.registration?.method === 'rigid_icp',
+    registration_review: ['rigid_icp','datum_planes'].includes(report?.registration?.method),
     disposition: criticalFail
       ? 'CRITICAL_FAIL'
       : criticalUnknown ||
@@ -2111,7 +2114,8 @@ async function meshSignature(mesh) {
 export async function analyzeSurfaceSubmission(v) {
   if (![1, 10, 1000].includes(v.scale) || (v.mesh && ![1, 10, 1000].includes(v.meshScale)))
     fail('Для STL укажите единицы исходной и эталонной поверхности');
-  if (v.mesh && !v.aligned && !v.registration && !v.icp) fail('Подтвердите совмещение координатных систем');
+  if (v.mesh && !v.aligned && !v.registration && !v.icp && !v.datums && !v.prepareDatums)
+    fail('Подтвердите совмещение координатных систем');
   checkRegistrationChoice(v);
   const raw = parseSTL(v.scan, v.scale),
     target = v.mesh ? parseSTL(v.mesh, v.meshScale) : null,
@@ -2129,8 +2133,17 @@ export async function analyzeSurfaceSubmission(v) {
   const targetSignature = v.compareGeometry && tgt ? await meshSignature(tgt) : null;
   for (const t of src) triangle(t);
   if (tgt) for (const t of tgt) triangle(t);
-  if (v.registration || v.icp) {
-    reg = v.icp ? fitICP(src, tgt, 1, 1, v.tol) : fitLandmarks(parseLandmarks(v.registration), v.regTol);
+  if (v.prepareDatums) {
+    // Surface selection only. No unaligned distances, ranking or provisional scores.
+    return { datum_preview:true, map_geometry:[src,tgt].map(m=>{
+      const packed = new Float64Array(m.length*9);
+      for(let i=0;i<m.length;i++) packed.set(m[i],9*i);
+      return packed;
+    }) };
+  }
+  if (v.datums || v.registration || v.icp) {
+    reg = v.datums ? fitDatums(src,tgt,v.datums) :
+      v.icp ? fitICP(src, tgt, 1, 1, v.tol) : fitLandmarks(parseLandmarks(v.registration), v.regTol);
     blocked = reg.report.status !== 'OK';
     if (!blocked)
       src = src.map((t) =>
@@ -2221,7 +2234,7 @@ export async function analyzeSurfaceSubmission(v) {
       : v.ref
         ? 'NOT_EVALUATED_FOR_MESH'
         : 'NOT_SUPPLIED',
-    prealignment_status: v.icp
+    prealignment_status: v.datums ? 'datum_planes_requires_review' : v.icp
       ? blocked
         ? 'icp_blocked'
         : 'icp_requires_review'

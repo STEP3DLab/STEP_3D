@@ -1,5 +1,5 @@
-import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint,makeAssignmentPackage,readAssignmentPackage} from './core.mjs?v=220'; import {expertPageView} from './expert-table.mjs?v=220'; import {renderInspection} from './inspection.mjs?v=220'; import {mountBatch} from './batch.mjs?v=220'; import {renderMeasurements} from './measurements-ui.mjs?v=220'; import {mountDesk} from './desk.mjs?v=220'; import {mountRubricUX} from './rubric-ui.mjs?v=220'; import {mountPrintUX} from './print-ui.mjs?v=220'; import {mountVerdictTools} from './verdict-ui.mjs?v=220'; import {mountWorkbench} from './workbench.mjs?v=220'; import {renderDistribution} from './distribution.mjs?v=220'; import {renderFeatureCheck} from './feature-ui.mjs?v=220'; import {mountJurySheet} from './jury-ui.mjs?v=220';
-let desk;
+import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint,makeAssignmentPackage,readAssignmentPackage} from './core.mjs?v=230'; import {expertPageView} from './expert-table.mjs?v=230'; import {renderInspection} from './inspection.mjs?v=230'; import {mountBatch} from './batch.mjs?v=230'; import {renderMeasurements} from './measurements-ui.mjs?v=230'; import {mountDesk} from './desk.mjs?v=230'; import {mountRubricUX} from './rubric-ui.mjs?v=230'; import {mountPrintUX} from './print-ui.mjs?v=230'; import {mountVerdictTools} from './verdict-ui.mjs?v=230'; import {mountWorkbench} from './workbench.mjs?v=230'; import {renderDistribution} from './distribution.mjs?v=230'; import {renderFeatureCheck} from './feature-ui.mjs?v=230'; import {mountJurySheet} from './jury-ui.mjs?v=230'; import {renderMetrology,previewDatumSelection} from './metrology.mjs?v=230';
+let desk, pendingMetroTab;
 // Chromium can discard a decimal comma during keyboard input in type=number,
 // silently turning 0,05 into 005. Keep the text until it passes a strict parse.
 function decimalValue(field) {
@@ -482,6 +482,19 @@ function renderRegistration(reg) {
   if (!reg) return;
   const ok = reg.status === 'OK',
     s = el('regStatus');
+  if (reg.method === 'datum_planes') {
+    text('regTitle','Базирование по трём плоскостям');
+    text('regDetail','Площадки, матрица и невязки');
+    s.className='uncertain';
+    s.textContent='Проверьте выбор баз';
+    metrics('regMetrics',[
+      ...reg.planes.map(p=>['База '+p.id+' · максимум',fmtResidual(p.max_mm)+' мм']),
+      ['RMS баз',fmtResidual(reg.fit.rms)+' мм']
+    ]);
+    text('regInterpret','Невязки рассчитаны по выбранным плоскостям. Проверьте незадействованные элементы отдельно. Масштаб сохранён.');
+    text('regResid',JSON.stringify(reg,null,2));
+    return;
+  }
   const icp = reg.method === 'rigid_icp';
   text('regTitle', icp ? 'Автосовмещение ICP' : 'Совмещение по реперам');
   text('regDetail', icp ? 'Преобразование и параметры расчёта' : 'Остатки отдельных реперов');
@@ -603,8 +616,16 @@ function renderSourceSurface(r) {
   );
 }
 function render(r, name) {
+  if(r.datum_preview){
+    const original=lastInput;
+    state('Выберите плоскости для совмещения.');
+    previewDatumSelection(r.map_geometry,spec=>{
+      if(original===lastInput) applyDatumRegistration(original, name, spec);
+    },()=>state('Выбор баз отменён. Измените способ совмещения или выберите базы повторно.'));
+    return;
+  }
   r.input_label = name;
-  r.software = { name: 'Reverse Lab', version: '0.22' };
+  r.software = { name: 'Reverse Lab', version: '0.23' };
   r.generated_at = new Date().toISOString();
   if (
     selected('scan')?.name === 'tab-panel.stl' &&
@@ -857,6 +878,7 @@ function clearReport() {
   if (typeof renderInspection === 'function') renderInspection(null);
   if (typeof renderDistribution === 'function') renderDistribution(null);
   if (typeof renderFeatureCheck === 'function') renderFeatureCheck(null);
+  if (typeof renderMetrology === 'function') renderMetrology(null);
   resetReview();
   el('controlSummary').hidden = true;
   el('geometryDetails').open = false;
@@ -878,7 +900,7 @@ function clearReport() {
 function createAnalysisWorker() {
   // Start from the exact code shipped in this build. If the browser disallows
   // blob workers, try the same-origin script before using local fallbacks.
-  const path = './worker.js?v=220';
+  const path = './worker.js?v=230';
   if (typeof workerSource === 'undefined') return new Worker(path);
   const external = typeof embeddedFiles === 'undefined' && location.protocol !== 'file:';
   let active,
@@ -990,12 +1012,16 @@ async function exampleFile(path) {
     clearTimeout(timer);
   }
 }
-function begin(data, name) {
+function begin(data, name, cached=null) {
   stop();
   clearReport();
   if (!data.cadOnly) data.includeMap = true;
   lastInput = data;
   if (!data.cadOnly) criteriaRunSeq = ++criteriaSeq;
+  if (cached) {
+    render(cached, name);
+    return;
+  }
   busy(
     batchReviewFile
       ? 'Проверяем работу ' + batchReviewFile.name.split('.')[0] + '…'
@@ -1122,7 +1148,7 @@ function assignFiles(input, files) {
     return false;
   }
 }
-function applyPair(pair, units, tolerance, icp) {
+function applyPair(pair, units, tolerance, icp, datums=false) {
   stop();
   clearReport();
   clearExample();
@@ -1137,7 +1163,7 @@ function applyPair(pair, units, tolerance, icp) {
   el('scale').value = units[0];
   el('meshScale').value = units[1];
   el('regOptions').open = false;
-  el('aligned').checked = !icp;
+  el('aligned').checked = !icp && !datums;
   el('icp').checked = icp;
   el('tol').value = tolerance;
   el('radius').value = '0.15';
@@ -1145,7 +1171,7 @@ function applyPair(pair, units, tolerance, icp) {
   syncFiles();
   state();
   desk.show('files');
-  el('run').onclick();
+  el('run').onclick(false,datums);
 }
 function changeInput(step = 'files') {
   batchReviewFile = null;
@@ -1247,7 +1273,32 @@ el('newCheck').onclick = () => {
   currentStep('files');
   desk?.show('files');
 };
-el('run').onclick = async (fromQueue) => {
+function applyDatumRegistration(input, name, spec) {
+  if (batchReviewFile || isRubricBusy()) {
+    alert('Изменение баз недоступно для серии и зафиксированного задания. Откройте самостоятельную проверку.');
+    return;
+  }
+  const run=()=>{
+    if(lastInput!==input || batchReviewFile || isRubricBusy())return;
+    const prev=input.previousMode || (input.icp?'icp':input.aligned?'aligned':'');
+    if(!spec && !prev)return;
+    const data={...input,previousMode:prev,datums:spec||null,prepareDatums:false,aligned:!spec && prev==='aligned',icp:!spec && prev==='icp',registration:null};
+    el('icp').checked=data.icp;
+    el('aligned').checked=data.aligned;
+    pendingMetroTab=spec?'datums':'sections';
+    begin(data,name);
+  };
+  if(!desk?.guardInspection('нового базирования',run))run();
+}
+el('chooseDatums').onclick=()=>{
+  if(isRubricBusy()||batchReviewFile){
+    alert('Сначала завершите работу с серией или зафиксированным заданием.');
+    return;
+  }
+  const run=()=>el('run').onclick(false,true);
+  if(!desk?.guardInspection('выбора баз',run))run();
+};
+el('run').onclick = async (fromQueue,prepareDatums=false,reuse=null) => {
   if (fromQueue !== true) batchReviewFile = null;
   stop();
   const gen = generation;
@@ -1264,7 +1315,9 @@ el('run').onclick = async (fromQueue) => {
     radius = decimalValue(el('radius')),
     aligned = el('aligned').checked,
     icp = el('icp').checked;
+  if(prepareDatums){icp=false;aligned=false;}
   try {
+    if(prepareDatums&&(isRubricBusy()||batchReviewFile||reg))throw Error('Для выбора баз откройте отдельную пару без реперов и зафиксированного задания.');
     if (!scan) throw Error('Выберите работу в формате STL, STEP, PLY или CSV.');
     if (icp && !mesh) throw Error('Для ICP загрузите эталон CAD.');
     if ([scan, mesh].some((f) => f && /\.(step|stp)$/i.test(f.name) && f.size > 16 * 1048576))
@@ -1274,7 +1327,7 @@ el('run').onclick = async (fromQueue) => {
       throw Error('Для проверки точек на модели добавьте эталон CAD.');
     if (/\.(stl|step|stp)$/i.test(scan.name) && !scale) throw Error('Укажите единицы исходной STL.');
     if ([scan, mesh, ref].some((f) => f && f.size > 67108864)) throw Error('Ограничение 64 МБ на файл.');
-    if ((mesh || ref) && ((!aligned && !reg && !icp) || !scale))
+    if ((mesh || ref) && ((!aligned && !reg && !icp && !prepareDatums) || !scale))
       throw Error('Подтвердите совмещение и единицы скана.');
     if (reg && aligned) throw Error('Выберите один способ совмещения: реперы или готовое совмещение.');
     if (reg && (!scale || reg.size > 262144 || !(regTol >= 1e-6 && regTol <= 1e6)))
@@ -1289,8 +1342,7 @@ el('run').onclick = async (fromQueue) => {
       f = ref ? await ref.arrayBuffer() : null,
       g = reg ? await reg.arrayBuffer() : null;
     if (gen !== generation) return;
-    begin(
-      {
+    const input = {
         scan: s,
         scanName: scan.name,
         mesh: m,
@@ -1302,14 +1354,17 @@ el('run').onclick = async (fromQueue) => {
         refScale,
         radius,
         registration: g,
+        prepareDatums,
         icp,
         regTol,
         aligned,
-      },
-      scan.name +
+    };
+    const cached = fromQueue === true && reuse ? await reuse(input) : null;
+    if (gen !== generation) return;
+    begin(input, scan.name +
         (mesh ? ' + ' + mesh.name : '') +
         (ref ? ' + ' + ref.name : '') +
-        (reg ? ' + ' + reg.name : '')
+        (reg ? ' + ' + reg.name : ''), cached
     );
   } catch (e) {
     if (gen !== generation) return;
@@ -2369,7 +2424,7 @@ function renderCriteriaOutcome() {
   text(
     'criteriaDisposition',
     state +
-      (result.registration_review ? ' Проверьте совмещение ICP по базам.' : '') +
+      (result.registration_review ? (report.registration?.method==='datum_planes'?' Проверьте выбор баз.':' Проверьте совмещение ICP по базам.') : '') +
       sites +
       (result.critical_region_evidence
         ? ' Оценка выборки не подтверждает соответствие всей поверхности.'
@@ -2674,6 +2729,13 @@ function arrangeResult(r) {
   if (typeof renderInspection === 'function') renderInspection(r, geometry, createAnalysisWorker);
   if (typeof renderDistribution === 'function') renderDistribution(r);
   if (typeof renderFeatureCheck === 'function') renderFeatureCheck(r, geometry, createAnalysisWorker);
+  if(typeof renderMetrology==='function'){
+    const original=lastInput;
+    const apply=original?.scan && !original.registration && !batchReviewFile && !isRubricBusy()
+      ? (spec)=>applyDatumRegistration(original,r.input_label,spec) : null;
+    renderMetrology(r,geometry,createAnalysisWorker,apply,!!original?.previousMode,pendingMetroTab,()=>desk?.markEdited());
+    pendingMetroTab=null;
+  }
   if (typeof renderMeasurements === 'function') renderMeasurements(r.measurements);
   el('toMap').hidden = !paired;
   el('toDims').hidden = !r.measurements?.rows?.length;
@@ -3051,8 +3113,8 @@ if (typeof window !== 'undefined') {
     onReset() {
       detachJury();
     },
-    inspect(file, ctx, series, id) {
-      if (desk?.guardInspection(id, () => this.inspect(file, ctx, series, id))) return;
+    inspect(file, ctx, series, id, reuse) {
+      if (desk?.guardInspection(id, () => this.inspect(file, ctx, series, id, reuse))) return;
       clearExample();
       stop();
       clearReport();
@@ -3074,7 +3136,7 @@ if (typeof window !== 'undefined') {
       syncFiles();
       batchReviewFile = builtIn.scan;
       desk?.opening();
-      el('run').onclick(true);
+      el('run').onclick(true, false, reuse);
       if (!desk) el('status').scrollIntoView({ block: 'center' });
     },
     createWorker: createAnalysisWorker,
@@ -3093,7 +3155,7 @@ if (typeof window !== 'undefined') {
   mountJurySheet({getReport:()=>report,closeNavigation});
   mountPrintUX({ getReport: () => report });
   mountVerdictTools({ getReport: () => report });
-  mountWorkbench({ desk, selected, getReport: () => report, applyPair, decimalValue });
+  mountWorkbench({ desk, selected, getReport: () => report, applyPair, decimalValue, canSetDatums:()=>!isRubricBusy() });
   mountRubricUX({ draft: rubricDraft, validate: normalizeCriteria, selected, decimalValue });
   const demoLink = new URL(location.href);
   demoLink.search = '?start=contest';
@@ -3102,7 +3164,11 @@ if (typeof window !== 'undefined') {
   demoLink.search = '?start=empty';
   el('cleanContest').href = demoLink.href;
   const initial = new URLSearchParams(location.search).get('start');
-  if (initial === 'contest') contestDemo();
+  if (['datums','sections','signed','control'].includes(initial)){
+    pendingMetroTab=initial;
+    loadRealExample(initial==='datums'?'icp':initial==='control'?'giga':'step');
+  }
+  else if (initial === 'contest') contestDemo();
   else if (initial === 'tab') tabDemo();
   else if (Object.hasOwn(examplesData, initial)) loadRealExample(initial);
 }

@@ -1,0 +1,166 @@
+{
+  "doi": "10.48436/7qe6e-wmw04",
+  "license": "CC BY 4.0",
+  "engine": "vtkStaticCellLocator 9.3.1",
+  "method": "Published estimated pose, inverse transform and fixed crop in mm. Unsigned point-to-CAD distances. No ICP refit. Not a scanner calibration or evidence of physical dimensional accuracy.",
+  "excluded": [
+    "01_empty_a",
+    "01_empty_b"
+  ],
+  "total_points": 36069,
+  "max_difference_vtk_mm": 7.105427357601002e-15,
+  "cases": [
+    {
+      "frame": "00_check",
+      "n": 1889,
+      "rms_mm": 0.9953197484638129,
+      "p95_mm": 1.7471081255475127,
+      "max_mm": 9.405646706205841,
+      "max_difference_vtk_mm": 3.2751579226442118e-15
+    },
+    {
+      "frame": "02_upright_a",
+      "n": 1829,
+      "rms_mm": 1.0238290071579588,
+      "p95_mm": 1.7982485631618346,
+      "max_mm": 14.417881050388269,
+      "max_difference_vtk_mm": 3.552713678800501e-15
+    },
+    {
+      "frame": "02_upright_b",
+      "n": 1874,
+      "rms_mm": 0.8885299360261881,
+      "p95_mm": 1.717709682979435,
+      "max_mm": 6.71761310212957,
+      "max_difference_vtk_mm": 2.9976021664879227e-15
+    },
+    {
+      "frame": "03_upright_moved_a",
+      "n": 1616,
+      "rms_mm": 1.0763155499372425,
+      "p95_mm": 2.1639625292009015,
+      "max_mm": 7.77116154453664,
+      "max_difference_vtk_mm": 2.886579864025407e-15
+    },
+    {
+      "frame": "03_upright_moved_b",
+      "n": 1661,
+      "rms_mm": 1.0941287711216263,
+      "p95_mm": 2.1412040281492843,
+      "max_mm": 8.31481166214012,
+      "max_difference_vtk_mm": 3.6637359812630166e-15
+    },
+    {
+      "frame": "04_upside_down_a",
+      "n": 834,
+      "rms_mm": 11.654877036553659,
+      "p95_mm": 21.32296411560257,
+      "max_mm": 26.178094603648493,
+      "max_difference_vtk_mm": 7.105427357601002e-15
+    },
+    {
+      "frame": "04_upside_down_b",
+      "n": 909,
+      "rms_mm": 10.399801532235394,
+      "p95_mm": 20.01255122535462,
+      "max_mm": 25.59032396758756,
+      "max_difference_vtk_mm": 7.105427357601002e-15
+    },
+    {
+      "frame": "05_lying_a",
+      "n": 2811,
+      "rms_mm": 3.5210823138935416,
+      "p95_mm": 10.962729138183253,
+      "max_mm": 23.98426771155282,
+      "max_difference_vtk_mm": 7.105427357601002e-15
+    },
+    {
+      "frame": "05_lying_b",
+      "n": 2805,
+      "rms_mm": 3.110260723080816,
+      "p95_mm": 7.983980289888446,
+      "max_mm": 16.302971212995416,
+      "max_difference_vtk_mm": 3.774758283725532e-15
+    },
+    {
+      "frame": "06_lying_turned_a",
+      "n": 2373,
+      "rms_mm": 1.234428123616646,
+      "p95_mm": 2.220504773942764,
+      "max_mm": 9.040873599739848,
+      "max_difference_vtk_mm": 3.1086244689504383e-15
+    },
+    {
+      "frame": "06_lying_turned_b",
+      "n": 2367,
+      "rms_mm": 1.2273362668868852,
+      "p95_mm": 2.235357096865696,
+      "max_mm": 9.427564277443171,
+      "max_difference_vtk_mm": 3.219646771412954e-15
+    },
+    {
+      "frame": "07_clutter_one_a",
+      "n": 1558,
+      "rms_mm": 1.0862404354200745,
+      "p95_mm": 2.0322946822731183,
+      "max_mm": 15.058650288700294,
+      "max_difference_vtk_mm": 3.1086244689504383e-15
+    },
+    {
+      "frame": "07_clutter_one_b",
+      "n": 1673,
+      "rms_mm": 1.0506627223645115,
+      "p95_mm": 2.14351343159461,
+      "max_mm": 8.539076646063483,
+      "max_difference_vtk_mm": 2.6645352591003757e-15
+    },
+    {
+      "frame": "08_near_rim_a",
+      "n": 1536,
+      "rms_mm": 1.4922633131775467,
+      "p95_mm": 2.389504900876929,
+      "max_mm": 14.253298438637223,
+      "max_difference_vtk_mm": 3.552713678800501e-15
+    },
+    {
+      "frame": "08_near_rim_b",
+      "n": 1573,
+      "rms_mm": 1.231198417343804,
+      "p95_mm": 2.3137957384592056,
+      "max_mm": 9.346299113546689,
+      "max_difference_vtk_mm": 3.774758283725532e-15
+    },
+    {
+      "frame": "09_clutter_spread_a",
+      "n": 1716,
+      "rms_mm": 1.453473590019899,
+      "p95_mm": 2.520919403046193,
+      "max_mm": 11.069223784417572,
+      "max_difference_vtk_mm": 3.552713678800501e-15
+    },
+    {
+      "frame": "09_clutter_spread_b",
+      "n": 1718,
+      "rms_mm": 1.653214969005901,
+      "p95_mm": 2.6337040828757523,
+      "max_mm": 15.199987269463925,
+      "max_difference_vtk_mm": 3.552713678800501e-15
+    },
+    {
+      "frame": "10_clutter_mixed_a",
+      "n": 2640,
+      "rms_mm": 1.9397374519543167,
+      "p95_mm": 2.5030647492192086,
+      "max_mm": 17.48858418126735,
+      "max_difference_vtk_mm": 4.440892098500626e-15
+    },
+    {
+      "frame": "10_clutter_mixed_b",
+      "n": 2687,
+      "rms_mm": 2.722940816620156,
+      "p95_mm": 2.871276273824546,
+      "max_mm": 17.58158634938246,
+      "max_difference_vtk_mm": 7.105427357601002e-15
+    }
+  ]
+}

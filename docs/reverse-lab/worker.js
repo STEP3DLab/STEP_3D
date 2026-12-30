@@ -2642,6 +2642,399 @@ function measureFeatures(src, tgt, tolerance, cloudSpan = null) {
   };
 }
 
+// Plane constraints on connected tessellated surfaces. All coordinates in mm.
+// Identifiers are facet indices, NOT UI ranks. Rigid transforms preserve indices.
+const datumMath = (() => {
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const add = (a, b, s = 1) => [a[0] + s * b[0], a[1] + s * b[1], a[2] + s * b[2]];
+  const scale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const length = (a) => Math.hypot(...a);
+  const unit = (a) => scale(a, 1 / length(a));
+  const angle = (a, b) => (Math.atan2(length(cross(a, b)), dot(a, b)) * 180) / Math.PI;
+  const det = (a, b, c) => dot(a, cross(b, c));
+  const frame = ([a, b]) => {
+    const y = unit(cross(a.normal, b.normal));
+    return [cross(y, a.normal), y, a.normal];
+  };
+  const rotate = (p, from, to) =>
+    add(add(scale(to[0], dot(p, from[0])), to[1], dot(p, from[1])), to[2], dot(p, from[2]));
+  const valid = (p) => p?.length === 3 && p.every((x) => Number.isFinite(x) && Math.abs(x) <= 1e6);
+  return { sub, add, scale, dot, cross, length, unit, angle, det, frame, rotate, valid };
+})();
+
+function datumSurfaces(mesh) {
+  const { sub, add, dot, cross, length, unit, scale, valid } = datumMath;
+  const packed = ArrayBuffer.isView(mesh);
+  const size = packed ? mesh.length / 9 : mesh?.length;
+  if (!Number.isInteger(size) || size < 1 || size > 100000)
+    throw Error('Для поиска баз нужна сетка до 100 000 треугольников.');
+  const vertices = [],
+    seen = new Map(),
+    edges = new Map(),
+    adj = new Int32Array(3 * size).fill(-1);
+  const lo = [Infinity, Infinity, Infinity],
+    hi = [-Infinity, -Infinity, -Infinity];
+  const vertex = (t, k) => {
+    const x = t[k],
+      y = t[k + 1],
+      z = t[k + 2];
+    const key = x + ',' + y + ',' + z;
+    const i = seen.get(key);
+    if (i !== undefined) return i;
+    const p = [x, y, z];
+    if (!valid(p)) throw Error('Координаты базы должны быть в пределах ±1 000 000 мм.');
+    for (let j = 0; j < 3; j++) {
+      lo[j] = Math.min(lo[j], p[j]);
+      hi[j] = Math.max(hi[j], p[j]);
+    }
+    seen.set(key, vertices.length);
+    return vertices.push(p) - 1;
+  };
+  const ids = new Uint32Array(3 * size),
+    normal = [],
+    area = new Float64Array(size);
+  let total = 0,
+    volume6 = 0,
+    weighted = [0, 0, 0],
+    consistent = true;
+  for (let f = 0; f < size; f++) {
+    const row = packed ? mesh.subarray(f * 9, f * 9 + 9) : mesh[f];
+    if (row?.length !== 9) throw Error('Неверные данные треугольников для поиска баз.');
+    const off = f * 3;
+    for (let k = 0; k < 3; k++) ids[off + k] = vertex(row, k * 3);
+    const a = vertices[ids[off]],
+      b = vertices[ids[off + 1]],
+      c = vertices[ids[off + 2]];
+    const ab = sub(b, a),
+      ac = sub(c, a),
+      n = cross(ab, ac),
+      weight = length(n);
+    if (!(weight > 1e-8 * length(ab) * length(ac)))
+      throw Error('Вырожденная грань. Проверьте сетку перед базированием.');
+    normal.push(scale(n, 1 / weight));
+    area[f] = weight / 2;
+    total += area[f];
+    volume6 += dot(sub(a, vertices[0]), n);
+    weighted = add(weighted, add(add(sub(a, vertices[0]), ab, 1 / 3), ac, 1 / 3), area[f]);
+    for (let k = 0; k < 3; k++) {
+      const u = ids[off + k],
+        v = ids[off + ((k + 1) % 3)];
+      const key = Math.min(u, v) * 300001 + Math.max(u, v);
+      const old = edges.get(key);
+      if (old === undefined) edges.set(key, off + k);
+      else if (old === -1) consistent = false;
+      else if (adj[old] !== -1) {
+        consistent = false;
+        adj[adj[old]] = -1;
+        adj[old] = -1;
+        edges.set(key, -1);
+      } else if (ids[old] === u) {
+        consistent = false;
+        edges.set(key, -1);
+      } else {
+        adj[old] = off + k;
+        adj[off + k] = old;
+      }
+    }
+  }
+  seen.clear();
+  edges.clear();
+  const center = add(vertices[0], weighted, 1 / total);
+  const diag = length(sub(hi, lo));
+  const eps = Math.max(1e-8, diag * 1e-6);
+  const closed = consistent && !adj.includes(-1) && Math.abs(volume6) > eps ** 3;
+  const sign = closed && volume6 < 0 ? -1 : 1;
+  const marked = new Uint8Array(size);
+  // Seeds with greatest area typically have the best-conditioned normals. Compare
+  // all vertices to the seed plane to avoid walking along curved surfaces.
+  const seeds = Array.from(area.keys()).sort((a, b) => area[b] - area[a]);
+  const planes = [];
+  const point = (f, k) => vertices[ids[3 * f + k]];
+  for (const seed of seeds) {
+    if (marked[seed]) continue;
+    const ref = point(seed, 0),
+      base = normal[seed];
+    const faces = [seed];
+    marked[seed] = 1;
+    let sum = 0,
+      n = [0, 0, 0],
+      centroid = [0, 0, 0];
+    for (let j = 0; j < faces.length; j++) {
+      const f = faces[j];
+      sum += area[f];
+      n = add(n, normal[f], area[f]);
+      for (let k = 0; k < 3; k++) {
+        centroid = add(centroid, sub(point(f, k), ref), area[f] / 3);
+        const link = adj[3 * f + k];
+        if (link < 0) continue;
+        const g = Math.floor(link / 3);
+        if (marked[g] || dot(base, normal[g]) < 1 - 2e-6) continue;
+        let outside = false;
+        for (let h = 0; h < 3; h++) if (Math.abs(dot(base, sub(point(g, h), ref))) > eps) outside = true;
+        if (!outside) {
+          marked[g] = 1;
+          faces.push(g);
+        }
+      }
+    }
+    if (sum < total * 1e-5 || (faces.length === 1 && sum < total * 0.005)) continue;
+    const axis = scale(unit(n), sign),
+      mid = add(ref, centroid, 1 / sum);
+    // Approximate envelope along the longest boundary edge, never a
+    // tessellation diagonal inside the patch. It affects labels only.
+    let far = 0,
+      ray;
+    const members = new Set(faces);
+    for (const f of faces)
+      for (let k = 0; k < 3; k++) {
+        if (members.has(Math.floor(adj[3 * f + k] / 3))) continue;
+        const d = sub(point(f, k), point(f, (k + 1) % 3));
+        if (dot(d, d) > far) {
+          ray = d;
+          far = dot(d, d);
+        }
+      }
+    if (!ray) continue;
+    const v = unit(cross(axis, ray)),
+      u = cross(v, axis);
+    let u0 = Infinity,
+      u1 = -Infinity,
+      v0 = Infinity,
+      v1 = -Infinity,
+      flat = 0;
+    for (const f of faces)
+      for (let k = 0; k < 3; k++) {
+        const d = sub(point(f, k), mid),
+          a = dot(d, u),
+          b = dot(d, v);
+        u0 = Math.min(u0, a);
+        u1 = Math.max(u1, a);
+        v0 = Math.min(v0, b);
+        v1 = Math.max(v1, b);
+        flat = Math.max(flat, Math.abs(dot(d, axis)));
+      }
+    if (flat > 2 * eps) continue;
+    planes.push({
+      seed,
+      faces,
+      area: sum,
+      center: mid,
+      normal: axis,
+      span: [u1 - u0, v1 - v0].sort((a, b) => b - a),
+      flatness: flat,
+    });
+  }
+  planes.sort((a, b) => b.area - a.area || a.seed - b.seed);
+  const index = new Int32Array(size).fill(-1);
+  for (const [rank, p] of planes.entries()) for (const f of p.faces) index[f] = rank;
+  return { planes, index, center, diag, closed, eps, point };
+}
+
+function datumProposal(src, tgt) {
+  const { sub, dot, det, length, cross, frame, rotate } = datumMath;
+  const refs = tgt.planes,
+    pool = src.planes;
+  if (refs.length < 3 || pool.length < 3) return null;
+  let A = refs[0],
+    B,
+    C,
+    best = 0;
+  // Prefer broad, mutually perpendicular supports. No alignment is committed here.
+  for (const p of refs) {
+    const sine = length(cross(A.normal, p.normal));
+    const merit = p.area * sine ** 6;
+    if (sine > 0.2 && merit > best) {
+      best = merit;
+      B = p;
+    }
+  }
+  if (!B) return null;
+  best = 0;
+  for (const p of refs) {
+    const sine = Math.abs(det(A.normal, B.normal, p.normal));
+    const merit = p.area * sine ** 6;
+    if (sine > 0.2 && merit > best) {
+      best = merit;
+      C = p;
+    }
+  }
+  if (!C) return null;
+  const target = [A, B, C],
+    side = det(A.normal, B.normal, C.normal),
+    to = frame(target);
+  const options = target.map((ref) =>
+    pool
+      .map((plane) => ({
+        plane,
+        cost:
+          Math.abs(Math.log(plane.area / ref.area)) +
+          (2 * Math.abs(length(sub(plane.center, src.center)) - length(sub(ref.center, tgt.center)))) / tgt.diag,
+      }))
+      .sort((a, b) => a.cost - b.cost)
+      .slice(0, 14)
+  );
+  const candidates = [];
+  for (const a of options[0])
+    for (const b of options[1]) {
+      if (a.plane === b.plane || Math.abs(dot(a.plane.normal, b.plane.normal) - dot(A.normal, B.normal)) > 0.04)
+        continue;
+      if (length(cross(a.plane.normal, b.plane.normal)) < 0.2) continue;
+      const from = frame([a.plane, b.plane]);
+      const pred = (p) => rotate(p, from, to);
+      for (const c of options[2]) {
+        if (a.plane === c.plane || b.plane === c.plane) continue;
+        if (det(a.plane.normal, b.plane.normal, c.plane.normal) * Math.sign(side) < 0.2) continue;
+        const source = [a.plane, b.plane, c.plane];
+        let cost = a.cost + b.cost + c.cost,
+          motion = 0;
+        for (let i = 0; i < 3; i++) {
+          const s = source[i],
+            t = target[i];
+          if (dot(pred(s.normal), t.normal) < Math.cos((2 * Math.PI) / 180)) {
+            cost = Infinity;
+            break;
+          }
+          cost += (6 * length(sub(pred(sub(s.center, src.center)), sub(t.center, tgt.center)))) / tgt.diag;
+          motion += length(sub(s.center, t.center)) / tgt.diag + 1 - dot(s.normal, t.normal);
+        }
+        if (Number.isFinite(cost)) candidates.push({ source, cost, motion });
+      }
+    }
+  if (!candidates.length) return null;
+  candidates.sort((a, b) => a.cost - b.cost);
+  const similar = candidates.filter((r) => r.cost - candidates[0].cost < 0.04);
+  const chosen = similar.sort((a, b) => a.motion - b.motion)[0];
+  return {
+    source: chosen.source.map((p) => p.seed),
+    target: target.map((p) => p.seed),
+    ambiguous: similar.length > 1,
+  };
+}
+
+function solveDatumFrames(src, tgt, spec) {
+  const { sub, add, dot, det, length, cross, angle, frame, rotate, valid } = datumMath;
+  function select(set, ids) {
+    if (
+      !Array.isArray(ids) ||
+      ids.length !== 3 ||
+      !ids.every((i) => Number.isInteger(i) && i >= 0 && i < set.index.length)
+    )
+      throw Error('Выберите три площадки A, B и C на каждой модели.');
+    const p = Array.from(ids, (i) => set.planes[set.index[i]]);
+    if (!p.every(Boolean)) throw Error('Площадка не распознана. Выберите более крупную плоскую грань.');
+    if (new Set(p).size !== 3) throw Error('Для A, B и C нужны три разные площадки.');
+    const normals = p.map((q) => q.normal);
+    if (length(cross(normals[0], normals[1])) < 0.2)
+      throw Error('Базы A и B слишком близки к параллельным. Измените B.');
+    const determinant = det(...normals);
+    if (Math.abs(determinant) < 0.2)
+      throw Error('База C не задаёт устойчивое третье направление. Выберите другую плоскость.');
+    return { p, normals, determinant, axes: frame(p) };
+  }
+  const X = select(src, spec?.source),
+    Y = select(tgt, spec?.target);
+  if (X.determinant * Y.determinant < 0)
+    throw Error('Несовместимая ориентация. Проверьте стороны баз, порядок и нормали сетки.');
+  const rot = (p) => rotate(p, X.axes, Y.axes);
+  const R = [
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+  ].map(rot);
+  const rotation = R.map((_, i) => R.map((v) => v[i]));
+  const determinant = det(...rotation);
+  if (!(Math.abs(determinant - 1) < 1e-10)) throw Error('Не удалось получить устойчивый жёсткий поворот.');
+  const angles = X.normals.map((n, i) => angle(rot(n), Y.normals[i]));
+  if (angles.some((a) => a > 2)) throw Error('Угловая невязка баз превышает 2°. Проверьте пары плоскостей.');
+  // A fixes the first normal. B fixes rotation around A. The translation
+  // enforces all three normal distances at the source patch centroids.
+  // This remains defined for non-orthogonal nominal planes.
+  const origin = X.p[0].center,
+    reference = Y.p[0].center;
+  const shift = Y.p.reduce(
+    (v, p, i) => {
+      const gap = dot(p.normal, sub(sub(p.center, reference), rot(sub(X.p[i].center, origin))));
+      return add(v, cross(Y.normals[(i + 1) % 3], Y.normals[(i + 2) % 3]), gap / Y.determinant);
+    },
+    [0, 0, 0]
+  );
+  const shifted = add(reference, shift);
+  const apply = (p) => {
+    if (!valid(p)) throw Error('Проверьте координаты работы.');
+    const q = add(shifted, rot(sub(p, origin)));
+    if (!valid(q)) throw Error('Координаты после базирования выходят за пределы ±1 000 000 мм.');
+    return q;
+  };
+  const describe = (p, index) => ({
+    facet: index,
+    facet_count: p.faces.length,
+    area_mm2: p.area,
+    center_mm: p.center,
+    approximate_span_mm: p.span,
+    normal: p.normal,
+    plane_residual_max_mm: p.flatness,
+  });
+  const planes = X.p.map((p, i) => {
+    const q = Y.p[i];
+    let worst = 0,
+      energy = 0;
+    for (const f of p.faces) {
+      const vertices = [0, 1, 2].map((k) => src.point(f, k));
+      const [a, b, c] = vertices.map((x) => dot(q.normal, sub(apply(x), q.center)));
+      worst = Math.max(worst, Math.abs(a), Math.abs(b), Math.abs(c));
+      // Exact integral of squared affine point-to-plane distance on the triangle.
+      const area = length(cross(sub(vertices[1], vertices[0]), sub(vertices[2], vertices[0]))) / 2;
+      energy += (area * ((a + b + c) ** 2 + a * a + b * b + c * c)) / 12;
+    }
+    return {
+      id: 'ABC'[i],
+      source: describe(p, spec.source[i]),
+      target: describe(q, spec.target[i]),
+      angle_deg: angles[i],
+      rms_mm: Math.sqrt(energy / p.area),
+      max_mm: worst,
+      center_gap_mm: length(sub(apply(p.center), q.center)),
+    };
+  });
+  const fit = {
+    count: 3,
+    max: Math.max(...planes.map((p) => p.max_mm)),
+    rms: Math.sqrt(planes.reduce((v, p) => v + p.rms_mm ** 2, 0) / 3),
+  };
+  return {
+    apply,
+    report: {
+      method: 'datum_planes',
+      status: 'OK',
+      planes,
+      fit,
+      spec: { source: spec.source.slice(), target: spec.target.slice() },
+      rotation,
+      translation_mm: sub(shifted, rot(origin)),
+      determinant,
+      scale_fitted: false,
+      orientation_from_closed_mesh: [src.closed, tgt.closed],
+      condition_determinants: [X.determinant, Y.determinant],
+      max_angle_deg: Math.max(...angles),
+      angle_guard_deg: 2,
+      plane_detection_eps_mm: [src.eps, tgt.eps],
+      fit_method: 'Primary normal, secondary projected normal, three centroid-to-plane translations',
+      residual_definition: 'RMS on each source patch to its reference plane, equal weights for A/B/C',
+      expert_review_required: true,
+      independent_check: 'NOT_PERFORMED',
+      physical_accuracy: 'UNKNOWN',
+      competence: 'UNKNOWN',
+    },
+  };
+}
+
+function fitDatums(src, tgt, spec) {
+  return solveDatumFrames(datumSurfaces(src), datumSurfaces(tgt), spec);
+}
+
+
 
 
 
@@ -3750,7 +4143,7 @@ async function prepareCAD(v) {
   };
 }
 function checkRegistrationChoice(v) {
-  if ([v.registration, v.aligned, v.icp].filter(Boolean).length > 1) fail('Выберите один способ совмещения');
+  if ([v.registration, v.aligned, v.icp, v.datums, v.prepareDatums].filter(Boolean).length > 1) fail('Выберите один способ совмещения');
   if (v.icp && (!v.mesh || ![1, 10, 1000].includes(v.meshScale) || !(v.tol > 0 && Number.isFinite(v.tol))))
     fail('Для ICP нужны эталон, единицы и порог');
 }
@@ -3799,6 +4192,8 @@ async function analyzeExpertPoints(v) {
 }
 
 async function analyzeSubmission(v) {
+  if ((v.datums || v.prepareDatums) && (v.cadOnly || v.expert || v.demo || v.surfaceDemo || !v.mesh || !/\.(stl|step|stp)$/i.test(v.scanName ?? '')))
+    fail('Базирование требует две поверхности STL или STEP.');
   if (v.cadOnly) return prepareCAD(v);
   if (v.surfaceDemo) return surfaceDemo();
   if (/\.(stl|step|stp)$/i.test(v.scanName ?? '')) {
@@ -4266,7 +4661,7 @@ function evaluateCriteria(config, report) {
     unknown,
     critical_fail: criticalFail,
     critical_unknown: criticalUnknown,
-    registration_review: report?.registration?.method === 'rigid_icp',
+    registration_review: ['rigid_icp','datum_planes'].includes(report?.registration?.method),
     disposition: criticalFail
       ? 'CRITICAL_FAIL'
       : criticalUnknown ||
@@ -4755,7 +5150,8 @@ async function meshSignature(mesh) {
 async function analyzeSurfaceSubmission(v) {
   if (![1, 10, 1000].includes(v.scale) || (v.mesh && ![1, 10, 1000].includes(v.meshScale)))
     fail('Для STL укажите единицы исходной и эталонной поверхности');
-  if (v.mesh && !v.aligned && !v.registration && !v.icp) fail('Подтвердите совмещение координатных систем');
+  if (v.mesh && !v.aligned && !v.registration && !v.icp && !v.datums && !v.prepareDatums)
+    fail('Подтвердите совмещение координатных систем');
   checkRegistrationChoice(v);
   const raw = parseSTL(v.scan, v.scale),
     target = v.mesh ? parseSTL(v.mesh, v.meshScale) : null,
@@ -4773,8 +5169,17 @@ async function analyzeSurfaceSubmission(v) {
   const targetSignature = v.compareGeometry && tgt ? await meshSignature(tgt) : null;
   for (const t of src) triangle(t);
   if (tgt) for (const t of tgt) triangle(t);
-  if (v.registration || v.icp) {
-    reg = v.icp ? fitICP(src, tgt, 1, 1, v.tol) : fitLandmarks(parseLandmarks(v.registration), v.regTol);
+  if (v.prepareDatums) {
+    // Surface selection only. No unaligned distances, ranking or provisional scores.
+    return { datum_preview:true, map_geometry:[src,tgt].map(m=>{
+      const packed = new Float64Array(m.length*9);
+      for(let i=0;i<m.length;i++) packed.set(m[i],9*i);
+      return packed;
+    }) };
+  }
+  if (v.datums || v.registration || v.icp) {
+    reg = v.datums ? fitDatums(src,tgt,v.datums) :
+      v.icp ? fitICP(src, tgt, 1, 1, v.tol) : fitLandmarks(parseLandmarks(v.registration), v.regTol);
     blocked = reg.report.status !== 'OK';
     if (!blocked)
       src = src.map((t) =>
@@ -4865,7 +5270,7 @@ async function analyzeSurfaceSubmission(v) {
       : v.ref
         ? 'NOT_EVALUATED_FOR_MESH'
         : 'NOT_SUPPLIED',
-    prealignment_status: v.icp
+    prealignment_status: v.datums ? 'datum_planes_requires_review' : v.icp
       ? blocked
         ? 'icp_blocked'
         : 'icp_requires_review'
@@ -5088,6 +5493,306 @@ function createHeatRenderer(meshes) {
 
 
 
+// Distances are inherited, without rounding or resampling, from source_samples.
+// Classify only the side of a single closed reference shell. A deliberately
+// conservative rejection is preferable to showing a misleading sign.
+function signedRefIssue(topology) {
+  if (!topology) return 'Нет диагностики эталона CAD.';
+  if (topology.boundary_edges)
+    return 'В эталоне CAD открытых рёбер — ' + topology.boundary_edges + '. Нужна замкнутая поверхность.';
+  if (topology.orientation_conflicts)
+    return 'В эталоне CAD есть грани с несогласованным обходом. Исправьте их ориентацию.';
+  if (!topology.closed_oriented_edge_and_link_conditions || topology.ill_conditioned_faces_raw)
+    return 'Проверьте рёбра, вершины и качество треугольников эталона CAD.';
+  if (topology.edge_components !== 1 || topology.vertex_components !== 1)
+    return 'Для определения знака нужен один связный замкнутый эталон CAD.';
+  if (topology.solid_validity === 'INVALID' || topology.self_intersections === true)
+    return 'В эталоне CAD отмечены ошибки твердого тела.';
+  return '';
+}
+
+function classifySigned(cad, samples, topology, progress = () => {}) {
+  const issue = signedRefIssue(topology);
+  if (issue) return { status: 'BLOCKED', reason: issue };
+  if (
+    !cad ||
+    cad.length !== topology.triangles * 9 ||
+    !cad.length ||
+    cad.length > 900000 ||
+    !Array.isArray(samples) ||
+    !samples.length ||
+    samples.length > 5000
+  )
+    throw Error('Размер геометрии или выборки не совпадает с отчётом.');
+  const faces = [];
+  for (let i = 0; i < cad.length; i += 9) {
+    const coords = Array.from(cad.subarray(i, i + 9));
+    if (!coords.every((x) => Number.isFinite(x) && Math.abs(x) <= 1e6)) throw Error('Некорректная геометрия CAD.');
+    const f = triangle(coords);
+    f.index = i / 9;
+    f.verts = [f.a, f.b, f.c];
+    f.lo = f.a.map((x, j) => Math.min(x, f.b[j], f.c[j]));
+    f.hi = f.a.map((x, j) => Math.max(x, f.b[j], f.c[j]));
+    f.length = Math.sqrt(f.nn);
+    faces.push(f);
+  }
+  const bvh = buildTriangleBVH(faces);
+  const extent = Math.max(1, ...bvh.lo.map(Math.abs), ...bvh.hi.map(Math.abs));
+  const eps = extent * 512 * Number.EPSILON;
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const equal = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+  const plane = (p, f) => dot(sub(p, f.a), f.n) / f.length;
+  function side(a, b, p, n) {
+    const x = b[0] - a[0],
+      y = b[1] - a[1],
+      z = b[2] - a[2];
+    const px = p[0] - a[0],
+      py = p[1] - a[1],
+      pz = p[2] - a[2];
+    return (
+      ((y * pz - z * py) * n[0] + (z * px - x * pz) * n[1] + (x * py - y * px) * n[2]) /
+      Math.sqrt(x * x + y * y + z * z)
+    );
+  }
+  function inFace(f, p) {
+    return Math.min(side(f.a, f.b, p, f.n), side(f.b, f.c, p, f.n), side(f.c, f.a, p, f.n)) / f.length;
+  }
+  function segmentHits(a, b, f) {
+    const ha = plane(a, f),
+      hb = plane(b, f);
+    if (Math.min(ha, hb) > eps || Math.max(ha, hb) < -eps) return false;
+    if (Math.abs(ha) <= eps && Math.abs(hb) <= eps) {
+      // Clip the coplanar segment to the three oriented half-planes.
+      let lo = 0,
+        hi = 1;
+      for (let j = 0; j < 3; j++) {
+        const s = f.verts[j],
+          t = f.verts[(j + 1) % 3];
+        const d0 = side(s, t, a, f.n) / f.length + eps,
+          d1 = side(s, t, b, f.n) / f.length + eps;
+        if (d0 < 0 && d1 < 0) return false;
+        if (d0 < 0) lo = Math.max(lo, d0 / (d0 - d1));
+        if (d1 < 0) hi = Math.min(hi, d0 / (d0 - d1));
+      }
+      return lo <= hi;
+    }
+    const t = Math.max(0, Math.min(1, ha / (ha - hb)));
+    return (
+      inFace(
+        f,
+        a.map((x, k) => x + t * (b[k] - x))
+      ) >= -eps
+    );
+  }
+  function intersects(f, g) {
+    const free = f.verts.filter((a) => !g.verts.some((b) => equal(a, b)));
+    if (!free.length) return true;
+    const other = g.verts.filter((a) => !f.verts.some((b) => equal(a, b)));
+    if (free.length === 1) {
+      // A shared edge is legal. Coplanar overlap on the same side is not.
+      if (Math.abs(plane(other[0], f)) > eps) return false;
+      const [a, b] = f.verts.filter((p) => p !== free[0]);
+      return side(a, b, free[0], f.n) * side(a, b, other[0], f.n) >= 0;
+    }
+    // With a shared vertex an additional intersection has an endpoint
+    // on at least one of the opposite edges.
+    for (let i = 0; i < (free.length === 2 ? 1 : 3); i++) {
+      if (segmentHits(free[i], free[(i + 1) % 3], g) || segmentHits(other[i], other[(i + 1) % 3], f)) return true;
+    }
+    return false;
+  }
+  function disjoint(a, b) {
+    for (let i = 0; i < 3; i++) if (a.lo[i] > b.hi[i] || a.hi[i] < b.lo[i]) return true;
+    return false;
+  }
+  let steps = 0,
+    pairs = 0;
+  // AABB broad phase and explicit non-adjacent contact checks. This is a
+  // binary64 diagnostic, not a certificate of solid validity.
+  for (const f of faces) {
+    const stack = [bvh];
+    while (stack.length) {
+      if (++steps > 25000000 || pairs > 3000000) throw Error('Слишком много близких граней. Знак не определён.');
+      const node = stack.pop();
+      if (disjoint(node, f)) continue;
+      if (!node.ts) {
+        stack.push(node.left, node.right);
+        continue;
+      }
+      for (const g of node.ts) {
+        if (f.index >= g.index || disjoint(f, g)) continue;
+        pairs++;
+        if (intersects(f, g))
+          return {
+            status: 'BLOCKED',
+            reason:
+              'Возможное самопересечение или касание граней CAD №' +
+              (f.index + 1) +
+              ' и №' +
+              (g.index + 1) +
+              '. Проверьте эталон.',
+          };
+      }
+    }
+  }
+  const directions = [
+    [1, 0.3761541, 0.5836103],
+    [-0.4294171, 1, -0.6321253],
+    [0.1738013, -0.4928361, 1],
+    [-1, 0.7316157, -0.1714431],
+    [0.8231133, -1, 0.2911867],
+    [-0.6111151, -0.1580171, -1],
+    [0.5192641, 1, 0.7526913],
+  ];
+  let cost = 0;
+  function ray(p, d) {
+    const stack = [bvh],
+      hits = [];
+    while (stack.length) {
+      if (++cost > 40000000) throw Error('Превышена сложность классификации. Знак не определён.');
+      const node = stack.pop();
+      let lo = 0,
+        hi = Infinity;
+      for (let k = 0; k < 3; k++) {
+        const a = (node.lo[k] - eps - p[k]) / d[k],
+          b = (node.hi[k] + eps - p[k]) / d[k];
+        lo = Math.max(lo, Math.min(a, b));
+        hi = Math.min(hi, Math.max(a, b));
+      }
+      if (lo > hi) continue;
+      if (!node.ts) {
+        stack.push(node.left, node.right);
+        continue;
+      }
+      for (const f of node.ts) {
+        const den = dot(f.n, d) / f.length;
+        const h = -plane(p, f);
+        if (Math.abs(den) < 1e-10) {
+          if (Math.abs(h) <= eps + Math.abs(den) * hi) return null;
+          continue;
+        }
+        const t = h / den;
+        if (t < lo - eps || t > hi + eps) continue;
+        const a = inFace(f, [p[0] + t * d[0], p[1] + t * d[1], p[2] + t * d[2]]);
+        if (a < -eps) continue;
+        if (a <= eps || t <= eps) return null;
+        hits.push([t, den]);
+      }
+    }
+    hits.sort((a, b) => a[0] - b[0]);
+    for (let i = 1; i < hits.length; i++) {
+      if (hits[i][0] - hits[i - 1][0] <= eps || hits[i][1] * hits[i - 1][1] > 0) return null;
+    }
+    return hits.length % 2 ? -1 : 1;
+  }
+  const values = [],
+    counts = { positive: 0, negative: 0, zero: 0, near: 0, ambiguous: 0 };
+  for (let i = 0; i < samples.length; i++) {
+    const p = samples[i],
+      dist = p[3];
+    if (p.length !== 4 || !p.every(Number.isFinite) || dist < 0)
+      throw Error('Некорректные данные точки №' + (i + 1) + '.');
+    if (i % 128 === 0) progress(i, samples.length);
+    if (dist === 0) {
+      counts.zero++;
+      values.push(0);
+      continue;
+    }
+    if (dist <= eps) {
+      counts.near++;
+      values.push(null);
+      continue;
+    }
+    let sign = null,
+      agree = 0;
+    for (const d of directions) {
+      const s = ray(p, d);
+      if (s === null) continue;
+      if (s !== sign && agree) {
+        sign = null;
+        break;
+      }
+      sign = s;
+      if (++agree === 3) break;
+    }
+    if (!sign || agree < 3) {
+      values.push(null);
+      counts.ambiguous++;
+    } else {
+      values.push(dist * sign);
+      counts[sign === 1 ? 'positive' : 'negative']++;
+    }
+  }
+  progress(samples.length, samples.length);
+  return { status: 'OK', method: 'three-agreeing-rays-v1', values, counts, epsilon_mm: eps };
+}
+
+function summarizeSigned(signed, samples, limit, spaced = true) {
+  if (!(limit > 0 && Number.isFinite(limit)) || signed.status !== 'OK' || samples.length !== signed.values.length)
+    throw Error('Проверьте порог и результаты определения знака.');
+  const values = signed.values,
+    ranks = [];
+  let min = null,
+    max = null,
+    above = 0,
+    below = 0,
+    unsignedOutside = 0;
+  const lo = [Infinity, Infinity, Infinity],
+    hi = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < values.length; i++) {
+    const d = values[i];
+    for (let k = 0; k < 3; k++) {
+      lo[k] = Math.min(lo[k], samples[i][k]);
+      hi[k] = Math.max(hi[k], samples[i][k]);
+    }
+    if (d == null) {
+      if (samples[i][3] > limit) unsignedOutside++;
+      continue;
+    }
+    if (d > limit) above++;
+    if (d < -limit) below++;
+    if (min === null || d < min) min = d;
+    if (max === null || d > max) max = d;
+    if (d !== 0) ranks.push(i);
+  }
+  ranks.sort((i, j) => Math.abs(values[j]) - Math.abs(values[i]) || i - j);
+  const peaks = [];
+  const extent = Math.hypot(...hi.map((x, i) => x - lo[i]));
+  const gap = spaced ? extent / 20 : 0;
+  for (const i of ranks) {
+    const xyz = samples[i].slice(0, 3);
+    if (peaks.some((p) => Math.hypot(...p.xyz_mm.map((x, k) => x - xyz[k])) <= gap)) continue;
+    peaks.push({ sample: i + 1, xyz_mm: xyz, signed_mm: values[i] });
+    if (peaks.length >= 9) break;
+  }
+  return {
+    method: signed.method,
+    direction: 'source_to_reference',
+    positive: 'outside_reference',
+    negative: 'inside_reference',
+    threshold_mm: limit,
+    contributes_to_score: false,
+    counts: signed.counts,
+    epsilon_mm: signed.epsilon_mm,
+    sample_order: 'surface_comparison.source_samples',
+    sample_key: { '+': 'outside', '-': 'inside', 0: 'on_surface', '~': 'near_zero', '?': 'ambiguous' },
+    sample_signs: values
+      .map((d, i) => (d === null ? (samples[i][3] <= signed.epsilon_mm ? '~' : '?') : d > 0 ? '+' : d < 0 ? '-' : '0'))
+      .join(''),
+    min_mm: min,
+    max_mm: max,
+    above,
+    below,
+    unsigned_outside: unsignedOutside,
+    peak_policy: spaced ? 'spaced' : 'largest_absolute',
+    min_separation_mm: gap,
+    peaks,
+  };
+}
+
+
+
 // Unsigned distances in mm from a finite, deterministic set to the other
 // tessellation. This is neither a bound on all deviations nor a score.
 // No camera, display decimation, sample budget or area weighting is involved.
@@ -5189,11 +5894,19 @@ function inspectMeshFeatures(meshes, threshold, progress = () => {}) {
 
 
 
+
 let renderHeat;
 self.onmessage = async ({ data }) => {
   try {
     if (data.boot) {
       self.postMessage({ ready: true });
+      return;
+    }
+    if (data.signed) {
+      const signed = classifySigned(data.cad, data.samples, data.topology, (done,total) =>
+        self.postMessage({ progress: { done, total } })
+      );
+      self.postMessage({ signed });
       return;
     }
     if (data.inspectFeatures) {

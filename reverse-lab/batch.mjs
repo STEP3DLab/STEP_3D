@@ -1,5 +1,5 @@
-import { mountContest } from './contest.mjs?v=220';
-// Serial local processing. Only the current scan and one set of references stay in memory.
+import { mountContest } from './contest.mjs?v=230';
+// Serial processing. An optional, bounded preview buffer belongs to one active series.
 // Keep the original file names out of the computation and all downloadable results.
 const batchByteLimit = 64 * 1024 * 1024;
 const batchErrors = {
@@ -42,6 +42,45 @@ function batchThreshold(rules, key, current) {
   batchGuard(Number.isFinite(result) && result > 0, 'Укажите положительный порог и радиус для проверки.');
   return result;
 }
+// A public worksheet must never contain the private mesh data. This buffer is
+// local to mountBatch's current run. Re-read the files and match every digest
+// and setting before a review. All edits happen on a fresh copy.
+export function makeReviewBuffer() {
+  const saved = new Map();
+  let budget = 20 * 1048576;
+  return {
+    available: () => typeof structuredClone === 'function' && saved.size < 8 && budget >= 2 * 1048576,
+    store(id, r) {
+      if (!r.map_geometry?.length || !this.available()) return;
+      const cost = 2 * 1048576 + r.map_geometry.reduce((n, a) => n + a.byteLength, 0);
+      if (cost > budget) return;
+      budget -= cost;
+      saved.set(id, r);
+    },
+    async review(id, data) {
+      const r = saved.get(id);
+      if (!r) return null;
+      const s = r.source;
+      const icp = r.registration?.method === 'rigid_icp';
+      batchGuard(
+        !data.registration && !data.datums && !data.prepareDatums &&
+        data.icp === icp && data.aligned === !icp &&
+        data.scanName.split('.')[0] === id &&
+        data.scale === s.scan_mm_per_unit && data.meshScale === s.mesh_mm_per_unit &&
+        data.tol === r.comparison.threshold_mm &&
+        !!data.ref === !!s.reference_sha256 &&
+        (!data.ref || (data.refScale === s.reference_mm_per_unit &&
+          data.radius === r.surface_comparison.control_sites?.reference_radius_mm)) &&
+        (await batchHash(data.scan)) === s.scan_sha256 &&
+        (await batchHash(data.mesh)) === s.mesh_sha256 &&
+        (!data.ref || (await batchHash(data.ref)) === s.reference_sha256),
+        batchErrors.INTEGRITY
+      );
+      return structuredClone(r);
+    },
+  };
+}
+
 async function batchAnalyze(data, services, signal) {
   batchAbortCheck(signal);
   let worker;
@@ -154,7 +193,7 @@ function batchAssessment(report, evaluated) {
 export async function runBatch(
   input,
   services,
-  { signal = new AbortController().signal, onProgress = () => {} } = {}
+  { signal = new AbortController().signal, onProgress = () => {}, previews } = {}
 ) {
   const { mesh, ref, meshScale, refScale, tol, radius, scale, aligned, frozen } = input;
   const files = Array.from(input.files);
@@ -240,7 +279,7 @@ export async function runBatch(
         } else {
           error = 'COMPUTE';
           const report = await batchAnalyze(
-            { ...source, scan, scanName: id + '.' + format.toLowerCase() },
+            { ...source, scan, scanName: id + '.' + format.toLowerCase(), includeMap: !!(surface && previews?.available()) },
             services,
             signal
           );
@@ -279,6 +318,7 @@ export async function runBatch(
             if (!row.mesh_equivalent_to) seenMesh.set(report.mesh_signature, id);
           }
           seen.set(hash, id);
+          if (surface) previews?.store(id, report);
         }
       }
     } catch (e) {
@@ -793,6 +833,7 @@ export function mountBatch(services) {
     controller = new AbortController();
     const files = Array.from(selectedFiles);
     const context = services.getContext();
+    const previews = makeReviewBuffer();
     const signal = controller.signal;
     result = null;
     ui('Rows').replaceChildren();
@@ -812,7 +853,7 @@ export function mountBatch(services) {
           aligned: ui('Aligned').checked,
         },
         services,
-        { signal, onProgress: progress }
+        { signal, onProgress: progress, previews }
       );
       status(
         summary(),
@@ -840,7 +881,7 @@ export function mountBatch(services) {
               ui('Criteria').focus();
               return;
             }
-            services.inspect(files[r.index], context, result, r.id);
+            services.inspect(files[r.index], context, result, r.id, (data) => previews.review(r.id, data));
           },
           () => services.getContext().frozen?.sha === result.rubric_sha256
         );

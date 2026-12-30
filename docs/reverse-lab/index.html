@@ -30,7 +30,7 @@
         "applicationCategory": "UtilitiesApplication",
         "applicationSubCategory": "Reverse engineering; 3D scan and CAD assessment",
         "operatingSystem": "Web browser",
-        "softwareVersion": "0.22",
+        "softwareVersion": "0.23",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "license": "https://github.com/STEP3DLab/STEP_3D/blob/main/reverse-lab/LICENSE",
@@ -38,7 +38,7 @@
       }
     </script>
     <link rel="icon" href="./reverse-lab-mark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./app.css?v=220" />
+    <link rel="stylesheet" href="./app.css?v=230" />
     <style>
       #rlLaunch ~ * { visibility: hidden !important }
       #rlLaunch {
@@ -216,7 +216,7 @@
         </span>
         Reverse Lab
       </a>
-      <span class="version">0.22</span>
+      <span class="version">0.23</span>
           <button type="button" id="closeMenu" aria-label="Закрыть меню"><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg></button>
         </div>
         <nav class="desk-links" aria-label="Рабочие разделы">
@@ -308,7 +308,7 @@
         </div>
         <div class="side-note">
           <a href="./about.html" target="_blank" rel="noopener">О платформе</a>
-          <a id="offlineLink" href="./offline.html" download="Reverse-Lab-0.22.html">Офлайн ↓</a>
+          <a id="offlineLink" href="./offline.html" download="Reverse-Lab-0.23.html">Офлайн ↓</a>
           <a href="https://github.com/STEP3DLab/STEP_3D/tree/main/reverse-lab" target="_blank" rel="noopener">
             GitHub
           </a>
@@ -475,6 +475,7 @@
           </div>
           <div id="quickExamples" hidden>
             <span>Учебные примеры</span>
+            <a id="openMetroExample" href="?start=sections" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg>Метрология STEP</a>
             <button type="button" data-fire="tinyDemo"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>Карта отклонений</button>
             <a href="?start=contest" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Ведомость на 4 работы</a>
           </div>
@@ -521,6 +522,7 @@
             </div>
           </div>
           </div>
+          <button type="button" class="ghost" id="chooseDatums" hidden>Выбрать три базовые плоскости · A / B / C</button>
           <details class="registration-options" id="regOptions">
             <summary>
               <svg class="icon"><use href="#i-target" /></svg>
@@ -613,6 +615,7 @@
             <button type="button" class="back-to-list" data-fire="returnBatch" hidden>← Ведомость</button>
             <button hidden type="button" id="backToDimension"></button>
             <a href="#inspection" id="toMap">Карта</a>
+            <a href="#metrologyPanel" id="toMetro"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>Метрология</a>
             <a href="#quickJury" id="judgeJump" hidden>Решение</a>
             <a href="#primaryOrbit">3D</a>
             <a href="#registrationPanel">Совмещение</a>
@@ -747,6 +750,25 @@
               <span id="insModeNote"></span> <span id="insContext"></span>
               <span class="ins-help">Перетаскивайте для вращения. Сдвиг — двумя пальцами или с Shift.</span>
             </p>
+          </section>
+          <section id="metrologyPanel" hidden aria-labelledby="metroTitle">
+            <div class="mt-heading"><div><h3 id="metroTitle">Метрология</h3>
+            <p id="mtCaption">Дополнительные проверки сохраняются в отчёте. Баллы за них выставляет эксперт.</p></div>
+            <button type="button" class="ghost" id="mtClose" hidden>Свернуть</button></div>
+            <div class="mt-tabs" aria-label="Инструменты метролога" role="group">
+              <button type="button" data-mt="sections" aria-controls="sectionTools"><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg>Сечения</button>
+              <button type="button" data-mt="signed" aria-controls="signedTools"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>Знаковая карта</button>
+              <button type="button" data-mt="datums" aria-controls="datumWrap"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>Базирование</button>
+              <button type="button" data-mt="control" aria-controls="checkTools"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Контроль размера</button>
+            </div>
+            <div id="sectionTools" hidden></div>
+            <div id="signedTools" hidden></div>
+            <div id="datumWrap" hidden><div id="datumTools"></div><button type="button" class="ghost" id="undoDatum" hidden>Вернуть исходное совмещение</button></div>
+            <div id="checkTools" hidden></div>
+            <details id="mtVolume" hidden>
+              <summary>Объём по сеткам <span id="mtVolumeDelta"></span></summary>
+              <div id="mtVolumeData"></div>
+            </details>
           </section>
           <section id="featureCheck" aria-labelledby="featureTitle" hidden></section>
           <details id="distribution" hidden></details>
@@ -1345,6 +1367,7 @@
         </details>
         <footer class="footer">
           <span>
+            <a id="physicalLink" href="./validation.html" target="_blank" rel="noopener">Проверка точности</a> ·
             <a href="./about.html" target="_blank" rel="noopener">О платформе и применении</a>
             ·
             <a
@@ -1363,7 +1386,7 @@
               MIT
             </a>
           </span>
-          <span>Reverse Lab 0.22</span>
+          <span>Reverse Lab 0.23</span>
         </footer>
       </main>
     </div>
@@ -1374,6 +1397,10 @@
       <button data-go="batch" type="button"><svg class="icon" aria-hidden="true"><use href="#i-grid" /></svg>Серия</button>
       <button type="button" data-sheet><svg class="icon" aria-hidden="true"><use href="#i-sheet" /></svg>Лист</button>
     </nav>
+    <dialog id="datumDialog" aria-labelledby="ddTitle">
+      <div class="mt-heading"><h2 id="ddTitle">Выбор базовых плоскостей</h2><button class="ghost" id="ddClose" type="button">Отмена</button></div>
+      <p>Проверьте соответствие A, B и C. Расчёт начнётся после применения баз.</p>
+    </dialog>
     <dialog id="jurySheet" aria-labelledby="jsTitle"></dialog>
     <dialog id="finder" aria-label="Быстрые действия">
       <div class="find-input"><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg>
@@ -1398,6 +1425,7 @@
         <p id="pairLimitError" role="alert" hidden>Введите порог от 0,000001 до 1 000 000 мм. Например, 0,15.</p>
         <fieldset id="pairModes"><legend>Как совместить модели</legend>
           <label><input id="pairAligned" type="radio" name="pairMode" value="aligned">Подтверждаю общую систему координат</label>
+          <label id="pairDatumLine"><input id="pairDatum" type="radio" name="pairMode" value="datum">По трём базовым плоскостям · A / B / C</label>
           <label><input id="pairIcp" type="radio" name="pairMode" value="icp">Автоматически по геометрии · ICP</label>
         </fieldset>
         <p id="pairWarning"></p>
@@ -1415,6 +1443,6 @@
       </form>
     </dialog>
     <section id="contestPrint"></section>
-    <script defer src="./app.js?v=220" onerror="window.dispatchEvent(new Event('reverse-lab-load-error'))"></script>
+    <script defer src="./app.js?v=230" onerror="window.dispatchEvent(new Event('reverse-lab-load-error'))"></script>
   </body>
 </html>

@@ -1,0 +1,401 @@
+#metrologyPanel,
+#datumDialog {
+  color: #19344a;
+  background: #fff;
+  border: 1px solid #d5e0e6;
+  border-radius: 16px;
+  padding: clamp(12px, 2vw, 24px);
+  margin-block: 16px;
+  min-width: 0;
+  scroll-margin-top: 0;
+}
+#datumDialog {
+  margin: auto;
+  width: min(1200px, 96vw);
+  max-height: 94dvh;
+  overflow: auto;
+  box-shadow: 0 12px 60px #061b2b45;
+}
+#datumDialog::backdrop {
+  background: #071d30a8;
+}
+.mt-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.mt-heading h2,
+.mt-heading h3 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+#mtCaption,
+#datumDialog > p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #4f6473;
+  margin: 4px 0;
+}
+.mt-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+.mt-tabs button {
+  font-size: 14px;
+  font-weight: 600;
+  background: #eff4f7;
+  color: #284458;
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  line-height: 1.25;
+  border-radius: 9px;
+  min-height: 44px;
+  padding: 10px 6px;
+}
+.mt-tabs button:hover {
+  background: #dceeea;
+  color: #064c48;
+}
+.mt-tabs button[aria-pressed='true'] {
+  background: #08635f;
+  color: #fff;
+}
+.mt-tabs .icon {
+  height: 17px;
+  width: 17px;
+  flex: none;
+}
+#metrologyPanel [hidden],
+#datumDialog [hidden] {
+  display: none !important;
+}
+#metrologyPanel > div[id] {
+  margin-top: 16px;
+  min-width: 0;
+}
+#undoDatum {
+  margin-top: 12px;
+}
+#chooseDatums {
+  white-space: normal;
+  height: auto;
+}
+@media (max-width: 550px) {
+  .mt-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mt-tabs button {
+    font-size: 13px;
+    flex-direction: column;
+    gap: 4px;
+  }
+  #metrologyPanel {
+    padding: 10px;
+  }
+  #datumDialog {
+    padding: 12px;
+  }
+  #mtCaption {
+    font-size: 13px;
+  }
+}
+#checkTools {
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+#checkTools h4 {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  color: #183852;
+  margin: 0;
+}
+#checkTools p {
+  margin: 5px 0 10px;
+  color: #496176;
+  font-size: 13px;
+}
+#checkTools .vc-title,
+#checkTools .vc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#checkTools .vc-title a {
+  color: #006763;
+  font-weight: 600;
+}
+.vc-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(315px, 100%), 1fr));
+  gap: 18px;
+  margin-block: 12px;
+}
+.vc-data {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+#checkTools label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #294560;
+}
+#checkTools :is(input:not([type='checkbox']), textarea, select) {
+  width: 100%;
+  border: 1px solid #becdd7;
+  background: white;
+  padding: 10px;
+  border-radius: 8px;
+  min-height: 42px;
+  font: inherit;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: #123046;
+  min-width: 0;
+  resize: vertical;
+  max-width: 100%;
+}
+#checkTools :is(input, textarea)::placeholder {
+  color: #607689;
+}
+#checkTools .vc-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0;
+}
+#vcConfirm {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: #08635f;
+}
+.vc-pair,
+.vc-values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  gap: 9px;
+}
+.vc-select {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.vc-select label {
+  flex: 1 1 200px;
+}
+#checkTools button {
+  height: auto;
+  min-height: 42px;
+  white-space: normal;
+}
+.vc-summary {
+  border-radius: 14px;
+  background: #f2f7fa;
+  padding: clamp(12px, 2.1vw, 22px);
+  min-width: 0;
+  align-self: start;
+}
+.vc-values {
+  margin: 12px 0;
+  font-variant-numeric: tabular-nums;
+}
+.vc-values > div {
+  background: white;
+  border: 1px solid #dde7ed;
+  display: grid;
+  padding: 10px;
+  border-radius: 10px;
+}
+.vc-values span {
+  font-size: 12px;
+  color: #4f6473;
+}
+.vc-values strong {
+  font-size: 16px;
+}
+#checkTools details {
+  padding: 10px 0;
+  margin: 6px 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid #d5e0e6;
+}
+#checkTools summary {
+  color: #005d58;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+#checkTools .vc-empty {
+  padding-block: 18px;
+}
+#vcPreview p:not(.vc-empty) {
+  border-radius: 8px;
+  padding: 12px;
+  font-weight: 600;
+  background: #dde9ef;
+  color: #224462;
+}
+#vcPreview p.vc-inside {
+  background: #d7efe5;
+  color: #005542;
+}
+#vcPreview p.vc-outside {
+  background: #ffe5dd;
+  color: #8f301b;
+}
+#vcPreview p.vc-overlap {
+  background: #fff0d6;
+  color: #81510e;
+}
+#vcSave {
+  width: 100%;
+  background: #06625f;
+  color: #fff;
+  border-radius: 9px;
+}
+#vcSave:disabled {
+  background: #dce7eb;
+  color: #516777;
+  opacity: 1;
+}
+.vc-row {
+  border-top: 1px solid #d5e0e6;
+  padding: 14px 0;
+  margin-top: 8px;
+}
+.vc-row > div {
+  flex: 1 1 230px;
+  min-width: 0;
+}
+.rl-paper .paper-sections svg {
+  width: 100%;
+  height: auto;
+  max-height: 88mm;
+  display: block;
+}
+.rl-paper .paper-metrology-table td:first-child {
+  width: 32%;
+}
+.rl-paper .paper-metrology-table td:last-child {
+  width: 10%;
+}
+
+#mtVolume {
+  border: 1px solid #d5e0e6;
+  border-radius: 10px;
+  background: #f7fafb;
+  margin: 14px 0 0;
+  overflow-wrap: anywhere;
+}
+#mtVolume summary {
+  font-weight: 600;
+  cursor: pointer;
+  padding: 12px;
+  font-size: 14px;
+}
+#mtVolumeDelta {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  color: #075e5a;
+  font-size: 13px;
+  margin-left: 8px;
+}
+#mtVolumeData {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));
+  gap: 10px;
+  padding: 4px 12px 12px;
+}
+#mtVolumeData div {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+#mtVolumeData span,
+#mtVolumeData p {
+  font-size: 13px;
+  color: #4f6473;
+}
+#mtVolumeData strong {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+#mtVolumeData p {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.vc-values strong {
+  font-size: 15px;
+}
+.vc-values > div {
+  align-content: start;
+  gap: 4px;
+}
+@media (max-width: 720px) {
+  #inputCard #quickExamples #openMetroExample {
+    grid-column: 1/-1;
+  }
+  #metrologyPanel .mt-heading {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+  }
+  #metrologyPanel .mt-heading > div {
+    display: contents;
+  }
+  #mtCaption {
+    grid-column: 1/-1;
+  }
+  #mtClose {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  #metrologyPanel .mt-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 6px;
+  }
+  #metrologyPanel .mt-tabs button:only-of-type,
+  #metrologyPanel .mt-tabs > [hidden] ~ button[data-mt='control'] {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 550px) {
+  #metrologyPanel .mt-tabs button {
+    flex-direction: row;
+    gap: 6px;
+  }
+  #metrologyPanel .mt-tabs .icon {
+    display: none;
+  }
+}
+@media screen and (min-width: 1080px) and (min-height: 700px) {
+  #metrologyPanel .mt-tabs {
+    position: sticky;
+    top: calc(var(--bar) + 44px);
+    z-index: 4;
+    padding-block: 6px;
+    background: white;
+  }
+  #metrologyPanel :is(input, select, textarea, button, summary, [tabindex]) {
+    scroll-margin-top: 65px;
+  }
+}

@@ -1,5 +1,5 @@
 // UI conveniences do not modify measurement, ranking or comparison data.
-export function mountWorkbench({ desk, selected, getReport, applyPair, decimalValue }) {
+export function mountWorkbench({ desk, selected, getReport, applyPair, decimalValue, canSetDatums }) {
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, content) => {
     const node = document.createElement(tag);
@@ -181,15 +181,17 @@ export function mountWorkbench({ desk, selected, getReport, applyPair, decimalVa
       ok &&
       pair.length === 2 &&
       units.every((s) => s.value) &&
-      ($('pairAligned').checked || $('pairIcp').checked) &&
+      ($('pairAligned').checked || $('pairIcp').checked || (pair.every(mesh) && $('pairDatum').checked)) &&
       (!needsConsent || $('pairReplace').checked)
     );
+    $('pairRun').textContent = $('pairDatum').checked ? 'Выбрать базы' : 'Сравнить';
     $('pairMm').hidden = units.every((s) => s.disabled || s.value === '1');
     $('pairMm').textContent = units.some((s) => s.disabled)
       ? 'Указать мм для файла без единиц'
       : 'Оба файла в миллиметрах';
   }
   function drawRoles() {
+    $('pairDatumLine').hidden = !pair.every(mesh) || !canSetDatums();
     pair.forEach((f, i) => {
       const s = units[i];
       s.disabled = step(f);
@@ -213,7 +215,7 @@ export function mountWorkbench({ desk, selected, getReport, applyPair, decimalVa
     if (!pair.every(mesh)) return;
     pair.reverse();
     unitValues.reverse();
-    $('pairAligned').checked = $('pairIcp').checked = false;
+    $('pairDatum').checked = $('pairAligned').checked = $('pairIcp').checked = false;
     drawRoles();
   };
   for (const [i, s] of units.entries())
@@ -246,7 +248,7 @@ export function mountWorkbench({ desk, selected, getReport, applyPair, decimalVa
       pair = mesh(files[1]) ? files : files.reverse();
       unitValues = pair.map((f) => (step(f) ? '1' : ''));
       $('pairTol').value = source.hidden && $('tol').value ? $('tol').value : '0.15';
-      $('pairAligned').checked = $('pairIcp').checked = $('pairReplace').checked = false;
+      $('pairDatum').checked = $('pairAligned').checked = $('pairIcp').checked = $('pairReplace').checked = false;
       needsConsent =
         desk.hasEdits() ||
         (source.hidden && !!(getReport() || ['scan', 'mesh', 'ref', 'regFile'].some((id) => selected(id))));
@@ -268,7 +270,7 @@ export function mountWorkbench({ desk, selected, getReport, applyPair, decimalVa
       limit = $('pairTol').value,
       icp = $('pairIcp').checked;
     dialog.close();
-    applyPair(roles, scales, limit, icp);
+    applyPair(roles, scales, limit, icp, $('pairDatum').checked);
   };
   const canDrop = (e) =>
     ['files', 'results'].includes(main.dataset.view) &&

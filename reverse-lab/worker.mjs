@@ -1,11 +1,19 @@
 import { analyzeSubmission } from './core.mjs';
 import { createHeatRenderer } from './heatmap.mjs';
 import { inspectMeshFeatures } from './supplemental.mjs';
+import { classifySigned } from './signed.mjs?v=230';
 let renderHeat;
 self.onmessage = async ({ data }) => {
   try {
     if (data.boot) {
       self.postMessage({ ready: true });
+      return;
+    }
+    if (data.signed) {
+      const signed = classifySigned(data.cad, data.samples, data.topology, (done,total) =>
+        self.postMessage({ progress: { done, total } })
+      );
+      self.postMessage({ signed });
       return;
     }
     if (data.inspectFeatures) {

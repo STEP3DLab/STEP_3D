@@ -1,0 +1,348 @@
+#sectionTools {
+  --sec-work: #006e74;
+  --sec-cad: #954600;
+  min-width: 0;
+  color: var(--ink, #102942);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  container: section-tools / inline-size;
+}
+#sectionTools :is(.sec-head, .sec-legend, .sec-exports, .sec-pair, .sec-zoom, .sec-measure, .sec-states) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#sectionTools :is(.sec-head, .sec-legend, .sec-states) {
+  justify-content: space-between;
+}
+#sectionTools .sec-pair {
+  background: #eaf1f5;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 10px;
+}
+#sectionTools button {
+  min-height: 38px;
+  color: #18374e;
+  font:
+    600 13px/1.26 Inter,
+    Arial,
+    sans-serif;
+  padding: 8px 13px;
+  background: #fff;
+  border: 1px solid #c9d8e3;
+  border-radius: 8px;
+}
+#sectionTools button:hover:enabled {
+  color: #005a50;
+  border-color: #228779;
+  background: #f0fbf9;
+}
+#sectionTools .sec-pair button {
+  border-color: transparent;
+  background: none;
+}
+#sectionTools .sec-pair [aria-pressed='true'] {
+  background: white;
+  box-shadow: 0 1px 5px #1f3a4b26;
+}
+#sectionTools .sec-head .sec-pair [aria-pressed='true'],
+#sectionTools #secMeasure {
+  background: #086960;
+  color: white;
+  border-color: #086960;
+}
+#sectionTools .sec-head .sec-pair [aria-pressed='true']:hover,
+#sectionTools #secMeasure:hover {
+  background: #005750;
+}
+#sectionTools #secMeasure[aria-pressed='true'] {
+  background: #53328b;
+  border-color: #53328b;
+}
+#sectionTools .sec-fields,
+#sectionTools #secCustom {
+  display: grid;
+  grid-template-columns: minmax(124px, 17%) minmax(124px, 16%) minmax(0, 1fr) max-content;
+  align-items: end;
+  gap: 12px;
+  padding-block: 14px;
+}
+#sectionTools #secCustom {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) max-content;
+  padding-top: 0;
+}
+#sectionTools #secCustom small {
+  grid-column: 1/-1;
+  color: var(--sub);
+  font-size: 13px;
+}
+#sectionTools label {
+  display: grid;
+  color: #476176;
+  font:
+    600 13px/1.45 Inter,
+    Arial,
+    sans-serif;
+  gap: 5px;
+  min-width: 0;
+}
+#sectionTools :is(input, select) {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 39px;
+  padding: 8px;
+  color: #15344d;
+  font:
+    500 14px/1.3 Inter,
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#sectionTools #secSlider {
+  height: 23px;
+  margin: 0;
+  padding: 0;
+  accent-color: #06685f;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+#sectionTools .sec-slider {
+  gap: 0;
+}
+#sectionTools .sec-slider > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-weight: 450;
+}
+#sectionTools #secOffset[aria-invalid='true'] {
+  border: 2px solid #a43523;
+}
+#sectionTools #secError:not(:empty) {
+  border-radius: 8px;
+  background: #ffeae1;
+  color: #952c1d;
+  padding: 8px;
+  margin-bottom: 12px;
+}
+#sectionTools .sec-legend {
+  padding: 8px;
+  border: 1px solid #cddce5;
+  background: white;
+  border-radius: 11px 11px 0 0;
+}
+#sectionTools .sec-legend button {
+  min-height: 34px;
+  padding: 7px 10px;
+}
+#sectionTools .sec-zoom button:not(#secFit) {
+  font-size: 18px;
+  min-width: 36px;
+  padding: 5px;
+}
+#sectionTools .sec-zoom output {
+  min-width: 40px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--sub);
+}
+#sectionTools #secWork {
+  color: var(--sec-work);
+}
+#sectionTools #secCad {
+  color: var(--sec-cad);
+}
+#sectionTools :is(#secWork, #secCad):before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 18px;
+  margin-right: 6px;
+  border-top: 3px solid currentColor;
+}
+#sectionTools #secCad:before {
+  border-top-style: dashed;
+}
+#sectionTools #secView {
+  height: clamp(280px, 38vh, 450px);
+  border: 1px solid #cddce5;
+  border-top: 0;
+  touch-action: none;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  position: relative;
+  contain: layout paint;
+}
+#sectionTools #secView svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#sectionTools #secView[data-measuring='true'] {
+  cursor: crosshair;
+}
+#sectionTools #secView:active {
+  cursor: grabbing;
+}
+#sectionTools :focus-visible {
+  outline: 3px solid #237eae;
+  outline-offset: 2px;
+}
+#sectionTools .sec-measure {
+  padding: 9px 10px;
+  border: 1px solid #cddce5;
+  border-top: 0;
+  border-radius: 0 0 11px 11px;
+  background: white;
+  gap: 12px;
+}
+#sectionTools #secHint {
+  font-size: 13px;
+  color: #456079;
+  flex: 1 1 152px;
+}
+#sectionTools #secMeasurements > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 5px 10px;
+  margin-top: 6px;
+  background: #f4f0ff;
+  color: #4b288a;
+  border-radius: 8px;
+  font-size: 13px;
+}
+#sectionTools #secMeasurements span {
+  flex: 1 1 132px;
+}
+#sectionTools #secMeasurements button {
+  font-size: 20px;
+  line-height: 1;
+  width: 36px;
+  min-height: 34px;
+  padding: 4px;
+}
+#sectionTools #secMetrics table {
+  width: 100%;
+  table-layout: fixed;
+  margin: 14px 0 10px;
+  font-size: 14px;
+  border-collapse: collapse;
+  line-height: 1.35;
+}
+#sectionTools :is(th, td) {
+  border: 0;
+  border-bottom: 1px solid #e0e9ef;
+  text-align: right;
+  padding: 7px 10px;
+  white-space: normal;
+}
+#sectionTools th:first-child {
+  text-align: left;
+  width: 29%;
+}
+#sectionTools thead th {
+  background: #eef4f7;
+  color: #364f63;
+  font-size: 13px;
+}
+#sectionTools thead th:nth-child(2) {
+  color: var(--sec-work);
+}
+#sectionTools thead th:nth-child(3) {
+  color: var(--sec-cad);
+}
+#sectionTools .sec-states {
+  font-size: 13px;
+}
+#sectionTools .sec-states span:first-child b {
+  color: var(--sec-work);
+}
+#sectionTools .sec-states span:last-child b {
+  color: var(--sec-cad);
+}
+#sectionTools #secNotice,
+#sectionTools .sec-more p {
+  font-size: 13px;
+  color: #466076;
+  margin: 8px 0;
+}
+#sectionTools .sec-more summary {
+  color: #006454;
+  font-size: 13px;
+  padding: 6px 0;
+}
+@container section-tools (max-width:650px) {
+  #sectionTools .sec-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #sectionTools #secCustom {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  #sectionTools #secApply {
+    grid-column: 1/-1;
+  }
+  #sectionTools #secView {
+    height: clamp(200px, 32vh, 290px);
+  }
+  #sectionTools :is(button, input, select) {
+    min-height: 40px;
+  }
+  #sectionTools input#secSlider {
+    min-height: 28px;
+  }
+  #sectionTools .sec-slider > span {
+    line-height: 1.15;
+  }
+  #sectionTools .sec-slider > span span {
+    max-width: 48%;
+  }
+  #sectionTools :is(.sec-pair, .sec-zoom, .sec-exports) {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+  #sectionTools :is(.sec-pair, .sec-zoom, .sec-exports) button {
+    flex: 1;
+    padding: 8px 5px;
+    min-height: 40px;
+  }
+  #sectionTools .sec-pair button:before {
+    width: 12px;
+    margin-right: 4px;
+  }
+  #sectionTools .sec-measure {
+    gap: 7px;
+  }
+  #sectionTools #secMeasure {
+    padding-inline: 7px;
+  }
+  #sectionTools :is(th, td),
+  #sectionTools thead th {
+    font-size: 12px;
+    padding: 7px 3px;
+  }
+  #sectionTools .sec-states,
+  #sectionTools #secHint {
+    font-size: 12px;
+  }
+}
+@media print {
+  #sectionTools :is(.sec-head, .sec-fields, #secCustom, .sec-legend, .sec-measure, .sec-more) {
+    display: none;
+  }
+  #sectionTools #secView {
+    border-top: 1px solid #cddce5;
+  }
+}
