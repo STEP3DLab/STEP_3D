@@ -1,4 +1,4 @@
-import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint,makeAssignmentPackage,readAssignmentPackage} from './core.mjs?v=210'; import {expertPageView} from './expert-table.mjs?v=210'; import {renderInspection} from './inspection.mjs?v=210'; import {mountBatch} from './batch.mjs?v=210'; import {renderMeasurements} from './measurements-ui.mjs?v=210'; import {mountDesk} from './desk.mjs?v=210'; import {mountRubricUX} from './rubric-ui.mjs?v=210'; import {mountPrintUX} from './print-ui.mjs?v=210'; import {mountVerdictTools} from './verdict-ui.mjs?v=210'; import {mountWorkbench} from './workbench.mjs?v=210'; import {renderDistribution} from './distribution.mjs?v=210'; import {renderFeatureCheck} from './feature-ui.mjs?v=210';
+import {analyzeSubmission,pickProjectedTriangle,getCriteriaMetrics,normalizeCriteria,evaluateCriteria,criteriaFingerprint,makeAssignmentPackage,readAssignmentPackage} from './core.mjs?v=220'; import {expertPageView} from './expert-table.mjs?v=220'; import {renderInspection} from './inspection.mjs?v=220'; import {mountBatch} from './batch.mjs?v=220'; import {renderMeasurements} from './measurements-ui.mjs?v=220'; import {mountDesk} from './desk.mjs?v=220'; import {mountRubricUX} from './rubric-ui.mjs?v=220'; import {mountPrintUX} from './print-ui.mjs?v=220'; import {mountVerdictTools} from './verdict-ui.mjs?v=220'; import {mountWorkbench} from './workbench.mjs?v=220'; import {renderDistribution} from './distribution.mjs?v=220'; import {renderFeatureCheck} from './feature-ui.mjs?v=220'; import {mountJurySheet} from './jury-ui.mjs?v=220';
 let desk;
 // Chromium can discard a decimal comma during keyboard input in type=number,
 // silently turning 0,05 into 005. Keep the text until it passes a strict parse.
@@ -604,7 +604,7 @@ function renderSourceSurface(r) {
 }
 function render(r, name) {
   r.input_label = name;
-  r.software = { name: 'Reverse Lab', version: '0.21' };
+  r.software = { name: 'Reverse Lab', version: '0.22' };
   r.generated_at = new Date().toISOString();
   if (
     selected('scan')?.name === 'tab-panel.stl' &&
@@ -878,7 +878,7 @@ function clearReport() {
 function createAnalysisWorker() {
   // Start from the exact code shipped in this build. If the browser disallows
   // blob workers, try the same-origin script before using local fallbacks.
-  const path = './worker.js?v=210';
+  const path = './worker.js?v=220';
   if (typeof workerSource === 'undefined') return new Worker(path);
   const external = typeof embeddedFiles === 'undefined' && location.protocol !== 'file:';
   let active,
@@ -2909,7 +2909,7 @@ function tabDemo() {
   el('run').onclick();
 }
 function markExample(id) {
-  for (const b of document.querySelectorAll('.example')) b.setAttribute('aria-pressed', String(b.id === id));
+  for (const b of document.querySelectorAll('button.example')) b.setAttribute('aria-pressed', String(b.id === id));
 }
 function closeNavigation() {
   document.querySelector('.shell').classList.remove('show-examples');
@@ -3090,6 +3090,7 @@ if (typeof window !== 'undefined') {
     closeNavigation,
     decimalValue,
   });
+  mountJurySheet({getReport:()=>report,closeNavigation});
   mountPrintUX({ getReport: () => report });
   mountVerdictTools({ getReport: () => report });
   mountWorkbench({ desk, selected, getReport: () => report, applyPair, decimalValue });

@@ -520,7 +520,7 @@ export function mountDesk({
         make('b', '', total)
       );
       button.setAttribute(
-        'aria-label',
+        'aria-description',
         'Показать замечания на карте · ' + total + ' из ' + (data.counts.outside + data.counts.review)
       );
       button.id = 'walkIssues';
@@ -744,6 +744,7 @@ export function mountDesk({
           'Серия',
           'эксперт'
         );
+      add('Оценочный лист · Excel', () => $('openSheet').click(), 'Жюри', 'Профессионалы чемпионат форма ведомость xlsx субкритерии');
       add('Начать новую проверку', () => $('newCheck').click(), 'Действие', 'свои файлы');
     }
     for (const node of all('.example'))

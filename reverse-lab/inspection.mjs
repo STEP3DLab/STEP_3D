@@ -1,4 +1,4 @@
-import { heatPoint } from './heatmap.mjs?v=210';
+import { heatPoint } from './heatmap.mjs?v=220';
 // The same section is used inline and in the native dialog. It keeps its
 // camera, selected point, map worker and listeners when it changes parents.
 function inspectionTools(root, get) {
@@ -10,7 +10,7 @@ function inspectionTools(root, get) {
     button.id = 'ins' + id;
     button.type = 'button';
     button.title = label;
-    button.setAttribute('aria-label', label);
+    button.setAttribute(['Locate','Spot'].includes(id) ? 'aria-description' : 'aria-label', label);
     button.innerHTML = icon(path) + (caption ? '<span>' + caption + '</span>' : '');
     return button;
   }
@@ -47,7 +47,7 @@ function inspectionTools(root, get) {
   detail.id = 'insAreaDetail';
   const restore = action(
     'AreaBack',
-    'Вернуться к виду до просмотра участков',
+    'Вернуть вид до просмотра участков',
     'M3 11l5-5M3 11l5 5M3 11h11a5 5 0 0 1 0 10h-2',
     'Вернуть вид'
   );
@@ -399,7 +399,7 @@ export function renderInspection(report, geometry, createWorker) {
       delta = readDistance(stop.point[3], g.limit) + ' мм';
     lead.querySelector('span').textContent =
       (report.feature_inspection ? 'Пик выборки · ' : 'К максимуму · ') + delta;
-    lead.setAttribute('aria-label', 'К максимуму двух выборок · ' + delta + ' · ' + g.name);
+    lead.setAttribute('aria-description', 'К максимуму двух выборок · ' + delta + ' · ' + g.name);
     detail.textContent = active
       ? 'Δ ' + delta + ' · ' + g.name
       : hasExcess
@@ -1423,7 +1423,7 @@ export function renderInspection(report, geometry, createWorker) {
           (b < 4 ? ' и ≤ ' + precise.format(group.limit * (b + 1) * 0.5) : '') +
           ' мм';
         if (count) row.title += ' · Максимум в диапазоне' + (b < 2 ? ' (показать все точки)' : '');
-        row.setAttribute('aria-label', row.title + ', точек ' + count);
+        row.setAttribute('aria-description', row.title + ', точек ' + count);
         row.style.setProperty('--tone', color);
         row.style.setProperty('--fraction', (100 * count) / group.rows.length + '%');
         total.textContent = number.format(count);

@@ -30,7 +30,7 @@
         "applicationCategory": "UtilitiesApplication",
         "applicationSubCategory": "Reverse engineering; 3D scan and CAD assessment",
         "operatingSystem": "Web browser",
-        "softwareVersion": "0.21",
+        "softwareVersion": "0.22",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "license": "https://github.com/STEP3DLab/STEP_3D/blob/main/reverse-lab/LICENSE",
@@ -38,7 +38,7 @@
       }
     </script>
     <link rel="icon" href="./reverse-lab-mark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./app.css?v=210" />
+    <link rel="stylesheet" href="./app.css?v=220" />
     <style>
       #rlLaunch ~ * { visibility: hidden !important }
       #rlLaunch {
@@ -169,6 +169,7 @@
       <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4m0 8v4h-5m-8 0H3v-4M2 12h20M8 9l4-2 4 2m0 6-4 2-4-2"/></symbol>
       <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
       <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0"/></symbol>
+      <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M14 3H6q-2 0-2 2v14q0 2 2 2h12q2 0 2-2V9ZM14 3v6h6M8 14l3 3 5-6"/></symbol>
       <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6q-2 0-2 2v14q0 2 2 2h12q2 0 2-2V9ZM14 3v6h6M8 15h8M12 11v7"/></symbol>
       <symbol id="i-edit" viewBox="0 0 24 24"><path d="M14 5l5 5M4 20l5-1 12-12-5-5L4 14Zm8 0h9"/></symbol>
     </svg>
@@ -215,7 +216,7 @@
         </span>
         Reverse Lab
       </a>
-      <span class="version">0.21</span>
+      <span class="version">0.22</span>
           <button type="button" id="closeMenu" aria-label="Закрыть меню"><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg></button>
         </div>
         <nav class="desk-links" aria-label="Рабочие разделы">
@@ -223,6 +224,7 @@
             <a data-desk="results" href="#results" data-step="results" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-scan" /></svg><span>Анализ</span></a>
             <button data-desk="criteria" id="criteriaOpen"><svg class="icon" aria-hidden="true"><use href="#i-list" /></svg><span>Критерии</span></button>
             <button data-desk="batch" id="batchOpen" title="Серия и конкурсная ведомость"><svg class="icon" aria-hidden="true"><use href="#i-grid" /></svg><span>Серия работ</span></button>
+            <button type="button" id="openSheet" data-sheet title="Оценочный лист «Профессионалы» · Excel"><svg class="icon" aria-hidden="true"><use href="#i-sheet" /></svg><span>Оценочный лист</span></button>
         </nav>
         <div class="example-group">
           <div class="nav-label">Примеры <button id="findDemo" type="button" aria-label="Найти пример"><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg></button></div>
@@ -306,7 +308,7 @@
         </div>
         <div class="side-note">
           <a href="./about.html" target="_blank" rel="noopener">О платформе</a>
-          <a id="offlineLink" href="./offline.html" download="Reverse-Lab-0.21.html">Офлайн ↓</a>
+          <a id="offlineLink" href="./offline.html" download="Reverse-Lab-0.22.html">Офлайн ↓</a>
           <a href="https://github.com/STEP3DLab/STEP_3D/tree/main/reverse-lab" target="_blank" rel="noopener">
             GitHub
           </a>
@@ -356,15 +358,10 @@
               <span class="step-pill">01</span>
               <div>
                 <h2>Исходные данные</h2>
-                <p>Перетащите два файла вместе или по одному на карточки.</p>
+                <p>Загрузите работу и эталон вместе или по отдельности.</p>
               </div>
             </div>
             <button type="button" id="setMM" class="ghost" hidden>Указать мм для всех</button>
-          </div>
-          <div id="quickExamples" hidden>
-            <span>Попробуйте без своих файлов</span>
-            <button type="button" data-fire="tinyDemo"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>Карта отклонений</button>
-            <a href="?start=contest" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Ведомость на 4 работы</a>
           </div>
           <p id="demoWarning" role="status" hidden></p>
           <div class="file-grid">
@@ -475,6 +472,11 @@
               STEP до 16 МБ, одна замкнутая деталь. Для сложных поверхностей и сборок используйте STL. Другие файлы до 64 МБ.
               <a href="#methods" style="text-decoration: underline">Ограничения и форматы</a>
             </span>
+          </div>
+          <div id="quickExamples" hidden>
+            <span>Учебные примеры</span>
+            <button type="button" data-fire="tinyDemo"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>Карта отклонений</button>
+            <a href="?start=contest" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Ведомость на 4 работы</a>
           </div>
         </section>
         <section class="panel" id="settingsCard">
@@ -1076,6 +1078,7 @@
             </p>
             <div class="decision-actions">
               <span id="reportHint" role="status"></span>
+              <button class="ghost" data-sheet type="button"><svg class="icon" aria-hidden="true"><use href="#i-sheet" /></svg>Оценочный лист</button>
               <button id="reportOptions" type="button" class="ghost" title="Состав отчёта">Состав PDF</button>
               <button type="button" class="ghost" data-fire="print"><svg class="icon" aria-hidden="true"><use href="#i-print" /></svg>Печать / PDF</button>
               <button type="button" class="button" data-fire="download"><svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>Скачать отчёт JSON</button>
@@ -1103,6 +1106,7 @@
               </div>
               <div id="criteriaLockState" class="criteria-state">Черновик</div>
             </div>
+            <div class="sheet-cta"><div><strong>Оценка по аспектам</strong><br>Региональный этап · 2026 или ваша схема XLSX</div><button class="ghost" data-sheet type="button"><svg class="icon" aria-hidden="true"><use href="#i-sheet" /></svg>Оценочный лист</button></div>
             <div class="criteria-fields">
               <label>
                 Название задания
@@ -1198,6 +1202,7 @@
                   Привяжите эталон CAD и зафиксируйте задание в разделе «Критерии». Выберите работы в одних единицах. Каждая
                   будет проверена на этом устройстве по одной и той же шкале.
                 </p>
+                <div class="sheet-cta"><span>Ведомость по субкритериям для жюри</span><button class="ghost" data-sheet type="button"><svg class="icon" aria-hidden="true"><use href="#i-sheet" /></svg>Оценочный лист</button></div>
                 <p id="trainingSeries" class="training" hidden>
                   <strong>Учебная ведомость</strong> · Четыре версии кронштейна. Нажмите на код, чтобы открыть работу.
                   <a id="cleanContest" target="_blank" rel="noopener">Начать свою серию</a>
@@ -1358,7 +1363,7 @@
               MIT
             </a>
           </span>
-          <span>Reverse Lab 0.21</span>
+          <span>Reverse Lab 0.22</span>
         </footer>
       </main>
     </div>
@@ -1367,7 +1372,9 @@
       <button data-go="results" type="button"><svg class="icon" aria-hidden="true"><use href="#i-scan" /></svg>Анализ</button>
       <button data-go="criteria" type="button"><svg class="icon" aria-hidden="true"><use href="#i-list" /></svg>Критерии</button>
       <button data-go="batch" type="button"><svg class="icon" aria-hidden="true"><use href="#i-grid" /></svg>Серия</button>
+      <button type="button" data-sheet><svg class="icon" aria-hidden="true"><use href="#i-sheet" /></svg>Лист</button>
     </nav>
+    <dialog id="jurySheet" aria-labelledby="jsTitle"></dialog>
     <dialog id="finder" aria-label="Быстрые действия">
       <div class="find-input"><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg>
         <input id="findQuery" type="search" aria-label="Найти действие или пример" autocomplete="off" placeholder="Действие или пример…" autofocus />
@@ -1408,6 +1415,6 @@
       </form>
     </dialog>
     <section id="contestPrint"></section>
-    <script defer src="./app.js?v=210" onerror="window.dispatchEvent(new Event('reverse-lab-load-error'))"></script>
+    <script defer src="./app.js?v=220" onerror="window.dispatchEvent(new Event('reverse-lab-load-error'))"></script>
   </body>
 </html>

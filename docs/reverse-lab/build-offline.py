@@ -44,12 +44,12 @@ entry = re.search(r'<script defer src="\./app\.js\?v=([0-9]+)"[^>]*></script>',h
 version = entry.group(1)
 app = read("app.mjs").split("\n", 1)[1]
 styles = ("workspace", "inspection", "batch", "measurements", "contest", "rubric", "studio",
-          "print-ui", "verdict-ui", "workbench", "distribution", "feature-ui")
+          "print-ui", "verdict-ui", "workbench", "distribution", "feature-ui", "modern", "jury")
 css = "\n".join(read(name + ".css") for name in styles) + "\n:root { --rl-ui-build: " + version + "; }\n"
 write("app.css", css)
 html = replace_once(html, f'<link rel="stylesheet" href="./app.css?v={version}" />',
                     "<style>\n" + css + "</style>")
-for name in ("inspection", "contest", "batch", "measurements-ui", "rubric-ui", "desk", "print-ui", "verdict-ui", "workbench", "distribution", "feature-ui"):
+for name in ("inspection", "contest", "batch", "measurements-ui", "rubric-ui", "desk", "print-ui", "verdict-ui", "workbench", "distribution", "feature-ui", "jury-scheme", "sheet-import", "sheet-export", "jury-ui"):
     view += "\n" + module(name)
 if not all(key in app for key in ("workerSource", "embeddedFiles", f"worker.js?v={version}")):
     raise ValueError("Offline hooks and worker version must match index.html")
@@ -59,7 +59,7 @@ assets={f"./example/{p.name}":base64.b64encode(p.read_bytes()).decode("ascii") f
 emit=lambda obj:json.dumps(obj,ensure_ascii=False).replace("</script","<\\/script")
 # One classic script avoids dependency chains and server MIME issues with .mjs.
 # The same bundle runs in the standalone file with its own local worker and examples.
-bundle = core + "\n" + view + "\n" + """
+bundle = "/*!\n" + read("vendor/NOTICES.md") + "\n*/\n" + read("vendor/jszip.min.js") + "\n;" + core + "\n" + view + "\n" + """
 if (getComputedStyle(document.documentElement).getPropertyValue('--rl-ui-build').trim() !== '""" + version + """') {
   window.dispatchEvent(new Event('reverse-lab-load-error'));
 } else if (!window.crypto || !window.crypto.subtle || !window.crypto.subtle.digest) {

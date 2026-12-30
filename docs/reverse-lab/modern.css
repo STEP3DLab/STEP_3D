@@ -1,0 +1,427 @@
+/* Screen-only refinements. Keep the document and printed forms independent. */
+@media screen {
+  .shell,
+  .topbar,
+  #mobileNav,
+  #pairDialog,
+  #replaceDialog,
+  #finder {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  .shell {
+    --sub: #445e73;
+    --line: #d3dee7;
+    --ink: #132d44;
+    color: var(--ink);
+  }
+  #navigation {
+    background: linear-gradient(160deg, #10293f, #122537 72%);
+    scrollbar-gutter: auto;
+  }
+  #navigation .version {
+    padding: 2px 6px;
+    background: #19394b;
+    border-color: #274c61;
+    color: #ceebe5;
+    line-height: 1.3;
+  }
+  #navigation .desk-links > [aria-current] {
+    background: #114f4b;
+    box-shadow: inset 3px 0 #46d6b7;
+    color: #fff;
+  }
+  #navigation .desk-links > [aria-disabled='true'] {
+    color: #a4b9ca;
+    opacity: 1;
+  }
+  #navigation .example small {
+    color: #b6ccdc;
+    font-size: 11.5px;
+  }
+  #navigation .example .icon {
+    color: #b6ccdc;
+    background: #ffffff08;
+  }
+  #navigation .example[aria-pressed='true'] {
+    background: #233f54;
+  }
+  #navigation .example[aria-pressed='true'] .icon {
+    color: #75e3c9;
+  }
+  #navigation .side-note {
+    gap: 2px 8px;
+    padding-block: 8px;
+  }
+  #navigation .side-note a,
+  #navigation .side-note span {
+    display: flex;
+    align-items: center;
+    min-height: 30px;
+    border-radius: 5px;
+  }
+  #navigation .side-note a:hover {
+    color: white;
+    text-decoration: underline;
+  }
+  .main > :is(#inputCard, #settingsCard, #batchPanel, #criteriaCard),
+  #results #inspection,
+  #snapshot .insight-item[data-dir] {
+    box-shadow: 0 2px 4px #18355306, 0 6px 16px #18355303;
+  }
+  .main .hero h1,
+  #results #resultHeading {
+    letter-spacing: -.035em;
+    text-wrap: balance;
+  }
+  .main .hero > div {
+    flex: 1 1 270px;
+  }
+  .main .hero p {
+    color: var(--sub);
+    margin-top: 4px;
+  }
+  .topbar #newCheck[data-pick='true'] {
+    background: #ebf7f4;
+    border-color: #c0e2d9;
+    color: #006050;
+  }
+  .topbar #newCheck[data-pick='true']:hover {
+    background: #d7eee9;
+    border-color: #80baac;
+  }
+  :is(#openPair, #cadStart) {
+    min-height: 42px;
+  }
+  .main #openPair {
+    background: #006e60;
+    border-color: #006e60;
+    color: #fff;
+  }
+  .main #openPair:hover {
+    background: #005b4e;
+  }
+  .main .number .step-pill {
+    min-width: 29px;
+    line-height: 1.7;
+    text-align: center;
+  }
+  #inputCard .file-card {
+    --role: #006c5d;
+    --role-line: #88b9af;
+    --role-tint: #e2f4ee;
+    --role-bg: #f5faf9;
+  }
+  #inputCard [data-file='mesh'] {
+    --role: #235990;
+    --role-line: #97b5da;
+    --role-tint: #e3edfb;
+    --role-bg: #f5f8fd;
+  }
+  #inputCard [data-file='ref'] {
+    --role: #456078;
+    --role-line: #a1b5c6;
+    --role-tint: #e9eff4;
+    --role-bg: #fafbfd;
+  }
+  #inputCard .file-card:not(.selected, .drag) {
+    background: var(--role-bg);
+  }
+  #inputCard .file-card:not(.selected) .file-icon {
+    background: var(--role-tint);
+    color: var(--role);
+  }
+  #inputCard .file-card:not(.selected) .file-upload {
+    color: var(--role);
+    border-color: var(--role-line);
+  }
+  #inputCard .file-card:not(.selected):is(:hover, :focus-within) {
+    border-color: var(--role-line);
+  }
+  #inputCard .file-card:not(.selected) .file-upload:is(:hover, :focus-within) {
+    color: var(--role);
+    border-color: var(--role);
+    background: var(--role-tint);
+  }
+  #inputCard .file-card.drag {
+    outline-color: var(--role);
+    background: var(--role-tint);
+  }
+  #inputCard .file-card .file-units select {
+    min-height: 38px;
+    padding-block: 5px;
+  }
+  #inputCard .file-card .clear-file {
+    min-height: 32px;
+    padding-inline: 5px;
+    margin-right: -5px;
+    font-weight: 550;
+  }
+  #inputCard .help-strip .icon {
+    margin-top: 1px;
+  }
+  #inputCard #quickExamples {
+    margin-block: 12px 0;
+    background: #f2f6fa;
+    border-radius: 8px;
+    color: var(--sub);
+  }
+  #quickExamples :is(a, button) {
+    font-weight: 590;
+    color: #235384;
+  }
+  #quickExamples :is(a, button):hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  /* The first file is already selectable above. Only pin actionable checks. */
+  #inputCard:has(#quickExamples:not([hidden])) ~ .runbar {
+    position: static;
+    box-shadow: none;
+  }
+  #settingsCard :is(#tol, #radius, #regTol) {
+    min-height: 42px;
+    font-size: 16px;
+    font-weight: 560;
+    letter-spacing: .01em;
+    line-height: 1.35;
+  }
+  #settingsCard #regOptions {
+    padding-block: 0;
+  }
+  #regOptions > summary,
+  #batchPanel .jury-help summary {
+    padding-block: 11px;
+  }
+  #regOptions[open] .reg-contents {
+    padding-bottom: 12px;
+  }
+  #settingsCard .alignment {
+    background: #fff;
+  }
+  #settingsCard .alignment:hover {
+    border-color: #7badac;
+  }
+  #settingsCard .alignment:has(input:checked) {
+    background: #f0faf7;
+    border-color: #68ae9f;
+  }
+  #start :is(input, select, textarea):focus-visible {
+    outline: 2px solid #1971bc;
+    outline-offset: 1px;
+  }
+  #start :is(input, select, textarea)[aria-invalid='true']:focus-visible {
+    outline-color: #a83232;
+  }
+  #results #inspectionNav {
+    scrollbar-width: thin;
+    scrollbar-color: #9eb4c6 transparent;
+  }
+  #inspectionNav a:focus-visible {
+    border-radius: 5px;
+  }
+  #results #snapshot .insight-item[data-dir][aria-pressed='true'] {
+    border-color: var(--tint);
+    box-shadow: inset 0 0 0 .5px var(--tint);
+  }
+  #contest .jury-columns {
+    color: #34516a;
+    background: #edf3f7;
+  }
+  #juryList article:nth-child(even):not(:hover, :focus-within) {
+    background-color: #f8fafc;
+  }
+  #juryList article:focus-within {
+    box-shadow: inset 3px 0 #007569;
+    background-color: #eff8f6;
+  }
+  #contest #juryList article > button:not(:disabled) {
+    min-height: 37px;
+  }
+  #contest :is(#juryProgress, #juryStage, #juryCuts b),
+  #snapshot .insight-head strong {
+    font-variant-numeric: tabular-nums;
+  }
+}
+@media screen and (min-width: 1180px) and (min-height: 840px) {
+  #start[data-view='files'] {
+    padding-top: 21px;
+    gap: 16px;
+  }
+  #start[data-view='files'] .hero h1 {
+    font-size: 28px;
+  }
+  #inputCard,
+  #settingsCard {
+    padding: 19px 21px;
+  }
+  #inputCard .file-grid {
+    margin-top: 15px;
+  }
+  #inputCard .file-card {
+    gap: 10px;
+    padding: 15px;
+  }
+  #inputCard .file-card h3 {
+    font-size: 16px;
+  }
+  #inputCard .file-card .file-upload {
+    min-height: 48px;
+  }
+}
+@media screen and (max-width: 970px) {
+  #mobileNav {
+    box-shadow: 0 -3px 13px #122c4108;
+  }
+  #mobileNav button[aria-disabled='true'] {
+    color: #627587;
+    opacity: 1;
+  }
+}
+@media screen and (max-width: 720px) {
+  #start[data-view='files'] .hero {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    gap: 9px;
+  }
+  #start[data-view='files'] .hero > div,
+  #start[data-view='files'] .hero > :last-child:not(#cadStart) {
+    grid-column: 1/-1;
+  }
+  #start[data-view='files'] .hero .ghost {
+    min-height: 42px;
+    padding-inline: 6px;
+    text-wrap: balance;
+  }
+  #start[data-view='files'] .hero h1 {
+    font-size: clamp(20px, 5.6vw, 23px);
+  }
+  #inputCard .file-card:not(.selected) .file-card-heading small {
+    display: block;
+    font-size: 11.5px;
+  }
+  #inputCard .file-card .file-upload,
+  #inputCard .file-card .file-units select,
+  #results .result-actions .ghost {
+    min-height: 42px;
+  }
+  #settingsCard .alignment input {
+    width: 20px;
+    height: 20px;
+  }
+  #inputCard .file-grid {
+    gap: 9px;
+  }
+  #inputCard .file-card:not(.selected) {
+    padding: 10px;
+  }
+  #inputCard .file-card:not(.selected) .file-icon {
+    width: 33px;
+    height: 33px;
+  }
+  #inputCard #quickExamples {
+    padding: 8px;
+    gap: 6px;
+  }
+  #results #showMetrics {
+    min-height: 35px;
+  }
+}
+@media screen and (max-width: 370px) {
+  #mobileNav button {
+    padding-inline: 2px;
+    font-size: 10.5px;
+  }
+}
+@media screen {
+  .main .sheet-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    color: #2e5273;
+    background: #eff5fb;
+    border: 1px solid #d5e5f3;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.4;
+    margin-bottom: 12px;
+  }
+  .main .sheet-cta strong {
+    color: #1c3e60;
+    font-size: 14px;
+  }
+  .main .sheet-cta [data-sheet] {
+    border-color: #aac3dd;
+    background: #fff;
+    color: #1a507f;
+    flex-shrink: 0;
+    min-height: 40px;
+  }
+  .main .sheet-cta [data-sheet]:hover {
+    color: #0e4479;
+    border-color: #477dab;
+    background: #f7fbff;
+  }
+  #criteriaCard .sheet-cta {
+    margin-top: 12px;
+  }
+  #batchPanel .sheet-cta {
+    padding-block: 6px;
+  }
+  #batchPanel #batchStatus {
+    text-wrap: pretty;
+  }
+  #criteriaCard .rb-empty {
+    background: #f7fafc;
+    border-color: #b6ccde;
+  }
+  #criteriaCard .rb-templates .ghost:not(:disabled) {
+    background: #f5faf9;
+    color: #056456;
+    border-color: #aad1c9;
+  }
+  #criteriaCard .rb-templates .ghost:not(:disabled):hover {
+    background: #e2f5ef;
+    border-color: #63a99b;
+  }
+}
+@media screen and (max-width: 720px) {
+  #batchPanel .sheet-cta {
+    margin-top: 8px;
+    gap: 6px;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .main .sheet-cta [data-sheet] {
+    font-size: 12px;
+    padding-inline: 8px;
+    min-height: 42px;
+  }
+  #criteriaCard .sheet-cta {
+    flex-wrap: wrap;
+  }
+  #criteriaCard .sheet-cta [data-sheet] {
+    flex: 1 1 auto;
+  }
+}
+@media screen and (max-width: 370px) {
+  #batchPanel .sheet-cta {
+    flex-wrap: wrap;
+  }
+  #batchPanel .sheet-cta [data-sheet] {
+    flex: 1 1 100%;
+  }
+}
+@media screen {
+  @container jury (min-width: 336px) and (max-width: 440px) {
+    #contest #juryCuts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #contest #juryCuts button {
+      text-wrap: balance;
+      padding-inline: 5px;
+      min-height: 44px;
+    }
+  }
+}

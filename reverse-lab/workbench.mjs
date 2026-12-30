@@ -93,6 +93,7 @@ export function mountWorkbench({ desk, selected, getReport, applyPair, decimalVa
       card.tabIndex = 0;
       card.setAttribute('role', 'button');
       card.title = 'Открыть на карте · ' + card.getAttribute('aria-label');
+      card.removeAttribute('aria-label');
       const ring = el('span', 'metric-ring');
       ring.setAttribute('aria-hidden', 'true');
       ring.style.setProperty('--extent', 360 * Math.min(1, Math.max(0, m.within)) + 'deg');

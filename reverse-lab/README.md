@@ -12,9 +12,22 @@ For skills competitions, technical colleges, training centers, engineering teams
 
 [О платформе / About Reverse Lab](https://step3dlab.github.io/STEP_3D/reverse-lab/about.html)
 
-## Рабочее место эксперта · 0.21
+## Оценочный лист · 0.22
 
-[Открыть проверку](https://step3dlab.github.io/STEP_3D/reverse-lab/?v=210) · [Карта без загрузки моделей](https://step3dlab.github.io/STEP_3D/reverse-lab/?start=tab&v=210) · [Полная автономная версия](https://step3dlab.github.io/STEP_3D/reverse-lab/offline.html?v=210)
+[Открыть форму](https://step3dlab.github.io/STEP_3D/reverse-lab/?start=sheet&v=220) · [Аудит и инструкция для жюри](https://step3dlab.github.io/STEP_3D/reverse-lab/audit.html)
+
+Встроенный профиль РЭ 2026 по реверсивному инжинирингу содержит 6 критериев, 10 субкритериев и 159 аспектов. Подписи и подсказки сокращены. Для работы на конкретном этапе используйте исходный XLSX с колонками A–I из комплекта задания. Проверьте столбец I с главным экспертом. В опубликованной таблице 13 числовых максимумов расходятся с текстами начисления. Фиксация схемы локальна. Официальную форму берите в ЦСО.
+
+1. Загрузите схему либо выберите встроенный профиль. Укажите реквизиты, группу и код. Пустой бланк можно скачать до фиксации.
+2. Зафиксируйте схему и вносите баллы. Отсутствие оценки и ноль учитываются раздельно. Три отметки 0–3 с разбросом больше единицы требуют переоценки. Рабочий пересчёт округляет до сотых произведение максимума и суммы отметок, делённое на 9.
+3. При необходимости приложите до трёх расчётов. У каждого кода свой набор измерений, отметок и замечаний. Никакой автоматической конверсии процентов в конкурсные баллы.
+4. Выгрузите XLSX с методикой, сводкой, расчётами и подписями. Отдельно сохраните JSON геометрической проверки. Перед закрытием вкладки скачайте листы для каждого кода. Заполненные листы не импортируются обратно.
+
+JSZip 3.10.1 включён локально, [лицензии](vendor/NOTICES.md). Клиенту и автономной сборке не нужен CDN. Новые проверки используют Node, Python, openpyxl и Playwright. Для дополнительного прогона на своей книге РЭ 2026 можно задать CRITERIA_XLSX, исходник остаётся на устройстве.
+
+## Рабочее место эксперта
+
+[Открыть проверку](https://step3dlab.github.io/STEP_3D/reverse-lab/?v=220) · [Карта без загрузки моделей](https://step3dlab.github.io/STEP_3D/reverse-lab/?start=tab&v=220) · [Полная автономная версия](https://step3dlab.github.io/STEP_3D/reverse-lab/offline.html?v=220)
 
 - Основная страница сразу открывает выбор файлов. Для пробы нажмите «Карта отклонений» или «Ведомость на 4 работы». Тяжёлый [пример T-LESS](https://step3dlab.github.io/STEP_3D/reverse-lab/?start=tlessSurface) загружается по запросу.
 - Для двух моделей выберите «Загрузить пару», проверьте порядок и единицы файлов. Если устройство разрешает выбрать только один файл, воспользуйтесь отдельными карточками работы и эталона. Укажите способ совмещения. Итоговый отчёт откроется автоматически.
@@ -120,6 +133,8 @@ The view-only module `expert-table.mjs` has no geometry or scoring dependencies.
 python3 build-offline.py
 for suite in test*.mjs test*.cjs; do node "$suite" || exit 1; done
 # Optional end-to-end checks with Playwright for Python and Chromium installed
+python3 test-jury-sheet.py
+python3 test-sheet-export.py
 python3 test-browser.py
 python3 test-startup.py
 python3 test-decimal-ux.py

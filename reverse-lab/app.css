@@ -9061,4 +9061,1114 @@ body:has(#pdfStudio[open]) {
   }
 }
 
-:root { --rl-ui-build: 210; }
+/* Screen-only refinements. Keep the document and printed forms independent. */
+@media screen {
+  .shell,
+  .topbar,
+  #mobileNav,
+  #pairDialog,
+  #replaceDialog,
+  #finder {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  .shell {
+    --sub: #445e73;
+    --line: #d3dee7;
+    --ink: #132d44;
+    color: var(--ink);
+  }
+  #navigation {
+    background: linear-gradient(160deg, #10293f, #122537 72%);
+    scrollbar-gutter: auto;
+  }
+  #navigation .version {
+    padding: 2px 6px;
+    background: #19394b;
+    border-color: #274c61;
+    color: #ceebe5;
+    line-height: 1.3;
+  }
+  #navigation .desk-links > [aria-current] {
+    background: #114f4b;
+    box-shadow: inset 3px 0 #46d6b7;
+    color: #fff;
+  }
+  #navigation .desk-links > [aria-disabled='true'] {
+    color: #a4b9ca;
+    opacity: 1;
+  }
+  #navigation .example small {
+    color: #b6ccdc;
+    font-size: 11.5px;
+  }
+  #navigation .example .icon {
+    color: #b6ccdc;
+    background: #ffffff08;
+  }
+  #navigation .example[aria-pressed='true'] {
+    background: #233f54;
+  }
+  #navigation .example[aria-pressed='true'] .icon {
+    color: #75e3c9;
+  }
+  #navigation .side-note {
+    gap: 2px 8px;
+    padding-block: 8px;
+  }
+  #navigation .side-note a,
+  #navigation .side-note span {
+    display: flex;
+    align-items: center;
+    min-height: 30px;
+    border-radius: 5px;
+  }
+  #navigation .side-note a:hover {
+    color: white;
+    text-decoration: underline;
+  }
+  .main > :is(#inputCard, #settingsCard, #batchPanel, #criteriaCard),
+  #results #inspection,
+  #snapshot .insight-item[data-dir] {
+    box-shadow: 0 2px 4px #18355306, 0 6px 16px #18355303;
+  }
+  .main .hero h1,
+  #results #resultHeading {
+    letter-spacing: -.035em;
+    text-wrap: balance;
+  }
+  .main .hero > div {
+    flex: 1 1 270px;
+  }
+  .main .hero p {
+    color: var(--sub);
+    margin-top: 4px;
+  }
+  .topbar #newCheck[data-pick='true'] {
+    background: #ebf7f4;
+    border-color: #c0e2d9;
+    color: #006050;
+  }
+  .topbar #newCheck[data-pick='true']:hover {
+    background: #d7eee9;
+    border-color: #80baac;
+  }
+  :is(#openPair, #cadStart) {
+    min-height: 42px;
+  }
+  .main #openPair {
+    background: #006e60;
+    border-color: #006e60;
+    color: #fff;
+  }
+  .main #openPair:hover {
+    background: #005b4e;
+  }
+  .main .number .step-pill {
+    min-width: 29px;
+    line-height: 1.7;
+    text-align: center;
+  }
+  #inputCard .file-card {
+    --role: #006c5d;
+    --role-line: #88b9af;
+    --role-tint: #e2f4ee;
+    --role-bg: #f5faf9;
+  }
+  #inputCard [data-file='mesh'] {
+    --role: #235990;
+    --role-line: #97b5da;
+    --role-tint: #e3edfb;
+    --role-bg: #f5f8fd;
+  }
+  #inputCard [data-file='ref'] {
+    --role: #456078;
+    --role-line: #a1b5c6;
+    --role-tint: #e9eff4;
+    --role-bg: #fafbfd;
+  }
+  #inputCard .file-card:not(.selected, .drag) {
+    background: var(--role-bg);
+  }
+  #inputCard .file-card:not(.selected) .file-icon {
+    background: var(--role-tint);
+    color: var(--role);
+  }
+  #inputCard .file-card:not(.selected) .file-upload {
+    color: var(--role);
+    border-color: var(--role-line);
+  }
+  #inputCard .file-card:not(.selected):is(:hover, :focus-within) {
+    border-color: var(--role-line);
+  }
+  #inputCard .file-card:not(.selected) .file-upload:is(:hover, :focus-within) {
+    color: var(--role);
+    border-color: var(--role);
+    background: var(--role-tint);
+  }
+  #inputCard .file-card.drag {
+    outline-color: var(--role);
+    background: var(--role-tint);
+  }
+  #inputCard .file-card .file-units select {
+    min-height: 38px;
+    padding-block: 5px;
+  }
+  #inputCard .file-card .clear-file {
+    min-height: 32px;
+    padding-inline: 5px;
+    margin-right: -5px;
+    font-weight: 550;
+  }
+  #inputCard .help-strip .icon {
+    margin-top: 1px;
+  }
+  #inputCard #quickExamples {
+    margin-block: 12px 0;
+    background: #f2f6fa;
+    border-radius: 8px;
+    color: var(--sub);
+  }
+  #quickExamples :is(a, button) {
+    font-weight: 590;
+    color: #235384;
+  }
+  #quickExamples :is(a, button):hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  /* The first file is already selectable above. Only pin actionable checks. */
+  #inputCard:has(#quickExamples:not([hidden])) ~ .runbar {
+    position: static;
+    box-shadow: none;
+  }
+  #settingsCard :is(#tol, #radius, #regTol) {
+    min-height: 42px;
+    font-size: 16px;
+    font-weight: 560;
+    letter-spacing: .01em;
+    line-height: 1.35;
+  }
+  #settingsCard #regOptions {
+    padding-block: 0;
+  }
+  #regOptions > summary,
+  #batchPanel .jury-help summary {
+    padding-block: 11px;
+  }
+  #regOptions[open] .reg-contents {
+    padding-bottom: 12px;
+  }
+  #settingsCard .alignment {
+    background: #fff;
+  }
+  #settingsCard .alignment:hover {
+    border-color: #7badac;
+  }
+  #settingsCard .alignment:has(input:checked) {
+    background: #f0faf7;
+    border-color: #68ae9f;
+  }
+  #start :is(input, select, textarea):focus-visible {
+    outline: 2px solid #1971bc;
+    outline-offset: 1px;
+  }
+  #start :is(input, select, textarea)[aria-invalid='true']:focus-visible {
+    outline-color: #a83232;
+  }
+  #results #inspectionNav {
+    scrollbar-width: thin;
+    scrollbar-color: #9eb4c6 transparent;
+  }
+  #inspectionNav a:focus-visible {
+    border-radius: 5px;
+  }
+  #results #snapshot .insight-item[data-dir][aria-pressed='true'] {
+    border-color: var(--tint);
+    box-shadow: inset 0 0 0 .5px var(--tint);
+  }
+  #contest .jury-columns {
+    color: #34516a;
+    background: #edf3f7;
+  }
+  #juryList article:nth-child(even):not(:hover, :focus-within) {
+    background-color: #f8fafc;
+  }
+  #juryList article:focus-within {
+    box-shadow: inset 3px 0 #007569;
+    background-color: #eff8f6;
+  }
+  #contest #juryList article > button:not(:disabled) {
+    min-height: 37px;
+  }
+  #contest :is(#juryProgress, #juryStage, #juryCuts b),
+  #snapshot .insight-head strong {
+    font-variant-numeric: tabular-nums;
+  }
+}
+@media screen and (min-width: 1180px) and (min-height: 840px) {
+  #start[data-view='files'] {
+    padding-top: 21px;
+    gap: 16px;
+  }
+  #start[data-view='files'] .hero h1 {
+    font-size: 28px;
+  }
+  #inputCard,
+  #settingsCard {
+    padding: 19px 21px;
+  }
+  #inputCard .file-grid {
+    margin-top: 15px;
+  }
+  #inputCard .file-card {
+    gap: 10px;
+    padding: 15px;
+  }
+  #inputCard .file-card h3 {
+    font-size: 16px;
+  }
+  #inputCard .file-card .file-upload {
+    min-height: 48px;
+  }
+}
+@media screen and (max-width: 970px) {
+  #mobileNav {
+    box-shadow: 0 -3px 13px #122c4108;
+  }
+  #mobileNav button[aria-disabled='true'] {
+    color: #627587;
+    opacity: 1;
+  }
+}
+@media screen and (max-width: 720px) {
+  #start[data-view='files'] .hero {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    gap: 9px;
+  }
+  #start[data-view='files'] .hero > div,
+  #start[data-view='files'] .hero > :last-child:not(#cadStart) {
+    grid-column: 1/-1;
+  }
+  #start[data-view='files'] .hero .ghost {
+    min-height: 42px;
+    padding-inline: 6px;
+    text-wrap: balance;
+  }
+  #start[data-view='files'] .hero h1 {
+    font-size: clamp(20px, 5.6vw, 23px);
+  }
+  #inputCard .file-card:not(.selected) .file-card-heading small {
+    display: block;
+    font-size: 11.5px;
+  }
+  #inputCard .file-card .file-upload,
+  #inputCard .file-card .file-units select,
+  #results .result-actions .ghost {
+    min-height: 42px;
+  }
+  #settingsCard .alignment input {
+    width: 20px;
+    height: 20px;
+  }
+  #inputCard .file-grid {
+    gap: 9px;
+  }
+  #inputCard .file-card:not(.selected) {
+    padding: 10px;
+  }
+  #inputCard .file-card:not(.selected) .file-icon {
+    width: 33px;
+    height: 33px;
+  }
+  #inputCard #quickExamples {
+    padding: 8px;
+    gap: 6px;
+  }
+  #results #showMetrics {
+    min-height: 35px;
+  }
+}
+@media screen and (max-width: 370px) {
+  #mobileNav button {
+    padding-inline: 2px;
+    font-size: 10.5px;
+  }
+}
+@media screen {
+  .main .sheet-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    color: #2e5273;
+    background: #eff5fb;
+    border: 1px solid #d5e5f3;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.4;
+    margin-bottom: 12px;
+  }
+  .main .sheet-cta strong {
+    color: #1c3e60;
+    font-size: 14px;
+  }
+  .main .sheet-cta [data-sheet] {
+    border-color: #aac3dd;
+    background: #fff;
+    color: #1a507f;
+    flex-shrink: 0;
+    min-height: 40px;
+  }
+  .main .sheet-cta [data-sheet]:hover {
+    color: #0e4479;
+    border-color: #477dab;
+    background: #f7fbff;
+  }
+  #criteriaCard .sheet-cta {
+    margin-top: 12px;
+  }
+  #batchPanel .sheet-cta {
+    padding-block: 6px;
+  }
+  #batchPanel #batchStatus {
+    text-wrap: pretty;
+  }
+  #criteriaCard .rb-empty {
+    background: #f7fafc;
+    border-color: #b6ccde;
+  }
+  #criteriaCard .rb-templates .ghost:not(:disabled) {
+    background: #f5faf9;
+    color: #056456;
+    border-color: #aad1c9;
+  }
+  #criteriaCard .rb-templates .ghost:not(:disabled):hover {
+    background: #e2f5ef;
+    border-color: #63a99b;
+  }
+}
+@media screen and (max-width: 720px) {
+  #batchPanel .sheet-cta {
+    margin-top: 8px;
+    gap: 6px;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .main .sheet-cta [data-sheet] {
+    font-size: 12px;
+    padding-inline: 8px;
+    min-height: 42px;
+  }
+  #criteriaCard .sheet-cta {
+    flex-wrap: wrap;
+  }
+  #criteriaCard .sheet-cta [data-sheet] {
+    flex: 1 1 auto;
+  }
+}
+@media screen and (max-width: 370px) {
+  #batchPanel .sheet-cta {
+    flex-wrap: wrap;
+  }
+  #batchPanel .sheet-cta [data-sheet] {
+    flex: 1 1 100%;
+  }
+}
+@media screen {
+  @container jury (min-width: 336px) and (max-width: 440px) {
+    #contest #juryCuts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #contest #juryCuts button {
+      text-wrap: balance;
+      padding-inline: 5px;
+      min-height: 44px;
+    }
+  }
+}
+
+body.js-open {
+  overflow: hidden;
+}
+#jurySheet {
+  --js-ink: #132e47;
+  --js-hint: #476277;
+  --js-teal: #056761;
+  --js-line: #d4dfe8;
+  font:
+    14px/1.45 Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--js-ink);
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  width: min(1250px, 96vw);
+  height: min(920px, 95dvh);
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  background: #f3f6f9;
+  box-shadow: 0 28px 75px #08213642;
+  overflow: hidden;
+}
+#jurySheet::backdrop {
+  background: #0b243c9c;
+  backdrop-filter: blur(3px);
+}
+#jurySheet :is(button, input, select, textarea) {
+  font-family: inherit;
+  min-height: 38px;
+  line-height: 1.28;
+  max-width: 100%;
+  border-radius: 8px;
+}
+#jurySheet :is(input, select, textarea) {
+  padding: 8px 10px;
+  color: var(--js-ink);
+  font-weight: 500;
+  min-width: 0;
+}
+#jurySheet :is(input, select, textarea):focus-visible,
+#jurySheet :focus-visible {
+  outline: 3px solid #2189ba;
+  outline-offset: 2px;
+}
+#jurySheet button {
+  color: var(--js-ink);
+  background: #fff;
+  font-size: 13px;
+  font-weight: 650;
+  border: 1px solid #cad8e2;
+  padding: 8px 13px;
+}
+#jurySheet button:hover:enabled {
+  border-color: var(--js-teal);
+  color: var(--js-teal);
+  background: #f1fbf9;
+}
+#jurySheet button.js-main,
+#jurySheet button[aria-pressed='true']:not([data-module]) {
+  background: var(--js-teal);
+  border-color: var(--js-teal);
+  color: white;
+}
+#jurySheet button.js-main:hover:enabled {
+  background: #004e49;
+}
+#jurySheet button.js-soft {
+  background: #ecf8f6;
+  border-color: #afd8d1;
+  color: #035a56;
+}
+#jurySheet label {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--js-hint);
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.js-frame {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: 100%;
+}
+.js-head,
+.js-line,
+.js-foot,
+.js-status,
+.js-details,
+.js-matches,
+.js-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.js-head,
+.js-foot {
+  padding: 14px 22px;
+  background: #fff;
+  z-index: 3;
+}
+.js-head {
+  border-bottom: 1px solid var(--js-line);
+}
+.js-foot {
+  border-top: 1px solid var(--js-line);
+  box-shadow: 0 -4px 16px #0e304309;
+}
+.js-title,
+.js-grow {
+  flex: 1;
+  min-width: 0;
+}
+.js-title h2 {
+  margin: 0;
+  font-size: 21px;
+}
+#jsSubtitle,
+#jsSave {
+  display: block;
+  color: var(--js-hint);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#jurySheet #jsClose {
+  font-size: 23px;
+  padding: 2px;
+  width: 38px;
+  border-color: transparent;
+  background: #eef3f6;
+}
+#jsBody {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 8px 54px;
+}
+.js-line,
+#jsGuide,
+#jsEvidence,
+#jsFields {
+  padding: 12px 22px;
+  background: white;
+}
+.js-line {
+  flex-wrap: wrap;
+}
+#jurySheet #jsCodeBox {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+#jsCode {
+  width: 168px;
+}
+#jsWorks {
+  max-width: 270px !important;
+}
+#jsCount {
+  font-size: 14px;
+  font-weight: 650;
+}
+#jsGuide,
+#jsEvidence {
+  border-block: 1px solid #dfe7ed;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#jsGuide {
+  background: #fff8e9;
+  color: #734410;
+}
+#jsGuide summary::marker {
+  color: #915309;
+}
+#jsGuide[open] summary,
+#jsEvidence[open] summary {
+  margin-bottom: 8px;
+}
+#jsGuide p,
+.js-desc p {
+  margin: 6px 0;
+  white-space: pre-line;
+}
+#jsFields {
+  border-bottom: 1px solid var(--js-line);
+}
+.js-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.js-details {
+  justify-content: space-between;
+  margin: 9px 0 0;
+  font-size: 13px;
+  color: var(--js-hint);
+}
+#jsEvidence dl {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 6px;
+}
+#jsEvidence dd {
+  margin: 0;
+  font-weight: 650;
+}
+#jurySheet #jsReset,
+#jurySheet #jsDetach {
+  color: #913a28;
+}
+.js-layout {
+  display: grid;
+  grid-template-columns: 221px minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  padding: 15px 20px 24px;
+}
+#jsModules {
+  display: grid;
+  gap: 6px;
+  position: sticky;
+  top: 10px;
+  max-height: calc(95dvh - 180px);
+  overflow: auto;
+}
+#jurySheet #jsModules button {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  background: none;
+  border: 1px solid transparent;
+  padding: 10px;
+}
+#jsModules span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+#jsModules small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 3px;
+  color: var(--js-hint);
+}
+#jsModules b {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: #e1eaf0;
+  border-radius: 8px;
+  font-size: 15px;
+}
+#jurySheet #jsModules button[aria-pressed='true'] {
+  background: #15354e;
+  color: #fff;
+}
+#jsModules button[aria-pressed='true'] small {
+  color: #c7e2ea;
+}
+#jsModules button[aria-pressed='true'] b {
+  color: #ddfff6;
+  background: #0b706c;
+}
+#jurySheet #jsModules button:hover {
+  border-color: #95b9c9;
+}
+.js-top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 4px 0 10px;
+  background: #f3f6f9;
+}
+.js-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 23%) minmax(148px, 20%);
+  gap: 7px;
+}
+.js-tools > * {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.js-status {
+  justify-content: space-between;
+  font-size: 13px;
+  margin: 12px 0 6px;
+  overflow-wrap: anywhere;
+}
+#jsPoints {
+  flex-shrink: 0;
+  color: var(--js-hint);
+}
+#jsProgress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border-radius: 4px;
+  border: 0;
+  overflow: hidden;
+  accent-color: var(--js-teal);
+}
+#jsProgress::-webkit-progress-bar {
+  background: #dce7ed;
+}
+#jsProgress::-webkit-progress-value {
+  background: #08796f;
+}
+.js-matches {
+  padding: 0 0 8px;
+  justify-content: space-between;
+}
+.js-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  background: white;
+  border: 1px solid var(--js-line);
+  border-radius: 11px;
+  margin: 0 0 8px;
+  scroll-margin-top: 114px;
+}
+.js-row[data-result='done'] {
+  box-shadow: inset 4px 0 #087c6e;
+}
+.js-row[data-result='error'] {
+  border-color: #c6774b;
+}
+.js-desc {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  flex: 1;
+}
+.js-desc small,
+.js-desc strong {
+  display: block;
+}
+.js-desc small {
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  color: var(--js-hint);
+}
+.js-desc strong {
+  margin: 3px 0 4px;
+  font-size: 15px;
+  line-height: 1.34;
+}
+.js-desc details {
+  font-size: 13px;
+  color: var(--js-hint);
+}
+.js-desc summary {
+  color: var(--js-teal);
+  font-weight: 550;
+  padding: 3px 0;
+}
+.js-desc textarea {
+  width: 100%;
+  resize: vertical;
+}
+.js-warn {
+  color: #8f420d;
+  font-size: 13px;
+  font-weight: 550;
+}
+.js-controls {
+  text-align: right;
+  max-width: 46%;
+}
+.js-controls > div {
+  display: flex;
+  justify-content: flex-end;
+  align-items: end;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#jurySheet .js-controls button {
+  min-width: 41px;
+  padding: 8px 10px;
+}
+#jurySheet .js-controls button.js-del {
+  border-color: transparent;
+  color: var(--js-hint);
+  font-size: 18px;
+  padding: 4px;
+  min-width: 34px;
+}
+#jurySheet .js-controls input {
+  width: 72px;
+}
+#jurySheet .js-controls label {
+  text-align: left;
+  gap: 1px;
+}
+#jurySheet .js-controls select {
+  width: 59px;
+}
+.js-controls output {
+  display: block;
+  color: var(--js-hint);
+  font-size: 12px;
+  margin: 5px 0 0;
+}
+[data-result='done'] output {
+  color: #006559;
+  font-weight: 700;
+}
+[data-result='error'] output {
+  color: #a0390f;
+  font-weight: 700;
+}
+#jsMessage {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#jsNext {
+  margin-top: 5px;
+}
+@media (max-width: 980px) {
+  #jurySheet {
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  .js-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 10px 14px;
+  }
+  #jsModules {
+    position: static;
+    display: flex;
+    gap: 6px;
+    max-height: none;
+    overflow: auto;
+    padding: 3px;
+  }
+  #jurySheet #jsModules button {
+    min-width: 155px;
+    flex: 1;
+    grid-template-columns: 25px minmax(0, 1fr);
+    padding: 7px;
+    background: white;
+    border-color: var(--js-line);
+  }
+  #jsModules b {
+    width: 25px;
+    height: 28px;
+  }
+  #jsModules span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .js-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .js-head,
+  .js-foot,
+  .js-line,
+  #jsFields,
+  #jsGuide,
+  #jsEvidence {
+    padding: 10px 14px;
+  }
+  .js-foot {
+    flex-wrap: wrap;
+  }
+  .js-foot .js-grow {
+    flex-basis: 100%;
+  }
+  #jsSave {
+    display: inline;
+  }
+  #jsMessage:not(:empty) + #jsSave {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  .js-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 7px;
+  }
+  .js-title {
+    grid-column: 1/3;
+  }
+  .js-title h2 {
+    font-size: 19px;
+  }
+  #jsClose {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  #jsSettings {
+    grid-column: 2/4;
+  }
+  #jsImport[hidden] + input + #jsSettings {
+    grid-column: 1/3;
+    grid-row: 2;
+  }
+  .js-line,
+  .js-foot,
+  .js-details {
+    gap: 7px;
+  }
+  #jurySheet button,
+  #jurySheet select,
+  #jurySheet input {
+    min-height: 40px;
+    padding: 8px;
+    font-size: 13px;
+  }
+  #jurySheet #jsCodeBox {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #jsCode {
+    flex: 1;
+    min-width: 0;
+  }
+  .js-line .js-grow {
+    display: none;
+  }
+  #jsLock,
+  #jsNew,
+  #jsExport,
+  #jsBlank {
+    flex: auto;
+  }
+  #jsCount {
+    font-size: 12px;
+  }
+  .js-layout {
+    padding: 6px 9px 16px;
+  }
+  .js-tools {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  #jsSub {
+    grid-column: 1/-1;
+  }
+  .js-status {
+    margin: 6px 0;
+    gap: 5px;
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  #jsPart {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .js-row {
+    display: block;
+    padding: 11px 12px;
+    scroll-margin-top: 164px;
+  }
+  .js-controls {
+    max-width: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    text-align: left;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .js-controls > div {
+    justify-content: flex-start;
+  }
+  #jurySheet .js-controls button {
+    min-width: 44px;
+    min-height: 42px;
+  }
+  #jurySheet .js-controls button.js-del {
+    min-width: 32px;
+  }
+  .js-controls output {
+    align-self: center;
+    font-size: 12px;
+  }
+  .js-foot {
+    padding: 7px 10px max(8px, env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .js-foot .js-grow {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #jsMessage,
+  #jsSave {
+    font-size: 11px;
+    white-space: normal;
+  }
+  #jsMessage {
+    max-height: 50px;
+    overflow: auto;
+    display: block;
+  }
+  #jsScope {
+    width: 100%;
+  }
+  #jsGuide {
+    font-size: 12px;
+  }
+  .js-details {
+    flex-wrap: wrap;
+  }
+}
+@media (max-height: 580px) {
+  #jurySheet .js-top,
+  #jurySheet #jsModules {
+    position: static;
+  }
+  #jurySheet .js-head,
+  #jurySheet .js-foot {
+    padding-block: 4px;
+  }
+  #jurySheet .js-head {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  #jsSubtitle,
+  #jsSave {
+    display: none;
+  }
+}
+@media print {
+  body.js-open > *:not(#jurySheet) {
+    display: none !important;
+  }
+}
+@media (max-width: 980px) {
+  #jsModules {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+    overflow: visible;
+  }
+  #jurySheet #jsModules button {
+    min-width: 0;
+    display: block;
+    padding: 5px 3px;
+    text-align: center;
+    border-radius: 8px;
+    min-height: 44px;
+  }
+  #jurySheet #jsModules b {
+    width: 100%;
+    height: auto;
+    background: none;
+    color: inherit;
+  }
+  #jsModules span {
+    display: block;
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
+
+:root { --rl-ui-build: 220; }
