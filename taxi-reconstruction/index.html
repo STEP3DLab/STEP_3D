@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14191f">
+<meta name="robots" content="noindex,nofollow">
+<title>Реконструкция ДТП · Три версии движения</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffcb33'/%3E%3Cpath d='M4 13h23m-14 15 9-22' stroke='%2312171d' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="viewer">
+  <div id="world"></div>
+  <div id="dim"></div>
+  <div id="labels" aria-hidden="true">
+    <div class="tag" id="tag0">Жёлтое такси</div>
+    <div class="tag" id="tag1">Белое такси</div>
+    <div id="mark"><div></div></div>
+  </div>
+  <div id="streets" aria-hidden="true" hidden>
+    <div>Большие Каменщики</div><div>Новоспасский проезд</div><div>ул. Гвоздева</div><div>Новоспасский пер.</div>
+  </div>
+  <div id="loading">Загрузка сцены…</div>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#ffce39"/><path d="M7 16h26l-5-5m5 5-5 5M12 32c0-9 10-10 10-25" stroke="#15191e" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><h1>Реконструкция ДТП</h1><p>Три гипотезы по двум фото</p></div>
+    </div>
+    <div id="versions" class="pill" role="group" aria-label="Сценарий сближения">
+      <button data-version="0" data-i="turn" aria-pressed="true">Выезд справа</button>
+      <button data-version="1" data-i="merge" aria-pressed="false">Смена полосы</button>
+      <button data-version="2" data-i="both" aria-pressed="false">Два поворота</button>
+    </div>
+    <nav>
+      <button class="pill" data-i="tune" id="settings" title="Параметры модели" aria-label="Параметры модели"><span>Параметры</span></button>
+      <button class="pill" data-i="info" id="info" aria-label="О реконструкции" title="О реконструкции"></button>
+    </nav>
+  </header>
+  <aside id="tools">
+    <div class="pill">
+      <button id="plus" data-i="plus" title="Приблизить" aria-label="Приблизить"></button>
+      <button id="minus" data-i="minus" title="Отдалить" aria-label="Отдалить"></button>
+      <button id="resetCam" data-i="reset" title="Вернуть исходный ракурс" aria-label="Вернуть исходный ракурс"></button>
+    </div>
+    <div class="pill">
+      <button id="paths" data-i="route" aria-pressed="true" title="Траектории и метки" aria-label="Траектории и метки"></button>
+      <button id="full" data-i="expand" title="На весь экран" aria-label="На весь экран"></button>
+    </div>
+  </aside>
+  <div id="hint"></div>
+  <div id="dock">
+    <div id="views" class="pill" role="group" aria-label="Ракурс">
+      <button data-view="0" data-i="cube" aria-pressed="true">Обзор</button>
+      <button data-view="1" data-i="plan" aria-pressed="false">Сверху</button>
+      <button data-view="2" data-i="target" aria-pressed="false">Удар</button>
+      <button data-view="3" data-i="dent" aria-pressed="false">Повреждения</button>
+    </div>
+    <div class="pill" id="player">
+      <div class="controls">
+        <button id="play" data-i="play" title="Воспроизвести (пробел)" aria-label="Воспроизвести"></button>
+        <button id="again" data-i="restart" title="С начала" aria-label="С начала"></button>
+      </div>
+      <div id="timeline">
+        <div class="timeline-labels">
+          <button data-go="0">Сближение</button><button data-go=".5"><i></i>Контакт</button><button data-go="1">Остановка</button>
+        </div>
+        <div class="track"><div class="bar"></div><div class="dot"></div><input id="seek" type="range" min="0" max="1000" step="1" value="300" aria-label="Положение в анимации"></div>
+      </div>
+      <div id="clock"><b id="modelTime"></b><small>время модели</small></div>
+      <button id="rate" title="Скорость воспроизведения" aria-label="Скорость воспроизведения">1×</button>
+    </div>
+    <div id="inspect" class="pill"><button id="inspectA" aria-pressed="true">Правый борт жёлтого</button><button id="inspectB" aria-pressed="false">Передок белого</button></div>
+    <div id="note">Скорости, угол и траектории условны</div>
+  </div>
+  <div id="shade"></div>
+  <section id="panel" class="pill" hidden aria-label="Сведения о модели">
+    <div class="panelHead"><h2 id="panelTitle"></h2><button data-i="close" id="close" aria-label="Закрыть"></button></div>
+    <div id="params"><p id="story"></p>
+      <p>Меняйте исходные значения и сравнивайте, куда сместятся машины. Все числа заданы для эксперимента.</p>
+      <div class="field"><label for="yellow">Жёлтое такси</label><output for="yellow"></output><input type="range" id="yellow" step="1"></div>
+      <div class="field"><label for="white">Белое такси</label><output for="white"></output><input type="range" id="white" step="1"></div>
+      <div class="field"><label for="angle">Угол между машинами</label><output for="angle"></output><input type="range" id="angle" step="1"></div>
+      <div id="measure"><small>Скорость сближения в точке контакта</small><strong></strong><p>Компонента относительной скорости поперёк правого борта жёлтого такси с учётом вращения кузовов.</p></div>
+      <details id="compare"><summary>Сравнить три версии</summary>
+      <table><thead><tr><th>Траектория</th><th>Угол</th><th>Сближение</th></tr></thead><tbody></tbody></table>
+      <p>В таблице учтены изменения параметров каждой версии. Скорость сближения при первом касании измеряется по нормали к борту.</p>
+      <button id="csv">Скачать траектории · CSV</button></details>
+      <button id="defaults" data-i="reset">Вернуть исходные значения</button>
+      <button id="run">Посмотреть с начала</button>
+    </div>
+    <div id="about">
+      <h3>Что видно на снимках</h3>
+      <p>У жёлтого такси смяты правые двери и порог. Особенно заметна вмятина перед задним колесом. У белого повреждён передок, справа отходит бампер. Момента удара на снимках нет.</p>
+      <h3>Что предполагает модель</h3>
+      <p>В первых двух версиях жёлтое едет прямо. Белое либо поворачивает справа, либо смещается из соседней полосы. В третьей оба поворачивают навстречу друг другу и выходят на одну дорогу.</p>
+      <p>В каждой версии левый передний угол белого касается правой задней двери жёлтого. Этот угол на снимке не виден, и выбор точки касания остаётся гипотезой.</p>
+      <p>Траектории подобраны под одну зону контакта. По этим снимкам нельзя установить исходные полосы, скорости, угол, сигнал светофора и точные места остановки. Модель не определяет виновность.</p>
+      <h3>Где это могло произойти</h3>
+      <p>По фасаду на втором фото ориентиром служит <a href="https://yandex.com/maps/213/moscow/house/ulitsa_bolshiye_kamenshchiki_21_8/Z04YcAJmQEwHQFtvfXtydHpkYw==/" target="_blank" rel="noopener noreferrer">дом 21/8 на Больших Каменщиках</a> в Москве. Улица Гвоздева и Новоспасский переулок выходят к началу Новоспасского проезда. Привязка предположительная.</p>
+      <h3>Как сравнивать</h3>
+      <p>Выберите «Сверху» и переключите версию. Цветные линии показывают путь центров машин, пунктиром выделен предстоящий участок. Кольцо отмечает зону первого касания. На виде сверху названия улиц даны для ориентира. Ноль на шкале соответствует контакту. Вблизи него воспроизведение замедляется.</p>
+      <p id="gesture">Потяните сцену для поворота. Масштаб меняется колесом или двумя пальцами. Пробел запускает анимацию, стрелки ← и → перемещают её по шагам.</p>
+      <details><summary>Метод расчёта и ограничения</summary>
+      <p>Оба автомобиля заданы одинаковыми прямоугольниками 4,70 × 1,84 м со скруглениями 0,25 м и равными массами. До удара скорость постоянна, траектории состоят из прямых участков и дуг. Центр первого касания задан на 0,55 м позади центра жёлтой машины.</p>
+      <p>После первого касания рассчитывается плоское движение с поворотом вокруг вертикальной оси. Использованы импульсная модель, коэффициент восстановления 0,12, трение между кузовами 0,28, затухание вращения и условное торможение с пределом ускорения 5,8 м/с². Шаг расчёта 1/240 с.</p>
+      <p>Форма вмятин показана схематично и не связана с расчётом силы удара. Дорога, здания и разметка воссозданы приблизительно. Фазы светофора и разрешённые манёвры на дату ДТП не проверены. Точные массы, сцепление шин и действия водителей неизвестны.</p>
+      <p>В CSV координаты центра каждого такси даны в метрах относительно точки касания. Ось X направлена вдоль Новоспасского проезда, ось Z — вправо по ходу движения по нему. Положительный угол отсчитывается от X в сторону улицы Гвоздева. При нулевом времени приведены два состояния, до импульса и после него.</p></details>
+    </div>
+  </section>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>
